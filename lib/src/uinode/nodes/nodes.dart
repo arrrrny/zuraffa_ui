@@ -31,44 +31,7 @@ part 'nodes.zorphy.dart';
 /// sealed it under 2.4.x now stays `abstract`, which broke the exhaustive
 /// switch in `canonical_json.dart`. Every node kind is declared in THIS
 /// library (the #1717 workaround), so the declaration is exact.
-@Zorphy(
-  explicitSubTypes: [
-    $UnknownNode,
-    $ButtonNode,
-    $BadgeNode,
-    $TextNode,
-    $CardNode,
-    $CardHeaderNode,
-    $CardFooterNode,
-    $ProgressNode,
-    $SeparatorNode,
-    $InputNode,
-    $SelectNode,
-    $SelectOptionNode,
-    $CheckboxNode,
-    $SwitchNode,
-    $RadioGroupNode,
-    $RadioOptionNode,
-    $FormItemNode,
-    $TabsNode,
-    $TabNode,
-    $TabPaneNode,
-    $TooltipNode,
-    $SheetNode,
-    $DialogNode,
-    $PopoverNode,
-    $ToastNode,
-    $RowNode,
-    $ColumnNode,
-    $StackNode,
-    $PaddingNode,
-    $ExpandedNode,
-    $SizedBoxNode,
-    $ListViewNode,
-    $ImageNode,
-    $IconNode,
-  ],
-)
+@ZorphyUnion()
 abstract class $$ShadNode {
   /// Host-stable identity for action targets / controller binding.
   String? get id;
@@ -79,7 +42,7 @@ abstract class $$ShadNode {
 /// Parsing tolerates it and preserves the raw object so future trees
 /// round-trip (research D3); the renderer shows a visible placeholder in
 /// debug or omits the node with an event in release (FR-9).
-@Zorphy()
+@ZorphyValue()
 abstract class $UnknownNode implements $$ShadNode {
   /// The unrecognized discriminator as it appeared on the wire.
   String get widgetType;
@@ -90,7 +53,7 @@ abstract class $UnknownNode implements $$ShadNode {
 
 // ── Basic components ────────────────────────────────────────────────────────
 
-@Zorphy()
+@ZorphyValue()
 abstract class $ButtonNode implements $$ShadNode {
   String? get label;
   String? get variant;
@@ -98,20 +61,20 @@ abstract class $ButtonNode implements $$ShadNode {
   ActionId? get action;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $BadgeNode implements $$ShadNode {
   String get label;
   String? get variant;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $TextNode implements $$ShadNode {
   String get text;
   String? get style;
   String? get align;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $CardNode implements $$ShadNode {
   String? get title;
   String? get description;
@@ -120,31 +83,31 @@ abstract class $CardNode implements $$ShadNode {
   $$ShadNode? get footer;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $CardHeaderNode implements $$ShadNode {
   String? get title;
   String? get description;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $CardFooterNode implements $$ShadNode {
   List<$$ShadNode> get content;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $ProgressNode implements $$ShadNode {
   double get value;
   bool? get indeterminate;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $SeparatorNode implements $$ShadNode {
   String? get orientation;
 }
 
 // ── Form components ─────────────────────────────────────────────────────────
 
-@Zorphy()
+@ZorphyValue()
 abstract class $InputNode implements $$ShadNode {
   String? get value;
   String? get placeholder;
@@ -157,7 +120,7 @@ abstract class $InputNode implements $$ShadNode {
   ActionId? get action;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $SelectNode implements $$ShadNode {
   List<$SelectOptionNode> get options;
   String? get value;
@@ -166,14 +129,14 @@ abstract class $SelectNode implements $$ShadNode {
   bool? get enabled;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $SelectOptionNode implements $$ShadNode {
   String get value;
   String get label;
   bool? get enabled;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $CheckboxNode implements $$ShadNode {
   bool? get value;
   String? get label;
@@ -181,7 +144,7 @@ abstract class $CheckboxNode implements $$ShadNode {
   ActionId? get action;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $SwitchNode implements $$ShadNode {
   bool? get value;
   String? get label;
@@ -189,7 +152,7 @@ abstract class $SwitchNode implements $$ShadNode {
   ActionId? get action;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $RadioGroupNode implements $$ShadNode {
   List<$RadioOptionNode> get options;
   String? get value;
@@ -197,14 +160,14 @@ abstract class $RadioGroupNode implements $$ShadNode {
   ActionId? get action;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $RadioOptionNode implements $$ShadNode {
   String get value;
   String get label;
   bool? get enabled;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $FormItemNode implements $$ShadNode {
   String get label;
   $$ShadNode get field;
@@ -215,7 +178,7 @@ abstract class $FormItemNode implements $$ShadNode {
 
 // ── Overlay components ──────────────────────────────────────────────────────
 
-@Zorphy()
+@ZorphyValue()
 abstract class $TabsNode implements $$ShadNode {
   List<$TabNode> get tabs;
   List<$TabPaneNode> get panes;
@@ -223,7 +186,7 @@ abstract class $TabsNode implements $$ShadNode {
   ActionId? get action;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $TabNode implements $$ShadNode {
   String get value;
   String get label;
@@ -231,19 +194,19 @@ abstract class $TabNode implements $$ShadNode {
   ActionId? get action;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $TabPaneNode implements $$ShadNode {
   String get value;
   List<$$ShadNode> get content;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $TooltipNode implements $$ShadNode {
   String get message;
   $$ShadNode? get child;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $SheetNode implements $$ShadNode {
   String? get side;
   String? get title;
@@ -254,7 +217,7 @@ abstract class $SheetNode implements $$ShadNode {
   ActionId? get action;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $DialogNode implements $$ShadNode {
   String? get title;
   String? get description;
@@ -265,7 +228,7 @@ abstract class $DialogNode implements $$ShadNode {
   ActionId? get action;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $PopoverNode implements $$ShadNode {
   bool? get open;
   List<$$ShadNode> get content;
@@ -273,7 +236,7 @@ abstract class $PopoverNode implements $$ShadNode {
   ActionId? get action;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $ToastNode implements $$ShadNode {
   String get title;
   String? get description;
@@ -283,7 +246,7 @@ abstract class $ToastNode implements $$ShadNode {
 
 // ── Structural primitives ───────────────────────────────────────────────────
 
-@Zorphy()
+@ZorphyValue()
 abstract class $RowNode implements $$ShadNode {
   List<$$ShadNode> get children;
   String? get mainAxisAlignment;
@@ -291,7 +254,7 @@ abstract class $RowNode implements $$ShadNode {
   double? get gap;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $ColumnNode implements $$ShadNode {
   List<$$ShadNode> get children;
   String? get mainAxisAlignment;
@@ -299,32 +262,32 @@ abstract class $ColumnNode implements $$ShadNode {
   double? get gap;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $StackNode implements $$ShadNode {
   List<$$ShadNode> get children;
   String? get alignment;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $PaddingNode implements $$ShadNode {
   PaddingSpec get padding;
   $$ShadNode? get child;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $ExpandedNode implements $$ShadNode {
   $$ShadNode get child;
   int? get flex;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $SizedBoxNode implements $$ShadNode {
   $$ShadNode? get child;
   double? get width;
   double? get height;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $ListViewNode implements $$ShadNode {
   List<$$ShadNode> get children;
   double? get spacing;
@@ -332,7 +295,7 @@ abstract class $ListViewNode implements $$ShadNode {
   bool? get reverse;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $ImageNode implements $$ShadNode {
   String get src;
   String? get fit;
@@ -341,7 +304,7 @@ abstract class $ImageNode implements $$ShadNode {
   String? get alt;
 }
 
-@Zorphy()
+@ZorphyValue()
 abstract class $IconNode implements $$ShadNode {
   String get name;
   double? get size;
