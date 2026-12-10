@@ -125,12 +125,14 @@ void main() {
       );
     });
 
-    test('.length and .isEmpty over strings, lists and maps', () {
+    test('.length and .isEmpty over strings, lists, maps and sets', () {
       final resolve = fromMap({
         'ui:/name': 'abc',
         'ui:/ids': <Object?>[1],
         'ui:/empty': <Object?>[],
         'ui:/map': <String, Object?>{},
+        'ui:/set': <Object?>{'a'},
+        'ui:/emptySet': <Object?>{},
       });
       expect(
         valueOf(compile('ui:/name.length == 3', resolve: resolve)),
@@ -140,6 +142,39 @@ void main() {
       expect(valueOf(compile('ui:/empty.isEmpty', resolve: resolve)), isTrue);
       expect(valueOf(compile('ui:/map.isEmpty', resolve: resolve)), isTrue);
       expect(valueOf(compile('ui:/name.isEmpty', resolve: resolve)), isFalse);
+      expect(valueOf(compile('ui:/set.length == 1', resolve: resolve)), isTrue);
+      expect(valueOf(compile('ui:/set.isEmpty', resolve: resolve)), isFalse);
+      expect(
+        valueOf(compile('ui:/emptySet.isEmpty', resolve: resolve)),
+        isTrue,
+      );
+    });
+
+    test('string literals decode escapes', () {
+      final resolve = fromMap({
+        'ui:/newline': 'a\nb',
+        'ui:/tab': 'a\tb',
+        'ui:/backslash': r'a\b',
+        'ui:/quote': 'say "hi"',
+        'ui:/single': "it's",
+      });
+      expect(
+        valueOf(compile(r'ui:/newline == "a\nb"', resolve: resolve)),
+        isTrue,
+      );
+      expect(valueOf(compile(r'ui:/tab == "a\tb"', resolve: resolve)), isTrue);
+      expect(
+        valueOf(compile(r'ui:/backslash == "a\\b"', resolve: resolve)),
+        isTrue,
+      );
+      expect(
+        valueOf(compile(r'ui:/quote == "say \"hi\""', resolve: resolve)),
+        isTrue,
+      );
+      expect(
+        valueOf(compile(r"ui:/single == 'it\'s'", resolve: resolve)),
+        isTrue,
+      );
     });
   });
 
@@ -245,6 +280,37 @@ void main() {
           reason: source,
         );
       }
+    });
+
+    test('a parse diagnostic is available before the value is read', () {
+      final expression = compile('true &&');
+      expect(expression.isValid, isFalse);
+      expect(
+        expression.diagnostic,
+        diagnosticOfFault(UiExpressionFault.syntax),
+      );
+    });
+
+    test('a number literal out of range fails closed instead of throwing', () {
+      final expression = compile('99999999999999999999 == 1');
+      expect(valueOf(expression), isFalse);
+      expect(
+        diagnosticOf(expression),
+        diagnosticOfFault(UiExpressionFault.syntax),
+      );
+    });
+
+    test('evaluate() returns the value together with its diagnostic', () {
+      final clean = compile('true').evaluate();
+      expect(clean.value, isTrue);
+      expect(clean.diagnostic, isNull);
+
+      final mismatched = compile('1 && true').evaluate();
+      expect(mismatched.value, isFalse);
+      expect(
+        mismatched.diagnostic,
+        diagnosticOfFault(UiExpressionFault.typeMismatch),
+      );
     });
 
     test('a syntax diagnostic carries a message and an offset', () {

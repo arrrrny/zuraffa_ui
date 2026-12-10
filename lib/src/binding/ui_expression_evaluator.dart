@@ -148,7 +148,8 @@ final class UiExpression {
   ///
   /// A snapshot, not a reactive value: read [value] (or call [evaluate]) to
   /// refresh it.
-  UiExpressionDiagnostic? get diagnostic => _latestDiagnostic;
+  UiExpressionDiagnostic? get diagnostic =>
+      _latestDiagnostic ?? _parseDiagnostic;
 
   /// Reads [value] and returns it together with the diagnostic of that read.
   UiExpressionEvaluation evaluate() {
@@ -734,13 +735,13 @@ List<_Token> _tokenize(String source, UiExpressionLimits limits) {
       }
       final text = source.substring(index, cursor);
       index = cursor;
-      add(
-        _Token.literal(
-          _TokenKind.number,
-          offset,
-          isDouble ? double.parse(text) : int.parse(text),
-        ),
-      );
+      Object number;
+      try {
+        number = isDouble ? double.parse(text) : int.parse(text);
+      } on FormatException {
+        throw syntax('number out of range', offset);
+      }
+      add(_Token.literal(_TokenKind.number, offset, number));
       continue;
     }
     if (_isIdentifierStart(char)) {
