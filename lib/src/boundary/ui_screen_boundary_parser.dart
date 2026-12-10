@@ -1,0 +1,322 @@
+import 'dart:collection';
+
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+
+import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+
+/// Validates untrusted `UiScreenDocument` wire JSON at the v8 trust boundary.
+///
+/// [parse] wraps [UiScreenDocument.fromWire] (which never throws and reports
+/// every schema violation as a [FieldViolation]) with the structural
+/// invariants the zorphy codec cannot know about:
+///
+/// * raw-payload guards (depth, node count, collection size, cycles) run
+///   BEFORE the recursive decode, so hostile input yields a bounded
+///   violation instead of a stack overflow or memory exhaustion;
+/// * `schemaVersion` is checked before any node is constructed;
+/// * every decoded node's `contractId` is non-empty and unique across the
+///   whole document;
+/// * binding URIs (`store:`, `ui:`, `domain:`) carried by expression fields
+///   parse cleanly.
+///
+/// Every failure is a [BoundaryErr] carrying [FieldViolation]s with
+/// machine-readable JSON-pointer paths and `code`s; the parser never throws
+/// on malformed input and never returns a partial document.
+class UiScreenBoundaryParser {
+  /// Creates a parser.
+  ///
+  /// The limits mirror the v7 `ShadNodeParser` defaults so both wire
+  /// generations bound hostile input the same way.
+  const UiScreenBoundaryParser({
+    this.maxDepth = 32,
+    this.maxNodes = 500,
+    this.maxCollectionSize = 200,
+    this.currentSchemaVersion = 1,
+    this.mode = ZorphyWireMode.tolerant,
+  });
+
+  /// Maximum raw-JSON container depth (document root = 0).
+  final int maxDepth;
+
+  /// Maximum number of nodes (`nodeType` objects) in the raw payload.
+  final int maxNodes;
+
+  /// Maximum entries of any raw map, or items of any raw list.
+  final int maxCollectionSize;
+
+  /// The newest `schemaVersion` this runtime understands.
+  final int currentSchemaVersion;
+
+  /// The zorphy wire mode forwarded to the codec.
+  final ZorphyWireMode mode;
+
+  /// The binding schemes a binding URI may use.
+  static const Set<String> bindingSchemes = <String>{'store', 'ui', 'domain'};
+
+  /// Parses and validates [raw] into a [UiScreenDocument].
+  ///
+  /// Returns [BoundaryOk] with the decoded document, or [BoundaryErr] with
+  /// every violation found. It never throws and never returns a partial
+  /// document.
+  ZorphyBoundaryResult<UiScreenDocument> parse(Map<String, Object?> raw) {
+    final guards = _guardRawPayload(raw);
+    if (guards.isNotEmpty) {
+      return BoundaryErr<UiScreenDocument>(
+        targetType: 'UiScreenDocument',
+        violations: guards,
+      );
+    }
+    final decoded = UiScreenDocument.fromWire(
+      raw,
+      mode: mode,
+      maxDepth: maxDepth,
+    );
+    return decoded.fold(
+      (document) {
+        final structural = _validateTree(document);
+        if (structural.isEmpty) {
+          return BoundaryOk<UiScreenDocument>(document);
+        }
+        return BoundaryErr<UiScreenDocument>(
+          targetType: 'UiScreenDocument',
+          violations: structural,
+        );
+      },
+      (error) => BoundaryErr<UiScreenDocument>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
+  }
+
+  /// Bounded guards over the raw payload, run before any recursive decode.
+  ///
+  /// The walk is iterative and identity-tracked: a container already on the
+  /// current path is a cycle, a container deeper than [maxDepth] is not
+  /// descended into, and the first breach of [maxNodes] aborts the walk.
+  List<FieldViolation> _guardRawPayload(Map<String, Object?> raw) {
+    final violations = <FieldViolation>[];
+
+    final schemaVersion = raw['schemaVersion'];
+    if (schemaVersion is int &&
+        (schemaVersion < 1 || schemaVersion > currentSchemaVersion)) {
+      violations.add(
+        FieldViolation(
+          path: UiScreenDocument.schemaVersionPointer,
+          expected: 'schemaVersion between 1 and $currentSchemaVersion',
+          actual: '$schemaVersion',
+          code: 'unsupported_schema_version',
+        ),
+      );
+    }
+
+    final onPath = HashSet<Object>.identity();
+    final stack = <_RawFrame>[_RawFrame(raw, '', 0)];
+    var nodeCount = 0;
+    while (stack.isNotEmpty) {
+      final frame = stack.removeLast();
+      if (frame.leaving) {
+        onPath.remove(frame.value);
+        continue;
+      }
+      final value = frame.value;
+      final path = frame.path.isEmpty ? '/' : frame.path;
+      if (value is! Map && value is! List) {
+        continue;
+      }
+      if (onPath.contains(value)) {
+        violations.add(
+          FieldViolation(
+            path: path,
+            expected: 'acyclic payload',
+            actual: 'cyclic reference',
+            code: 'cyclic_reference',
+          ),
+        );
+        continue;
+      }
+      if (frame.depth > maxDepth) {
+        violations.add(
+          FieldViolation(
+            path: path,
+            expected: 'depth <= $maxDepth',
+            actual: 'depth ${frame.depth}',
+            code: 'max_depth_exceeded',
+          ),
+        );
+        continue;
+      }
+      onPath.add(value!);
+      stack.add(_RawFrame(value, frame.path, frame.depth, leaving: true));
+      if (value is Map) {
+        if (value.length > maxCollectionSize) {
+          violations.add(
+            FieldViolation(
+              path: path,
+              expected: '<= $maxCollectionSize entries',
+              actual: '${value.length} entries',
+              code: 'max_collection_size_exceeded',
+            ),
+          );
+          continue;
+        }
+        if (value.containsKey('nodeType')) {
+          nodeCount++;
+          if (nodeCount > maxNodes) {
+            violations.add(
+              FieldViolation(
+                path: path,
+                expected: 'nodes <= $maxNodes',
+                actual: 'nodes $nodeCount',
+                code: 'max_nodes_exceeded',
+              ),
+            );
+            return violations;
+          }
+        }
+        for (final entry in value.entries) {
+          stack.add(
+            _RawFrame(
+              entry.value,
+              '${frame.path}/${_pointerToken('${entry.key}')}',
+              frame.depth + 1,
+            ),
+          );
+        }
+      } else {
+        final list = value as List;
+        if (list.length > maxCollectionSize) {
+          violations.add(
+            FieldViolation(
+              path: path,
+              expected: '<= $maxCollectionSize items',
+              actual: '${list.length} items',
+              code: 'max_collection_size_exceeded',
+            ),
+          );
+          continue;
+        }
+        for (var i = list.length - 1; i >= 0; i--) {
+          stack.add(_RawFrame(list[i], '$path[$i]', frame.depth + 1));
+        }
+      }
+    }
+    return violations;
+  }
+
+  /// Structural invariants over the decoded node tree.
+  List<FieldViolation> _validateTree(UiScreenDocument document) {
+    final violations = <FieldViolation>[];
+    final firstPathByContract = <String, String>{};
+    final stack = <_NodeFrame>[_NodeFrame(document.root, '/root')];
+    while (stack.isNotEmpty) {
+      final frame = stack.removeLast();
+      final node = frame.node;
+      final path = frame.path;
+
+      final contractId = node.contractId;
+      if (contractId.trim().isEmpty) {
+        violations.add(
+          FieldViolation(
+            path: '$path/contractId',
+            expected: 'non-empty contractId',
+            actual: 'empty string',
+            code: 'empty_contract_id',
+          ),
+        );
+      } else {
+        final first = firstPathByContract[contractId];
+        if (first != null) {
+          violations.add(
+            FieldViolation(
+              path: '$path/contractId',
+              expected: 'unique contractId',
+              actual: 'duplicate "$contractId" (first at $first)',
+              code: 'duplicate_contract_id',
+            ),
+          );
+        } else {
+          firstPathByContract[contractId] = path;
+        }
+      }
+
+      _checkBinding(node.visibleWhen, '$path/visibleWhen', violations);
+      if (node is LayoutUiNode) {
+        for (var i = node.children.length - 1; i >= 0; i--) {
+          stack.add(_NodeFrame(node.children[i], '$path/children[$i]'));
+        }
+      } else if (node is CollectionUiNode) {
+        for (var i = node.items.length - 1; i >= 0; i--) {
+          stack.add(_NodeFrame(node.items[i], '$path/items[$i]'));
+        }
+      } else if (node is InteractiveUiNode) {
+        _checkBinding(node.enabledWhen, '$path/enabledWhen', violations);
+      }
+    }
+    return violations;
+  }
+
+  /// Validates [expression] as a binding URI when it carries a binding scheme.
+  ///
+  /// The v8 AST has no dedicated binding field yet: bindings travel in the
+  /// expression strings (`visibleWhen`, `enabledWhen`), so a value that does
+  /// not start with a [bindingSchemes] prefix is left to the expression
+  /// engine. The offending value itself is never echoed into the violation.
+  void _checkBinding(
+    String? expression,
+    String path,
+    List<FieldViolation> violations,
+  ) {
+    if (expression == null) {
+      return;
+    }
+    final colon = expression.indexOf(':');
+    if (colon <= 0) {
+      return;
+    }
+    final scheme = expression.substring(0, colon);
+    if (!bindingSchemes.contains(scheme)) {
+      return;
+    }
+    final target = expression.substring(colon + 1);
+    final uri = Uri.tryParse(expression);
+    final valid =
+        uri != null &&
+        uri.scheme == scheme &&
+        target.isNotEmpty &&
+        target.trim() == target &&
+        !target.contains(RegExp(r'[\s"<>\\^`{|}]'));
+    if (!valid) {
+      final schemes = bindingSchemes.map((s) => '$s:<path>').join(', ');
+      violations.add(
+        FieldViolation(
+          path: path,
+          expected: 'binding URI ($schemes)',
+          actual: 'malformed binding URI',
+          code: 'invalid_binding_uri',
+        ),
+      );
+    }
+  }
+
+  /// Escapes one JSON-pointer token (RFC 6901).
+  static String _pointerToken(String key) =>
+      key.replaceAll('~', '~0').replaceAll('/', '~1');
+}
+
+class _RawFrame {
+  const _RawFrame(this.value, this.path, this.depth, {this.leaving = false});
+
+  final Object? value;
+  final String path;
+  final int depth;
+  final bool leaving;
+}
+
+class _NodeFrame {
+  const _NodeFrame(this.node, this.path);
+
+  final UiNode node;
+  final String path;
+}
