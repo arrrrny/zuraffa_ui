@@ -714,7 +714,6 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
   FocusNode? internalFocusNode;
   FocusNode? _internalSearchFocusNode;
 
-  // ignore: use_late_for_private_fields_and_variables
   ShadSelectController<T>? _controller;
 
   ShadSelectController<T> get controller => widget.controller ?? _controller!;

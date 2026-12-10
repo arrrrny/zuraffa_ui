@@ -23,9 +23,7 @@
 // Extension declarations cannot be aliased in Dart (they are
 // reached by dot notation, never typed by name):
 //   ShadNodeX
-//   ShadNodePolymorphicE
-//   ShadNodePropertyHelpers
-//   ShadNodeCompareE
+//   ShadNodeWhenE
 //   ShadDurationExt
 //   ShadDateTime
 //   ShadBreakpointsExt
@@ -178,6 +176,7 @@ typedef ZfaNodeMapper = ShadNodeMapper;
 
 // src/uinode/nodes/nodes.dart
 typedef ZfaNode = ShadNode;
+typedef ZfaNodeMockData = ShadNodeMockData;
 
 // src/utils/text_editing_controller.dart
 typedef ZfaTextEditingController = ShadTextEditingController;

@@ -36,7 +36,10 @@ dependencies:
   universal_image: ">=1.0.3 <2.0.0"
   vector_graphics: ">=1.0.0 <2.0.0"
   web: ^1.1.1
-  zorphy_annotation: ^2.5.1
+  # Exact, not caret: 3.3.4 changed `ZorphyEntityDescriptor.fromWire`; the
+  # committed generated code under lib/src/ast was regenerated against 3.3.5. Keep
+  # `zorphy` (dev_dependencies) in lockstep with this pin.
+  zorphy_annotation: 3.3.5
 
 dev_dependencies:
   build_runner: ^2.12.2
@@ -47,7 +50,7 @@ dev_dependencies:
   slang_build_runner: ^4.13.0
   theme_extensions_builder: ^7.1.0
   very_good_analysis: ^11.0.0
-  zorphy: ^2.5.1
+  zorphy: 3.3.5
 
 # platform 3.0.0 references io.Platform.packageRoot, removed from the Dart
 # SDK: every test whose import graph reaches package:platform fails to load.

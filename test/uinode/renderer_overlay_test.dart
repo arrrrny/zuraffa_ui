@@ -118,9 +118,9 @@ void main() {
   ) async {
     // The entity allows a null child; only the parser enforces arity.
     // A Dart-constructed tree used to hit a null-check crash.
-    final tree = ShadNodeTree(
+    const tree = ShadNodeTree(
       schemaVersion: 1,
-      root: TooltipNode(message: 'hi'),
+      root: TooltipNode.fromTrusted(message: 'hi'),
     );
     await tester.pumpWidget(_harness(tree));
     expect(tester.takeException(), isNull);

@@ -1,0 +1,126 @@
+# v8 AST wire contract (ZUI-001)
+
+The authoritative wire contract of the v8 UI AST lives in `lib/src/ast/`:
+
+| File | Role |
+|------|------|
+| `ui_style.dart` | `UiStyle` presentation value |
+| `ui_node.dart` | polymorphic `UiNode` hierarchy (one library, by zorphy's sealed-union requirement) |
+| `ui_screen_document.dart` | `UiScreenDocument` aggregate root |
+
+Every class is a zorphy 3 archetype: the abstract `$Name` declaration is the
+source, the `Name` implementation, wire codec (`fromWire`/`toWire`), patch,
+lenses, `resolvePath` and descriptor are generated into the sibling `.g.dart`
+part by `zfa build`.
+
+## Node envelope
+
+`UiNode` is a sealed union whose wire discriminator is **`nodeType`** (not
+zorphy's default `kind`).
+
+```json
+{
+  "nodeType": "layout_ui_node",
+  "contractId": "layout.row",
+  "children": [ { "nodeType": "display_ui_node", "contractId": "display.text", "text": "hello" } ],
+  "visibleWhen": "user.signedIn",
+  "style": { "background": "card", "radius": 8 }
+}
+```
+
+- `nodeType` is the snake_case tag of the concrete branch: `layout_ui_node`,
+  `display_ui_node`, `interactive_ui_node`, `collection_ui_node`,
+  `slot_ui_node`.
+- Common fields on every node: `contractId` (required), `visibleWhen`
+  (optional), `style` (optional `UiStyle`).
+- Branch fields: `children` (layout), `text` (display), `enabled` +
+  `enabledWhen` (interactive), `items` (collection), `slotName` (slot).
+- Decoding is a trust boundary: `UiNode.fromWire` returns a
+  `ZorphyBoundaryResult`; an unknown `nodeType` or a mistyped field is a
+  structured `BoundaryErr` naming the JSON pointer, never a thrown `TypeError`.
+- Encoding is depth-capped (`maxDepth`, default 64) and throws a named
+  `StateError` past the cap.
+
+`UiStyle` is a value object with optional `background`, `foreground`, `border`
+(theme-token names) and `radius`.
+
+## Screen document envelope
+
+`UiScreenDocument` is an entity whose principal key is `screenId`:
+
+```json
+{
+  "screenId": "home",
+  "title": "Home",
+  "schemaVersion": 1,
+  "root": { "nodeType": "layout_ui_node", "contractId": "layout.page", "children": [] },
+  "initialLocalParams": { "theme": "dark" }
+}
+```
+
+`UiScreenDocumentPatch` changes fields piecewise (`withScreenId`, `withTitle`,
+`withSchemaVersion`, `withRoot`, `withInitialLocalParams`); an unchanged field
+keeps the target's value. `UiScreenDocument.resolvePath('/root/children')`
+descends into the node AST.
+
+`schemaVersion` is the document's own protocol version, carried in the payload.
+It is independent of the zorphy descriptor's `schemaVersion`, which versions
+the codec envelope.
+
+## v7 → v8 inventory
+
+`lib/uinode.dart` (spec 1100) is the existing v7 serializer. Its vocabulary is
+`ShadNode` with a `widgetType` discriminator. The v8 foundation AST has five
+structural branches, so the inventory maps each v7 node to the branch that
+owns its shape, or to a ZUI-020 migration diagnostic.
+
+| v7 `widgetType` | v8 branch | Notes |
+|---|---|---|
+| `row`, `column`, `stack`, `padding`, `expanded`, `sizedBox`, `card` | `LayoutUiNode` | children-carrying containers |
+| `cardHeader`, `cardFooter` | `SlotUiNode` | named slots of the card layout |
+| `listView` | `CollectionUiNode` | ordered items |
+| `tabs`, `tab` | `CollectionUiNode` | tab strip is a collection |
+| `tabPane` | `SlotUiNode` | pane is a named slot of the tabs |
+| `text`, `badge`, `progress`, `separator`, `image`, `icon` | `DisplayUiNode` | presentational content |
+| `button`, `input`, `select`, `selectOption`, `checkbox`, `switch`, `radioGroup`, `radioOption`, `formItem` | `InteractiveUiNode` | user-actuatable |
+| `tooltip`, `sheet`, `dialog`, `popover`, `toast` | `InteractiveUiNode` | overlays triggered by interaction |
+| `unknown` (unrecognized wire type) | ZUI-020 diagnostic | v8 has no raw-preserving placeholder |
+
+Field-level outcomes:
+
+- **Actions.** v7 nodes carry `ActionId` resolved by `UiActionRegistry`.
+  `InteractiveUiNode` in the v8 foundation carries `enabled`/`enabledWhen` but
+  no action binding: action routing stays on the v7 contract and is a ZUI-020
+  migration item. No consumer contract is dropped silently.
+- **Theme tokens.** v7 style strings map to `UiStyle` token fields; the token
+  vocabulary itself is the v7 renderer's and is unchanged.
+
+## Compatibility status of `lib/uinode.dart`
+
+- **Preserved.** The v7 parser, canonical JSON, renderer and action registry
+  are untouched by this change; their 98-test slice stays green. Valid v7
+  documents keep their exact canonical bytes.
+- **Malformed v7 documents** keep their typed `UiError` diagnostics.
+- **Not reinterpreted.** A v7 document (`widgetType`) is never silently
+  accepted as v8 (`nodeType`) or the reverse: the discriminators differ and
+  each decoder rejects the other's envelope.
+- **Not a competing authority.** The v8 AST has no renderer entrypoint yet
+  (ZUI-002+ builds it); the v7 path remains the only render path until ZUI-020
+  retires it. The v8 contract is authoritative for new AST consumers, the v7
+  contract for existing ones, and the inventory above is the bridge.
+- **Breaking-change record.** v8 is a new protocol, not a v7 extension: node
+  names, discriminator and envelope differ. v7 consumers are unaffected until
+  they opt into the v8 entrypoints.
+
+## Generator provenance
+
+- zorphy / zorphy_annotation `3.3.3` (pinned exactly), Dart SDK `3.14.0`.
+  `3.3.4` changed `ZorphyEntityDescriptor.fromWire`; the committed generated
+  code targets `3.3.3`, so both constraints stay exact until it is regenerated.
+- Declarations were produced with `dart run zorphy:zorphy_cli create` where the
+  CLI can express them; two declarative adjustments are documented in place:
+  `discriminator: 'nodeType'` (the CLI has no discriminator flag) and
+  `initialLocalParams` (the CLI splits `--field` values on commas, so a generic
+  `Map<String, Object?>` cannot pass through it).
+- The v2→v3 codemod defect met during this migration is reported as
+  [arrrrny/zorphy#961](https://github.com/arrrrny/zorphy/issues/961).
