@@ -400,6 +400,54 @@ void main() {
       expect(controller.value.composing, const TextRange(start: 0, end: 2));
     });
 
+    test('acceptExternal drops the IME composition of the discarded text', () {
+      controller.value = const TextEditingValue(
+        text: '49',
+        selection: TextSelection.collapsed(offset: 2),
+        composing: TextRange(start: 0, end: 2),
+      );
+      state.value = state.value.copyWith(editDraft: const _Draft(price: 7));
+      controller.applyExternal(revision: 1);
+
+      controller.acceptExternal();
+
+      expect(controller.text, '7.0');
+      expect(controller.value.composing, TextRange.empty);
+    });
+
+    test('reverting to the last accepted text clears the validation error', () {
+      controller.value = const TextEditingValue(
+        text: '12.x',
+        selection: TextSelection.collapsed(offset: 4),
+      );
+      expect(controller.validationError, isNotNull);
+
+      controller.value = const TextEditingValue(
+        text: '0.0',
+        selection: TextSelection.collapsed(offset: 3),
+      );
+
+      expect(controller.validationError, isNull);
+    });
+
+    test('reverting the bound slice drops a held-back external value', () {
+      controller.value = const TextEditingValue(
+        text: '12.x',
+        selection: TextSelection.collapsed(offset: 4),
+      );
+      state.value = state.value.copyWith(editDraft: const _Draft(price: 99));
+      expect(controller.applyExternal(revision: 1), ZfaExternalUpdate.deferred);
+      expect(controller.pendingExternal, 99);
+
+      state.value = state.value.copyWith(editDraft: const _Draft(price: 0));
+      final outcome = controller.applyExternal(revision: 2);
+
+      expect(outcome, ZfaExternalUpdate.unrelated);
+      expect(controller.hasPendingExternal, isFalse);
+      controller.acceptExternal();
+      expect(controller.text, '12.x');
+    });
+
     test('remoteWins applies the external value immediately', () {
       final remote = ZfaTwoWayTextEditingController<_UiState, double>(
         binding: binding,

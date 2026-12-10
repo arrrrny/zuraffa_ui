@@ -427,7 +427,10 @@ final class ZfaTwoWayTextEditingController<S, V> extends TextEditingController {
     if (revision <= _appliedRevision) return ZfaExternalUpdate.stale;
     _appliedRevision = revision;
     final next = binding.value;
-    if (next == _lastSeenValue) return ZfaExternalUpdate.unrelated;
+    if (next == _lastSeenValue) {
+      _pendingExternal = null;
+      return ZfaExternalUpdate.unrelated;
+    }
     final editing = value.text != _lastAcceptedText || value.composing.isValid;
     if (!editing) {
       _lastSeenValue = next;
@@ -450,7 +453,7 @@ final class ZfaTwoWayTextEditingController<S, V> extends TextEditingController {
     if (pending == null) return;
     _pendingExternal = null;
     _lastSeenValue = pending;
-    _replaceText(binding.coercion.format(pending));
+    _replaceText(binding.coercion.format(pending), preserveComposing: false);
     _lastAcceptedText = text;
     _validationError = null;
   }
@@ -464,7 +467,10 @@ final class ZfaTwoWayTextEditingController<S, V> extends TextEditingController {
   void _onLocalEdit() {
     if (_suppress) return;
     final current = value.text;
-    if (current == _lastAcceptedText) return;
+    if (current == _lastAcceptedText) {
+      _validationError = null;
+      return;
+    }
     final result = binding.writeText(current);
     if (result is ZfaWriteAccepted<S, V>) {
       _lastSeenValue = result.value;
@@ -475,14 +481,16 @@ final class ZfaTwoWayTextEditingController<S, V> extends TextEditingController {
     }
   }
 
-  void _replaceText(String nextText) {
+  void _replaceText(String nextText, {bool preserveComposing = true}) {
     final current = value;
     final selection = _selectionFor(
       current.selection,
       current.text,
       nextText,
     );
-    final composing = _composingFor(current.composing, nextText);
+    final composing = preserveComposing
+        ? _composingFor(current.composing, nextText)
+        : TextRange.empty;
     _suppress = true;
     value = TextEditingValue(
       text: nextText,
