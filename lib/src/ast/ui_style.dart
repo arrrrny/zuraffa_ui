@@ -10,4 +10,24 @@ abstract class $UiStyle {
   String? get foreground;
   String? get border;
   double? get radius;
+
+  /// Semantic typography token name (e.g. `text.headline`), resolved by
+  /// `ZfaThemeTokens` at render time.
+  String? get typography;
+
+  /// Semantic spacing token name (e.g. `space.md`), resolved by
+  /// `ZfaThemeTokens` at render time.
+  String? get spacing;
+
+  /// Per-breakpoint overrides: the resolver picks the member matching the
+  /// current width and merges it over this style.
+  $UiBreakpointStyles? get breakpoints;
+}
+
+/// ZUI-003: the compact / medium / expanded override set of a [UiStyle].
+@ZorphyValue()
+abstract class $UiBreakpointStyles {
+  $UiStyle? get compact;
+  $UiStyle? get medium;
+  $UiStyle? get expanded;
 }

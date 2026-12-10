@@ -1,0 +1,316 @@
+// ZUI-003: semantic theme tokens for the dynamic UiNode AST.
+//
+// An AST style never carries a raw color: it names a semantic token
+// (`surface.primary`, `accent.deal`, `text.headline`) and the renderer
+// resolves it against the ambient ZfaThemeTokens at render time (FR-5).
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_ui/src/ast/ui_style.dart';
+import 'package:zuraffa_ui/src/ast/zfa_breakpoint.dart';
+import 'package:zuraffa_ui/src/theme/data.dart';
+
+part 'ui_theme_tokens.g.dart';
+
+/// A semantic color reference: a token name plus an optional alpha.
+@ZorphyValue()
+abstract class $UiColorToken {
+  /// Semantic name, e.g. `surface.primary`, `accent.deal`, `text.headline`.
+  String get name;
+
+  /// Optional alpha (0-255) applied to the resolved color.
+  int? get alpha;
+}
+
+/// A semantic typography reference.
+@ZorphyValue()
+abstract class $UiTypographyToken {
+  /// Semantic name, e.g. `text.headline`, `text.body`.
+  String get name;
+}
+
+/// The spacing scale, in logical pixels.
+@ZorphyValue()
+abstract class $UiSpacing {
+  double? get xs;
+  double? get sm;
+  double? get md;
+  double? get lg;
+  double? get xl;
+  double? get xxl;
+}
+
+/// Named lookup over the [UiSpacing] scale.
+extension UiSpacingSteps on UiSpacing {
+  /// The step named [name] (`md`, `space.md`, ...), or null when unknown.
+  double? step(String name) => switch (name) {
+    'xs' || 'space.xs' => xs,
+    'sm' || 'space.sm' => sm,
+    'md' || 'space.md' => md,
+    'lg' || 'space.lg' => lg,
+    'xl' || 'space.xl' => xl,
+    'xxl' || 'space.xxl' => xxl,
+    _ => null,
+  };
+}
+
+/// Contrast mode of a resolved token set.
+enum ZfaContrast { standard, high }
+
+/// One immutable, resolved semantic token set.
+///
+/// The light and dark sets come from the [ShadThemeData] handed to
+/// [ZfaThemeTokens.fromThemeData] (its brightness selects the color scheme);
+/// the high-contrast set is the same call with `contrast: ZfaContrast.high`.
+@immutable
+class ZfaThemeTokens {
+  const ZfaThemeTokens({
+    required this.colors,
+    this.typography = const {},
+    this.spacing = defaultSpacing,
+    this.brightness = Brightness.light,
+    this.contrast = ZfaContrast.standard,
+  });
+
+  /// Builds the semantic set of [theme], with optional host overrides.
+  factory ZfaThemeTokens.fromThemeData(
+    ShadThemeData theme, {
+    ZfaContrast contrast = ZfaContrast.standard,
+    Map<String, Color> colorOverrides = const {},
+    Map<String, TextStyle> typographyOverrides = const {},
+    UiSpacing? spacing,
+  }) {
+    final scheme = theme.colorScheme;
+    final colors = <String, Color>{
+      for (final entry in scheme.custom.entries) entry.key: entry.value,
+      'surface.primary': scheme.background,
+      'surface.card': scheme.card,
+      'surface.popover': scheme.popover,
+      'surface.muted': scheme.muted,
+      'surface.secondary': scheme.secondary,
+      'text.primary': scheme.foreground,
+      'text.headline': scheme.foreground,
+      'text.body': scheme.foreground,
+      'text.muted': scheme.mutedForeground,
+      'text.onPrimary': scheme.primaryForeground,
+      'text.onAccent': scheme.accentForeground,
+      'text.onDestructive': scheme.destructiveForeground,
+      'accent.primary': scheme.primary,
+      'accent.secondary': scheme.secondary,
+      'accent.deal': scheme.accent,
+      'accent.foreground': scheme.accentForeground,
+      'accent.muted': scheme.muted,
+      'border.default': scheme.border,
+      'input.default': scheme.input,
+      'ring.focus': scheme.ring,
+      'destructive.primary': scheme.destructive,
+      'selection.primary': scheme.selection,
+      'card.foreground': scheme.cardForeground,
+      'popover.foreground': scheme.popoverForeground,
+      ...colorOverrides,
+    };
+
+    if (contrast == ZfaContrast.high) {
+      final foreground = colors['text.primary'];
+      final primary = colors['accent.primary'];
+      final background = colors['surface.primary'];
+      if (foreground != null) {
+        colors['text.muted'] = foreground;
+        colors['border.default'] = foreground;
+        colors['input.default'] = foreground;
+      }
+      if (primary != null) colors['ring.focus'] = primary;
+      if (background != null) colors['surface.muted'] = background;
+    }
+
+    final textTheme = theme.textTheme;
+    final typography = <String, TextStyle>{
+      for (final entry in textTheme.custom.entries) entry.key: entry.value,
+      'text.headlineLarge': textTheme.h1Large,
+      'text.headline': textTheme.h1,
+      'text.title': textTheme.h2,
+      'text.subtitle': textTheme.h3,
+      'text.section': textTheme.h4,
+      'text.body': textTheme.p,
+      'text.lead': textTheme.lead,
+      'text.large': textTheme.large,
+      'text.small': textTheme.small,
+      'text.muted': textTheme.muted,
+      'text.blockquote': textTheme.blockquote,
+      'text.table': textTheme.table,
+      'text.list': textTheme.list,
+      ...typographyOverrides,
+    };
+
+    return ZfaThemeTokens(
+      colors: Map<String, Color>.unmodifiable(colors),
+      typography: Map<String, TextStyle>.unmodifiable(typography),
+      spacing: spacing ?? defaultSpacing,
+      brightness: theme.brightness,
+      contrast: contrast,
+    );
+  }
+
+  /// The default 4pt spacing scale.
+  static const UiSpacing defaultSpacing = UiSpacing.fromTrusted(
+    xs: 4,
+    sm: 8,
+    md: 16,
+    lg: 24,
+    xl: 32,
+    xxl: 48,
+  );
+
+  /// Semantic color table, keyed by dotted name.
+  final Map<String, Color> colors;
+
+  /// Semantic text-style table, keyed by dotted name.
+  final Map<String, TextStyle> typography;
+
+  /// The spacing scale.
+  final UiSpacing spacing;
+
+  /// Brightness the set was resolved for.
+  final Brightness brightness;
+
+  /// Contrast mode the set was resolved for.
+  final ZfaContrast contrast;
+
+  /// The color registered under [name], or null.
+  Color? color(String name) => colors[name];
+
+  /// [token]'s color with its alpha applied, or null when unregistered.
+  Color? colorOf(UiColorToken token) {
+    final color = colors[token.name];
+    if (color == null) return null;
+    final alpha = token.alpha;
+    return alpha == null ? color : color.withAlpha(alpha);
+  }
+
+  /// [token]'s text style, or null when unregistered.
+  TextStyle? textStyleOf(UiTypographyToken token) => typography[token.name];
+
+  /// The spacing step named [name], or null when unregistered.
+  double? spacingOf(String name) => spacing.step(name);
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ZfaThemeTokens &&
+          brightness == other.brightness &&
+          contrast == other.contrast &&
+          spacing == other.spacing &&
+          mapEquals(colors, other.colors) &&
+          mapEquals(typography, other.typography);
+
+  @override
+  int get hashCode => Object.hash(
+    brightness,
+    contrast,
+    spacing,
+    Object.hashAllUnordered(colors.entries),
+    Object.hashAllUnordered(typography.entries),
+  );
+}
+
+/// The override [UiBreakpointStyles] selects for `breakpoint`.
+extension UiBreakpointStylesSelection on UiBreakpointStyles {
+  UiStyle? forBreakpoint(ZfaBreakpoint breakpoint) => switch (breakpoint) {
+    ZfaBreakpoint.compact => compact,
+    ZfaBreakpoint.medium => medium,
+    ZfaBreakpoint.expanded => expanded,
+  };
+}
+
+/// A [UiStyle] resolved to concrete render values.
+@immutable
+class ZfaResolvedStyle {
+  const ZfaResolvedStyle({
+    this.background,
+    this.foreground,
+    this.border,
+    this.radius,
+    this.typography,
+    this.padding,
+  });
+
+  final Color? background;
+  final Color? foreground;
+  final Color? border;
+  final double? radius;
+  final TextStyle? typography;
+
+  /// Direction-aware padding, safe under RTL.
+  final EdgeInsetsDirectional? padding;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ZfaResolvedStyle &&
+          background == other.background &&
+          foreground == other.foreground &&
+          border == other.border &&
+          radius == other.radius &&
+          typography == other.typography &&
+          padding == other.padding;
+
+  @override
+  int get hashCode =>
+      Object.hash(background, foreground, border, radius, typography, padding);
+}
+
+/// Breakpoint selection and token resolution for [UiStyle].
+extension UiStyleResolution on UiStyle {
+  /// This style with the [breakpoint] override merged over it.
+  UiStyle forBreakpoint(ZfaBreakpoint breakpoint) {
+    final override = breakpoints?.forBreakpoint(breakpoint);
+    if (override == null) return this;
+    return copyWith(
+      background: override.background ?? background,
+      foreground: override.foreground ?? foreground,
+      border: override.border ?? border,
+      radius: override.radius ?? radius,
+      typography: override.typography ?? typography,
+      spacing: override.spacing ?? spacing,
+    );
+  }
+
+  /// Resolves the breakpoint-selected style against [tokens].
+  ///
+  /// [textScaler] is applied to the resolved typography so the AST honors the
+  /// platform text scale; spacing stays in logical pixels and resolves to a
+  /// direction-aware inset.
+  ZfaResolvedStyle resolve(
+    ZfaThemeTokens tokens, {
+    ZfaBreakpoint? breakpoint,
+    TextScaler textScaler = TextScaler.noScaling,
+  }) {
+    final style = breakpoint == null ? this : forBreakpoint(breakpoint);
+    final typography = style.typography == null
+        ? null
+        : tokens.typography[style.typography!];
+    final spacing = style.spacing == null
+        ? null
+        : tokens.spacingOf(style.spacing!);
+    return ZfaResolvedStyle(
+      background: style.background == null
+          ? null
+          : tokens.color(style.background!),
+      foreground: style.foreground == null
+          ? null
+          : tokens.color(style.foreground!),
+      border: style.border == null ? null : tokens.color(style.border!),
+      radius: style.radius,
+      typography: _scaleText(typography, textScaler),
+      padding: spacing == null ? null : EdgeInsetsDirectional.all(spacing),
+    );
+  }
+}
+
+TextStyle? _scaleText(TextStyle? style, TextScaler textScaler) {
+  if (style == null) return null;
+  final size = style.fontSize;
+  return size == null
+      ? style
+      : style.copyWith(fontSize: textScaler.scale(size));
+}

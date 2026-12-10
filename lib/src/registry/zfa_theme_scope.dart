@@ -1,0 +1,51 @@
+import 'package:flutter/widgets.dart';
+import 'package:zuraffa_ui/src/ast/ui_style.dart';
+import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
+import 'package:zuraffa_ui/src/ast/zfa_breakpoint.dart';
+
+/// Provides the ambient semantic token set to the dynamic AST renderer.
+///
+/// The renderer never reads a raw color from a [UiStyle]: it asks this scope
+/// to resolve the style's token names against the current theme, breakpoint,
+/// text scale and directionality.
+class ZfaThemeScope extends InheritedWidget {
+  const ZfaThemeScope({
+    super.key,
+    required this.tokens,
+    required super.child,
+  });
+
+  /// The token set in scope.
+  final ZfaThemeTokens tokens;
+
+  /// The token set in scope.
+  static ZfaThemeTokens of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<ZfaThemeScope>();
+    assert(
+      scope != null,
+      'ZfaThemeScope.of() found no ZfaThemeScope ancestor.',
+    );
+    return scope!.tokens;
+  }
+
+  /// The token set in scope, or null when there is none.
+  static ZfaThemeTokens? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ZfaThemeScope>()?.tokens;
+
+  /// The breakpoint of the current window width.
+  static ZfaBreakpoint breakpointOf(BuildContext context) =>
+      ZfaBreakpoint.fromWidth(MediaQuery.sizeOf(context).width);
+
+  /// Resolves [style] against the ambient tokens, breakpoint, text scale and
+  /// directionality.
+  static ZfaResolvedStyle resolve(BuildContext context, UiStyle style) =>
+      style.resolve(
+        of(context),
+        breakpoint: breakpointOf(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      );
+
+  @override
+  bool updateShouldNotify(ZfaThemeScope oldWidget) =>
+      tokens != oldWidget.tokens;
+}
