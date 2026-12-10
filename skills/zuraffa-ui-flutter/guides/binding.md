@@ -2,8 +2,9 @@
 
 The binding layer connects a slice of immutable UI state to a text input: the
 field reads its value from the state, and every valid edit is written back.
-It is the `ui:<jsonPointer>` engine behind `ZfaInputNode` and optimistic form
-drafts.
+It is the `ui:<jsonPointer>` engine behind two-way text inputs (a
+`ZfaTwoWayTextEditingController` adapts a binding to any `TextField`, including
+`ZfaInput`) and optimistic form drafts.
 
 `ZfaTwoWayBinding` and its companions are exported from the main barrel:
 
@@ -63,7 +64,7 @@ One typed binding over an immutable state root `S`:
 - `lens` — a `ZorphyLens<S, V>` addressing exactly one slice of `S`;
 - `state` — the live `ZfaSignal<S>`;
 - `coercion` — the `ZfaInputCoercion<V>` for the slice's type;
-- `patch` — installs a new root (the `ZfaController.patchUiState` seam).
+- `patch` — installs a new root (the host's UI-state patch seam).
 
 `value` reads through the lens, `text` formats it, and `write`/`writeText`
 write immutably through `lens.set` and then `patch`:
