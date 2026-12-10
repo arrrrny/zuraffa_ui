@@ -36,8 +36,16 @@ abstract interface class ZfaIntent {
   String intentDigest();
 }
 
-/// The framework's default value-based digest (ZFC-007): `toString` plus
-/// `hashCode`, which a value type already implies through `==`.
+/// The framework's default digest for value types: `toString` plus
+/// `hashCode`.
+///
+/// This is exact for zorphy's generated types, whose `toString`, `==` and
+/// `hashCode` are all field-based. It is only as good as those three: a
+/// hand-written intent whose `toString` is not value-based (or includes a
+/// field its `==` ignores) can digest differently for equal values and
+/// silently miss duplicate suppression, while a `hashCode` collision can block
+/// a legitimate different action. Override [ZfaIntent.intentDigest] with a
+/// canonical form (e.g. the wire payload) in that case.
 String intentDigestOf(Object? intent) =>
     intent == null ? 'null' : '$intent@${intent.hashCode}';
 
@@ -155,6 +163,10 @@ class UiActionDispatcher {
 
   final Set<String> _pending = <String>{};
 
+  Map<String, Object?>? _cachedRaw;
+  UiActionContext? _cachedContext;
+  _Prepared? _cachedPrepared;
+
   /// Whether [intent] is currently in flight (pending here or reported by
   /// the controller) and must not be dispatched again.
   bool isInFlight(ZfaIntent intent) {
@@ -167,9 +179,30 @@ class UiActionDispatcher {
   ///
   /// False while the resolved intent is in flight and false for a rejected
   /// template or payload (a rejected action can never dispatch anything).
+  /// A renderer asks this per build, so the last preparation is cached by the
+  /// identity of [rawIntent] and [context]: repeated calls with the same
+  /// objects do not interpolate and decode again. Mutating either in place
+  /// defeats the cache (and the classes' ownership contract).
   bool isEnabled(Map<String, Object?> rawIntent, UiActionContext context) {
-    final prepared = _prepare(rawIntent, context);
+    final prepared = _prepareCached(rawIntent, context);
     return prepared is _PreparedIntent && !isInFlight(prepared.intent);
+  }
+
+  _Prepared _prepareCached(
+    Map<String, Object?> rawIntent,
+    UiActionContext context,
+  ) {
+    final cached = _cachedPrepared;
+    if (cached != null &&
+        identical(rawIntent, _cachedRaw) &&
+        identical(context, _cachedContext)) {
+      return cached;
+    }
+    final prepared = _prepare(rawIntent, context);
+    _cachedRaw = rawIntent;
+    _cachedContext = context;
+    _cachedPrepared = prepared;
+    return prepared;
   }
 
   /// Interpolates [rawIntent], decodes it through the registered `fromWire`,

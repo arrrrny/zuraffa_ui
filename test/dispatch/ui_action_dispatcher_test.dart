@@ -17,16 +17,21 @@ UiActionContext _context() => const UiActionContext(
   item: {
     'id': 'p-1',
     'qty': 3,
+    'maybe': null,
     'address': {'city': 'Istanbul'},
   },
-  ui: {'deleteReason': 'duplicate', 'a/b': 'escaped'},
+  ui: {'deleteReason': 'duplicate', 'a/b': 'escaped', 'a~b': 'tilde'},
   store: {
     'cart': {
       'active': true,
       'skus': ['a', 'b'],
     },
   },
-  param: {'flag': true, 'sku': 'SKU-9'},
+  param: {
+    'flag': true,
+    'sku': 'SKU-9',
+    'tags': ['x', 'y'],
+  },
 );
 
 /// A value-typed intent: two instances built from the same kind + payload
@@ -105,6 +110,21 @@ UiActionDispatcher _dispatcher(_RecordingController controller) =>
       controller: controller,
     );
 
+UiActionTemplateOk _ok(UiActionTemplateResult result) {
+  expect(result, isA<UiActionTemplateOk>());
+  return result as UiActionTemplateOk;
+}
+
+List<FieldViolation> _violations(UiActionTemplateResult result) {
+  expect(result, isA<UiActionTemplateViolations>());
+  return (result as UiActionTemplateViolations).violations;
+}
+
+UiActionRejected _rejected(UiActionOutcome outcome) {
+  expect(outcome, isA<UiActionRejected>());
+  return outcome as UiActionRejected;
+}
+
 void main() {
   group('UiActionTemplate.resolve', () {
     test('interpolates every namespace and preserves typed values', () {
@@ -120,7 +140,7 @@ void main() {
       final result = template.resolve(_context());
 
       expect(result, isA<UiActionTemplateOk>());
-      final payload = (result as UiActionTemplateOk).payload;
+      final payload = _ok(result).payload;
       expect(payload['productId'], 'p-1');
       expect(payload['quantity'], 3, reason: 'int stays an int');
       expect(payload['reason'], 'duplicate');
@@ -138,8 +158,7 @@ void main() {
         ],
       });
 
-      final payload =
-          (template.resolve(_context()) as UiActionTemplateOk).payload;
+      final payload = _ok(template.resolve(_context())).payload;
 
       expect(payload['meta'], {
         'ids': ['p-1', 7],
@@ -158,8 +177,7 @@ void main() {
         'list': [1, 'two'],
       });
 
-      final payload =
-          (template.resolve(_context()) as UiActionTemplateOk).payload;
+      final payload = _ok(template.resolve(_context())).payload;
 
       expect(payload, {
         'count': 2,
@@ -175,8 +193,7 @@ void main() {
         'label': r'Delete ${item.id} x${item.qty}',
       });
 
-      final payload =
-          (template.resolve(_context()) as UiActionTemplateOk).payload;
+      final payload = _ok(template.resolve(_context())).payload;
 
       expect(payload['label'], 'Delete p-1 x3');
     });
@@ -184,9 +201,7 @@ void main() {
     test('an embedded compound value is a type-mismatch violation', () {
       const template = UiActionTemplate({'label': r'city ${item.address}'});
 
-      final violations =
-          (template.resolve(_context()) as UiActionTemplateViolations)
-              .violations;
+      final violations = _violations(template.resolve(_context()));
 
       final violation = violations.single;
       expect(violation.path, '/label');
@@ -196,9 +211,7 @@ void main() {
     test('an unbound reference is a violation at the payload path', () {
       const template = UiActionTemplate({'productId': r'${item.missing}'});
 
-      final violations =
-          (template.resolve(_context()) as UiActionTemplateViolations)
-              .violations;
+      final violations = _violations(template.resolve(_context()));
 
       final violation = violations.single;
       expect(violation.path, '/productId');
@@ -209,8 +222,7 @@ void main() {
     test('a JSON pointer escapes ~ and / tokens', () {
       const template = UiActionTemplate({'v': r'${ui:/a~1b}'});
 
-      final payload =
-          (template.resolve(_context()) as UiActionTemplateOk).payload;
+      final payload = _ok(template.resolve(_context())).payload;
 
       expect(payload['v'], 'escaped');
     });
@@ -218,9 +230,7 @@ void main() {
     test('a malformed reference is a violation, never a throw', () {
       const template = UiActionTemplate({'v': r'${item.id'});
 
-      final violations =
-          (template.resolve(_context()) as UiActionTemplateViolations)
-              .violations;
+      final violations = _violations(template.resolve(_context()));
 
       expect(violations.single.path, '/v');
       expect(violations.single.code, 'malformed_reference');
@@ -229,9 +239,7 @@ void main() {
     test('an unknown namespace is a violation', () {
       const template = UiActionTemplate({'v': r'${domain:/x}'});
 
-      final violations =
-          (template.resolve(_context()) as UiActionTemplateViolations)
-              .violations;
+      final violations = _violations(template.resolve(_context()));
 
       expect(violations.single.code, 'unknown_reference_namespace');
     });
@@ -242,9 +250,7 @@ void main() {
         'b': r'${ui:/nope}',
       });
 
-      final violations =
-          (template.resolve(_context()) as UiActionTemplateViolations)
-              .violations;
+      final violations = _violations(template.resolve(_context()));
 
       expect(violations.map((v) => v.path), ['/a', '/b']);
     });
@@ -288,7 +294,7 @@ void main() {
         sourceContractId: _contractId,
       );
 
-      final rejected = outcome as UiActionRejected;
+      final rejected = _rejected(outcome);
       expect(rejected.violations.single.path, '/productId');
       expect(controller.dispatches, isEmpty);
     });
@@ -303,7 +309,7 @@ void main() {
         sourceContractId: _contractId,
       );
 
-      final rejected = outcome as UiActionRejected;
+      final rejected = _rejected(outcome);
       expect(rejected.violations.single.path, '/kind');
       expect(rejected.violations.single.code, 'unknown_intent_kind');
       expect(controller.dispatches, isEmpty);
@@ -319,7 +325,7 @@ void main() {
         sourceContractId: _contractId,
       );
 
-      final rejected = outcome as UiActionRejected;
+      final rejected = _rejected(outcome);
       expect(rejected.violations.single.path, '/kind');
       expect(rejected.violations.single.code, 'missing_intent_kind');
       expect(controller.dispatches, isEmpty);
@@ -353,7 +359,7 @@ void main() {
         sourceContractId: _contractId,
       );
 
-      final rejected = outcome as UiActionRejected;
+      final rejected = _rejected(outcome);
       expect(rejected.violations.single.code, 'decoder_threw');
       expect(controller.dispatches, isEmpty);
     });
@@ -424,6 +430,170 @@ void main() {
 
       expect(outcome, isA<UiActionBlockedInFlight>());
       expect(controller.dispatches, isEmpty);
+    });
+  });
+
+  group('UiActionTemplate.resolve (review follow-ups)', () {
+    test('nested payload paths are JSON pointers', () {
+      const template = UiActionTemplate({
+        'lines': [
+          {'sku': r'${item.missing}'},
+        ],
+      });
+
+      final violations = _violations(template.resolve(_context()));
+
+      expect(violations.single.path, '/lines[0]/sku');
+    });
+
+    test('a ~0 pointer token unescapes to ~', () {
+      const template = UiActionTemplate({'v': r'${ui:/a~0b}'});
+
+      expect(_ok(template.resolve(_context())).payload['v'], 'tilde');
+    });
+
+    test('a numeric dot segment indexes a param list', () {
+      const template = UiActionTemplate({'v': r'${param.tags.1}'});
+
+      expect(_ok(template.resolve(_context())).payload['v'], 'y');
+    });
+
+    test('a lone reference preserves null', () {
+      const template = UiActionTemplate({'v': r'${item.maybe}'});
+
+      final payload = _ok(template.resolve(_context())).payload;
+
+      expect(payload.containsKey('v'), isTrue);
+      expect(payload['v'], isNull);
+    });
+
+    test('an embedded null contributes no text', () {
+      const template = UiActionTemplate({'v': r'x${item.maybe}y'});
+
+      expect(_ok(template.resolve(_context())).payload['v'], 'xy');
+    });
+
+    test(r'$${ escapes a literal ${', () {
+      const template = UiActionTemplate({'v': r'Cost $${x} USD'});
+
+      expect(_ok(template.resolve(_context())).payload['v'], r'Cost ${x} USD');
+    });
+
+    test('a cyclic payload is a bounded violation, never a stack overflow', () {
+      final cyclic = <String, Object?>{};
+      cyclic['self'] = cyclic;
+
+      final violations = _violations(
+        UiActionTemplate(cyclic).resolve(_context()),
+      );
+
+      expect(violations.single.code, 'cyclic_reference');
+    });
+
+    test('a payload past the depth budget is rejected', () {
+      final deep = <String, Object?>{};
+      var cursor = deep;
+      for (var i = 0; i < 40; i++) {
+        final next = <String, Object?>{};
+        cursor['n'] = next;
+        cursor = next;
+      }
+
+      final violations = _violations(
+        UiActionTemplate(deep).resolve(_context()),
+      );
+
+      expect(violations.single.code, 'max_depth_exceeded');
+    });
+
+    test('a payload past the collection budget is rejected', () {
+      const template = UiActionTemplate({
+        'lines': [1, 2, 3],
+      }, maxCollectionSize: 2);
+
+      final violations = _violations(template.resolve(_context()));
+
+      expect(violations.single.code, 'max_collection_size_exceeded');
+    });
+
+    test('a whitespace-padded pointer target resolves like the tight one', () {
+      const template = UiActionTemplate({'v': r'${ui: /deleteReason}'});
+
+      expect(_ok(template.resolve(_context())).payload['v'], 'duplicate');
+    });
+  });
+
+  group('ZfaIntentCodecRegistry', () {
+    test('registerAll, kinds, canDecode and unregister track the map', () {
+      final registry = ZfaIntentCodecRegistry();
+      expect(registry.kinds, isEmpty);
+
+      registry.registerAll({
+        'a': _deleteProductFromWire,
+        'b': _deleteProductFromWire,
+      });
+      expect(registry.kinds, {'a', 'b'});
+      expect(registry.canDecode('a'), isTrue);
+      expect(registry.decoderFor('a'), isNotNull);
+
+      registry.unregister('a');
+      expect(registry.canDecode('a'), isFalse);
+      expect(registry.kinds, {'b'});
+      expect(registry.decoderFor('a'), isNull);
+    });
+  });
+
+  group('UiActionDispatcher (review follow-ups)', () {
+    test('intentDigestOf is the value-based default and names null', () {
+      expect(intentDigestOf(null), 'null');
+      expect(intentDigestOf('same'), intentDigestOf('same'));
+      expect(intentDigestOf(7), intentDigestOf(7));
+    });
+
+    test('two different intents in flight are not falsely blocked', () async {
+      final gate = Completer<void>();
+      final controller = _RecordingController(gate: gate);
+      final dispatcher = _dispatcher(controller);
+
+      final first = dispatcher.dispatch(
+        {'kind': 'delete_product', 'productId': 'p-1'},
+        context: _context(),
+        sourceContractId: _contractId,
+      );
+      final second = dispatcher.dispatch(
+        {'kind': 'delete_product', 'productId': 'p-2'},
+        context: _context(),
+        sourceContractId: _contractId,
+      );
+
+      expect(controller.dispatches, hasLength(2));
+      gate.complete();
+      expect(await first, isA<UiActionDispatched>());
+      expect(await second, isA<UiActionDispatched>());
+    });
+
+    test('isEnabled does not re-decode the same raw map and context', () {
+      var decodes = 0;
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry()
+          ..register('delete_product', (payload) {
+            decodes++;
+            return _deleteProductFromWire(payload);
+          }),
+        controller: _RecordingController(),
+      );
+      final raw = {'kind': 'delete_product', 'productId': 'p-1'};
+      final context = _context();
+
+      expect(dispatcher.isEnabled(raw, context), isTrue);
+      expect(dispatcher.isEnabled(raw, context), isTrue);
+      expect(decodes, 1);
+
+      final other = UiActionContext(
+        item: {...context.item, 'id': 'p-2'},
+      );
+      dispatcher.isEnabled(raw, other);
+      expect(decodes, 2);
     });
   });
 }

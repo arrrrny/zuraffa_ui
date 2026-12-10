@@ -21,9 +21,20 @@
 /// input of the registered `fromWire` intent decoder, never the renderer's
 /// property model. Unresolved references and type mismatches are reported as
 /// [FieldViolation]s at the intent payload path and dispatch nothing.
+///
+/// `$${` escapes a literal `${` (a server-authored `"Cost $${x}"` stays text).
+/// A placeholder ends at the first `}`, so a reference target cannot contain
+/// `}`; address such keys through another namespace or escape them upstream.
+///
+/// An embedded reference that resolves to `null` contributes no text (JSON
+/// `null` is a scalar); a lone `${…}` still preserves it as `null`.
 library;
 
+import 'dart:collection';
+
 import 'package:zorphy_annotation/zorphy_annotation.dart';
+
+import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 
 /// The bound values one action template interpolates against.
 ///
@@ -35,6 +46,10 @@ import 'package:zorphy_annotation/zorphy_annotation.dart';
 ///   `${store:/cart/items/0/qty}`), RFC 6901 escapes included.
 ///
 /// A namespace with an empty path (`${item}`) resolves to the whole map.
+///
+/// The maps are caller-owned: they are read in place, never copied, so the
+/// caller must not mutate them after construction. The class is immutable in
+/// its fields, not in the contents of the maps they point at.
 @immutable
 class UiActionContext {
   /// Creates a context; every namespace defaults to empty.
@@ -88,18 +103,47 @@ final class UiActionTemplateViolations extends UiActionTemplateResult {
 @immutable
 class UiActionTemplate {
   /// Wraps [raw]; the map is read only after construction.
-  const UiActionTemplate(this.raw);
+  ///
+  /// [raw] is caller-owned and must not be mutated after construction. The
+  /// limit fields bound the raw payload before any recursion: [maxDepth] for
+  /// container nesting (the root map is depth 0), [maxNodes] for the total
+  /// number of containers, and [maxCollectionSize] for the entries of any one
+  /// map or items of any one list.
+  const UiActionTemplate(
+    this.raw, {
+    this.maxDepth = 32,
+    this.maxNodes = 500,
+    this.maxCollectionSize = 200,
+  });
 
   /// The raw intent template exactly as it arrived on the wire.
   final Map<String, Object?> raw;
 
+  /// Maximum raw container depth (the root map is depth 0).
+  final int maxDepth;
+
+  /// Maximum number of raw containers (maps and lists) in the payload.
+  final int maxNodes;
+
+  /// Maximum entries of any raw map, or items of any raw list.
+  final int maxCollectionSize;
+
   /// Interpolates every `${…}` reference in [raw] against [context].
   ///
-  /// Never throws: unresolved references, malformed placeholders and type
-  /// mismatches are collected as [FieldViolation]s with a JSON-pointer path
-  /// into the intent payload (e.g. `/productId`, `/lines[0]/sku`). A result
-  /// with any violation carries no payload.
+  /// Never throws: a payload that is cyclic, too deeply nested, too large or
+  /// too wide is rejected with `cyclic_reference`, `max_depth_exceeded`,
+  /// `max_nodes_exceeded` or `max_collection_size_exceeded`, and unresolved
+  /// references, malformed placeholders and type mismatches are collected as
+  /// [FieldViolation]s with a JSON-pointer path into the intent payload
+  /// (e.g. `/productId`, `/lines[0]/sku`). A result with any violation
+  /// carries no payload.
   UiActionTemplateResult resolve(UiActionContext context) {
+    final guard = _guardRaw(raw);
+    if (guard.isNotEmpty) {
+      return UiActionTemplateViolations(
+        List<FieldViolation>.unmodifiable(guard),
+      );
+    }
     final violations = <FieldViolation>[];
     final payload = _interpolateMap(raw, '', context, violations);
     if (violations.isNotEmpty) {
@@ -111,6 +155,114 @@ class UiActionTemplate {
     }
     return UiActionTemplateOk(payload);
   }
+
+  /// Bounds hostile input before [_interpolateMap] recurses over it.
+  ///
+  /// Mirrors the sibling wire parser's raw-payload guard: an identity-based
+  /// path set detects cycles, and depth/node/collection budgets stop a payload
+  /// that would otherwise overflow the stack or exhaust memory.
+  List<FieldViolation> _guardRaw(Map<String, Object?> raw) {
+    final violations = <FieldViolation>[];
+    final onPath = HashSet<Object>.identity();
+    final stack = <_GuardFrame>[_GuardFrame(raw, '', 0)];
+    var nodes = 0;
+    while (stack.isNotEmpty) {
+      final frame = stack.removeLast();
+      if (frame.leaving) {
+        onPath.remove(frame.value);
+        continue;
+      }
+      final value = frame.value;
+      if (value is! Map && value is! List) {
+        continue;
+      }
+      final path = frame.path.isEmpty ? '/' : frame.path;
+      if (onPath.contains(value)) {
+        violations.add(
+          FieldViolation(
+            path: path,
+            expected: 'acyclic payload',
+            actual: 'cyclic reference',
+            code: 'cyclic_reference',
+          ),
+        );
+        continue;
+      }
+      if (frame.depth > maxDepth) {
+        violations.add(
+          FieldViolation(
+            path: path,
+            expected: 'raw depth <= $maxDepth',
+            actual: 'depth ${frame.depth}',
+            code: 'max_depth_exceeded',
+          ),
+        );
+        continue;
+      }
+      onPath.add(value!);
+      stack.add(_GuardFrame(value, frame.path, frame.depth, leaving: true));
+      nodes++;
+      if (nodes > maxNodes) {
+        violations.add(
+          FieldViolation(
+            path: path,
+            expected: 'nodes <= $maxNodes',
+            actual: 'nodes $nodes',
+            code: 'max_nodes_exceeded',
+          ),
+        );
+        return violations;
+      }
+      if (value is Map) {
+        if (value.length > maxCollectionSize) {
+          violations.add(
+            FieldViolation(
+              path: path,
+              expected: '<= $maxCollectionSize entries',
+              actual: '${value.length} entries',
+              code: 'max_collection_size_exceeded',
+            ),
+          );
+          continue;
+        }
+        for (final entry in value.entries) {
+          stack.add(
+            _GuardFrame(
+              entry.value,
+              '$path/${escapePointerToken('${entry.key}')}',
+              frame.depth + 1,
+            ),
+          );
+        }
+      } else {
+        final list = value as List;
+        if (list.length > maxCollectionSize) {
+          violations.add(
+            FieldViolation(
+              path: path,
+              expected: '<= $maxCollectionSize items',
+              actual: '${list.length} items',
+              code: 'max_collection_size_exceeded',
+            ),
+          );
+          continue;
+        }
+        for (var i = list.length - 1; i >= 0; i--) {
+          stack.add(_GuardFrame(list[i], '$path[$i]', frame.depth + 1));
+        }
+      }
+    }
+    return violations;
+  }
+}
+
+final class _GuardFrame {
+  const _GuardFrame(this.value, this.path, this.depth, {this.leaving = false});
+
+  final Object? value;
+  final String path;
+  final int depth;
+  final bool leaving;
 }
 
 /// The marker distinguishing "no such path" from a bound `null`.
@@ -155,7 +307,7 @@ Map<String, Object?> _interpolateMap(
   for (final entry in map.entries) {
     out[entry.key] = _interpolateValue(
       entry.value,
-      '$path/${_pointerToken(entry.key)}',
+      '$path/${escapePointerToken(entry.key)}',
       context,
       violations,
     );
@@ -227,6 +379,10 @@ Object? _interpolateString(
     if (loneReference) {
       return resolved;
     }
+    // JSON `null` is a scalar: embedded in text it contributes nothing.
+    if (resolved == null) {
+      continue;
+    }
     if (resolved is String || resolved is num || resolved is bool) {
       buffer.write(resolved);
     } else {
@@ -250,17 +406,28 @@ List<_Segment>? _segmentsOf(
   List<FieldViolation> violations,
 ) {
   final segments = <_Segment>[];
+  final literal = StringBuffer();
+  void flushLiteral() {
+    if (literal.isNotEmpty) {
+      segments.add(_Segment.literal(literal.toString()));
+      literal.clear();
+    }
+  }
+
   var cursor = 0;
   while (cursor < input.length) {
-    final start = input.indexOf(r'${', cursor);
-    if (start < 0) {
-      segments.add(_Segment.literal(input.substring(cursor)));
-      break;
+    // `$${` escapes a literal `${`; anything else is copied verbatim.
+    if (input.startsWith(r'$${', cursor)) {
+      literal.write(r'${');
+      cursor += 3;
+      continue;
     }
-    if (start > cursor) {
-      segments.add(_Segment.literal(input.substring(cursor, start)));
+    if (!input.startsWith(r'${', cursor)) {
+      literal.write(input[cursor]);
+      cursor++;
+      continue;
     }
-    final end = input.indexOf('}', start + 2);
+    final end = input.indexOf('}', cursor + 2);
     if (end < 0) {
       violations.add(
         FieldViolation(
@@ -272,8 +439,9 @@ List<_Segment>? _segmentsOf(
       );
       return null;
     }
+    flushLiteral();
     final reference = _parseReference(
-      input.substring(start + 2, end),
+      input.substring(cursor + 2, end),
       path,
       violations,
     );
@@ -283,6 +451,7 @@ List<_Segment>? _segmentsOf(
     segments.add(_Segment.reference(reference));
     cursor = end + 1;
   }
+  flushLiteral();
   return segments;
 }
 
@@ -306,7 +475,9 @@ _Reference? _parseReference(
   final colon = trimmed.indexOf(':');
   if (colon > 0) {
     final scheme = trimmed.substring(0, colon);
-    final target = trimmed.substring(colon + 1);
+    // Trim the target too: `${ui: /x}` and `${ui:/x}` must address the same
+    // pointer, never one being malformed and the other looking up a padded key.
+    final target = trimmed.substring(colon + 1).trim();
     if (scheme == 'ui' || scheme == 'store') {
       if (!target.startsWith('/')) {
         violations.add(
@@ -368,9 +539,7 @@ Object? _descend(
 }) {
   var current = root;
   for (final rawToken in tokens) {
-    final token = unescape
-        ? rawToken.replaceAll('~1', '/').replaceAll('~0', '~')
-        : rawToken;
+    final token = unescape ? unescapePointerToken(rawToken) : rawToken;
     if (current is Map<String, Object?>) {
       if (!current.containsKey(token)) {
         return _unbound;
@@ -391,6 +560,3 @@ Object? _descend(
 
 String _describe(Object? value) =>
     value == null ? 'null' : '${value.runtimeType}';
-
-String _pointerToken(String key) =>
-    key.replaceAll('~', '~0').replaceAll('/', '~1');
