@@ -273,13 +273,21 @@ final class _UiStyleCopyWith implements UiStyleCopyWith {
 class UiStyleMockData {
   UiStyleMockData._();
 
-  static UiStyle single({int seed = 0}) {
+  static UiStyle single({int seed = 0, int depth = 0}) {
     return UiStyle.fromTrusted(
       background: 'background-${seed}',
       foreground: 'foreground-${seed}',
       border: 'border-${seed}',
       radius: (seed % 97 + 498).toDouble() + 0.5,
     );
+  }
+
+  static UiStyle? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<UiStyle> list({int count = 10}) {

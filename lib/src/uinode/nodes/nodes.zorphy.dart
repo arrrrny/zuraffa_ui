@@ -10818,44 +10818,52 @@ final class _IconNodeCopyWith implements IconNodeCopyWith {
 class ShadNodeMockData {
   ShadNodeMockData._();
 
-  static ShadNode single({int seed = 0}) {
+  static ShadNode single({int seed = 0, int depth = 0}) {
     return switch (seed % 34) {
-      0 => UnknownNodeMockData.single(seed: seed),
-      1 => ButtonNodeMockData.single(seed: seed),
-      2 => BadgeNodeMockData.single(seed: seed),
-      3 => TextNodeMockData.single(seed: seed),
-      4 => CardNodeMockData.single(seed: seed),
-      5 => CardHeaderNodeMockData.single(seed: seed),
-      6 => CardFooterNodeMockData.single(seed: seed),
-      7 => ProgressNodeMockData.single(seed: seed),
-      8 => SeparatorNodeMockData.single(seed: seed),
-      9 => InputNodeMockData.single(seed: seed),
-      10 => SelectNodeMockData.single(seed: seed),
-      11 => SelectOptionNodeMockData.single(seed: seed),
-      12 => CheckboxNodeMockData.single(seed: seed),
-      13 => SwitchNodeMockData.single(seed: seed),
-      14 => RadioGroupNodeMockData.single(seed: seed),
-      15 => RadioOptionNodeMockData.single(seed: seed),
-      16 => FormItemNodeMockData.single(seed: seed),
-      17 => TabsNodeMockData.single(seed: seed),
-      18 => TabNodeMockData.single(seed: seed),
-      19 => TabPaneNodeMockData.single(seed: seed),
-      20 => TooltipNodeMockData.single(seed: seed),
-      21 => SheetNodeMockData.single(seed: seed),
-      22 => DialogNodeMockData.single(seed: seed),
-      23 => PopoverNodeMockData.single(seed: seed),
-      24 => ToastNodeMockData.single(seed: seed),
-      25 => RowNodeMockData.single(seed: seed),
-      26 => ColumnNodeMockData.single(seed: seed),
-      27 => StackNodeMockData.single(seed: seed),
-      28 => PaddingNodeMockData.single(seed: seed),
-      29 => ExpandedNodeMockData.single(seed: seed),
-      30 => SizedBoxNodeMockData.single(seed: seed),
-      31 => ListViewNodeMockData.single(seed: seed),
-      32 => ImageNodeMockData.single(seed: seed),
-      33 => IconNodeMockData.single(seed: seed),
+      0 => UnknownNodeMockData.single(seed: seed, depth: depth),
+      1 => ButtonNodeMockData.single(seed: seed, depth: depth),
+      2 => BadgeNodeMockData.single(seed: seed, depth: depth),
+      3 => TextNodeMockData.single(seed: seed, depth: depth),
+      4 => CardNodeMockData.single(seed: seed, depth: depth),
+      5 => CardHeaderNodeMockData.single(seed: seed, depth: depth),
+      6 => CardFooterNodeMockData.single(seed: seed, depth: depth),
+      7 => ProgressNodeMockData.single(seed: seed, depth: depth),
+      8 => SeparatorNodeMockData.single(seed: seed, depth: depth),
+      9 => InputNodeMockData.single(seed: seed, depth: depth),
+      10 => SelectNodeMockData.single(seed: seed, depth: depth),
+      11 => SelectOptionNodeMockData.single(seed: seed, depth: depth),
+      12 => CheckboxNodeMockData.single(seed: seed, depth: depth),
+      13 => SwitchNodeMockData.single(seed: seed, depth: depth),
+      14 => RadioGroupNodeMockData.single(seed: seed, depth: depth),
+      15 => RadioOptionNodeMockData.single(seed: seed, depth: depth),
+      16 => FormItemNodeMockData.single(seed: seed, depth: depth),
+      17 => TabsNodeMockData.single(seed: seed, depth: depth),
+      18 => TabNodeMockData.single(seed: seed, depth: depth),
+      19 => TabPaneNodeMockData.single(seed: seed, depth: depth),
+      20 => TooltipNodeMockData.single(seed: seed, depth: depth),
+      21 => SheetNodeMockData.single(seed: seed, depth: depth),
+      22 => DialogNodeMockData.single(seed: seed, depth: depth),
+      23 => PopoverNodeMockData.single(seed: seed, depth: depth),
+      24 => ToastNodeMockData.single(seed: seed, depth: depth),
+      25 => RowNodeMockData.single(seed: seed, depth: depth),
+      26 => ColumnNodeMockData.single(seed: seed, depth: depth),
+      27 => StackNodeMockData.single(seed: seed, depth: depth),
+      28 => PaddingNodeMockData.single(seed: seed, depth: depth),
+      29 => ExpandedNodeMockData.single(seed: seed, depth: depth),
+      30 => SizedBoxNodeMockData.single(seed: seed, depth: depth),
+      31 => ListViewNodeMockData.single(seed: seed, depth: depth),
+      32 => ImageNodeMockData.single(seed: seed, depth: depth),
+      33 => IconNodeMockData.single(seed: seed, depth: depth),
       _ => throw StateError('seed outside the rotation'),
     };
+  }
+
+  static ShadNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<ShadNode> list({int count = 10}) {
@@ -10866,12 +10874,20 @@ class ShadNodeMockData {
 class UnknownNodeMockData {
   UnknownNodeMockData._();
 
-  static UnknownNode single({int seed = 0}) {
+  static UnknownNode single({int seed = 0, int depth = 0}) {
     return UnknownNode.fromTrusted(
       widgetType: 'widgettype-${seed}',
       raw: {},
       id: 'id-${seed}',
     );
+  }
+
+  static UnknownNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<UnknownNode> list({int count = 10}) {
@@ -10882,13 +10898,21 @@ class UnknownNodeMockData {
 class ButtonNodeMockData {
   ButtonNodeMockData._();
 
-  static ButtonNode single({int seed = 0}) {
+  static ButtonNode single({int seed = 0, int depth = 0}) {
     return ButtonNode.fromTrusted(
       label: 'label-${seed}',
       variant: 'variant-${seed}',
       size: 'size-${seed}',
       id: 'id-${seed}',
     );
+  }
+
+  static ButtonNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<ButtonNode> list({int count = 10}) {
@@ -10899,12 +10923,20 @@ class ButtonNodeMockData {
 class BadgeNodeMockData {
   BadgeNodeMockData._();
 
-  static BadgeNode single({int seed = 0}) {
+  static BadgeNode single({int seed = 0, int depth = 0}) {
     return BadgeNode.fromTrusted(
       label: 'label-${seed}',
       variant: 'variant-${seed}',
       id: 'id-${seed}',
     );
+  }
+
+  static BadgeNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<BadgeNode> list({int count = 10}) {
@@ -10915,13 +10947,21 @@ class BadgeNodeMockData {
 class TextNodeMockData {
   TextNodeMockData._();
 
-  static TextNode single({int seed = 0}) {
+  static TextNode single({int seed = 0, int depth = 0}) {
     return TextNode.fromTrusted(
       text: 'text-${seed}',
       style: 'style-${seed}',
       align: 'align-${seed}',
       id: 'id-${seed}',
     );
+  }
+
+  static TextNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<TextNode> list({int count = 10}) {
@@ -10932,13 +10972,26 @@ class TextNodeMockData {
 class CardNodeMockData {
   CardNodeMockData._();
 
-  static CardNode single({int seed = 0}) {
+  static CardNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'CardNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return CardNode.fromTrusted(
       title: 'title-${seed}',
       description: 'description-${seed}',
       content: [],
       id: 'id-${seed}',
     );
+  }
+
+  static CardNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<CardNode> list({int count = 10}) {
@@ -10949,12 +11002,20 @@ class CardNodeMockData {
 class CardHeaderNodeMockData {
   CardHeaderNodeMockData._();
 
-  static CardHeaderNode single({int seed = 0}) {
+  static CardHeaderNode single({int seed = 0, int depth = 0}) {
     return CardHeaderNode.fromTrusted(
       title: 'title-${seed}',
       description: 'description-${seed}',
       id: 'id-${seed}',
     );
+  }
+
+  static CardHeaderNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<CardHeaderNode> list({int count = 10}) {
@@ -10965,8 +11026,21 @@ class CardHeaderNodeMockData {
 class CardFooterNodeMockData {
   CardFooterNodeMockData._();
 
-  static CardFooterNode single({int seed = 0}) {
+  static CardFooterNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'CardFooterNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return CardFooterNode.fromTrusted(content: [], id: 'id-${seed}');
+  }
+
+  static CardFooterNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<CardFooterNode> list({int count = 10}) {
@@ -10977,12 +11051,20 @@ class CardFooterNodeMockData {
 class ProgressNodeMockData {
   ProgressNodeMockData._();
 
-  static ProgressNode single({int seed = 0}) {
+  static ProgressNode single({int seed = 0, int depth = 0}) {
     return ProgressNode.fromTrusted(
       value: (seed % 97 + 721).toDouble() + 0.5,
       indeterminate: (seed + 275) % 2 == 0,
       id: 'id-${seed}',
     );
+  }
+
+  static ProgressNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<ProgressNode> list({int count = 10}) {
@@ -10993,11 +11075,19 @@ class ProgressNodeMockData {
 class SeparatorNodeMockData {
   SeparatorNodeMockData._();
 
-  static SeparatorNode single({int seed = 0}) {
+  static SeparatorNode single({int seed = 0, int depth = 0}) {
     return SeparatorNode.fromTrusted(
       orientation: 'orientation-${seed}',
       id: 'id-${seed}',
     );
+  }
+
+  static SeparatorNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<SeparatorNode> list({int count = 10}) {
@@ -11008,7 +11098,7 @@ class SeparatorNodeMockData {
 class InputNodeMockData {
   InputNodeMockData._();
 
-  static InputNode single({int seed = 0}) {
+  static InputNode single({int seed = 0, int depth = 0}) {
     return InputNode.fromTrusted(
       value: 'value-${seed}',
       placeholder: 'placeholder-${seed}',
@@ -11022,6 +11112,14 @@ class InputNodeMockData {
     );
   }
 
+  static InputNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
   static List<InputNode> list({int count = 10}) {
     return List<InputNode>.generate(count, (index) => single(seed: index));
   }
@@ -11030,15 +11128,30 @@ class InputNodeMockData {
 class SelectNodeMockData {
   SelectNodeMockData._();
 
-  static SelectNode single({int seed = 0}) {
+  static SelectNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'SelectNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return SelectNode.fromTrusted(
-      options: [],
+      options: [
+        ?SelectOptionNodeMockData.maybeSingle(seed: seed, depth: depth + 1),
+      ],
       value: 'value-${seed}',
       placeholder: 'placeholder-${seed}',
       label: 'label-${seed}',
       enabled: (seed + 465) % 2 == 0,
       id: 'id-${seed}',
     );
+  }
+
+  static SelectNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<SelectNode> list({int count = 10}) {
@@ -11049,13 +11162,21 @@ class SelectNodeMockData {
 class SelectOptionNodeMockData {
   SelectOptionNodeMockData._();
 
-  static SelectOptionNode single({int seed = 0}) {
+  static SelectOptionNode single({int seed = 0, int depth = 0}) {
     return SelectOptionNode.fromTrusted(
       value: 'value-${seed}',
       label: 'label-${seed}',
       enabled: (seed + 465) % 2 == 0,
       id: 'id-${seed}',
     );
+  }
+
+  static SelectOptionNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<SelectOptionNode> list({int count = 10}) {
@@ -11069,13 +11190,21 @@ class SelectOptionNodeMockData {
 class CheckboxNodeMockData {
   CheckboxNodeMockData._();
 
-  static CheckboxNode single({int seed = 0}) {
+  static CheckboxNode single({int seed = 0, int depth = 0}) {
     return CheckboxNode.fromTrusted(
       value: (seed + 721) % 2 == 0,
       label: 'label-${seed}',
       enabled: (seed + 465) % 2 == 0,
       id: 'id-${seed}',
     );
+  }
+
+  static CheckboxNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<CheckboxNode> list({int count = 10}) {
@@ -11086,13 +11215,21 @@ class CheckboxNodeMockData {
 class SwitchNodeMockData {
   SwitchNodeMockData._();
 
-  static SwitchNode single({int seed = 0}) {
+  static SwitchNode single({int seed = 0, int depth = 0}) {
     return SwitchNode.fromTrusted(
       value: (seed + 721) % 2 == 0,
       label: 'label-${seed}',
       enabled: (seed + 465) % 2 == 0,
       id: 'id-${seed}',
     );
+  }
+
+  static SwitchNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<SwitchNode> list({int count = 10}) {
@@ -11103,13 +11240,28 @@ class SwitchNodeMockData {
 class RadioGroupNodeMockData {
   RadioGroupNodeMockData._();
 
-  static RadioGroupNode single({int seed = 0}) {
+  static RadioGroupNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'RadioGroupNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return RadioGroupNode.fromTrusted(
-      options: [],
+      options: [
+        ?RadioOptionNodeMockData.maybeSingle(seed: seed, depth: depth + 1),
+      ],
       value: 'value-${seed}',
       enabled: (seed + 465) % 2 == 0,
       id: 'id-${seed}',
     );
+  }
+
+  static RadioGroupNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<RadioGroupNode> list({int count = 10}) {
@@ -11120,13 +11272,21 @@ class RadioGroupNodeMockData {
 class RadioOptionNodeMockData {
   RadioOptionNodeMockData._();
 
-  static RadioOptionNode single({int seed = 0}) {
+  static RadioOptionNode single({int seed = 0, int depth = 0}) {
     return RadioOptionNode.fromTrusted(
       value: 'value-${seed}',
       label: 'label-${seed}',
       enabled: (seed + 465) % 2 == 0,
       id: 'id-${seed}',
     );
+  }
+
+  static RadioOptionNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<RadioOptionNode> list({int count = 10}) {
@@ -11140,10 +11300,23 @@ class RadioOptionNodeMockData {
 class FormItemNodeMockData {
   FormItemNodeMockData._();
 
-  static FormItemNode single({int seed = 0}) {
+  static FormItemNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'FormItemNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     throw UnsupportedError(
       'FormItemNodeMockData has no seedable value: field is \$\$ShadNode, which this emitter cannot seed',
     );
+  }
+
+  static FormItemNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<FormItemNode> list({int count = 10}) {
@@ -11154,13 +11327,26 @@ class FormItemNodeMockData {
 class TabsNodeMockData {
   TabsNodeMockData._();
 
-  static TabsNode single({int seed = 0}) {
+  static TabsNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'TabsNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return TabsNode.fromTrusted(
-      tabs: [],
-      panes: [],
+      tabs: [?TabNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
+      panes: [?TabPaneNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
       value: 'value-${seed}',
       id: 'id-${seed}',
     );
+  }
+
+  static TabsNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<TabsNode> list({int count = 10}) {
@@ -11171,13 +11357,21 @@ class TabsNodeMockData {
 class TabNodeMockData {
   TabNodeMockData._();
 
-  static TabNode single({int seed = 0}) {
+  static TabNode single({int seed = 0, int depth = 0}) {
     return TabNode.fromTrusted(
       value: 'value-${seed}',
       label: 'label-${seed}',
       enabled: (seed + 465) % 2 == 0,
       id: 'id-${seed}',
     );
+  }
+
+  static TabNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<TabNode> list({int count = 10}) {
@@ -11188,12 +11382,25 @@ class TabNodeMockData {
 class TabPaneNodeMockData {
   TabPaneNodeMockData._();
 
-  static TabPaneNode single({int seed = 0}) {
+  static TabPaneNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'TabPaneNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return TabPaneNode.fromTrusted(
       value: 'value-${seed}',
       content: [],
       id: 'id-${seed}',
     );
+  }
+
+  static TabPaneNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<TabPaneNode> list({int count = 10}) {
@@ -11204,11 +11411,24 @@ class TabPaneNodeMockData {
 class TooltipNodeMockData {
   TooltipNodeMockData._();
 
-  static TooltipNode single({int seed = 0}) {
+  static TooltipNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'TooltipNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return TooltipNode.fromTrusted(
       message: 'message-${seed}',
       id: 'id-${seed}',
     );
+  }
+
+  static TooltipNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<TooltipNode> list({int count = 10}) {
@@ -11219,7 +11439,12 @@ class TooltipNodeMockData {
 class SheetNodeMockData {
   SheetNodeMockData._();
 
-  static SheetNode single({int seed = 0}) {
+  static SheetNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'SheetNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return SheetNode.fromTrusted(
       side: 'side-${seed}',
       title: 'title-${seed}',
@@ -11230,6 +11455,14 @@ class SheetNodeMockData {
     );
   }
 
+  static SheetNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
   static List<SheetNode> list({int count = 10}) {
     return List<SheetNode>.generate(count, (index) => single(seed: index));
   }
@@ -11238,15 +11471,28 @@ class SheetNodeMockData {
 class DialogNodeMockData {
   DialogNodeMockData._();
 
-  static DialogNode single({int seed = 0}) {
+  static DialogNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'DialogNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return DialogNode.fromTrusted(
       title: 'title-${seed}',
       description: 'description-${seed}',
       open: seed.isEven,
-      actions: [],
+      actions: [?ButtonNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
       content: [],
       id: 'id-${seed}',
     );
+  }
+
+  static DialogNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<DialogNode> list({int count = 10}) {
@@ -11257,12 +11503,25 @@ class DialogNodeMockData {
 class PopoverNodeMockData {
   PopoverNodeMockData._();
 
-  static PopoverNode single({int seed = 0}) {
+  static PopoverNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'PopoverNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return PopoverNode.fromTrusted(
       open: seed.isEven,
       content: [],
       id: 'id-${seed}',
     );
+  }
+
+  static PopoverNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<PopoverNode> list({int count = 10}) {
@@ -11273,13 +11532,21 @@ class PopoverNodeMockData {
 class ToastNodeMockData {
   ToastNodeMockData._();
 
-  static ToastNode single({int seed = 0}) {
+  static ToastNode single({int seed = 0, int depth = 0}) {
     return ToastNode.fromTrusted(
       title: 'title-${seed}',
       description: 'description-${seed}',
       variant: 'variant-${seed}',
       id: 'id-${seed}',
     );
+  }
+
+  static ToastNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<ToastNode> list({int count = 10}) {
@@ -11290,7 +11557,12 @@ class ToastNodeMockData {
 class RowNodeMockData {
   RowNodeMockData._();
 
-  static RowNode single({int seed = 0}) {
+  static RowNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'RowNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return RowNode.fromTrusted(
       children: [],
       mainAxisAlignment: 'mainaxisalignment-${seed}',
@@ -11298,6 +11570,14 @@ class RowNodeMockData {
       gap: (seed % 97 + 102).toDouble() + 0.5,
       id: 'id-${seed}',
     );
+  }
+
+  static RowNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<RowNode> list({int count = 10}) {
@@ -11308,7 +11588,12 @@ class RowNodeMockData {
 class ColumnNodeMockData {
   ColumnNodeMockData._();
 
-  static ColumnNode single({int seed = 0}) {
+  static ColumnNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'ColumnNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return ColumnNode.fromTrusted(
       children: [],
       mainAxisAlignment: 'mainaxisalignment-${seed}',
@@ -11316,6 +11601,14 @@ class ColumnNodeMockData {
       gap: (seed % 97 + 102).toDouble() + 0.5,
       id: 'id-${seed}',
     );
+  }
+
+  static ColumnNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<ColumnNode> list({int count = 10}) {
@@ -11326,12 +11619,25 @@ class ColumnNodeMockData {
 class StackNodeMockData {
   StackNodeMockData._();
 
-  static StackNode single({int seed = 0}) {
+  static StackNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'StackNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return StackNode.fromTrusted(
       children: [],
       alignment: 'alignment-${seed}',
       id: 'id-${seed}',
     );
+  }
+
+  static StackNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<StackNode> list({int count = 10}) {
@@ -11342,10 +11648,23 @@ class StackNodeMockData {
 class PaddingNodeMockData {
   PaddingNodeMockData._();
 
-  static PaddingNode single({int seed = 0}) {
+  static PaddingNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'PaddingNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     throw UnsupportedError(
       'PaddingNodeMockData has no seedable value: padding is PaddingSpec, which this emitter cannot seed',
     );
+  }
+
+  static PaddingNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<PaddingNode> list({int count = 10}) {
@@ -11356,10 +11675,23 @@ class PaddingNodeMockData {
 class ExpandedNodeMockData {
   ExpandedNodeMockData._();
 
-  static ExpandedNode single({int seed = 0}) {
+  static ExpandedNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'ExpandedNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     throw UnsupportedError(
       'ExpandedNodeMockData has no seedable value: child is \$\$ShadNode, which this emitter cannot seed',
     );
+  }
+
+  static ExpandedNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<ExpandedNode> list({int count = 10}) {
@@ -11370,12 +11702,25 @@ class ExpandedNodeMockData {
 class SizedBoxNodeMockData {
   SizedBoxNodeMockData._();
 
-  static SizedBoxNode single({int seed = 0}) {
+  static SizedBoxNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'SizedBoxNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return SizedBoxNode.fromTrusted(
       width: (seed % 97 + 854).toDouble() + 0.5,
       height: (seed % 97 + 703).toDouble() + 0.5,
       id: 'id-${seed}',
     );
+  }
+
+  static SizedBoxNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<SizedBoxNode> list({int count = 10}) {
@@ -11386,7 +11731,12 @@ class SizedBoxNodeMockData {
 class ListViewNodeMockData {
   ListViewNodeMockData._();
 
-  static ListViewNode single({int seed = 0}) {
+  static ListViewNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'ListViewNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return ListViewNode.fromTrusted(
       children: [],
       spacing: (seed % 97 + 491).toDouble() + 0.5,
@@ -11394,6 +11744,14 @@ class ListViewNodeMockData {
       reverse: seed.isEven,
       id: 'id-${seed}',
     );
+  }
+
+  static ListViewNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<ListViewNode> list({int count = 10}) {
@@ -11404,7 +11762,7 @@ class ListViewNodeMockData {
 class ImageNodeMockData {
   ImageNodeMockData._();
 
-  static ImageNode single({int seed = 0}) {
+  static ImageNode single({int seed = 0, int depth = 0}) {
     return ImageNode.fromTrusted(
       src: 'src-${seed}',
       fit: 'fit-${seed}',
@@ -11415,6 +11773,14 @@ class ImageNodeMockData {
     );
   }
 
+  static ImageNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
   static List<ImageNode> list({int count = 10}) {
     return List<ImageNode>.generate(count, (index) => single(seed: index));
   }
@@ -11423,13 +11789,21 @@ class ImageNodeMockData {
 class IconNodeMockData {
   IconNodeMockData._();
 
-  static IconNode single({int seed = 0}) {
+  static IconNode single({int seed = 0, int depth = 0}) {
     return IconNode.fromTrusted(
       name: 'name-${seed}',
       size: (seed % 97 + 753).toDouble() + 0.5,
       style: 'style-${seed}',
       id: 'id-${seed}',
     );
+  }
+
+  static IconNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<IconNode> list({int count = 10}) {

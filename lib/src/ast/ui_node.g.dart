@@ -1704,15 +1704,28 @@ final class _SlotUiNodeCopyWith implements SlotUiNodeCopyWith {
 class UiNodeMockData {
   UiNodeMockData._();
 
-  static UiNode single({int seed = 0}) {
+  static UiNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'UiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return switch (seed % 5) {
-      0 => LayoutUiNodeMockData.single(seed: seed),
-      1 => DisplayUiNodeMockData.single(seed: seed),
-      2 => InteractiveUiNodeMockData.single(seed: seed),
-      3 => CollectionUiNodeMockData.single(seed: seed),
-      4 => SlotUiNodeMockData.single(seed: seed),
+      0 => LayoutUiNodeMockData.single(seed: seed, depth: depth),
+      1 => DisplayUiNodeMockData.single(seed: seed, depth: depth),
+      2 => InteractiveUiNodeMockData.single(seed: seed, depth: depth),
+      3 => CollectionUiNodeMockData.single(seed: seed, depth: depth),
+      4 => SlotUiNodeMockData.single(seed: seed, depth: depth),
       _ => throw StateError('seed outside the rotation'),
     };
+  }
+
+  static UiNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<UiNode> list({int count = 10}) {
@@ -1723,12 +1736,26 @@ class UiNodeMockData {
 class LayoutUiNodeMockData {
   LayoutUiNodeMockData._();
 
-  static LayoutUiNode single({int seed = 0}) {
+  static LayoutUiNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'LayoutUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return LayoutUiNode.fromTrusted(
-      children: [],
+      children: [?UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
       contractId: 'contractid-${seed}',
       visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
     );
+  }
+
+  static LayoutUiNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<LayoutUiNode> list({int count = 10}) {
@@ -1739,12 +1766,26 @@ class LayoutUiNodeMockData {
 class DisplayUiNodeMockData {
   DisplayUiNodeMockData._();
 
-  static DisplayUiNode single({int seed = 0}) {
+  static DisplayUiNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'DisplayUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return DisplayUiNode.fromTrusted(
       text: 'text-${seed}',
       contractId: 'contractid-${seed}',
       visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
     );
+  }
+
+  static DisplayUiNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<DisplayUiNode> list({int count = 10}) {
@@ -1755,13 +1796,27 @@ class DisplayUiNodeMockData {
 class InteractiveUiNodeMockData {
   InteractiveUiNodeMockData._();
 
-  static InteractiveUiNode single({int seed = 0}) {
+  static InteractiveUiNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'InteractiveUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return InteractiveUiNode.fromTrusted(
       enabled: (seed + 465) % 2 == 0,
       enabledWhen: 'enabledwhen-${seed}',
       contractId: 'contractid-${seed}',
       visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
     );
+  }
+
+  static InteractiveUiNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<InteractiveUiNode> list({int count = 10}) {
@@ -1775,12 +1830,26 @@ class InteractiveUiNodeMockData {
 class CollectionUiNodeMockData {
   CollectionUiNodeMockData._();
 
-  static CollectionUiNode single({int seed = 0}) {
+  static CollectionUiNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'CollectionUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return CollectionUiNode.fromTrusted(
-      items: [],
+      items: [?UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
       contractId: 'contractid-${seed}',
       visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
     );
+  }
+
+  static CollectionUiNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<CollectionUiNode> list({int count = 10}) {
@@ -1794,12 +1863,26 @@ class CollectionUiNodeMockData {
 class SlotUiNodeMockData {
   SlotUiNodeMockData._();
 
-  static SlotUiNode single({int seed = 0}) {
+  static SlotUiNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'SlotUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return SlotUiNode.fromTrusted(
       slotName: 'slotname-${seed}',
       contractId: 'contractid-${seed}',
       visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
     );
+  }
+
+  static SlotUiNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<SlotUiNode> list({int count = 10}) {

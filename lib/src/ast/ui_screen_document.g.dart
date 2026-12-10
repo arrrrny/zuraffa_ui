@@ -623,10 +623,27 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
 class UiScreenDocumentMockData {
   UiScreenDocumentMockData._();
 
-  static UiScreenDocument single({int seed = 0}) {
-    throw UnsupportedError(
-      'UiScreenDocumentMockData has no seedable value: root is \$UiNode, which this emitter cannot seed',
+  static UiScreenDocument single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'UiScreenDocumentMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
+    return UiScreenDocument.fromTrusted(
+      screenId: 'screenid-${seed}',
+      title: 'title-${seed}',
+      schemaVersion: seed % 97 + 327,
+      root: UiNodeMockData.single(seed: seed, depth: depth + 1),
+      initialLocalParams: {},
     );
+  }
+
+  static UiScreenDocument? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<UiScreenDocument> list({int count = 10}) {
@@ -996,8 +1013,11 @@ final class _UiScreenDocumentDescriptor
     return entity.toWire();
   }
 
-  ZorphyBoundaryResult<UiScreenDocument> fromWire(Map<String, Object?> raw) {
-    return UiScreenDocument.fromWire(raw);
+  ZorphyBoundaryResult<UiScreenDocument> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return UiScreenDocument.fromWire(raw, mode: mode);
   }
 
   Object principalKeyOf(UiScreenDocument entity) {
