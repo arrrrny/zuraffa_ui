@@ -108,7 +108,7 @@ UiActionDispatcher _dispatcher(_RecordingController controller) =>
 void main() {
   group('UiActionTemplate.resolve', () {
     test('interpolates every namespace and preserves typed values', () {
-      final template = UiActionTemplate({
+      const template = UiActionTemplate({
         'kind': 'delete_product',
         'productId': r'${item.id}',
         'quantity': r'${item.qty}',
@@ -129,7 +129,7 @@ void main() {
     });
 
     test('nested maps and lists keep their structure', () {
-      final template = UiActionTemplate({
+      const template = UiActionTemplate({
         'meta': {
           'ids': [r'${item.id}', 7],
         },
@@ -150,7 +150,7 @@ void main() {
     });
 
     test('non-string values pass through untouched', () {
-      final template = UiActionTemplate({
+      const template = UiActionTemplate({
         'count': 2,
         'ok': false,
         'nothing': null,
@@ -171,7 +171,7 @@ void main() {
     });
 
     test('embedded references stringify scalars', () {
-      final template = UiActionTemplate({
+      const template = UiActionTemplate({
         'label': r'Delete ${item.id} x${item.qty}',
       });
 
@@ -182,7 +182,7 @@ void main() {
     });
 
     test('an embedded compound value is a type-mismatch violation', () {
-      final template = UiActionTemplate({'label': r'city ${item.address}'});
+      const template = UiActionTemplate({'label': r'city ${item.address}'});
 
       final violations =
           (template.resolve(_context()) as UiActionTemplateViolations)
@@ -194,7 +194,7 @@ void main() {
     });
 
     test('an unbound reference is a violation at the payload path', () {
-      final template = UiActionTemplate({'productId': r'${item.missing}'});
+      const template = UiActionTemplate({'productId': r'${item.missing}'});
 
       final violations =
           (template.resolve(_context()) as UiActionTemplateViolations)
@@ -207,7 +207,7 @@ void main() {
     });
 
     test('a JSON pointer escapes ~ and / tokens', () {
-      final template = UiActionTemplate({'v': r'${ui:/a~1b}'});
+      const template = UiActionTemplate({'v': r'${ui:/a~1b}'});
 
       final payload =
           (template.resolve(_context()) as UiActionTemplateOk).payload;
@@ -216,7 +216,7 @@ void main() {
     });
 
     test('a malformed reference is a violation, never a throw', () {
-      final template = UiActionTemplate({'v': r'${item.id'});
+      const template = UiActionTemplate({'v': r'${item.id'});
 
       final violations =
           (template.resolve(_context()) as UiActionTemplateViolations)
@@ -227,7 +227,7 @@ void main() {
     });
 
     test('an unknown namespace is a violation', () {
-      final template = UiActionTemplate({'v': r'${domain:/x}'});
+      const template = UiActionTemplate({'v': r'${domain:/x}'});
 
       final violations =
           (template.resolve(_context()) as UiActionTemplateViolations)
@@ -237,7 +237,7 @@ void main() {
     });
 
     test('every violation is collected, not just the first', () {
-      final template = UiActionTemplate({
+      const template = UiActionTemplate({
         'a': r'${item.nope}',
         'b': r'${ui:/nope}',
       });

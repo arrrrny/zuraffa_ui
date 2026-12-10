@@ -23,7 +23,6 @@
 /// [FieldViolation]s at the intent payload path and dispatch nothing.
 library;
 
-import 'package:flutter/foundation.dart' show immutable;
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 /// The bound values one action template interpolates against.

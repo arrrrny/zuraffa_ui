@@ -15,7 +15,6 @@
 /// is in flight dispatches nothing.
 library;
 
-import 'package:flutter/foundation.dart' show immutable;
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
