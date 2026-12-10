@@ -48,42 +48,44 @@ void main() {
 
   test('every node class reports its const wire widgetType', () {
     final cases = <Object, String>{
-      ButtonNode(label: 'Go'): 'button',
-      BadgeNode(label: 'new'): 'badge',
-      TextNode(text: 'hi'): 'text',
-      CardNode(content: const []): 'card',
-      CardHeaderNode(): 'cardHeader',
-      CardFooterNode(content: const []): 'cardFooter',
-      InputNode(): 'input',
-      SelectNode(options: const []): 'select',
-      SelectOptionNode(value: 'a', label: 'A'): 'selectOption',
-      CheckboxNode(): 'checkbox',
-      SwitchNode(): 'switch',
-      RadioGroupNode(options: const []): 'radioGroup',
-      RadioOptionNode(value: 'a', label: 'A'): 'radioOption',
-      FormItemNode(
+      const ButtonNode.fromTrusted(label: 'Go'): 'button',
+      const BadgeNode.fromTrusted(label: 'new'): 'badge',
+      const TextNode.fromTrusted(text: 'hi'): 'text',
+      CardNode.fromTrusted(content: const []): 'card',
+      const CardHeaderNode.fromTrusted(): 'cardHeader',
+      CardFooterNode.fromTrusted(content: const []): 'cardFooter',
+      const InputNode.fromTrusted(): 'input',
+      SelectNode.fromTrusted(options: const []): 'select',
+      const SelectOptionNode.fromTrusted(value: 'a', label: 'A'):
+          'selectOption',
+      const CheckboxNode.fromTrusted(): 'checkbox',
+      const SwitchNode.fromTrusted(): 'switch',
+      RadioGroupNode.fromTrusted(options: const []): 'radioGroup',
+      const RadioOptionNode.fromTrusted(value: 'a', label: 'A'): 'radioOption',
+      const FormItemNode.fromTrusted(
         label: 'Email',
-        field: TextNode(text: 'x'),
+        field: TextNode.fromTrusted(text: 'x'),
       ): 'formItem',
-      TabsNode(tabs: const [], panes: const []): 'tabs',
-      TabNode(value: 'a', label: 'A'): 'tab',
-      TabPaneNode(value: 'a', content: const []): 'tabPane',
-      ProgressNode(value: 0.5): 'progress',
-      SeparatorNode(): 'separator',
-      TooltipNode(message: 'hi'): 'tooltip',
-      SheetNode(content: const []): 'sheet',
-      DialogNode(actions: const [], content: const []): 'dialog',
-      PopoverNode(content: const []): 'popover',
-      ToastNode(title: 'Saved'): 'toast',
-      RowNode(children: const []): 'row',
-      ColumnNode(children: const []): 'column',
-      StackNode(children: const []): 'stack',
-      PaddingNode(padding: const PaddingSpec.all(8)): 'padding',
-      ExpandedNode(child: TextNode(text: 'x')): 'expanded',
-      SizedBoxNode(): 'sizedBox',
-      ListViewNode(children: const []): 'listView',
-      ImageNode(src: 'https://example.com/a.png'): 'image',
-      IconNode(name: 'plus'): 'icon',
+      TabsNode.fromTrusted(tabs: const [], panes: const []): 'tabs',
+      const TabNode.fromTrusted(value: 'a', label: 'A'): 'tab',
+      TabPaneNode.fromTrusted(value: 'a', content: const []): 'tabPane',
+      const ProgressNode.fromTrusted(value: 0.5): 'progress',
+      const SeparatorNode.fromTrusted(): 'separator',
+      const TooltipNode.fromTrusted(message: 'hi'): 'tooltip',
+      SheetNode.fromTrusted(content: const []): 'sheet',
+      DialogNode.fromTrusted(actions: const [], content: const []): 'dialog',
+      PopoverNode.fromTrusted(content: const []): 'popover',
+      const ToastNode.fromTrusted(title: 'Saved'): 'toast',
+      RowNode.fromTrusted(children: const []): 'row',
+      ColumnNode.fromTrusted(children: const []): 'column',
+      StackNode.fromTrusted(children: const []): 'stack',
+      const PaddingNode.fromTrusted(padding: PaddingSpec.all(8)): 'padding',
+      const ExpandedNode.fromTrusted(child: TextNode.fromTrusted(text: 'x')):
+          'expanded',
+      const SizedBoxNode.fromTrusted(): 'sizedBox',
+      ListViewNode.fromTrusted(children: const []): 'listView',
+      const ImageNode.fromTrusted(src: 'https://example.com/a.png'): 'image',
+      const IconNode.fromTrusted(name: 'plus'): 'icon',
     };
     for (final entry in cases.entries) {
       final node = entry.key as ShadNode;
@@ -97,9 +99,9 @@ void main() {
   });
 
   test('id is optional on every node and preserved when set', () {
-    final node = ButtonNode(label: 'Go', id: 'submit-btn');
+    const node = ButtonNode.fromTrusted(label: 'Go', id: 'submit-btn');
     expect(node.id, 'submit-btn');
-    expect(BadgeNode(label: 'new').id, isNull);
+    expect(const BadgeNode.fromTrusted(label: 'new').id, isNull);
   });
 
   test('UnknownNode keeps the offending widgetType and raw object', () {
@@ -107,7 +109,7 @@ void main() {
       'widgetType': 'hologram',
       'intensity': 11,
     };
-    final node = UnknownNode(widgetType: 'hologram', raw: raw);
+    final node = UnknownNode.fromTrusted(widgetType: 'hologram', raw: raw);
     expect(node.widgetType, 'hologram');
     expect(node.raw['intensity'], 11);
     expect(describe(node), 'unknown');

@@ -236,7 +236,7 @@ class ShadNodeParser {
     }
     final decoder = _decoders[type];
     if (decoder == null) {
-      return UnknownNode(
+      return UnknownNode.fromTrusted(
         widgetType: type,
         raw: node,
         id: _optId(node, path),
@@ -625,25 +625,25 @@ class ShadNodeParser {
 
   late final Map<String, ShadNode Function(Map<String, dynamic>, String, int)>
   _decoders = {
-    'button': (n, p, depth) => ButtonNode(
+    'button': (n, p, depth) => ButtonNode.fromTrusted(
       id: _optId(n, p),
       label: _optStr(n, 'label', p),
       variant: _optEnum(n, 'variant', p, _buttonVariants),
       size: _optEnum(n, 'size', p, const {'sm', 'md', 'lg'}),
       action: _optAction(n, 'action', p),
     ),
-    'badge': (n, p, depth) => BadgeNode(
+    'badge': (n, p, depth) => BadgeNode.fromTrusted(
       id: _optId(n, p),
       label: _reqStr(n, 'label', p),
       variant: _optEnum(n, 'variant', p, _badgeVariants),
     ),
-    'text': (n, p, depth) => TextNode(
+    'text': (n, p, depth) => TextNode.fromTrusted(
       id: _optId(n, p),
       text: _reqStr(n, 'text', p),
       style: _optStyleToken(n, 'style', p, _textStyles),
       align: _optEnum(n, 'align', p, _textAligns),
     ),
-    'card': (n, p, depth) => CardNode(
+    'card': (n, p, depth) => CardNode.fromTrusted(
       id: _optId(n, p),
       title: _optStr(n, 'title', p),
       description: _optStr(n, 'description', p),
@@ -659,12 +659,12 @@ class ShadNodeParser {
           ? null
           : _decodeNode(n['footer'], '$p/footer', depth: depth + 1),
     ),
-    'cardHeader': (n, p, depth) => CardHeaderNode(
+    'cardHeader': (n, p, depth) => CardHeaderNode.fromTrusted(
       id: _optId(n, p),
       title: _optStr(n, 'title', p),
       description: _optStr(n, 'description', p),
     ),
-    'cardFooter': (n, p, depth) => CardFooterNode(
+    'cardFooter': (n, p, depth) => CardFooterNode.fromTrusted(
       id: _optId(n, p),
       content: _childrenList(
         n['content'] ?? const [],
@@ -672,7 +672,7 @@ class ShadNodeParser {
         depth: depth,
       ),
     ),
-    'input': (n, p, depth) => InputNode(
+    'input': (n, p, depth) => InputNode.fromTrusted(
       id: _optId(n, p),
       value: _optStr(n, 'value', p),
       placeholder: _optStr(n, 'placeholder', p),
@@ -684,13 +684,13 @@ class ShadNodeParser {
       keyboard: _optEnum(n, 'keyboard', p, _keyboards),
       action: _optAction(n, 'action', p),
     ),
-    'select': (n, p, depth) => SelectNode(
+    'select': (n, p, depth) => SelectNode.fromTrusted(
       id: _optId(n, p),
       options: _options(
         n,
         'options',
         p,
-        (o, op) => SelectOptionNode(
+        (o, op) => SelectOptionNode.fromTrusted(
           id: _optId(o, op),
           value: _reqStr(o, 'value', op),
           label: _reqStr(o, 'label', op),
@@ -702,33 +702,33 @@ class ShadNodeParser {
       label: _optStr(n, 'label', p),
       enabled: _optBool(n, 'enabled', p),
     ),
-    'selectOption': (n, p, depth) => SelectOptionNode(
+    'selectOption': (n, p, depth) => SelectOptionNode.fromTrusted(
       id: _optId(n, p),
       value: _reqStr(n, 'value', p),
       label: _reqStr(n, 'label', p),
       enabled: _optBool(n, 'enabled', p),
     ),
-    'checkbox': (n, p, depth) => CheckboxNode(
+    'checkbox': (n, p, depth) => CheckboxNode.fromTrusted(
       id: _optId(n, p),
       value: _optBool(n, 'value', p),
       label: _optStr(n, 'label', p),
       enabled: _optBool(n, 'enabled', p),
       action: _optAction(n, 'action', p),
     ),
-    'switch': (n, p, depth) => SwitchNode(
+    'switch': (n, p, depth) => SwitchNode.fromTrusted(
       id: _optId(n, p),
       value: _optBool(n, 'value', p),
       label: _optStr(n, 'label', p),
       enabled: _optBool(n, 'enabled', p),
       action: _optAction(n, 'action', p),
     ),
-    'radioGroup': (n, p, depth) => RadioGroupNode(
+    'radioGroup': (n, p, depth) => RadioGroupNode.fromTrusted(
       id: _optId(n, p),
       options: _options(
         n,
         'options',
         p,
-        (o, op) => RadioOptionNode(
+        (o, op) => RadioOptionNode.fromTrusted(
           id: _optId(o, op),
           value: _reqStr(o, 'value', op),
           label: _reqStr(o, 'label', op),
@@ -739,13 +739,13 @@ class ShadNodeParser {
       enabled: _optBool(n, 'enabled', p),
       action: _optAction(n, 'action', p),
     ),
-    'radioOption': (n, p, depth) => RadioOptionNode(
+    'radioOption': (n, p, depth) => RadioOptionNode.fromTrusted(
       id: _optId(n, p),
       value: _reqStr(n, 'value', p),
       label: _reqStr(n, 'label', p),
       enabled: _optBool(n, 'enabled', p),
     ),
-    'formItem': (n, p, depth) => FormItemNode(
+    'formItem': (n, p, depth) => FormItemNode.fromTrusted(
       id: _optId(n, p),
       label: _reqStr(n, 'label', p),
       field: _reqChild(n, 'field', p, depth: depth),
@@ -753,13 +753,13 @@ class ShadNodeParser {
       errorText: _optStr(n, 'errorText', p),
       required_: _optBool(n, 'required', p),
     ),
-    'tabs': (n, p, depth) => TabsNode(
+    'tabs': (n, p, depth) => TabsNode.fromTrusted(
       id: _optId(n, p),
       tabs: _options(
         n,
         'tabs',
         p,
-        (o, op) => TabNode(
+        (o, op) => TabNode.fromTrusted(
           id: _optId(o, op),
           value: _reqStr(o, 'value', op),
           label: _reqStr(o, 'label', op),
@@ -771,14 +771,14 @@ class ShadNodeParser {
       value: _optStr(n, 'value', p),
       action: _optAction(n, 'action', p),
     ),
-    'tab': (n, p, depth) => TabNode(
+    'tab': (n, p, depth) => TabNode.fromTrusted(
       id: _optId(n, p),
       value: _reqStr(n, 'value', p),
       label: _reqStr(n, 'label', p),
       enabled: _optBool(n, 'enabled', p),
       action: _optAction(n, 'action', p),
     ),
-    'tabPane': (n, p, depth) => TabPaneNode(
+    'tabPane': (n, p, depth) => TabPaneNode.fromTrusted(
       id: _optId(n, p),
       value: _reqStr(n, 'value', p),
       content: _childrenList(
@@ -803,13 +803,13 @@ class ShadNodeParser {
           message: 'progress "value" must be between 0 and 1, got $value',
         );
       }
-      return ProgressNode(
+      return ProgressNode.fromTrusted(
         id: _optId(n, p),
         value: value,
         indeterminate: _optBool(n, 'indeterminate', p),
       );
     },
-    'separator': (n, p, depth) => SeparatorNode(
+    'separator': (n, p, depth) => SeparatorNode.fromTrusted(
       id: _optId(n, p),
       orientation: _optEnum(
         n,
@@ -818,12 +818,12 @@ class ShadNodeParser {
         const {'horizontal', 'vertical'},
       ),
     ),
-    'tooltip': (n, p, depth) => TooltipNode(
+    'tooltip': (n, p, depth) => TooltipNode.fromTrusted(
       id: _optId(n, p),
       message: _reqStr(n, 'message', p),
       child: _reqChild(n, 'child', p, depth: depth),
     ),
-    'sheet': (n, p, depth) => SheetNode(
+    'sheet': (n, p, depth) => SheetNode.fromTrusted(
       id: _optId(n, p),
       side: _optEnum(n, 'side', p, _sides),
       title: _optStr(n, 'title', p),
@@ -839,7 +839,7 @@ class ShadNodeParser {
           : _decodeNode(n['trigger'], '$p/trigger', depth: depth + 1),
       action: _optAction(n, 'action', p),
     ),
-    'dialog': (n, p, depth) => DialogNode(
+    'dialog': (n, p, depth) => DialogNode.fromTrusted(
       id: _optId(n, p),
       title: _optStr(n, 'title', p),
       description: _optStr(n, 'description', p),
@@ -855,7 +855,7 @@ class ShadNodeParser {
           : _decodeNode(n['trigger'], '$p/trigger', depth: depth + 1),
       action: _optAction(n, 'action', p),
     ),
-    'popover': (n, p, depth) => PopoverNode(
+    'popover': (n, p, depth) => PopoverNode.fromTrusted(
       id: _optId(n, p),
       open: _optBool(n, 'open', p),
       content: _childrenList(
@@ -868,14 +868,14 @@ class ShadNodeParser {
           : _decodeNode(n['trigger'], '$p/trigger', depth: depth + 1),
       action: _optAction(n, 'action', p),
     ),
-    'toast': (n, p, depth) => ToastNode(
+    'toast': (n, p, depth) => ToastNode.fromTrusted(
       id: _optId(n, p),
       title: _reqStr(n, 'title', p),
       description: _optStr(n, 'description', p),
       variant: _optEnum(n, 'variant', p, _toastVariants),
       action: _optAction(n, 'action', p),
     ),
-    'row': (n, p, depth) => RowNode(
+    'row': (n, p, depth) => RowNode.fromTrusted(
       id: _optId(n, p),
       children: _childrenList(
         n['children'] ?? const [],
@@ -886,7 +886,7 @@ class ShadNodeParser {
       crossAxisAlignment: _optEnum(n, 'crossAxisAlignment', p, _crossAxis),
       gap: _optDouble(n, 'gap', p),
     ),
-    'column': (n, p, depth) => ColumnNode(
+    'column': (n, p, depth) => ColumnNode.fromTrusted(
       id: _optId(n, p),
       children: _childrenList(
         n['children'] ?? const [],
@@ -897,7 +897,7 @@ class ShadNodeParser {
       crossAxisAlignment: _optEnum(n, 'crossAxisAlignment', p, _crossAxis),
       gap: _optDouble(n, 'gap', p),
     ),
-    'stack': (n, p, depth) => StackNode(
+    'stack': (n, p, depth) => StackNode.fromTrusted(
       id: _optId(n, p),
       children: _childrenList(
         n['children'] ?? const [],
@@ -906,17 +906,17 @@ class ShadNodeParser {
       ),
       alignment: _optEnum(n, 'alignment', p, _stackAlignment),
     ),
-    'padding': (n, p, depth) => PaddingNode(
+    'padding': (n, p, depth) => PaddingNode.fromTrusted(
       id: _optId(n, p),
       padding: _padding(n, 'padding', p),
       child: _reqChild(n, 'child', p, depth: depth),
     ),
-    'expanded': (n, p, depth) => ExpandedNode(
+    'expanded': (n, p, depth) => ExpandedNode.fromTrusted(
       id: _optId(n, p),
       child: _reqChild(n, 'child', p, depth: depth),
       flex: _optInt(n, 'flex', p),
     ),
-    'sizedBox': (n, p, depth) => SizedBoxNode(
+    'sizedBox': (n, p, depth) => SizedBoxNode.fromTrusted(
       id: _optId(n, p),
       child: n['child'] == null
           ? null
@@ -924,7 +924,7 @@ class ShadNodeParser {
       width: _optDouble(n, 'width', p),
       height: _optDouble(n, 'height', p),
     ),
-    'listView': (n, p, depth) => ListViewNode(
+    'listView': (n, p, depth) => ListViewNode.fromTrusted(
       id: _optId(n, p),
       children: _childrenList(
         n['children'] ?? const [],
@@ -935,7 +935,7 @@ class ShadNodeParser {
       shrinkWrap: _optBool(n, 'shrinkWrap', p),
       reverse: _optBool(n, 'reverse', p),
     ),
-    'image': (n, p, depth) => ImageNode(
+    'image': (n, p, depth) => ImageNode.fromTrusted(
       id: _optId(n, p),
       src: _reqStr(n, 'src', p),
       fit: _optEnum(n, 'fit', p, _imageFits),
@@ -943,7 +943,7 @@ class ShadNodeParser {
       height: _optDouble(n, 'height', p),
       alt: _optStr(n, 'alt', p),
     ),
-    'icon': (n, p, depth) => IconNode(
+    'icon': (n, p, depth) => IconNode.fromTrusted(
       id: _optId(n, p),
       name: _reqStr(n, 'name', p),
       size: _optDouble(n, 'size', p),
@@ -1074,7 +1074,7 @@ class ShadNodeParser {
           }
           final map = item.map((k, v) => MapEntry(k.toString(), v));
           _checkKeys('tabPane', map, '$p/panes[$i]');
-          return TabPaneNode(
+          return TabPaneNode.fromTrusted(
             id: _optId(map, '$p/panes[$i]'),
             value: _reqStr(map, 'value', '$p/panes[$i]'),
             content: _childrenList(

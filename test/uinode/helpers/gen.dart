@@ -23,7 +23,7 @@ List<ShadNode> _oneOfEach(int v) {
   final flag = _pick(2) == 0;
   final n = _pick(100);
   return [
-    ButtonNode(
+    ButtonNode.fromTrusted(
       id: _slug('btn', v),
       label: _slug('Go', n),
       variant: [
@@ -37,11 +37,11 @@ List<ShadNode> _oneOfEach(int v) {
       size: ['sm', 'md', 'lg'][_pick(3)],
       action: ActionId('a$v', args: {'k': n}),
     ),
-    BadgeNode(
+    BadgeNode.fromTrusted(
       label: _slug('badge', v),
       variant: ['default', 'secondary', 'destructive', 'outline'][_pick(4)],
     ),
-    TextNode(
+    TextNode.fromTrusted(
       text: _slug('text', v),
       style: [
         'h1',
@@ -56,17 +56,20 @@ List<ShadNode> _oneOfEach(int v) {
       ][_pick(9)],
       align: ['start', 'center', 'end', 'justify'][_pick(4)],
     ),
-    CardHeaderNode(title: _slug('h', v), description: _slug('d', v)),
-    CardFooterNode(
-      content: [TextNode(text: _slug('f', v))],
+    CardHeaderNode.fromTrusted(
+      title: _slug('h', v),
+      description: _slug('d', v),
     ),
-    CardNode(
+    CardFooterNode.fromTrusted(
+      content: [TextNode.fromTrusted(text: _slug('f', v))],
+    ),
+    CardNode.fromTrusted(
       title: _slug('card', v),
       description: flag ? _slug('desc', v) : null,
-      content: [TextNode(text: _slug('c', v))],
-      header: CardHeaderNode(title: _slug('ch', v)),
+      content: [TextNode.fromTrusted(text: _slug('c', v))],
+      header: CardHeaderNode.fromTrusted(title: _slug('ch', v)),
     ),
-    InputNode(
+    InputNode.fromTrusted(
       id: _slug('in', v),
       value: _slug('v', v),
       placeholder: _slug('ph', v),
@@ -77,83 +80,87 @@ List<ShadNode> _oneOfEach(int v) {
       obscure: !flag,
       keyboard: ['text', 'number', 'emailAddress'][_pick(3)],
     ),
-    SelectNode(
+    SelectNode.fromTrusted(
       options: [
-        SelectOptionNode(value: 'a$v', label: 'A$v'),
-        SelectOptionNode(value: 'b$v', label: 'B$v', enabled: flag),
+        SelectOptionNode.fromTrusted(value: 'a$v', label: 'A$v'),
+        SelectOptionNode.fromTrusted(value: 'b$v', label: 'B$v', enabled: flag),
       ],
       value: 'a$v',
       placeholder: _slug('sel', v),
       enabled: flag,
     ),
-    SelectOptionNode(value: _slug('o', v), label: _slug('O', v), enabled: flag),
-    CheckboxNode(value: flag, label: _slug('cb', v), enabled: flag),
-    SwitchNode(value: !flag, label: _slug('sw', v)),
-    RadioGroupNode(
+    SelectOptionNode.fromTrusted(
+      value: _slug('o', v),
+      label: _slug('O', v),
+      enabled: flag,
+    ),
+    CheckboxNode.fromTrusted(value: flag, label: _slug('cb', v), enabled: flag),
+    SwitchNode.fromTrusted(value: !flag, label: _slug('sw', v)),
+    RadioGroupNode.fromTrusted(
       options: [
-        RadioOptionNode(value: 'r$v', label: 'R$v'),
-        RadioOptionNode(value: 's$v', label: 'S$v'),
+        RadioOptionNode.fromTrusted(value: 'r$v', label: 'R$v'),
+        RadioOptionNode.fromTrusted(value: 's$v', label: 'S$v'),
       ],
       value: 'r$v',
       action: ActionId('radio$v'),
     ),
-    RadioOptionNode(value: _slug('ro', v), label: _slug('RO', v)),
-    FormItemNode(
+    RadioOptionNode.fromTrusted(value: _slug('ro', v), label: _slug('RO', v)),
+    FormItemNode.fromTrusted(
       label: _slug('fi', v),
-      field: InputNode(placeholder: _slug('fip', v)),
+      field: InputNode.fromTrusted(placeholder: _slug('fip', v)),
       required_: flag,
     ),
-    TabsNode(
+    TabsNode.fromTrusted(
       tabs: [
-        TabNode(value: 't$v', label: 'T$v'),
-        TabNode(value: 'u$v', label: 'U$v'),
+        TabNode.fromTrusted(value: 't$v', label: 'T$v'),
+        TabNode.fromTrusted(value: 'u$v', label: 'U$v'),
       ],
       panes: [
-        TabPaneNode(
+        TabPaneNode.fromTrusted(
           value: 't$v',
-          content: [TextNode(text: _slug('tp', v))],
+          content: [TextNode.fromTrusted(text: _slug('tp', v))],
         ),
-        TabPaneNode(
+        TabPaneNode.fromTrusted(
           value: 'u$v',
-          content: [TextNode(text: _slug('up', v))],
+          content: [TextNode.fromTrusted(text: _slug('up', v))],
         ),
       ],
       value: 't$v',
     ),
-    TabNode(value: _slug('t', v), label: _slug('T', v)),
-    TabPaneNode(
+    TabNode.fromTrusted(value: _slug('t', v), label: _slug('T', v)),
+    TabPaneNode.fromTrusted(
       value: _slug('p', v),
-      content: [TextNode(text: _slug('pc', v))],
+      content: [TextNode.fromTrusted(text: _slug('pc', v))],
     ),
-    ProgressNode(
+    ProgressNode.fromTrusted(
       value: _pick(101) / 100,
       indeterminate: flag,
     ),
-    SeparatorNode(orientation: flag ? 'horizontal' : 'vertical'),
-    TooltipNode(
+    SeparatorNode.fromTrusted(orientation: flag ? 'horizontal' : 'vertical'),
+    TooltipNode.fromTrusted(
       message: _slug('tip', v),
-      child: TextNode(text: _slug('tc', v)),
+      child: TextNode.fromTrusted(text: _slug('tc', v)),
     ),
-    SheetNode(
+    SheetNode.fromTrusted(
       side: ['top', 'bottom', 'left', 'right'][_pick(4)],
       title: _slug('sheet', v),
       open: flag,
-      content: [TextNode(text: _slug('sc', v))],
-      trigger: ButtonNode(label: _slug('open', v)),
+      content: [TextNode.fromTrusted(text: _slug('sc', v))],
+      trigger: ButtonNode.fromTrusted(label: _slug('open', v)),
     ),
-    DialogNode(
+    DialogNode.fromTrusted(
       title: _slug('dlg', v),
       open: flag,
-      actions: [ButtonNode(label: _slug('ok', v))],
-      content: [TextNode(text: _slug('dc', v))],
-      trigger: ButtonNode(label: _slug('dl', v)),
+      actions: [ButtonNode.fromTrusted(label: _slug('ok', v))],
+      content: [TextNode.fromTrusted(text: _slug('dc', v))],
+      trigger: ButtonNode.fromTrusted(label: _slug('dl', v)),
     ),
-    PopoverNode(
+    PopoverNode.fromTrusted(
       open: flag,
-      content: [TextNode(text: _slug('pc', v))],
-      trigger: ButtonNode(label: _slug('po', v)),
+      content: [TextNode.fromTrusted(text: _slug('pc', v))],
+      trigger: ButtonNode.fromTrusted(label: _slug('po', v)),
     ),
-    ToastNode(
+    ToastNode.fromTrusted(
       title: _slug('toast', v),
       description: _slug('td', v),
       variant: [
@@ -164,46 +171,50 @@ List<ShadNode> _oneOfEach(int v) {
         'info',
       ][_pick(5)],
     ),
-    RowNode(
-      children: [TextNode(text: _slug('r', v))],
+    RowNode.fromTrusted(
+      children: [TextNode.fromTrusted(text: _slug('r', v))],
       mainAxisAlignment: ['start', 'center', 'spaceBetween'][_pick(3)],
       crossAxisAlignment: ['start', 'center', 'stretch'][_pick(3)],
       gap: n.toDouble(),
     ),
-    ColumnNode(
-      children: [TextNode(text: _slug('c2', v))],
+    ColumnNode.fromTrusted(
+      children: [TextNode.fromTrusted(text: _slug('c2', v))],
       mainAxisAlignment: 'start',
       gap: n.toDouble(),
     ),
-    StackNode(
-      children: [TextNode(text: _slug('st', v))],
+    StackNode.fromTrusted(
+      children: [TextNode.fromTrusted(text: _slug('st', v))],
       alignment: ['center', 'topLeft', 'bottomRight'][_pick(3)],
     ),
-    PaddingNode(
+    PaddingNode.fromTrusted(
       padding: flag
           ? const PaddingSpec.all(8)
           : const PaddingSpec.only(left: 2),
-      child: TextNode(text: _slug('pd', v)),
+      child: TextNode.fromTrusted(text: _slug('pd', v)),
     ),
-    ExpandedNode(
-      child: TextNode(text: _slug('ex', v)),
+    ExpandedNode.fromTrusted(
+      child: TextNode.fromTrusted(text: _slug('ex', v)),
       flex: 1 + _pick(4),
     ),
-    SizedBoxNode(width: n.toDouble(), height: _pick(50).toDouble()),
-    ListViewNode(
-      children: [TextNode(text: _slug('lv', v))],
+    SizedBoxNode.fromTrusted(width: n.toDouble(), height: _pick(50).toDouble()),
+    ListViewNode.fromTrusted(
+      children: [TextNode.fromTrusted(text: _slug('lv', v))],
       spacing: _pick(20).toDouble(),
       shrinkWrap: true,
       reverse: flag,
     ),
-    ImageNode(
+    ImageNode.fromTrusted(
       src: 'https://example.com/$v.png',
       fit: ['cover', 'contain', 'fill'][_pick(3)],
       width: _pick(200).toDouble(),
       alt: _slug('alt', v),
     ),
-    IconNode(name: 'plus', size: _pick(32).toDouble(), style: 'primary'),
-    UnknownNode(
+    IconNode.fromTrusted(
+      name: 'plus',
+      size: _pick(32).toDouble(),
+      style: 'primary',
+    ),
+    UnknownNode.fromTrusted(
       widgetType: 'mystery$v',
       raw: {'widgetType': 'mystery$v', 'level': n},
     ),
