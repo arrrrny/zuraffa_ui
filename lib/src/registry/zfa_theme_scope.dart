@@ -6,8 +6,10 @@ import 'package:zuraffa_ui/src/ast/zfa_breakpoint.dart';
 /// Provides the ambient semantic token set to the dynamic AST renderer.
 ///
 /// The renderer never reads a raw color from a [UiStyle]: it asks this scope
-/// to resolve the style's token names against the current theme, breakpoint,
-/// text scale and directionality.
+/// to resolve the style's token names against the current theme, breakpoint
+/// and text scale. Padding resolves to [EdgeInsetsDirectional], so it is
+/// direction-aware by construction and RTL safety is settled by the renderer
+/// rather than read here.
 class ZfaThemeScope extends InheritedWidget {
   const ZfaThemeScope({
     super.key,
@@ -21,11 +23,12 @@ class ZfaThemeScope extends InheritedWidget {
   /// The token set in scope.
   static ZfaThemeTokens of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<ZfaThemeScope>();
-    assert(
-      scope != null,
-      'ZfaThemeScope.of() found no ZfaThemeScope ancestor.',
-    );
-    return scope!.tokens;
+    if (scope == null) {
+      throw FlutterError(
+        'ZfaThemeScope.of() found no ZfaThemeScope ancestor.',
+      );
+    }
+    return scope.tokens;
   }
 
   /// The token set in scope, or null when there is none.
@@ -36,8 +39,10 @@ class ZfaThemeScope extends InheritedWidget {
   static ZfaBreakpoint breakpointOf(BuildContext context) =>
       ZfaBreakpoint.fromWidth(MediaQuery.sizeOf(context).width);
 
-  /// Resolves [style] against the ambient tokens, breakpoint, text scale and
-  /// directionality.
+  /// Resolves [style] against the ambient tokens, breakpoint and text scale.
+  ///
+  /// The padding is direction-aware by construction ([EdgeInsetsDirectional]),
+  /// so no directionality is read here.
   static ZfaResolvedStyle resolve(BuildContext context, UiStyle style) =>
       style.resolve(
         of(context),

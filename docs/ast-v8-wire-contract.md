@@ -111,6 +111,11 @@ Field-level outcomes:
 - **Breaking-change record.** v8 is a new protocol, not a v7 extension: node
   names, discriminator and envelope differ. v7 consumers are unaffected until
   they opt into the v8 entrypoints.
+- **Internal until the renderer lands.** `lib/src/ast/` and
+  `lib/src/registry/zfa_theme_scope.dart` have no barrel export yet: they are
+  reached through `package:zuraffa_ui/src/...` only, on purpose, until
+  ZUI-002+ ships the renderer that consumes them. Exporting them is a ZUI-002+
+  decision, not an oversight.
 
 ## Generator provenance
 

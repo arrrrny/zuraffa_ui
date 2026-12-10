@@ -79,6 +79,23 @@ void main() {
       );
     });
 
+    test('high contrast flattens muted surfaces onto the background', () {
+      final high = ZfaThemeTokens.fromThemeData(
+        lightTheme,
+        contrast: ZfaContrast.high,
+      );
+
+      expect(high.color('surface.muted'), high.color('surface.primary'));
+    });
+
+    test('equal token sets share a hashCode', () {
+      final a = ZfaThemeTokens.fromThemeData(lightTheme);
+      final b = ZfaThemeTokens.fromThemeData(lightTheme);
+
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+    });
+
     test('host overrides win over the theme mapping', () {
       final tokens = ZfaThemeTokens.fromThemeData(
         lightTheme,
@@ -244,6 +261,29 @@ void main() {
         ),
       );
       expect(outside, isNull);
+    });
+
+    testWidgets('of throws a FlutterError outside a scope', (tester) async {
+      late BuildContext captured;
+      await tester.pumpWidget(
+        Builder(
+          builder: (context) {
+            captured = context;
+            return const SizedBox.shrink();
+          },
+        ),
+      );
+
+      expect(
+        () => ZfaThemeScope.of(captured),
+        throwsA(
+          isA<FlutterError>().having(
+            (e) => e.message,
+            'message',
+            contains('no ZfaThemeScope ancestor'),
+          ),
+        ),
+      );
     });
   });
 

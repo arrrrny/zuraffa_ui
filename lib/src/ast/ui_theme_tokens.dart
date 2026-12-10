@@ -61,7 +61,10 @@ enum ZfaContrast { standard, high }
 ///
 /// The light and dark sets come from the [ShadThemeData] handed to
 /// [ZfaThemeTokens.fromThemeData] (its brightness selects the color scheme);
-/// the high-contrast set is the same call with `contrast: ZfaContrast.high`.
+/// the high-contrast set is the same call with `contrast: ZfaContrast.high`:
+/// it promotes muted text, borders and inputs to the foreground, the focus
+/// ring to the primary color, and flattens muted surfaces onto the page
+/// background so every muted surface reads as foreground-on-page.
 @immutable
 class ZfaThemeTokens {
   const ZfaThemeTokens({
@@ -120,6 +123,8 @@ class ZfaThemeTokens {
         colors['input.default'] = foreground;
       }
       if (primary != null) colors['ring.focus'] = primary;
+      // Deliberate: high contrast flattens muted surfaces onto the page
+      // background (pinned by test/ast/ui_style_resolution_test.dart).
       if (background != null) colors['surface.muted'] = background;
     }
 
@@ -177,21 +182,53 @@ class ZfaThemeTokens {
   final ZfaContrast contrast;
 
   /// The color registered under [name], or null.
-  Color? color(String name) => colors[name];
+  ///
+  /// An unknown name is a typo in a wire AST document, so it is reported in
+  /// debug builds instead of silently vanishing at render time.
+  Color? color(String name) {
+    final color = colors[name];
+    assert(() {
+      if (color == null) {
+        debugPrint('ZfaThemeTokens: unknown color token "$name"');
+      }
+      return true;
+    }());
+    return color;
+  }
 
   /// [token]'s color with its alpha applied, or null when unregistered.
   Color? colorOf(UiColorToken token) {
-    final color = colors[token.name];
+    final color = this.color(token.name);
     if (color == null) return null;
     final alpha = token.alpha;
     return alpha == null ? color : color.withAlpha(alpha);
   }
 
   /// [token]'s text style, or null when unregistered.
-  TextStyle? textStyleOf(UiTypographyToken token) => typography[token.name];
+  TextStyle? textStyleOf(UiTypographyToken token) {
+    final style = typography[token.name];
+    assert(() {
+      if (style == null) {
+        debugPrint(
+          'ZfaThemeTokens: unknown typography token "${token.name}"',
+        );
+      }
+      return true;
+    }());
+    return style;
+  }
 
   /// The spacing step named [name], or null when unregistered.
-  double? spacingOf(String name) => spacing.step(name);
+  double? spacingOf(String name) {
+    final step = spacing.step(name);
+    assert(() {
+      if (step == null) {
+        debugPrint('ZfaThemeTokens: unknown spacing token "$name"');
+      }
+      return true;
+    }());
+    return step;
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -208,8 +245,12 @@ class ZfaThemeTokens {
     brightness,
     contrast,
     spacing,
-    Object.hashAllUnordered(colors.entries),
-    Object.hashAllUnordered(typography.entries),
+    Object.hashAllUnordered(
+      colors.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
+    Object.hashAllUnordered(
+      typography.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
   );
 }
 
@@ -288,7 +329,9 @@ extension UiStyleResolution on UiStyle {
     final style = breakpoint == null ? this : forBreakpoint(breakpoint);
     final typography = style.typography == null
         ? null
-        : tokens.typography[style.typography!];
+        : tokens.textStyleOf(
+            UiTypographyToken.fromTrusted(name: style.typography!),
+          );
     final spacing = style.spacing == null
         ? null
         : tokens.spacingOf(style.spacing!);
