@@ -550,7 +550,6 @@ class ShadTimePickerFormField extends ShadFormBuilderField<ShadTimeOfDay> {
 
 class ShadFormBuilderTimePickerState
     extends ShadFormBuilderFieldState<ShadTimePickerFormField, ShadTimeOfDay> {
-  // ignore: use_late_for_private_fields_and_variables
   ShadTimePickerController? _controller;
   ShadTimePickerController get controller => widget.controller ?? _controller!;
 
