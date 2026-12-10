@@ -5,14 +5,26 @@ import 'package:zorphy_annotation/zorphy_annotation.dart';
 /// Redacts a [FieldViolation.actual] before it is rendered.
 ///
 /// The actual value is raw wire content, so it can echo whatever the payload
-/// carried. Token-looking runs and bearer credentials are masked and the text
-/// is truncated; the error card therefore never displays a secret verbatim.
+/// carried. Masking is a best-effort heuristic, not a guarantee: bearer
+/// credentials, secret-looking `key=value` / `key: value` pairs, token-length
+/// runs and long quoted values are masked, and the text is truncated.
+/// Anything shorter or shaped unlike a secret can still be rendered.
 String redactBoundaryActual(String actual, {int maxLength = 160}) {
+  final limit = maxLength < 0 ? 0 : maxLength;
   var redacted = actual
       .replaceAll(RegExp(r'Bearer\s+\S+', caseSensitive: false), 'Bearer ***')
-      .replaceAll(RegExp(r'[A-Za-z0-9_\-+/=]{24,}'), '***');
-  if (redacted.length > maxLength) {
-    redacted = '${redacted.substring(0, maxLength)}…';
+      .replaceAllMapped(
+        RegExp(
+          r'''\b(password|passwd|secret|token|api[_-]?key|authorization|credential)\b\s*[=:]\s*("[^"]*"|'[^']*'|\S+)''',
+          caseSensitive: false,
+        ),
+        (match) => '${match[1]}=***',
+      )
+      .replaceAll(RegExp(r'[A-Za-z0-9_\-+/=]{16,}'), '***')
+      .replaceAll(RegExp(r'"[^"\s]{16,}"'), '***')
+      .replaceAll(RegExp(r"'[^'\s]{16,}'"), '***');
+  if (redacted.length > limit) {
+    redacted = '${redacted.substring(0, limit)}…';
   }
   return redacted;
 }
@@ -41,7 +53,7 @@ class UiBoundaryErrorCard extends StatelessWidget {
     this.agentPreview = false,
     this.showDetails,
     this.maxViolations = 50,
-  });
+  }) : assert(maxViolations >= 0, 'maxViolations must not be negative');
 
   /// Creates a card from a failed boundary result.
   factory UiBoundaryErrorCard.fromBoundaryError(
@@ -83,7 +95,8 @@ class UiBoundaryErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final details = showDetails ?? (agentPreview || kDebugMode);
-    final shown = violations.take(maxViolations).toList(growable: false);
+    final limit = maxViolations < 0 ? 0 : maxViolations;
+    final shown = violations.take(limit).toList(growable: false);
     final hidden = violations.length - shown.length;
     return Semantics(
       container: true,

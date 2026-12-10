@@ -36,8 +36,20 @@ class UiScreenBoundaryParser {
     this.mode = ZorphyWireMode.tolerant,
   });
 
-  /// Maximum raw-JSON container depth (document root = 0).
+  /// Maximum decoded node depth, forwarded to the codec.
+  ///
+  /// The raw-JSON guard does not share this budget: raw JSON costs roughly
+  /// two container levels per layout level (a node map and its children
+  /// list), so it runs on the derived [maxRawDepth] instead.
   final int maxDepth;
+
+  /// Maximum raw-JSON container depth (document root = 0) enforced by the
+  /// pre-decode guard.
+  ///
+  /// Derived from [maxDepth] so one knob keeps the raw and node-level limits
+  /// in step: a tree the codec accepts at [maxDepth] node levels is not
+  /// rejected earlier for raw container nesting.
+  int get maxRawDepth => maxDepth * 2 + 8;
 
   /// Maximum number of nodes (`nodeType` objects) in the raw payload.
   final int maxNodes;
@@ -99,7 +111,18 @@ class UiScreenBoundaryParser {
     final violations = <FieldViolation>[];
 
     final schemaVersion = raw['schemaVersion'];
-    if (schemaVersion is int &&
+    if (schemaVersion != null && schemaVersion is! int) {
+      // A non-int (a JSON double such as 999.0, or a string) would slip past
+      // the range check below and let the recursive decode run first.
+      violations.add(
+        FieldViolation(
+          path: UiScreenDocument.schemaVersionPointer,
+          expected: 'integer schemaVersion',
+          actual: '${schemaVersion.runtimeType}',
+          code: 'invalid_schema_version',
+        ),
+      );
+    } else if (schemaVersion is int &&
         (schemaVersion < 1 || schemaVersion > currentSchemaVersion)) {
       violations.add(
         FieldViolation(
@@ -136,11 +159,11 @@ class UiScreenBoundaryParser {
         );
         continue;
       }
-      if (frame.depth > maxDepth) {
+      if (frame.depth > maxRawDepth) {
         violations.add(
           FieldViolation(
             path: path,
-            expected: 'depth <= $maxDepth',
+            expected: 'raw depth <= $maxRawDepth',
             actual: 'depth ${frame.depth}',
             code: 'max_depth_exceeded',
           ),
@@ -223,6 +246,17 @@ class UiScreenBoundaryParser {
             expected: 'non-empty contractId',
             actual: 'empty string',
             code: 'empty_contract_id',
+          ),
+        );
+      } else if (contractId != contractId.trim()) {
+        // Keying on the raw id would make ' a' and 'a' distinct contracts;
+        // reject the padding instead of silently accepting it.
+        violations.add(
+          FieldViolation(
+            path: '$path/contractId',
+            expected: 'contractId without surrounding whitespace',
+            actual: 'padded contractId',
+            code: 'invalid_contract_id',
           ),
         );
       } else {
