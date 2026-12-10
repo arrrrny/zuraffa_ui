@@ -21,6 +21,12 @@ import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 /// a [ZfaContractMarker] carrying its `contractId`; native widgets are
 /// reachable only through the registry's slot allowlist.
 ///
+/// The renderer emits plain Flutter widgets and installs no ambient widgets of
+/// its own: mount it under a [Directionality] (a `MaterialApp` or
+/// `WidgetsApp` provides one) and, for text scaling, a [MediaQuery]. Without a
+/// [Directionality] the default text builder throws
+/// `No Directionality widget found`.
+///
 /// ```dart
 /// UiScreenRenderer.fromWire(
 ///   rawJson,
@@ -38,9 +44,20 @@ class UiScreenRenderer extends StatelessWidget {
     required this.controller,
     required this.store,
     ZfaWidgetRegistry? registry,
-  }) : registry = registry ?? ZfaWidgetRegistry.defaultRegistry();
+  }) : assert(
+         (document == null) != (boundaryError == null),
+         'exactly one of document or boundaryError must be provided',
+       ),
+       registry = registry ?? ZfaWidgetRegistry.defaultRegistry();
 
   /// Renders an already-decoded [document].
+  ///
+  /// This entry point trusts its input: [document] must already be
+  /// structurally bounded (the depth, node-count and cycle guards live in
+  /// [UiScreenBoundaryParser]). Prefer [UiScreenRenderer.fromWire] for
+  /// untrusted wire JSON; a host that decodes with [UiScreenDocument.fromWire]
+  /// directly owns that guard itself, because rendering recurses over the
+  /// tree unguarded.
   factory UiScreenRenderer.fromDocument(
     UiScreenDocument document, {
     required ZfaController controller,

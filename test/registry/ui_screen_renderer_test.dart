@@ -39,7 +39,10 @@ final class _TestController
 
 ZfaStore _store() => ZfaStore(registry: ZfaTypeRegistry());
 
-UiScreenDocument _document({UiNode? root}) => UiScreenDocument.fromTrusted(
+UiScreenDocument _document({
+  UiNode? root,
+  Map<String, Object?> initialLocalParams = const <String, Object?>{},
+}) => UiScreenDocument.fromTrusted(
   screenId: 'home',
   title: 'Home',
   schemaVersion: 1,
@@ -54,7 +57,7 @@ UiScreenDocument _document({UiNode? root}) => UiScreenDocument.fromTrusted(
           ),
         ],
       ),
-  initialLocalParams: const <String, Object?>{},
+  initialLocalParams: initialLocalParams,
 );
 
 Widget _harness(Widget child) =>
@@ -122,6 +125,73 @@ void main() {
         findsOneWidget,
       );
       handle.dispose();
+    });
+
+    testWidgets('lays out under an unbounded width (horizontal scroll)', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: UiScreenRenderer.fromDocument(
+            _document(),
+            controller: _TestController(),
+            store: _store(),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Hello'), findsOneWidget);
+    });
+
+    testWidgets('a collection lays out under an unbounded width', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: UiScreenRenderer.fromDocument(
+            _document(
+              root: CollectionUiNode.fromTrusted(
+                contractId: 'collection.list',
+                items: [
+                  const DisplayUiNode.fromTrusted(
+                    contractId: 'display.first',
+                    text: 'first',
+                  ),
+                ],
+              ),
+            ),
+            controller: _TestController(),
+            store: _store(),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('first'), findsOneWidget);
+    });
+
+    test('localParams reflects the document, empty without one', () {
+      final withDocument = UiRenderContext(
+        controller: _TestController(),
+        store: _store(),
+        registry: ZfaWidgetRegistry.defaultRegistry(),
+        document: _document(
+          initialLocalParams: const <String, Object?>{'tab': 2},
+        ),
+      );
+      expect(withDocument.localParams, <String, Object?>{'tab': 2});
+
+      final withoutDocument = UiRenderContext(
+        controller: _TestController(),
+        store: _store(),
+        registry: ZfaWidgetRegistry.defaultRegistry(),
+      );
+      expect(withoutDocument.localParams, isEmpty);
     });
   });
 
@@ -289,6 +359,67 @@ void main() {
         ),
         throwsArgumentError,
       );
+    });
+
+    test('an empty slot id is rejected', () {
+      expect(
+        () => ZfaWidgetRegistry().registerSlot(
+          '',
+          (context, node) => const SizedBox.shrink(),
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('registration listings reflect the registry, unmodifiable', () {
+      final registry = ZfaWidgetRegistry.defaultRegistry()
+        ..registerSlot(
+          'webview.main',
+          (context, node) => const SizedBox.shrink(),
+        );
+
+      expect(
+        registry.registeredNodeTypes,
+        containsAll(<Type>[
+          LayoutUiNode,
+          DisplayUiNode,
+          InteractiveUiNode,
+          CollectionUiNode,
+          SlotUiNode,
+        ]),
+      );
+      expect(registry.registeredSlotNames, <String>['webview.main']);
+      expect(
+        () => registry.registeredNodeTypes.add(UiNode),
+        throwsUnsupportedError,
+      );
+      expect(
+        () => registry.registeredSlotNames.add('other'),
+        throwsUnsupportedError,
+      );
+    });
+
+    test('ZfaSlotDiagnostic renders a message and structured json', () {
+      const diagnostic = ZfaSlotDiagnostic(
+        slotName: 'webview.missing',
+        contractId: 'slot.webview',
+      );
+
+      expect(diagnostic.message, contains('webview.missing'));
+      expect(diagnostic.message, contains('no slots are registered'));
+      expect(diagnostic.toJson(), <String, Object?>{
+        'kind': 'unknown-slot',
+        'slotName': 'webview.missing',
+        'contractId': 'slot.webview',
+        'availableSlots': <String>[],
+      });
+
+      const withSlots = ZfaSlotDiagnostic(
+        slotName: 'b',
+        contractId: 'c',
+        availableSlots: <String>['a', 'b'],
+      );
+      expect(withSlots.message, contains('registered slots: a, b'));
     });
   });
 }

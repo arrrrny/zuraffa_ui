@@ -57,7 +57,11 @@ final class ZfaWidgetRegistry {
       <Type, Widget Function(UiRenderContext, UiNode)>{};
   final Map<String, ZfaSlotBuilder> _slots = <String, ZfaSlotBuilder>{};
 
-  /// The node types with an exact registration, in registration order.
+  /// The node types with a registration, in registration order.
+  ///
+  /// This lists every key in [_builders], including the sealed branch
+  /// defaults installed by [ZfaWidgetRegistry.defaultRegistry] — not only
+  /// concrete node renderers.
   List<Type> get registeredNodeTypes => List<Type>.unmodifiable(_builders.keys);
 
   /// The registered native slot ids, in registration order.
@@ -65,6 +69,13 @@ final class ZfaWidgetRegistry {
       List<String>.unmodifiable(_slots.keys);
 
   /// Registers [builder] for [T], replacing any previous registration.
+  ///
+  /// Registration is keyed by the **static** type argument [T], not by the
+  /// runtime type of the node handed to [build]: [T] must be a sealed branch
+  /// ([LayoutUiNode], [DisplayUiNode], [InteractiveUiNode],
+  /// [CollectionUiNode], [SlotUiNode]) or a node's exact concrete type.
+  /// Registering a broader supertype such as [UiNode] never resolves, because
+  /// no node's runtime type is that supertype and no branch looks it up.
   ///
   /// Last-write-wins mirrors the kernel's `ZfaTypeRegistry`: a host or a
   /// test can swap one renderer without rebuilding the registry.
@@ -92,6 +103,11 @@ final class ZfaWidgetRegistry {
 
   /// Renders [node], wrapped in a [ZfaContractMarker] carrying its contract
   /// id.
+  ///
+  /// Only the node's widget and marker are produced here: [UiNode.visibleWhen]
+  /// and [UiNode.style] are not evaluated in this layer (the expression and
+  /// presentation layer, ZUI-006, owns them), so every node passed to [build]
+  /// renders.
   ///
   /// Never throws for an unregistered node: an unknown type renders a
   /// [ZfaUnknownNode] diagnostic.
@@ -121,7 +137,10 @@ final class ZfaWidgetRegistry {
   static Widget _layout(UiRenderContext context, LayoutUiNode node) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      // `stretch` under an unbounded width (a horizontal scroll view or a Row)
+      // hands each child an infinite tight width and throws
+      // `BoxConstraints forces an infinite width.`
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final child in node.children) context.render(child),
       ],
@@ -149,7 +168,8 @@ final class ZfaWidgetRegistry {
   static Widget _collection(UiRenderContext context, CollectionUiNode node) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      // Same unbounded-width hazard as `_layout`: never `stretch` here.
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final item in node.items) context.render(item),
       ],
@@ -220,20 +240,8 @@ class ZfaUnknownSlot extends StatelessWidget {
   final ZfaSlotDiagnostic diagnostic;
 
   @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      label: diagnostic.message,
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Text(
-          diagnostic.message,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      _ZfaDiagnosticFallback(message: diagnostic.message);
 }
 
 /// The accessible fallback an unregistered [UiNode] type renders.
@@ -261,17 +269,25 @@ class ZfaUnknownNode extends StatelessWidget {
   }
 
   @override
+  Widget build(BuildContext context) =>
+      _ZfaDiagnosticFallback(message: message);
+}
+
+/// The one accessible fallback both unknown-node and unknown-slot diagnostics
+/// render, so style and accessibility fixes land in a single place.
+class _ZfaDiagnosticFallback extends StatelessWidget {
+  const _ZfaDiagnosticFallback({required this.message});
+
+  final String message;
+
+  @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
       label: message,
       child: Padding(
         padding: const EdgeInsets.all(8),
-        child: Text(
-          message,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-        ),
+        child: Text(message, maxLines: 3, overflow: TextOverflow.ellipsis),
       ),
     );
   }
