@@ -4,6 +4,7 @@
 // `fromWire`/`toWire`, union-level `resolvePath`, the entity patch and the
 // principal-key descriptor. No mirrors, no dynamic property maps.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/ast/ui_style.dart';
@@ -161,6 +162,66 @@ void main() {
       final rootText = UiScreenDocument.resolvePath('/root/children');
       expect(rootText, isNotNull);
       expect(rootText!.get(document), hasLength(1));
+    });
+  });
+
+  group('trust-boundary guarantees', () {
+    test('a mistyped field is a violation naming its JSON pointer', () {
+      final decoded = UiNode.fromWire({
+        'nodeType': 'layout_ui_node',
+        'contractId': 'layout.row',
+        'children': 'not-a-list',
+      });
+
+      expect(decoded, isA<BoundaryErr<UiNode>>());
+      final violation = (decoded as BoundaryErr<UiNode>).violations.single;
+      expect(violation.path, '/children');
+      expect(violation.expected, 'List<Object?>');
+      expect(violation.actual, startsWith('String'));
+    });
+
+    test('a missing required field is a violation naming its pointer', () {
+      final decoded = UiNode.fromWire({'nodeType': 'display_ui_node'});
+
+      expect(decoded, isA<BoundaryErr<UiNode>>());
+      final violation = (decoded as BoundaryErr<UiNode>).violations.single;
+      expect(violation.path, '/contractId');
+    });
+
+    test('encode and decode both enforce the depth cap', () {
+      UiNode chain(int levels) => levels == 0
+          ? display
+          : LayoutUiNode.fromTrusted(
+              contractId: 'layout.$levels',
+              children: [chain(levels - 1)],
+            );
+
+      final deep = chain(70);
+      expect(deep.toWire, throwsStateError);
+
+      final wire = deep.toWire(maxDepth: 1000);
+      final decoded = UiNode.fromWire(wire);
+      expect(decoded, isA<BoundaryErr<UiNode>>());
+      expect(
+        (decoded as BoundaryErr<UiNode>)
+            .violations
+            .map((violation) => violation.code),
+        contains('max_depth_exceeded'),
+      );
+    });
+
+    test('UiScreenDocument requires initialLocalParams on the wire', () {
+      final decoded = UiScreenDocument.fromWire({
+        'screenId': 'home',
+        'title': 'Home',
+        'schemaVersion': 1,
+        'root': display.toWire(),
+      });
+
+      expect(decoded, isA<BoundaryErr<UiScreenDocument>>());
+      final violation =
+          (decoded as BoundaryErr<UiScreenDocument>).violations.single;
+      expect(violation.path, '/initialLocalParams');
     });
   });
 }

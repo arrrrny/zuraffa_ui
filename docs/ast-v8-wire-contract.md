@@ -114,7 +114,9 @@ Field-level outcomes:
 
 ## Generator provenance
 
-- zorphy / zorphy_annotation `3.3.3` (stable), Dart SDK `3.14.0`.
+- zorphy / zorphy_annotation `3.3.3` (pinned exactly), Dart SDK `3.14.0`.
+  `3.3.4` changed `ZorphyEntityDescriptor.fromWire`; the committed generated
+  code targets `3.3.3`, so both constraints stay exact until it is regenerated.
 - Declarations were produced with `dart run zorphy:zorphy_cli create` where the
   CLI can express them; two declarative adjustments are documented in place:
   `discriminator: 'nodeType'` (the CLI has no discriminator flag) and
