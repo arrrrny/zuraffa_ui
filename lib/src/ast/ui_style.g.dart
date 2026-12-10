@@ -389,7 +389,12 @@ final class _UiStyleCopyWith implements UiStyleCopyWith {
 class UiStyleMockData {
   UiStyleMockData._();
 
-  static UiStyle single({int seed = 0}) {
+  static UiStyle single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'UiStyleMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
     return UiStyle.fromTrusted(
       background: 'background-${seed}',
       foreground: 'foreground-${seed}',
@@ -397,7 +402,19 @@ class UiStyleMockData {
       radius: (seed % 97 + 498).toDouble() + 0.5,
       typography: 'typography-${seed}',
       spacing: 'spacing-${seed}',
+      breakpoints: UiBreakpointStylesMockData.maybeSingle(
+        seed: seed,
+        depth: depth + 1,
+      ),
     );
+  }
+
+  static UiStyle? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<UiStyle> list({int count = 10}) {
@@ -682,8 +699,25 @@ final class _UiBreakpointStylesCopyWith implements UiBreakpointStylesCopyWith {
 class UiBreakpointStylesMockData {
   UiBreakpointStylesMockData._();
 
-  static UiBreakpointStyles single({int seed = 0}) {
-    return UiBreakpointStyles.fromTrusted();
+  static UiBreakpointStyles single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'UiBreakpointStylesMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
+    return UiBreakpointStyles.fromTrusted(
+      compact: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
+      medium: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
+      expanded: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
+    );
+  }
+
+  static UiBreakpointStyles? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<UiBreakpointStyles> list({int count = 10}) {

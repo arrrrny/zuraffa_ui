@@ -193,11 +193,19 @@ final class _UiColorTokenCopyWith implements UiColorTokenCopyWith {
 class UiColorTokenMockData {
   UiColorTokenMockData._();
 
-  static UiColorToken single({int seed = 0}) {
+  static UiColorToken single({int seed = 0, int depth = 0}) {
     return UiColorToken.fromTrusted(
       name: 'name-${seed}',
       alpha: seed % 97 + 918,
     );
+  }
+
+  static UiColorToken? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<UiColorToken> list({int count = 10}) {
@@ -363,8 +371,16 @@ final class _UiTypographyTokenCopyWith implements UiTypographyTokenCopyWith {
 class UiTypographyTokenMockData {
   UiTypographyTokenMockData._();
 
-  static UiTypographyToken single({int seed = 0}) {
+  static UiTypographyToken single({int seed = 0, int depth = 0}) {
     return UiTypographyToken.fromTrusted(name: 'name-${seed}');
+  }
+
+  static UiTypographyToken? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<UiTypographyToken> list({int count = 10}) {
@@ -665,7 +681,7 @@ final class _UiSpacingCopyWith implements UiSpacingCopyWith {
 class UiSpacingMockData {
   UiSpacingMockData._();
 
-  static UiSpacing single({int seed = 0}) {
+  static UiSpacing single({int seed = 0, int depth = 0}) {
     return UiSpacing.fromTrusted(
       xs: (seed % 97 + 835).toDouble() + 0.5,
       sm: (seed % 97 + 674).toDouble() + 0.5,
@@ -674,6 +690,14 @@ class UiSpacingMockData {
       xl: (seed % 97 + 828).toDouble() + 0.5,
       xxl: (seed % 97 + 148).toDouble() + 0.5,
     );
+  }
+
+  static UiSpacing? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
   }
 
   static List<UiSpacing> list({int count = 10}) {
