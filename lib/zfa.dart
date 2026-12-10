@@ -44,6 +44,9 @@ export 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 export 'package:universal_image/universal_image.dart';
 
 export 'src/app.dart';
+export 'src/binding/zfa_binding_resolver.dart';
+export 'src/binding/zfa_binding_uri.dart';
+export 'src/binding/zfa_bound_builder.dart';
 // Components
 export 'src/components/accordion.dart';
 export 'src/components/alert.dart';

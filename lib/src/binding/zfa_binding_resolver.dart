@@ -57,12 +57,25 @@ final class ZfaBindingDiagnostic {
 }
 
 /// Structural equality for bound values: two diagnostics with the same fault
-/// are the same value, so a recompute that changes nothing does not notify.
+/// are the same value, and two lists are the same value when their elements
+/// are, so a recompute that changes nothing does not notify.
+///
+/// The list case matters: `ZfaStore.watchQuery` mints a fresh
+/// `List.unmodifiable` on every recompute, so two equal query results are
+/// never `==` and identity comparison would notify on every mutation of the
+/// type.
 bool _sameValue(Object? a, Object? b) {
   if (a is ZfaBindingDiagnostic && b is ZfaBindingDiagnostic) {
     return a.fault == b.fault &&
         a.binding == b.binding &&
         a.message == b.message;
+  }
+  if (a is List && b is List) {
+    if (a.length != b.length) return false;
+    for (var index = 0; index < a.length; index++) {
+      if (!_sameValue(a[index], b[index])) return false;
+    }
+    return true;
   }
   return a == b;
 }
@@ -154,22 +167,28 @@ final class ZfaBoundSignal {
     return current is ZfaBindingDiagnostic ? current : null;
   }
 
-  /// Registers [listener] against [owner], returning a detach callback.
+  /// Registers [listener] against [listenerOwner], returning a detach
+  /// callback.
+  ///
+  /// [listenerOwner] is the object the listener belongs to (a widget's
+  /// element); it is deliberately not the [owner] field, which scopes the
+  /// reactive island.
   ///
   /// The listener is held weakly: the owner of the closure (a widget's state)
   /// already keeps it alive for exactly as long as it should live, so the
   /// binding never becomes the GC root that retains a deactivated element.
-  void Function() observe(Object owner, void Function() listener) {
+  void Function() observe(Object listenerOwner, void Function() listener) {
     final reference = WeakReference<void Function()>(listener);
     _listeners.add(reference);
-    final attachments = _ownerAttachments[owner] ??= <void Function()>[];
+    final attachments = _ownerAttachments[listenerOwner] ??=
+        <void Function()>[];
     void detach() {
       _listeners.remove(reference);
       _detachers.remove(detach);
-      final current = _ownerAttachments[owner];
+      final current = _ownerAttachments[listenerOwner];
       if (current == null) return;
       current.remove(detach);
-      if (current.isEmpty) _ownerAttachments[owner] = null;
+      if (current.isEmpty) _ownerAttachments[listenerOwner] = null;
     }
 
     attachments.add(detach);
@@ -217,6 +236,13 @@ abstract interface class ZfaBindingType<T extends ZorphyEntityBase<Object?>> {
   /// Whether [jsonPointer] addresses a field of this entity.
   bool canResolve(String jsonPointer);
 
+  /// Whether [entity] is an instance of this adapter's registered `T`.
+  ///
+  /// The resolver holds adapters erased over the entity base, so a value that
+  /// came from the untyped preview overlay must be checked here before it is
+  /// handed to a `T`-typed operation.
+  bool accepts(ZorphyEntityBase<Object?> entity);
+
   /// Reads the field at [jsonPointer] out of [entity].
   Object? select(T entity, String jsonPointer);
 
@@ -246,6 +272,9 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
   bool canResolve(String jsonPointer) => _lens(jsonPointer) != null;
 
   @override
+  bool accepts(ZorphyEntityBase<Object?> entity) => entity is T;
+
+  @override
   Object? select(T entity, String jsonPointer) =>
       _lens(jsonPointer)!.get(entity);
 
@@ -271,8 +300,11 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
   }
 
   ZorphyLens<T, Object?>? _lens(String jsonPointer) {
-    final resolver = _resolvePath;
-    if (resolver != null) return resolver(jsonPointer);
+    // The empty pointer addresses the whole entity. It is short-circuited
+    // BEFORE the generated resolver: that switch-table starts with
+    // `pointer.indexOf('/', 1)`, and `String.indexOf` throws `RangeError`
+    // when `startIndex > length`, so `resolvePath('')` crashes instead of
+    // answering the identity.
     if (jsonPointer.isEmpty) {
       return ZorphyLens<T, Object?>(
         path: '',
@@ -280,6 +312,8 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
         set: (root, _) => root,
       );
     }
+    final resolver = _resolvePath;
+    if (resolver != null) return resolver(jsonPointer);
     final field = _descriptor.fieldByPath(jsonPointer);
     final get = field?.getValue;
     if (field == null || get == null) return null;
@@ -320,11 +354,7 @@ final class ZfaBindingResolver {
     ZfaStore? store,
     ZfaDomainState? domainState,
   }) : _store = store,
-       _domainState = domainState,
-       _preview = ZfaSignal<Map<Object, ZorphyEntityBase<Object?>>>(
-         owner,
-         const <Object, ZorphyEntityBase<Object?>>{},
-       );
+       _domainState = domainState;
 
   /// The object every minted signal and effect is scoped to.
   final Object owner;
@@ -334,9 +364,39 @@ final class ZfaBindingResolver {
   final Map<String, ZfaBindingType<ZorphyEntityBase<Object?>>> _types =
       <String, ZfaBindingType<ZorphyEntityBase<Object?>>>{};
 
-  /// Optimistic overlay, keyed by principal key. A bound entity reads its
-  /// preview instead of the stored document until the overlay is cleared.
-  final ZfaSignal<Map<Object, ZorphyEntityBase<Object?>>> _preview;
+  /// One document per `(typeName, principal key)`, reused across bindings.
+  ///
+  /// [ZfaDocument] registers a [ZfaComputed] in the store's island and has no
+  /// dispose, so minting one per bind would accumulate a computed and its
+  /// subscriptions per bind (one per list row). The resolver owns its
+  /// documents for its own lifetime instead.
+  final Map<(String, Object), ZfaDocument<ZorphyEntityBase<Object?>>>
+  _documents = <(String, Object), ZfaDocument<ZorphyEntityBase<Object?>>>{};
+
+  /// Optimistic overlays, one signal per principal key. A bound entity reads
+  /// its preview instead of the stored document until the overlay is cleared.
+  ///
+  /// A signal per key (rather than one map signal) keeps a preview change
+  /// scoped to the bindings of that key: with one map signal every store
+  /// binding re-ran whenever any preview changed. Keys keep their signal after
+  /// a clear (holding `null`) so an effect's subscription stays stable.
+  final Map<Object, ZfaSignal<ZorphyEntityBase<Object?>?>> _preview =
+      <Object, ZfaSignal<ZorphyEntityBase<Object?>?>>{};
+
+  ZfaSignal<ZorphyEntityBase<Object?>?> _previewFor(Object principalKey) =>
+      _preview.putIfAbsent(
+        principalKey,
+        () => ZfaSignal<ZorphyEntityBase<Object?>?>(owner, null),
+      );
+
+  ZfaDocument<ZorphyEntityBase<Object?>> _documentFor(
+    ZfaBindingType<ZorphyEntityBase<Object?>> type,
+    ZfaStore store,
+    Object key,
+  ) => _documents.putIfAbsent(
+    (type.typeName, key),
+    () => type.document(store, key),
+  );
 
   /// Registers [descriptor]'s entity type for `store:` and `store-query:`.
   ///
@@ -356,17 +416,12 @@ final class ZfaBindingResolver {
   /// to every bound leaf immediately, and the store remains the source of
   /// truth when the draft is cleared.
   void preview(Object principalKey, ZorphyEntityBase<Object?> entity) {
-    _preview.value = <Object, ZorphyEntityBase<Object?>>{
-      ..._preview.value,
-      principalKey: entity,
-    };
+    _previewFor(principalKey).value = entity;
   }
 
   /// Drops the optimistic overlay for [principalKey].
   void clearPreview(Object principalKey) {
-    final next = Map<Object, ZorphyEntityBase<Object?>>.of(_preview.value)
-      ..remove(principalKey);
-    _preview.value = next;
+    _preview[principalKey]?.value = null;
   }
 
   /// Parses and resolves [raw].
@@ -399,10 +454,15 @@ final class ZfaBindingResolver {
     if (!type.canResolve(uri.jsonPointer)) {
       return _invalidPointer(uri, uri.jsonPointer);
     }
-    final document = type.document(store, uri.principalKey);
+    final document = _documentFor(type, store, uri.principalKey);
     return _mint(uri, () {
-      final preview = _preview.value[uri.principalKey];
-      final entity = preview ?? document.value;
+      final preview = _previewFor(uri.principalKey).value;
+      // The overlay is keyed by principal key alone, so a preview of another
+      // entity type sharing the key must never reach the erased `select`,
+      // whose covariant `T` would throw a TypeError out of the effect.
+      final entity = preview != null && type.accepts(preview)
+          ? preview
+          : document.value;
       if (entity == null) {
         return ZfaBindingDiagnostic(
           fault: ZfaBindingFault.missingDocument,
@@ -427,14 +487,14 @@ final class ZfaBindingResolver {
     try {
       watch = type.watchQuery(store, uri.where, uri.sorts);
     } on FormatException catch (error) {
-      return _mint(
-        uri,
-        () => ZfaBindingDiagnostic(
-          fault: ZfaBindingFault.invalidQuery,
-          binding: uri.raw,
-          message: error.message,
-        ),
-      );
+      return _invalidQuery(uri, error.message);
+      // ZorphyFilter.fromWire casts the wire's `op` / `field` with `as
+      // String?`, so a structurally wrong wire escapes as a TypeError rather
+      // than the documented FormatException. A bad wire is a diagnostic, not
+      // a crash out of bind().
+      // ignore: avoid_catching_errors
+    } on TypeError catch (error) {
+      return _invalidQuery(uri, '$error');
     }
     return _mint(uri, () => watch.value, release: watch.dispose);
   }
@@ -491,6 +551,15 @@ final class ZfaBindingResolver {
       fault: ZfaBindingFault.unknownType,
       binding: uri.raw,
       message: 'no descriptor registered for "$typeName"',
+    ),
+  );
+
+  ZfaBoundSignal _invalidQuery(ZfaBindingUri uri, String message) => _mint(
+    uri,
+    () => ZfaBindingDiagnostic(
+      fault: ZfaBindingFault.invalidQuery,
+      binding: uri.raw,
+      message: message,
     ),
   );
 

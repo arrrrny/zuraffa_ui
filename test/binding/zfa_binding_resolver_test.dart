@@ -10,6 +10,11 @@ import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
 import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
 
+/// A second entity type, for the preview-overlay type guard: the overlay is
+/// keyed by principal key alone, so a preview of this type can sit under the
+/// same key as a [UiScreenDocument].
+final class _FakeEntity implements ZorphyEntityBase<Object?> {}
+
 void main() {
   late Object owner;
   late ZfaDomainState domainState;
@@ -18,7 +23,6 @@ void main() {
 
   UiScreenDocument document({int seed = 0}) =>
       UiScreenDocumentMockData.single(seed: seed);
-
   String storeUri(UiScreenDocument doc, String pointer) =>
       'store:UiScreenDocument/${doc.screenId}/$pointer';
 
@@ -166,6 +170,44 @@ void main() {
       bound.dispose();
     });
 
+    test('binds the whole entity for an empty pointer', () {
+      final doc = document();
+      store.upsert(UiScreenDocument.descriptor, doc);
+      // The generated resolvePath starts with pointer.indexOf('/', 1), which
+      // throws RangeError on the empty pointer: the identity must be
+      // short-circuited before it.
+      final bound = resolver.bind('store:UiScreenDocument/${doc.screenId}');
+      expect(bound.value, isA<UiScreenDocument>());
+      expect((bound.value! as UiScreenDocument).screenId, doc.screenId);
+      bound.dispose();
+    });
+
+    test('a preview of another entity type under the same key is ignored', () {
+      final doc = document();
+      store.upsert(UiScreenDocument.descriptor, doc);
+      final bound = resolver.bind(storeUri(doc, 'title'));
+      var calls = 0;
+      void listener() => calls++;
+      bound.observe(owner, listener);
+
+      resolver.preview(doc.screenId, _FakeEntity());
+      expect(bound.value, doc.title);
+      expect(calls, 0, reason: 'an unrelated type must not rebuild the leaf');
+
+      resolver.clearPreview(doc.screenId);
+      bound.dispose();
+    });
+
+    test('a missing store is an explicit diagnostic', () {
+      final bare = ZfaBindingResolver(owner: owner);
+      final bound = bare.bind('store:UiScreenDocument/k/title');
+      expect(
+        (bound.value! as ZfaBindingDiagnostic).fault,
+        ZfaBindingFault.missingSource,
+      );
+      bound.dispose();
+    });
+
     test('a missing document is a diagnostic that recovers', () {
       final doc = document();
       final bound = resolver.bind(storeUri(doc, 'title'));
@@ -276,6 +318,41 @@ void main() {
       bound.dispose();
     });
 
+    test('a structurally wrong where wire is an explicit diagnostic', () {
+      // ZorphyFilter.fromWire casts `op` / `field` with `as String?`, so this
+      // wire throws a TypeError out of the decode unless bind() maps it to the
+      // documented invalidQuery diagnostic.
+      final where = Uri.encodeQueryComponent(
+        jsonEncode(<String, dynamic>{'op': 1}),
+      );
+      final bound = resolver.bind('store-query:UiScreenDocument?where=$where');
+      expect(
+        (bound.value! as ZfaBindingDiagnostic).fault,
+        ZfaBindingFault.invalidQuery,
+      );
+      bound.dispose();
+    });
+
+    test('a query binding does not notify when the result is unchanged', () {
+      store.upsert(UiScreenDocument.descriptor, document());
+      final bound = resolver.bind(
+        queryUri(
+          where: <String, dynamic>{
+            'field': '/title',
+            'op': 'eq',
+            'value': 'no-such-title',
+          },
+        ),
+      );
+      var calls = 0;
+      void listener() => calls++;
+      bound.observe(owner, listener);
+
+      store.upsert(UiScreenDocument.descriptor, document(seed: 7));
+      expect(calls, 0, reason: 'an equal query result must not notify');
+      bound.dispose();
+    });
+
     test('dispose releases the watch so later mutations are ignored', () {
       final doc = document();
       store.upsert(UiScreenDocument.descriptor, doc);
@@ -376,6 +453,24 @@ void main() {
         ),
       );
       expect(find.text('broken: unknownType'), findsOneWidget);
+    });
+
+    testWidgets('binds a whole entity without crashing', (tester) async {
+      final doc = document();
+      store.upsert(UiScreenDocument.descriptor, doc);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: ZfaBoundBuilder(
+            binding: 'store:UiScreenDocument/${doc.screenId}',
+            resolver: resolver,
+            builder: (context, value) => Text(
+              value is UiScreenDocument ? value.title : '$value',
+            ),
+          ),
+        ),
+      );
+      expect(find.text(doc.title), findsOneWidget);
     });
   });
 }

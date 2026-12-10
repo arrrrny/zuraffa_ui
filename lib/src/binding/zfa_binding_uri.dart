@@ -195,6 +195,12 @@ final class ZfaStoreBindingUri extends ZfaBindingUri {
   final String entityType;
 
   /// The entity's principal key, e.g. `sku-1`.
+  ///
+  /// A URI can only carry the key as text, so a `store:` binding addresses a
+  /// `String` principal key. The store digests keys type-tagged (`i1` is not
+  /// `s"1"`), and a non-String key (an int, a composite map) has no text form
+  /// this URI could decode back into the key the store knows: such an entity
+  /// needs a host-side binding API rather than a `store:` URI.
   final String principalKey;
 
   /// The RFC 6901 pointer to the bound field; empty addresses the entity.
