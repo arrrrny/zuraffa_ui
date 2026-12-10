@@ -44,7 +44,9 @@ export 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 export 'package:universal_image/universal_image.dart';
 
 export 'src/app.dart';
+// Binding
 export 'src/binding/ui_expression_evaluator.dart';
+export 'src/binding/zfa_two_way_binding.dart';
 // Components
 export 'src/components/accordion.dart';
 export 'src/components/alert.dart';
