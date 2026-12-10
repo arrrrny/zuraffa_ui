@@ -40,6 +40,7 @@ dependencies:
   # committed generated code under lib/src/ast was regenerated against 3.3.5. Keep
   # `zorphy` (dev_dependencies) in lockstep with this pin.
   zorphy_annotation: 3.3.5
+  zuraffa_core: ^8.0.0-dev.20
 
 dev_dependencies:
   build_runner: ^2.12.2
