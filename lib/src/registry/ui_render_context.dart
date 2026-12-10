@@ -1,0 +1,88 @@
+import 'package:flutter/widgets.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_core/durable.dart';
+import 'package:zuraffa_core/runtime.dart';
+
+import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
+
+/// The render-time context shared by every [UiNode] builder.
+///
+/// It carries the host wiring a builder may read while building one node:
+/// the presentation [controller] (the state/transition seam), the reactive
+/// entity [store], the [registry] resolving nested nodes, and the
+/// [document] the tree came from, when it came from one. Builders never
+/// reach outside this context for host state, so a tree renders the same
+/// way in the app, in a test harness and in a slice preview.
+final class UiRenderContext {
+  /// Creates a context over the given host wiring.
+  const UiRenderContext({
+    required this.controller,
+    required this.store,
+    required this.registry,
+    this.document,
+  });
+
+  /// The presentation controller the screen dispatches through.
+  ///
+  /// The concrete feature controller is a subtype of this view (Dart
+  /// generics are covariant), so a host passes its own controller without
+  /// erasing it at the call site.
+  final ZfaController<Object, ZorphyIntentBase, Object> controller;
+
+  /// The reactive normalized entity store the screen reads from.
+  final ZfaStore store;
+
+  /// The registry that resolves every node to its widget builder.
+  final ZfaWidgetRegistry registry;
+
+  /// The document being rendered, when the entry point received one.
+  ///
+  /// A renderer built straight from a node tree has no document; builders
+  /// that need the screen's local parameters must handle its absence.
+  final UiScreenDocument? document;
+
+  /// The document's initial local parameters, empty when there is none.
+  Map<String, Object?> get localParams =>
+      document?.initialLocalParams ?? const <String, Object?>{};
+
+  /// Renders [node] through [registry], marking it with its contract id.
+  Widget render(UiNode node) => registry.build(this, node);
+}
+
+/// Marks the subtree of one rendered [UiNode] with its stable contract id.
+///
+/// The marker is the test-facing identity of a node: widget tests and the
+/// inspector find a node by [contractId] instead of by the concrete widget a
+/// builder happened to choose, so a builder can change its Flutter widget
+/// without breaking every assertion. The same id is exposed as the semantics
+/// `identifier`, which makes the node discoverable in the accessibility tree
+/// as well.
+///
+/// The registry wraps every node it renders in a marker, including the
+/// fallbacks for unknown node types and unknown slots.
+class ZfaContractMarker extends StatelessWidget {
+  /// Creates a marker around [child] for [contractId].
+  const ZfaContractMarker({
+    super.key,
+    required this.contractId,
+    required this.child,
+  });
+
+  /// The stable component-contract identity of the marked node.
+  final String contractId;
+
+  /// The rendered node.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      identifier: contractId,
+      child: child,
+    );
+  }
+}
