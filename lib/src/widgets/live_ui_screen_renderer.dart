@@ -522,6 +522,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   Widget build(BuildContext context) {
     final document = _document.value;
     if (document == null) return const SizedBox.shrink();
+    widget.actions?.beginFrame();
     return UiRenderContext(
       controller: widget.controller,
       store: widget.store,

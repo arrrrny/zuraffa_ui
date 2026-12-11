@@ -7,8 +7,8 @@
 ///    values;
 /// 2. [ZfaIntentCodecRegistry] resolves the payload's `kind` to the
 ///    `@ZorphyIntent`'s generated `fromWire` decoder;
-/// 3. [UiActionDispatcher] calls the [ZfaIntentController] with the decoded
-///    intent and the node's `contractId`.
+/// 3. [UiActionDispatcher] hands the decoded intent to the kernel
+///    [ZfaController] with the node's `contractId` on the [ZfaContext].
 ///
 /// The raw interpolated map never reaches the controller and never becomes a
 /// renderer property model, and a duplicate tap while the same intent digest
@@ -16,45 +16,40 @@
 library;
 
 import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_core/runtime.dart';
 
 import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 
-/// A typed command decoded from an intent payload at the trust boundary.
+/// The structural identity of [intent] (ZUI-007).
 ///
-/// The consuming app's generated `@ZorphyIntent` classes implement this (or
-/// are adapted to it): [kind] is the wire discriminator the codec registry is
-/// keyed on, and [intentDigest] is the stable identity used to suppress a
-/// duplicate dispatch while the first is still executing.
-abstract interface class ZfaIntent {
-  /// The wire discriminator, e.g. `delete_product`.
-  String get kind;
-
-  /// A deterministic, value-based identity for this command.
-  ///
-  /// Value-equal intents must digest equal; see [intentDigestOf] for the
-  /// default used by value types.
-  String intentDigest();
+/// A `@ZorphyIntent` generates `intentDigest()` over its canonical wire
+/// (`ZorphyIntentDigest`: sorted-key JSON of the intent name and field
+/// values, hashed with SHA-256), so two value-equal intents digest equal no
+/// matter which instance they were built from. [ZorphyIntentBase] is a bare
+/// marker declaring no members of its own, so that generated member is reached
+/// dynamically; a value that is not an intent keeps its own `toString` (the
+/// contract only holds for value types, which is what a controller intent is).
+/// `hashCode` is never part of the digest: it is identity-unstable across runs
+/// and instances, so it cannot guard a double tap or an idempotent replay.
+String intentDigestOf(Object? intent) {
+  if (intent == null) return 'null';
+  if (intent is ZorphyIntentBase) {
+    final dynamic generated = intent;
+    // ignore: avoid_dynamic_calls
+    final digest = generated.intentDigest();
+    if (digest is String && digest.isNotEmpty) return digest;
+  }
+  return '$intent';
 }
-
-/// The framework's default digest for value types: `toString` plus
-/// `hashCode`.
-///
-/// This is exact for zorphy's generated types, whose `toString`, `==` and
-/// `hashCode` are all field-based. It is only as good as those three: a
-/// hand-written intent whose `toString` is not value-based (or includes a
-/// field its `==` ignores) can digest differently for equal values and
-/// silently miss duplicate suppression, while a `hashCode` collision can block
-/// a legitimate different action. Override [ZfaIntent.intentDigest] with a
-/// canonical form (e.g. the wire payload) in that case.
-String intentDigestOf(Object? intent) =>
-    intent == null ? 'null' : '$intent@${intent.hashCode}';
 
 /// A generated `fromWire` boundary decoder for one intent kind.
 ///
 /// It returns a [ZorphyBoundaryResult] so a malformed payload is a structured
 /// [BoundaryErr] with [FieldViolation]s, never a thrown `TypeError`.
 typedef ZfaIntentDecoder =
-    ZorphyBoundaryResult<ZfaIntent> Function(Map<String, Object?> payload);
+    ZorphyBoundaryResult<ZorphyIntentBase> Function(
+      Map<String, Object?> payload,
+    );
 
 /// The `kind` → `fromWire` decoder map.
 ///
@@ -92,22 +87,6 @@ class ZfaIntentCodecRegistry {
   ZfaIntentDecoder? decoderFor(String kind) => _decoders[kind];
 }
 
-/// The controller surface the dispatcher drives.
-///
-/// It is the `ZfaController` seam: the concrete controller (the framework's
-/// generated one in the consuming app) owns the transition and publishes the
-/// digests it is currently executing on [inFlightIntentDigests].
-abstract interface class ZfaIntentController {
-  /// Digests of the intents this controller is executing right now.
-  Set<String> get inFlightIntentDigests;
-
-  /// Executes [intent], attributing it to [sourceContractId].
-  Future<void> dispatch(
-    ZfaIntent intent, {
-    required String sourceContractId,
-  });
-}
-
 /// The outcome of a [UiActionDispatcher.dispatch].
 @immutable
 sealed class UiActionOutcome {
@@ -121,7 +100,7 @@ final class UiActionDispatched extends UiActionOutcome {
   const UiActionDispatched(this.intent);
 
   /// The intent that was dispatched.
-  final ZfaIntent intent;
+  final ZorphyIntentBase intent;
 }
 
 /// The same intent digest was already in flight, so nothing dispatched.
@@ -131,7 +110,7 @@ final class UiActionBlockedInFlight extends UiActionOutcome {
   const UiActionBlockedInFlight(this.intent);
 
   /// The intent that was suppressed.
-  final ZfaIntent intent;
+  final ZorphyIntentBase intent;
 }
 
 /// The action never reached the controller; [violations] names every reason.
@@ -147,10 +126,9 @@ final class UiActionRejected extends UiActionOutcome {
 /// Resolves a node's raw intent template and dispatches the typed intent.
 ///
 /// The dispatcher holds no domain state of its own beyond the digests it is
-/// actively dispatching: the controller's [ZfaIntentController
-/// .inFlightIntentDigests] is the authority the renderer reads to disable a
-/// button, and the dispatcher also tracks its own pending digests so the
-/// suppression holds even if a controller publishes late.
+/// actively dispatching: [inFlightIntentDigests] is the authority the
+/// renderer reads to disable a button, and the kernel [ZfaController] owns the
+/// transition itself.
 class UiActionDispatcher {
   /// Creates a dispatcher over [codecs] and [controller].
   UiActionDispatcher({required this.codecs, required this.controller});
@@ -158,35 +136,46 @@ class UiActionDispatcher {
   /// The intent boundary decoders.
   final ZfaIntentCodecRegistry codecs;
 
-  /// The controller receiving decoded intents.
-  final ZfaIntentController controller;
+  /// The kernel presentation controller receiving decoded intents.
+  ///
+  /// It is the same contract the render context carries, so the package has
+  /// one controller surface instead of a parallel one.
+  final ZfaController<Object, ZorphyIntentBase, Object> controller;
 
   final Set<String> _pending = <String>{};
 
-  /// How many recent preparations are remembered.
+  /// The preparations of the current render pass.
   ///
-  /// Every button on a screen prepares its own template, so a single slot
-  /// would evict the others and re-decode on every rebuild; the small cache
-  /// keeps each live button's preparation hit.
-  static const int _prepareCacheLimit = 8;
-  final List<_PreparedCacheEntry> _prepareCache = <_PreparedCacheEntry>[];
+  /// Keyed by the identity of the raw template and then of the context: a
+  /// renderer re-asks about the same binding many times per pass (enabled,
+  /// spinner, violations), and a preparation is pure for immutable inputs, so
+  /// one evaluation serves every ask. [beginFrame] drops the previous pass, so
+  /// the cache stays bounded by what one pass actually renders instead of
+  /// evicting live bindings (the old one-slot/LRU cache thrashed a tree with
+  /// more interactive nodes than slots).
+  final Map<Object, Map<Object, _Prepared>> _frameCache =
+      Map<Object, Map<Object, _Prepared>>.identity();
 
-  /// Whether [intent] is currently in flight (pending here or reported by
-  /// the controller) and must not be dispatched again.
-  bool isInFlight(ZfaIntent intent) {
-    final digest = intent.intentDigest();
-    return _pending.contains(digest) ||
-        controller.inFlightIntentDigests.contains(digest);
-  }
+  /// Digests of the intents this dispatcher is executing right now.
+  Set<String> get inFlightIntentDigests => Set<String>.unmodifiable(_pending);
+
+  /// Starts a new render pass, dropping the previous pass's preparations.
+  ///
+  /// The renderers call it when they build their root; a host that drives the
+  /// dispatcher itself may call it per frame. Calling it more often than
+  /// necessary only costs a re-evaluation, never correctness.
+  void beginFrame() => _frameCache.clear();
+
+  /// Whether [intent] is currently in flight and must not be dispatched again.
+  bool isInFlight(ZorphyIntentBase intent) =>
+      _pending.contains(intentDigestOf(intent));
 
   /// The intent [rawIntent] decodes to under [context], or `null` when the
   /// template or payload is rejected at the boundary.
   ///
   /// A renderer uses it to ask [isInFlight] about the exact intent it would
   /// dispatch (the spinner state) without duplicating the boundary decoding.
-  /// Like [isEnabled], recent preparations are cached by the identity of
-  /// [rawIntent] and [context].
-  ZfaIntent? intentFor(
+  ZorphyIntentBase? intentFor(
     Map<String, Object?> rawIntent,
     UiActionContext context,
   ) {
@@ -211,10 +200,10 @@ class UiActionDispatcher {
   ///
   /// False while the resolved intent is in flight and false for a rejected
   /// template or payload (a rejected action can never dispatch anything).
-  /// A renderer asks this per build, so recent preparations are cached by the
-  /// identity of [rawIntent] and [context]: repeated calls with the same
-  /// objects do not interpolate and decode again. Mutating either in place
-  /// defeats the cache (and the classes' ownership contract).
+  /// A renderer asks this per build, so preparations are cached for the
+  /// render pass by the identity of [rawIntent] and [context]: repeated calls
+  /// with the same objects do not interpolate and decode again. Mutating
+  /// either in place defeats the cache (and the classes' ownership contract).
   bool isEnabled(Map<String, Object?> rawIntent, UiActionContext context) {
     final prepared = _prepareCached(rawIntent, context);
     return prepared is _PreparedIntent && !isInFlight(prepared.intent);
@@ -224,30 +213,19 @@ class UiActionDispatcher {
     Map<String, Object?> rawIntent,
     UiActionContext context,
   ) {
-    for (var index = 0; index < _prepareCache.length; index++) {
-      final entry = _prepareCache[index];
-      if (identical(rawIntent, entry.rawIntent) &&
-          identical(context, entry.context)) {
-        if (index > 0) {
-          _prepareCache
-            ..removeAt(index)
-            ..insert(0, entry);
-        }
-        return entry.prepared;
-      }
-    }
-    final prepared = _prepare(rawIntent, context);
-    _prepareCache.insert(0, _PreparedCacheEntry(rawIntent, context, prepared));
-    if (_prepareCache.length > _prepareCacheLimit) {
-      _prepareCache.removeLast();
-    }
-    return prepared;
+    final byContext = _frameCache.putIfAbsent(
+      rawIntent,
+      Map<Object, _Prepared>.identity,
+    );
+    return byContext.putIfAbsent(context, () => _prepare(rawIntent, context));
   }
 
   /// Interpolates [rawIntent], decodes it through the registered `fromWire`,
-  /// and dispatches the typed intent with [sourceContractId].
+  /// and dispatches the typed intent through the kernel controller.
   ///
-  /// Never throws on a malformed template or payload: both end as
+  /// The node's [sourceContractId] travels on the [ZfaContext] metadata, so
+  /// the controller attributes the transition without a second dispatch
+  /// signature. Never throws on a malformed template or payload: both end as
   /// [UiActionRejected] with [FieldViolation]s and dispatch nothing. A
   /// duplicate of an in-flight intent ends as [UiActionBlockedInFlight].
   Future<UiActionOutcome> dispatch(
@@ -255,21 +233,24 @@ class UiActionDispatcher {
     required UiActionContext context,
     required String sourceContractId,
   }) async {
-    final prepared = _prepare(rawIntent, context);
+    final prepared = _prepareCached(rawIntent, context);
     switch (prepared) {
       case _PreparedViolations(:final violations):
         return UiActionRejected(violations);
       case _PreparedIntent(:final intent):
-        final digest = intent.intentDigest();
-        if (_pending.contains(digest) ||
-            controller.inFlightIntentDigests.contains(digest)) {
+        final digest = intentDigestOf(intent);
+        if (_pending.contains(digest)) {
           return UiActionBlockedInFlight(intent);
         }
         _pending.add(digest);
         try {
           await controller.dispatch(
             intent,
-            sourceContractId: sourceContractId,
+            ZfaContext.root(
+              metadata: <String, Object>{
+                'sourceContractId': sourceContractId,
+              },
+            ),
           );
         } finally {
           _pending.remove(digest);
@@ -311,7 +292,7 @@ class UiActionDispatcher {
             ),
           ]);
         }
-        ZorphyBoundaryResult<ZfaIntent> decoded;
+        ZorphyBoundaryResult<ZorphyIntentBase> decoded;
         try {
           decoded = decoder(payload);
         } on Object catch (error) {
@@ -325,21 +306,13 @@ class UiActionDispatcher {
           ]);
         }
         return switch (decoded) {
-          BoundaryOk<ZfaIntent>(:final value) => _PreparedIntent(value),
-          final BoundaryErr<ZfaIntent> error => _PreparedViolations(
+          BoundaryOk<ZorphyIntentBase>(:final value) => _PreparedIntent(value),
+          final BoundaryErr<ZorphyIntentBase> error => _PreparedViolations(
             error.violations,
           ),
         };
     }
   }
-}
-
-final class _PreparedCacheEntry {
-  const _PreparedCacheEntry(this.rawIntent, this.context, this.prepared);
-
-  final Map<String, Object?> rawIntent;
-  final UiActionContext context;
-  final _Prepared prepared;
 }
 
 @immutable
@@ -350,7 +323,7 @@ sealed class _Prepared {
 final class _PreparedIntent extends _Prepared {
   const _PreparedIntent(this.intent);
 
-  final ZfaIntent intent;
+  final ZorphyIntentBase intent;
 }
 
 final class _PreparedViolations extends _Prepared {

@@ -8,6 +8,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_core/runtime.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 
@@ -34,30 +35,42 @@ UiActionContext _context() => const UiActionContext(
   },
 );
 
-/// A value-typed intent: two instances built from the same kind + payload
-/// digest equal, exactly like a generated `@ZorphyIntent` value type.
-final class _TestIntent implements ZfaIntent {
+/// A value-typed intent carrying the generated members of a `@ZorphyIntent`:
+/// [intentDigest] is derived from the intent's meaning, never its identity.
+final class _TestIntent implements ZorphyIntentBase {
   _TestIntent(this.kind, this.payload);
 
-  @override
   final String kind;
 
   final Map<String, Object?> payload;
 
-  @override
   String intentDigest() => '$kind:${payload['productId']}';
 
   @override
   String toString() => 'TestIntent($kind, $payload)';
 }
 
+/// An intent whose only identity is the generated canonical-wire digest:
+/// `==`, `hashCode` and `toString` stay identity-based on purpose, so a
+/// digest implementation that reached for any of them could not match two
+/// instances carrying the same meaning.
+final class _IdentityIntent implements ZorphyIntentBase {
+  _IdentityIntent(this.intentName, this.fields);
+
+  final String intentName;
+
+  final Map<String, Object?> fields;
+
+  String intentDigest() => ZorphyIntentDigest.compute(intentName, fields);
+}
+
 /// The registered `DeleteProductIntent.fromWire` boundary decoder.
-ZorphyBoundaryResult<ZfaIntent> _deleteProductFromWire(
+ZorphyBoundaryResult<ZorphyIntentBase> _deleteProductFromWire(
   Map<String, Object?> payload,
 ) {
   final productId = payload['productId'];
   if (productId is! String || productId.isEmpty) {
-    return BoundaryErr<ZfaIntent>(
+    return BoundaryErr<ZorphyIntentBase>(
       targetType: 'DeleteProductIntent',
       violations: [
         FieldViolation(
@@ -68,39 +81,40 @@ ZorphyBoundaryResult<ZfaIntent> _deleteProductFromWire(
       ],
     );
   }
-  return BoundaryOk<ZfaIntent>(_TestIntent('delete_product', payload));
+  return BoundaryOk<ZorphyIntentBase>(_TestIntent('delete_product', payload));
 }
 
-/// Records dispatches and mirrors a controller's in-flight bookkeeping.
-final class _RecordingController implements ZfaIntentController {
-  _RecordingController({this.gate});
+/// Records dispatches through the kernel controller contract.
+final class _RecordingController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _RecordingController({this.gate}) : _state = ZfaSignal<Object>(Object(), 0);
 
   final Completer<void>? gate;
-  final Set<String> _inFlight = <String>{};
-  final List<({ZfaIntent intent, String sourceContractId})> dispatches = [];
-
-  void markInFlight(String digest) => _inFlight.add(digest);
-
-  @override
-  Set<String> get inFlightIntentDigests => Set<String>.unmodifiable(_inFlight);
+  final ZfaSignal<Object> _state;
+  final List<({ZorphyIntentBase intent, String? sourceContractId})> dispatches =
+      [];
 
   @override
-  Future<void> dispatch(
-    ZfaIntent intent, {
-    required String sourceContractId,
-  }) async {
-    final digest = intent.intentDigest();
-    _inFlight.add(digest);
-    dispatches.add((intent: intent, sourceContractId: sourceContractId));
-    try {
-      final waiting = gate;
-      if (waiting != null) {
-        await waiting.future;
-      }
-    } finally {
-      _inFlight.remove(digest);
+  ZfaSignal<Object> get state => _state;
+
+  @override
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async {
+    dispatches.add((
+      intent: intent,
+      sourceContractId: ctx.metadata['sourceContractId'] as String?,
+    ));
+    final waiting = gate;
+    if (waiting != null) {
+      await waiting.future;
     }
+    return const Result<Object?, AppFailure>.ok(null);
   }
+
+  @override
+  void dispose() {}
 }
 
 UiActionDispatcher _dispatcher(_RecordingController controller) =>
@@ -277,7 +291,7 @@ void main() {
         expect(outcome, isA<UiActionDispatched>());
         final call = controller.dispatches.single;
         expect(call.sourceContractId, _contractId);
-        expect(call.intent.kind, 'delete_product');
+        expect((call.intent as _TestIntent).kind, 'delete_product');
         final payload = (call.intent as _TestIntent).payload;
         expect(payload['productId'], 'p-1');
         expect(payload['reason'], 'duplicate');
@@ -415,21 +429,26 @@ void main() {
       await first;
     });
 
-    test('a digest the controller reports in flight is blocked', () async {
-      final controller = _RecordingController();
+    test('the dispatcher publishes the digests it is executing', () async {
+      final gate = Completer<void>();
+      final controller = _RecordingController(gate: gate);
       final dispatcher = _dispatcher(controller);
       const raw = {'kind': 'delete_product', 'productId': 'p-1'};
-      final intent = _TestIntent('delete_product', {'productId': 'p-1'});
-      controller.markInFlight(intent.intentDigest());
+      final digest = _TestIntent(
+        'delete_product',
+        {'productId': 'p-1'},
+      ).intentDigest();
 
-      final outcome = await dispatcher.dispatch(
+      final first = dispatcher.dispatch(
         raw,
         context: _context(),
         sourceContractId: _contractId,
       );
+      expect(dispatcher.inFlightIntentDigests, {digest});
 
-      expect(outcome, isA<UiActionBlockedInFlight>());
-      expect(controller.dispatches, isEmpty);
+      gate.complete();
+      await first;
+      expect(dispatcher.inFlightIntentDigests, isEmpty);
     });
   });
 
@@ -616,6 +635,71 @@ void main() {
       dispatcher.isEnabled(rawA, contextA);
       dispatcher.isEnabled(rawB, contextB);
 
+      expect(decodes, 2);
+    });
+
+    test('two equal intents made from different instances digest equal', () {
+      final first = _IdentityIntent('delete_product', {'productId': 'p-1'});
+      final second = _IdentityIntent('delete_product', {'productId': 'p-1'});
+
+      expect(identical(first, second), isFalse);
+      expect(
+        intentDigestOf(first),
+        ZorphyIntentDigest.compute('delete_product', {'productId': 'p-1'}),
+      );
+      expect(intentDigestOf(first), intentDigestOf(second));
+    });
+
+    test('10 interactive bindings evaluate once each per render pass', () {
+      var decodes = 0;
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry()
+          ..register('delete_product', (payload) {
+            decodes++;
+            return _deleteProductFromWire(payload);
+          }),
+        controller: _RecordingController(),
+      );
+      final raws = <Map<String, Object?>>[
+        for (var i = 0; i < 10; i++)
+          {'kind': 'delete_product', 'productId': 'p-$i'},
+      ];
+      final contexts = <UiActionContext>[
+        for (var i = 0; i < 10; i++) UiActionContext(item: {'id': 'p-$i'}),
+      ];
+
+      dispatcher.beginFrame();
+      // Interleave the per-node asks (enabled, then spinner/violations): a
+      // cache with fewer slots than bindings re-decodes the evicted ones.
+      for (var i = 0; i < 10; i++) {
+        expect(dispatcher.isEnabled(raws[i], contexts[i]), isTrue);
+      }
+      for (var i = 0; i < 10; i++) {
+        expect(dispatcher.intentFor(raws[i], contexts[i]), isNotNull);
+      }
+
+      expect(decodes, 10);
+    });
+
+    test('a new render pass starts with no preparations', () {
+      var decodes = 0;
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry()
+          ..register('delete_product', (payload) {
+            decodes++;
+            return _deleteProductFromWire(payload);
+          }),
+        controller: _RecordingController(),
+      );
+      final raw = {'kind': 'delete_product', 'productId': 'p-1'};
+      final context = _context();
+
+      dispatcher.isEnabled(raw, context);
+      dispatcher.isEnabled(raw, context);
+      expect(decodes, 1);
+
+      dispatcher.beginFrame();
+      dispatcher.isEnabled(raw, context);
       expect(decodes, 2);
     });
   });
