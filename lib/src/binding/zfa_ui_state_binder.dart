@@ -9,6 +9,8 @@
 /// signal's patch.
 library;
 
+import 'dart:collection';
+
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
@@ -51,11 +53,14 @@ final class ZfaUiStateBinding {
     required int Function() revision,
     required String Function(Object? value) format,
     required ZfaUiWriteResult Function(String text) writeText,
+    required ZfaTwoWayTextEditingController<Object?, Object?> Function()
+    createTextController,
   }) : _read = read,
        _text = text,
        _revision = revision,
        _format = format,
-       _writeText = writeText;
+       _writeText = writeText,
+       _createTextController = createTextController;
 
   /// The normalized pointer, e.g. `/editDraft/price`.
   final String pointer;
@@ -65,6 +70,8 @@ final class ZfaUiStateBinding {
   final int Function() _revision;
   final String Function(Object? value) _format;
   final ZfaUiWriteResult Function(String text) _writeText;
+  final ZfaTwoWayTextEditingController<Object?, Object?> Function()
+  _createTextController;
 
   /// The current value of the bound slice.
   ///
@@ -83,6 +90,12 @@ final class ZfaUiStateBinding {
 
   /// Coerces [text] and writes it through the lens, or reports why not.
   ZfaUiWriteResult writeText(String text) => _writeText(text);
+
+  /// A text controller over this binding that writes local edits through the
+  /// lens and applies remote patches without moving the caret or dropping an
+  /// in-flight IME composition.
+  ZfaTwoWayTextEditingController<Object?, Object?> createTextController() =>
+      _createTextController();
 }
 
 /// Registers the typed lenses an interactive node's `ui:` pointer resolves to.
@@ -97,6 +110,8 @@ final class ZfaUiStateBinder {
 
   final Map<String, ZfaUiStateBinding> _bindings =
       <String, ZfaUiStateBinding>{};
+  Map<String, Object?>? _snapshotCache;
+  List<Object?>? _snapshotValues;
 
   /// The registered pointers, normalized and in registration order.
   Iterable<String> get pointers => _bindings.keys;
@@ -138,7 +153,11 @@ final class ZfaUiStateBinder {
         ),
         ZfaWriteRejected<S, V>(:final message) => ZfaUiWriteRejected(message),
       },
+      createTextController: () =>
+          ZfaTwoWayTextEditingController<S, V>(binding: binding),
     );
+    _snapshotCache = null;
+    _snapshotValues = null;
   }
 
   /// The binding registered for [pointer], or `null` when none is.
@@ -154,22 +173,62 @@ final class ZfaUiStateBinder {
   ///
   /// The shape is what an action context's `ui` namespace addresses with
   /// JSON pointers, so an intent template can interpolate
-  /// `${ui:/editDraft/price}` from the same bindings the form edits.
+  /// `${ui:/editDraft/price}` from the same bindings the form edits. Pointer
+  /// tokens are RFC 6901-unescaped (the same way an action template resolves
+  /// them), and a bound value that is itself a map is copied before a deeper
+  /// pointer descends into it, so the state map is never mutated in place.
+  ///
+  /// The result is cached by the current leaf values: while nothing changed
+  /// the same instance is returned, so a caller can memoize derived work (an
+  /// action context, a template preparation) by its identity.
   Map<String, Object?> snapshot() {
+    final values = <Object?>[
+      for (final binding in _bindings.values) binding.value,
+    ];
+    final cached = _snapshotCache;
+    if (cached != null && _sameValues(values, _snapshotValues)) return cached;
     final root = <String, Object?>{};
+    // Only maps this call created may be descended into: a bound map is a
+    // value from the state root and is copied, never written through.
+    final built = HashSet<Map<String, Object?>>.identity();
     for (final entry in _bindings.entries) {
-      final segments = entry.key.split('/').skip(1).toList(growable: false);
+      // Keys are stored normalized (`/editDraft/price`); re-attaching the
+      // scheme parses them into RFC 6901-unescaped segments.
+      final segments = ZfaUiPointer.parse('ui:${entry.key}').segments;
+      if (segments.isEmpty) continue;
       var current = root;
       for (var index = 0; index < segments.length; index++) {
         final key = segments[index];
         if (index == segments.length - 1) {
+          // A deeper registered pointer already built a map here: the precise
+          // pointer wins over the prefix one, whichever registered first.
+          if (built.contains(current[key])) continue;
           current[key] = entry.value.value;
-        } else {
-          current =
-              (current[key] ??= <String, Object?>{}) as Map<String, Object?>;
+          continue;
         }
+        final existing = current[key];
+        final Map<String, Object?> child;
+        if (existing is Map<String, Object?> && built.contains(existing)) {
+          child = existing;
+        } else {
+          child = existing is Map<String, Object?>
+              ? Map<String, Object?>.of(existing)
+              : <String, Object?>{};
+          current[key] = child;
+          built.add(child);
+        }
+        current = child;
       }
     }
-    return root;
+    _snapshotValues = values;
+    return _snapshotCache = root;
+  }
+
+  static bool _sameValues(List<Object?> next, List<Object?>? previous) {
+    if (previous == null || next.length != previous.length) return false;
+    for (var index = 0; index < next.length; index++) {
+      if (next[index] != previous[index]) return false;
+    }
+    return true;
   }
 }

@@ -13,6 +13,7 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/binding/ui_expression_evaluator.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/binding/zfa_two_way_binding.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/components/button.dart';
 import 'package:zuraffa_ui/src/components/input.dart';
@@ -105,10 +106,81 @@ class ZfaButtonNode extends StatefulWidget {
 
 class _ZfaButtonNodeState extends State<ZfaButtonNode> {
   bool _pending = false;
+  ZfaEffect? _controllerEffect;
+  Set<String>? _lastInFlight;
+  Map<String, Object?>? _cachedSnapshot;
+  Map<String, Object?>? _cachedParams;
+  UiActionContext? _cachedContext;
 
-  UiActionContext _actionContext() => UiActionContext(
-    ui: widget.context.uiState?.snapshot() ?? const <String, Object?>{},
-  );
+  @override
+  void initState() {
+    super.initState();
+    _attachController();
+  }
+
+  @override
+  void didUpdateWidget(covariant ZfaButtonNode oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.context.controller != widget.context.controller ||
+        oldWidget.context.actions != widget.context.actions) {
+      _detachController();
+      _attachController();
+    }
+  }
+
+  @override
+  void dispose() {
+    _detachController();
+    super.dispose();
+  }
+
+  /// Follows the feature controller's reactive state so a digest started
+  /// elsewhere (not by this button's own dispatch) still refreshes the
+  /// spinner: [ZfaIntentController.inFlightIntentDigests] is a plain getter
+  /// with no change stream of its own.
+  void _attachController() {
+    final controller = widget.context.controller;
+    _lastInFlight = widget.context.actions?.controller.inFlightIntentDigests
+        .toSet();
+    _controllerEffect = ZfaEffect(this, () {
+      controller.state.value;
+      final inFlight = widget.context.actions?.controller.inFlightIntentDigests;
+      if (_sameDigests(inFlight, _lastInFlight)) return;
+      _lastInFlight = inFlight?.toSet();
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _detachController() {
+    _controllerEffect?.dispose();
+    _controllerEffect = null;
+  }
+
+  static bool _sameDigests(Set<String>? next, Set<String>? previous) {
+    if (next == null || previous == null) return next == previous;
+    return next.length == previous.length && next.containsAll(previous);
+  }
+
+  /// The action context, memoized on the snapshot and parameter identities.
+  ///
+  /// [ZfaUiStateBinder.snapshot] returns the same instance while the bound
+  /// values are unchanged, so the dispatcher's identity-keyed preparation
+  /// cache survives a rebuild instead of re-interpolating and re-decoding the
+  /// intent template every time.
+  UiActionContext _actionContext() {
+    final snapshot =
+        widget.context.uiState?.snapshot() ?? const <String, Object?>{};
+    final params = widget.context.localParams;
+    final cached = _cachedContext;
+    if (cached != null &&
+        identical(snapshot, _cachedSnapshot) &&
+        identical(params, _cachedParams)) {
+      return cached;
+    }
+    _cachedSnapshot = snapshot;
+    _cachedParams = params;
+    return _cachedContext = UiActionContext(ui: snapshot, param: params);
+  }
 
   Future<void> _dispatch() async {
     final actions = widget.context.actions;
@@ -138,12 +210,29 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
     final busy = inFlight || _pending;
     final onPressed = widget.enabled && canDispatch && !busy ? _dispatch : null;
     final label = widget.node.label ?? '';
+    // A template that cannot resolve is disabled, so say why instead of
+    // leaving a silently dead button.
+    final violations = <String>[];
+    if (raw != null && actions != null && intent == null) {
+      for (final violation in actions.violationsFor(raw, actionContext)) {
+        violations.add(
+          '${violation.path}: expected ${violation.expected}, '
+          'got ${violation.actual}',
+        );
+      }
+    }
     final child = busy
         ? const SizedBox.square(
             dimension: 16,
             child: ShadProgress(minHeight: 16),
           )
-        : Text(label);
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (violations.isNotEmpty) const Text('⚠ '),
+              Text(label),
+            ],
+          );
     final button = switch (widget.node.variant) {
       'secondary' => ShadButton.secondary(
         onPressed: onPressed,
@@ -164,6 +253,7 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
     return Semantics(
       button: true,
       label: label,
+      hint: violations.isEmpty ? null : violations.join('; '),
       enabled: onPressed != null,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
@@ -207,6 +297,7 @@ class ZfaInputNode extends StatelessWidget {
       binding: binding,
       uiState: render.uiState,
       actions: render.actions,
+      params: render.localParams,
       enabled: enabled,
     );
   }
@@ -218,6 +309,7 @@ class _ZfaInputField extends StatefulWidget {
     required this.binding,
     required this.uiState,
     required this.actions,
+    required this.params,
     required this.enabled,
   });
 
@@ -225,6 +317,7 @@ class _ZfaInputField extends StatefulWidget {
   final ZfaUiStateBinding? binding;
   final ZfaUiStateBinder? uiState;
   final UiActionDispatcher? actions;
+  final Map<String, Object?> params;
   final bool enabled;
 
   @override
@@ -232,20 +325,27 @@ class _ZfaInputField extends StatefulWidget {
 }
 
 class _ZfaInputFieldState extends State<_ZfaInputField> {
-  late final TextEditingController _controller;
+  late TextEditingController _controller;
   late String _lastAcceptedText;
   Object? _lastValue;
   String? _error;
   ZfaEffect? _effect;
+  ZfaTwoWayTextEditingController<Object?, Object?>? _twoWay;
+  int _externalRevision = 0;
 
   @override
   void initState() {
     super.initState();
+    _initController();
+    _attach();
+  }
+
+  void _initController() {
     final binding = widget.binding;
-    _controller = TextEditingController(text: binding?.text ?? '');
+    _twoWay = binding?.createTextController();
+    _controller = _twoWay ?? TextEditingController(text: binding?.text ?? '');
     _lastAcceptedText = _controller.text;
     _lastValue = binding?.value;
-    _attach();
   }
 
   @override
@@ -253,7 +353,12 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.binding != widget.binding) {
       _detach();
+      // The mounted field still points at the old controller until this
+      // frame's build swaps it, so release it only afterwards.
+      final previous = _controller;
+      _initController();
       _attach();
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
     }
   }
 
@@ -271,7 +376,13 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
       final next = binding.value;
       if (next == _lastValue) return;
       _lastValue = next;
-      if (_controller.text == _lastAcceptedText) {
+      final twoWay = _twoWay;
+      if (twoWay != null) {
+        // The two-way controller reconciles the field itself: it preserves
+        // the caret and an in-flight IME composition, and defers a patch that
+        // conflicts with text the user is still editing.
+        twoWay.applyExternal(revision: ++_externalRevision);
+      } else if (_controller.text == _lastAcceptedText) {
         _controller.text = binding.format(next);
         _lastAcceptedText = _controller.text;
         _error = null;
@@ -288,6 +399,13 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
   void _onChanged(String text) {
     final binding = widget.binding;
     if (binding == null) return;
+    final twoWay = _twoWay;
+    if (twoWay != null) {
+      // The controller's own listener already wrote (or rejected) the edit.
+      _error = twoWay.validationError;
+      setState(() {});
+      return;
+    }
     switch (binding.writeText(text)) {
       case ZfaUiWriteAccepted():
         _lastAcceptedText = text;
@@ -303,11 +421,22 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
     final actions = widget.actions;
     final raw = widget.node.onSubmittedIntent;
     if (actions == null || raw == null || _error != null) return;
+    final context = UiActionContext(
+      ui: widget.uiState?.snapshot() ?? const <String, Object?>{},
+      param: widget.params,
+    );
+    final violations = actions.violationsFor(raw, context);
+    if (violations.isNotEmpty) {
+      final first = violations.first;
+      setState(
+        () => _error =
+            '${first.path}: expected ${first.expected}, got ${first.actual}',
+      );
+      return;
+    }
     actions.dispatch(
       raw,
-      context: UiActionContext(
-        ui: widget.uiState?.snapshot() ?? const <String, Object?>{},
-      ),
+      context: context,
       sourceContractId: widget.node.contractId,
     );
   }
@@ -619,6 +748,12 @@ class _ZfaSliderFieldState extends State<_ZfaSliderField> {
     return max <= min ? min : value.clamp(min, max);
   }
 
+  /// The slider's division count for the wire [InteractiveUiNode.step].
+  ///
+  /// The wire `step` is a value increment, while `ShadSlider` divides the
+  /// range into equal parts: the count is rounded, so a range that does not
+  /// divide evenly (e.g. `[0, 1]` with step `0.3` → 3 divisions) renders an
+  /// effective step that approximates the wire one.
   int? _divisions() {
     final min = widget.node.min ?? 0;
     final max = widget.node.max ?? 1;
@@ -794,6 +929,7 @@ class _BindObserver extends StatefulWidget {
 class _BindObserverState extends State<_BindObserver> {
   ZfaEffect? _effect;
   bool _ready = false;
+  Object? _lastValue;
 
   @override
   void initState() {
@@ -820,8 +956,14 @@ class _BindObserverState extends State<_BindObserver> {
   void _attach() {
     final binding = widget.binding;
     if (binding == null) return;
+    _lastValue = binding.value;
     _effect = ZfaEffect(this, () {
-      binding.value;
+      final next = binding.value;
+      // Reading the value subscribes to the UI-state root, so a sibling
+      // field's write re-runs this effect; only a change of the bound slice
+      // rebuilds the subtree.
+      if (next == _lastValue) return;
+      _lastValue = next;
       if (_ready && mounted) setState(() {});
     });
   }

@@ -396,6 +396,31 @@ void main() {
       expect(_fieldText(tester), '12.5');
     });
 
+    testWidgets('an external patch keeps the caret offset', (tester) async {
+      await pump(
+        tester,
+        _node(
+          interactiveType: 'input',
+          label: 'Price',
+          bind: 'ui:/editDraft/price',
+          valueType: 'double',
+        ),
+        uiState: binder,
+      );
+      await tester.enterText(find.byType(ShadInput), '12.5');
+      await tester.pump();
+      final controller = tester
+          .widget<EditableText>(find.byType(EditableText))
+          .controller;
+      controller.selection = const TextSelection.collapsed(offset: 2);
+      state.value = state.value.copyWith(
+        editDraft: state.value.editDraft.copyWith(price: 99),
+      );
+      await tester.pump();
+      expect(controller.text, '99.0');
+      expect(controller.selection.baseOffset, 2);
+    });
+
     testWidgets('submits the current value as an intent', (tester) async {
       final controller = _TestIntentController();
       final dispatcher = UiActionDispatcher(
@@ -538,6 +563,36 @@ void main() {
       );
       expect(find.byType(ShadProgress), findsOneWidget);
       controller.clearInFlight('test_intent:save');
+    });
+
+    testWidgets('flags an intent referencing an unavailable namespace', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _node(
+          interactiveType: 'button',
+          label: 'Save',
+          onTapIntent: <String, Object?>{
+            'kind': 'test_intent',
+            'id': r'${store:/cart}',
+          },
+        ),
+        uiState: binder,
+        actions: UiActionDispatcher(
+          codecs: ZfaIntentCodecRegistry(
+            decoders: <String, ZfaIntentDecoder>{
+              'test_intent': _testDecoder,
+            },
+          ),
+          controller: _TestIntentController(),
+        ),
+      );
+      expect(
+        tester.widget<ShadButton>(find.byType(ShadButton)).enabled,
+        isFalse,
+      );
+      expect(find.text('⚠ '), findsOneWidget);
     });
 
     testWidgets('follows its enabledWhen expression', (tester) async {
