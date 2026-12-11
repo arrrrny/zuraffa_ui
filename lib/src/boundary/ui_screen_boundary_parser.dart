@@ -302,6 +302,21 @@ class UiScreenBoundaryParser {
         for (var i = node.items.length - 1; i >= 0; i--) {
           stack.add(_NodeFrame(node.items[i], '$path/items[$i]'));
         }
+      } else if (node is AsyncBoundaryUiNode) {
+        _checkBinding(node.bind, '$path/bind', violations);
+        // Every template is part of the rendered tree, so its nodes get the
+        // same unique-contractId and binding checks as direct children.
+        final templates = <MapEntry<String, UiNode?>>[
+          MapEntry<String, UiNode?>('loadingNode', node.loadingNode),
+          MapEntry<String, UiNode?>('errorNode', node.errorNode),
+          MapEntry<String, UiNode?>('contentNode', node.contentNode),
+        ];
+        for (final template in templates.reversed) {
+          final value = template.value;
+          if (value != null) {
+            stack.add(_NodeFrame(value, '$path/${template.key}'));
+          }
+        }
       } else if (node is InteractiveUiNode) {
         _checkBinding(node.enabledWhen, '$path/enabledWhen', violations);
       }

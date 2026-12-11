@@ -40,7 +40,7 @@ void main() {
     contractId: 'collection.list',
     items: [display],
   );
-  const slot = SlotUiNode.fromTrusted(
+  final slot = SlotUiNode.fromTrusted(
     contractId: 'slot.header',
     slotName: 'header',
   );

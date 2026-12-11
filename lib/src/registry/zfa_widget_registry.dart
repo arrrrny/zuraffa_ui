@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/widgets/async_slot/async_boundary_node_builder.dart';
+import 'package:zuraffa_ui/src/widgets/async_slot/slot_node_builder.dart';
 import 'package:zuraffa_ui/src/widgets/display/display_node_builders.dart';
 import 'package:zuraffa_ui/src/widgets/interactive/interactive_node_builders.dart';
 import 'package:zuraffa_ui/src/widgets/layout/layout_node_builders.dart';
@@ -60,10 +62,11 @@ final class ZfaWidgetRegistry {
       ..register<ZfaScrollNode>(buildScrollNode)
       ..register<ZfaResponsiveScaffoldNode>(buildResponsiveScaffoldNode)
       ..register<DisplayUiNode>(_display)
-      ..register<CollectionUiNode>(_collection)
-      ..register<SlotUiNode>(_slot);
+      ..register<CollectionUiNode>(_collection);
     registerDisplayNodeBuilders(registry);
     registerInteractiveNodeBuilders(registry);
+    registerAsyncBoundaryNodeBuilders(registry);
+    registerSlotNodeBuilders(registry);
     return registry;
   }
 
@@ -145,6 +148,7 @@ final class ZfaWidgetRegistry {
       InteractiveUiNode() => _builders[InteractiveUiNode],
       CollectionUiNode() => _builders[CollectionUiNode],
       SlotUiNode() => _builders[SlotUiNode],
+      AsyncBoundaryUiNode() => _builders[AsyncBoundaryUiNode],
     };
   }
 
@@ -162,20 +166,6 @@ final class ZfaWidgetRegistry {
       ],
     );
   }
-
-  static Widget _slot(UiRenderContext context, SlotUiNode node) {
-    final builder = context.registry.slotBuilder(node.slotName);
-    if (builder == null) {
-      return ZfaUnknownSlot(
-        diagnostic: ZfaSlotDiagnostic(
-          slotName: node.slotName,
-          contractId: node.contractId,
-          availableSlots: context.registry.registeredSlotNames,
-        ),
-      );
-    }
-    return builder(context, node);
-  }
 }
 
 /// The structured diagnostic of an unresolved native slot.
@@ -186,6 +176,7 @@ final class ZfaSlotDiagnostic {
     required this.slotName,
     required this.contractId,
     this.availableSlots = const <String>[],
+    this.slotParams,
   });
 
   /// The slot id the node asked for.
@@ -196,6 +187,9 @@ final class ZfaSlotDiagnostic {
 
   /// The slot ids the registry currently allowlists.
   final List<String> availableSlots;
+
+  /// The params the node passed, for the diagnostic log.
+  final Map<String, Object?>? slotParams;
 
   /// A one-line human-readable explanation.
   String get message {
@@ -212,6 +206,7 @@ final class ZfaSlotDiagnostic {
     'slotName': slotName,
     'contractId': contractId,
     'availableSlots': availableSlots,
+    if (slotParams != null) 'slotParams': slotParams,
   };
 }
 

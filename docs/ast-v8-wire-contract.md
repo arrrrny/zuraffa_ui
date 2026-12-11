@@ -34,11 +34,13 @@ zorphy's default `kind`).
   `zfa_grid_node`, `zfa_card_node`, `zfa_scroll_node`,
   `zfa_responsive_scaffold_node`. The remaining branches are
   `display_ui_node`, `interactive_ui_node`, `collection_ui_node`,
-  `slot_ui_node`.
+  `slot_ui_node`, `async_boundary_ui_node`.
 - Common fields on every node: `contractId` (required), `visibleWhen`
   (optional), `style` (optional `UiStyle`).
 - Branch fields: `children` (layout), `text` (display), `enabled` +
-  `enabledWhen` (interactive), `items` (collection), `slotName` (slot).
+  `enabledWhen` (interactive), `items` (collection), `slotName` +
+  `slotParams` (slot), `bind` + `loadingNode` + `errorNode` + `contentNode` +
+  `retryIntent` (async boundary).
 - Display props (ZUI-010): `displayType` selects the renderer (`text`,
   `badge`, `image`, `priceTag`, `icon`, `progress`; absent means `text`).
   A leaf may carry a reactive `bind` URI, or a `template` whose
@@ -62,6 +64,19 @@ zorphy's default `kind`).
 - Decoding is a trust boundary: `UiNode.fromWire` returns a
   `ZorphyBoundaryResult`; an unknown `nodeType` or a mistyped field is a
   structured `BoundaryErr` naming the JSON pointer, never a thrown `TypeError`.
+- Slot props (ZUI-013): `slotName` is the registered slot id and
+  `slotParams` is an optional `Map<String, Object?>` handed to the slot
+  builder verbatim. The allowlist is the only door to native code; an
+  unregistered id renders a diagnosed fallback. Typed reads go through the
+  `ZfaSlotParams` extension (`stringParam`, `doubleParam`, …) so a mistyped
+  wire value is null, never a cast error.
+- Async-boundary props (ZUI-013): `bind` is a `domain:` binding URI resolving
+  to a zuraffa v8 `AsyncSlice`; `loadingNode`, `errorNode` and `contentNode`
+  are optional nested templates for the idle/loading, failed and ready states
+  (a failed slice with no `errorNode` renders a diagnosed error card), and
+  `retryIntent` is a raw intent template the error affordance dispatches. A
+  ready slice with `isRefreshing` shows a top progress indicator above the
+  content.
 - Encoding is depth-capped (`maxDepth`, default 64) and throws a named
   `StateError` past the cap.
 
@@ -101,7 +116,7 @@ change bumps it, and the boundary parser rejects a document newer than its
 ## v7 → v8 inventory
 
 `lib/uinode.dart` (spec 1100) is the existing v7 serializer. Its vocabulary is
-`ShadNode` with a `widgetType` discriminator. The v8 foundation AST has five
+`ShadNode` with a `widgetType` discriminator. The v8 foundation AST has six
 structural branches, so the inventory maps each v7 node to the branch that
 owns its shape, or to a ZUI-020 migration diagnostic.
 
