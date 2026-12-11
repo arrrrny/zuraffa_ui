@@ -47,8 +47,9 @@ extension ContractIdWidgetTester on WidgetTester {
   /// Pumps [screen] through the v8 renderer.
   ///
   /// The renderer installs no ambient widgets, so this mounts the
-  /// [Directionality], a default [MediaQuery] and a [ShadTheme] (the engine
-  /// components require one) a widget test needs.
+  /// [Directionality], a default [MediaQuery], a [ShadTheme] (the engine
+  /// components require one) and an [Overlay] (editable fields require one)
+  /// a widget test needs.
   Future<void> pumpUiScreen(
     UiScreenDocument screen, {
     required ZfaController<Object, ZorphyIntentBase, Object> controller,
