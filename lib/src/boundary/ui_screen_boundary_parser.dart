@@ -281,6 +281,23 @@ class UiScreenBoundaryParser {
         for (var i = node.children.length - 1; i >= 0; i--) {
           stack.add(_NodeFrame(node.children[i], '$path/children[$i]'));
         }
+        if (node is ZfaResponsiveScaffoldNode) {
+          // Slots are part of the rendered tree, so they get the same unique
+          // contractId and binding checks as children.
+          final slots = <MapEntry<String, UiNode?>>[
+            MapEntry<String, UiNode?>('appBar', node.appBar),
+            MapEntry<String, UiNode?>('body', node.body),
+            MapEntry<String, UiNode?>('bottomBar', node.bottomBar),
+            MapEntry<String, UiNode?>('drawer', node.drawer),
+            MapEntry<String, UiNode?>('rail', node.rail),
+          ];
+          for (final slot in slots.reversed) {
+            final value = slot.value;
+            if (value != null) {
+              stack.add(_NodeFrame(value, '$path/${slot.key}'));
+            }
+          }
+        }
       } else if (node is CollectionUiNode) {
         for (var i = node.items.length - 1; i >= 0; i--) {
           stack.add(_NodeFrame(node.items[i], '$path/items[$i]'));

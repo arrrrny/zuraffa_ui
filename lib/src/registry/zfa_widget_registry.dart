@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/widgets/layout/layout_node_builders.dart';
+import 'package:zuraffa_ui/src/widgets/layout/responsive_scaffold_builder.dart';
 
 /// Builds the widget for one [UiNode] of type [T].
 ///
@@ -39,14 +41,22 @@ final class ZfaWidgetRegistry {
   ZfaWidgetRegistry();
 
   /// Creates the registry the root renderer uses: every built-in AST branch
-  /// has a default builder.
+  /// has a default builder, and every typed layout variant has its exact
+  /// renderer (ZUI-009).
   ///
   /// The branch defaults are deliberately plain (a column, a text, a slot
   /// lookup): the concrete per-component renderers are registered by the
   /// issues that own them, through [register], without touching this class.
   factory ZfaWidgetRegistry.defaultRegistry() {
     return ZfaWidgetRegistry()
-      ..register<LayoutUiNode>(_layout)
+      ..register<LayoutUiNode>(buildLayoutNode)
+      ..register<ZfaColumnNode>(buildColumnNode)
+      ..register<ZfaRowNode>(buildRowNode)
+      ..register<ZfaStackNode>(buildStackNode)
+      ..register<ZfaGridNode>(buildGridNode)
+      ..register<ZfaCardNode>(buildCardNode)
+      ..register<ZfaScrollNode>(buildScrollNode)
+      ..register<ZfaResponsiveScaffoldNode>(buildResponsiveScaffoldNode)
       ..register<DisplayUiNode>(_display)
       ..register<InteractiveUiNode>(_interactive)
       ..register<CollectionUiNode>(_collection)
@@ -132,19 +142,6 @@ final class ZfaWidgetRegistry {
       CollectionUiNode() => _builders[CollectionUiNode],
       SlotUiNode() => _builders[SlotUiNode],
     };
-  }
-
-  static Widget _layout(UiRenderContext context, LayoutUiNode node) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      // `stretch` under an unbounded width (a horizontal scroll view or a Row)
-      // hands each child an infinite tight width and throws
-      // `BoxConstraints forces an infinite width.`
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final child in node.children) context.render(child),
-      ],
-    );
   }
 
   static Widget _display(UiRenderContext context, DisplayUiNode node) {

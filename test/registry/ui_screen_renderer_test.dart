@@ -48,7 +48,7 @@ UiScreenDocument _document({
   schemaVersion: 1,
   root:
       root ??
-      LayoutUiNode.fromTrusted(
+      ZfaColumnNode.fromTrusted(
         contractId: 'layout.page',
         children: [
           const DisplayUiNode.fromTrusted(

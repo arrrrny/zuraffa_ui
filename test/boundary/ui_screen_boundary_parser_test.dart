@@ -40,7 +40,7 @@ void main() {
     test('a valid document decodes to a UiScreenDocument', () {
       final result = _parser.parse(
         _raw(
-          root: LayoutUiNode.fromTrusted(
+          root: ZfaColumnNode.fromTrusted(
             contractId: 'layout.page',
             children: [_display('display.title')],
           ),
@@ -92,7 +92,7 @@ void main() {
     test('duplicate contractIds are rejected with the exact path', () {
       final result = _parser.parse(
         _raw(
-          root: LayoutUiNode.fromTrusted(
+          root: ZfaColumnNode.fromTrusted(
             contractId: 'layout.page',
             children: [_display('display.same'), _display('display.same')],
           ),
@@ -197,7 +197,7 @@ void main() {
     test('a depth bomb yields one bounded violation, not a stack overflow', () {
       var node = _display('display.leaf');
       for (var i = 0; i < 40; i++) {
-        node = LayoutUiNode.fromTrusted(
+        node = ZfaColumnNode.fromTrusted(
           contractId: 'layout.$i',
           children: <UiNode>[node],
         );
@@ -216,7 +216,7 @@ void main() {
       const parser = UiScreenBoundaryParser(maxCollectionSize: 1000);
       final result = parser.parse(
         _raw(
-          root: LayoutUiNode.fromTrusted(
+          root: ZfaColumnNode.fromTrusted(
             contractId: 'layout.page',
             children: <UiNode>[
               for (var i = 0; i < 600; i++) _display('display.$i'),
