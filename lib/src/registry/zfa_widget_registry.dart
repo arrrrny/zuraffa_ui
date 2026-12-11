@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/widgets/collections/collection_node_builders.dart';
 import 'package:zuraffa_ui/src/widgets/display/display_node_builders.dart';
 import 'package:zuraffa_ui/src/widgets/interactive/interactive_node_builders.dart';
 import 'package:zuraffa_ui/src/widgets/layout/layout_node_builders.dart';
@@ -60,10 +61,10 @@ final class ZfaWidgetRegistry {
       ..register<ZfaScrollNode>(buildScrollNode)
       ..register<ZfaResponsiveScaffoldNode>(buildResponsiveScaffoldNode)
       ..register<DisplayUiNode>(_display)
-      ..register<CollectionUiNode>(_collection)
       ..register<SlotUiNode>(_slot);
     registerDisplayNodeBuilders(registry);
     registerInteractiveNodeBuilders(registry);
+    registerCollectionNodeBuilders(registry);
     return registry;
   }
 
@@ -150,17 +151,6 @@ final class ZfaWidgetRegistry {
 
   static Widget _display(UiRenderContext context, DisplayUiNode node) {
     return Text(node.text ?? '');
-  }
-
-  static Widget _collection(UiRenderContext context, CollectionUiNode node) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      // Same unbounded-width hazard as `_layout`: never `stretch` here.
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final item in node.items) context.render(item),
-      ],
-    );
   }
 
   static Widget _slot(UiRenderContext context, SlotUiNode node) {

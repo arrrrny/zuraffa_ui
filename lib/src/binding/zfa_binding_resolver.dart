@@ -8,6 +8,10 @@ enum ZfaBindingFault {
   /// The URI's scheme is not one of `store:`, `store-query:` or `domain:`.
   unknownScheme,
 
+  /// The URI is well-formed but this resolver does not resolve its scheme
+  /// (`ui:` bindings resolve through `ZfaUiStateBinder`).
+  unsupportedScheme,
+
   /// The URI is structurally malformed.
   malformedUri,
 
@@ -246,6 +250,20 @@ abstract interface class ZfaBindingType<T extends ZorphyEntityBase<Object?>> {
   /// Reads the field at [jsonPointer] out of [entity].
   Object? select(T entity, String jsonPointer);
 
+  /// The ordered identity of [entity], read through the descriptor.
+  Object principalKeyOf(T entity);
+
+  /// A canonical, stable digest of [entity]'s identity.
+  ///
+  /// Unlike [principalKeyOf] on a composite identity (a fresh map on every
+  /// call), the digest compares by value across emissions, so it is the
+  /// identity a widget key or a document cache can use.
+  String keyDigestOf(T entity);
+
+  /// The wire form of [entity], the row map a collection template scopes as
+  /// `${item.*}`.
+  Map<String, Object?> toWire(T entity);
+
   /// Watches the query described by wire maps.
   ZfaWatch<List<T>> watchQuery(
     ZfaStore store,
@@ -277,6 +295,15 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
   @override
   Object? select(T entity, String jsonPointer) =>
       _lens(jsonPointer)!.get(entity);
+
+  @override
+  Object principalKeyOf(T entity) => _descriptor.zfaPrincipalKeyOf(entity);
+
+  @override
+  String keyDigestOf(T entity) => _descriptor.keyDigest(entity);
+
+  @override
+  Map<String, Object?> toWire(T entity) => _descriptor.toWire(entity);
 
   @override
   ZfaWatch<List<T>> watchQuery(
@@ -393,10 +420,16 @@ final class ZfaBindingResolver {
     ZfaBindingType<ZorphyEntityBase<Object?>> type,
     ZfaStore store,
     Object key,
-  ) => _documents.putIfAbsent(
-    (type.typeName, key),
-    () => type.document(store, key),
-  );
+  ) {
+    // A composite principal key is a fresh map on every emission; caching by
+    // its canonical text keeps one document per entity instead of one per
+    // emission, while the document itself is still opened with the real key.
+    final cacheKey = key is Map ? zfaCanonicalKeyText(key) : key;
+    return _documents.putIfAbsent(
+      (type.typeName, cacheKey),
+      () => type.document(store, key),
+    );
+  }
 
   /// Registers [descriptor]'s entity type for `store:` and `store-query:`.
   ///
@@ -407,6 +440,56 @@ final class ZfaBindingResolver {
     ZfaPathResolver<T>? resolvePath,
   }) {
     _types[descriptor.typeName] = _ZfaBindingType<T>(descriptor, resolvePath);
+  }
+
+  /// The registered adapter for [typeName], or `null` when none is.
+  ///
+  /// Collection renderers hold rows erased over the entity base, so they read
+  /// a row's identity and wire map through this typed seam instead of casting
+  /// a descriptor themselves.
+  ZfaBindingType<ZorphyEntityBase<Object?>>? bindingType(String typeName) =>
+      _types[typeName];
+
+  /// Whether [typeName] resolves [jsonPointer] through its registered
+  /// `Entity.resolvePath` switch-table.
+  bool canResolvePath(String typeName, String jsonPointer) {
+    final type = _types[typeName];
+    return type != null && type.canResolve(jsonPointer);
+  }
+
+  /// Reads [jsonPointer] out of [entity] as [typeName].
+  ///
+  /// Resolution runs through the generated `Entity.resolvePath` when the host
+  /// registered it, so nested pointers (`/address/city`) resolve without
+  /// reflection. Answers `null` for an unregistered type, a foreign entity or
+  /// an unresolvable pointer.
+  Object? selectPath(
+    String typeName,
+    ZorphyEntityBase<Object?> entity,
+    String jsonPointer,
+  ) {
+    final type = _types[typeName];
+    if (type == null ||
+        !type.accepts(entity) ||
+        !type.canResolve(jsonPointer)) {
+      return null;
+    }
+    return type.select(entity, jsonPointer);
+  }
+
+  /// The reactive document for [key] under [typeName], or `null` without a
+  /// store / registered type.
+  ///
+  /// Documents are cached per `(type, key)` for the resolver's lifetime, so
+  /// every row and every binding of one entity share it.
+  ZfaDocument<ZorphyEntityBase<Object?>>? documentFor(
+    String typeName,
+    Object key,
+  ) {
+    final store = _store;
+    final type = _types[typeName];
+    if (store == null || type == null) return null;
+    return _documentFor(type, store, key);
   }
 
   /// Overlays [entity] over the stored entity under [principalKey] until
@@ -431,6 +514,14 @@ final class ZfaBindingResolver {
   ZfaBoundSignal bindUri(ZfaBindingUri uri) => switch (uri) {
     ZfaStoreBindingUri() => _bindStore(uri),
     ZfaStoreQueryBindingUri() => _bindStoreQuery(uri),
+    ZfaUiBindingUri() => _mint(
+      uri,
+      () => ZfaBindingDiagnostic(
+        fault: ZfaBindingFault.unsupportedScheme,
+        binding: uri.raw,
+        message: 'ui: bindings resolve through ZfaUiStateBinder',
+      ),
+    ),
     ZfaDomainBindingUri() => _bindDomain(uri),
     ZfaInvalidBindingUri() => _mint(
       uri,

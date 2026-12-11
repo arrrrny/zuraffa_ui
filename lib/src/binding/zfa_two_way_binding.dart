@@ -15,6 +15,7 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
 
 /// A parsed `ui:<jsonPointer>` binding.
 ///
@@ -39,14 +40,14 @@ final class ZfaUiPointer {
       : pointer.split('/').skip(1).map(_unescape).toList(growable: false);
 
   /// Parses [raw], or returns `null` when it is not a `ui:<jsonPointer>`.
+  ///
+  /// Delegates to [ZfaBindingUri.parse], the single strict parser for the
+  /// binding grammar, so the two-way binder and the boundary validator can
+  /// never disagree about what a `ui:` pointer is.
   static ZfaUiPointer? tryParse(String raw) {
-    if (!raw.startsWith(_scheme)) return null;
-    var pointer = raw.substring(_scheme.length);
-    if (pointer.isNotEmpty && !pointer.startsWith('/')) {
-      pointer = '/$pointer';
-    }
-    if (!_isValidPointer(pointer)) return null;
-    return ZfaUiPointer._(raw, pointer);
+    final uri = ZfaBindingUri.parse(raw);
+    if (uri is! ZfaUiBindingUri) return null;
+    return ZfaUiPointer._(raw, uri.jsonPointer);
   }
 
   /// Parses [raw], throwing a [FormatException] when it is not a `ui:` binding.
@@ -56,18 +57,6 @@ final class ZfaUiPointer {
       throw FormatException('not a ui:<jsonPointer> binding', raw);
     }
     return parsed;
-  }
-
-  static const String _scheme = 'ui:';
-
-  /// `~` must be followed by `0` or `1`; anything else is not a JSON Pointer.
-  static final RegExp _invalidEscape = RegExp('~(?![01])');
-
-  static bool _isValidPointer(String pointer) {
-    for (final segment in pointer.split('/')) {
-      if (_invalidEscape.hasMatch(segment)) return false;
-    }
-    return true;
   }
 
   static String _unescape(String token) =>
