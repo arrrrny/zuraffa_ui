@@ -246,6 +246,13 @@ abstract interface class ZfaBindingType<T extends ZorphyEntityBase<Object?>> {
   /// Reads the field at [jsonPointer] out of [entity].
   Object? select(T entity, String jsonPointer);
 
+  /// The ordered identity of [entity], read through the descriptor.
+  Object principalKeyOf(T entity);
+
+  /// The wire form of [entity], the row map a collection template scopes as
+  /// `${item.*}`.
+  Map<String, Object?> toWire(T entity);
+
   /// Watches the query described by wire maps.
   ZfaWatch<List<T>> watchQuery(
     ZfaStore store,
@@ -277,6 +284,12 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
   @override
   Object? select(T entity, String jsonPointer) =>
       _lens(jsonPointer)!.get(entity);
+
+  @override
+  Object principalKeyOf(T entity) => _descriptor.zfaPrincipalKeyOf(entity);
+
+  @override
+  Map<String, Object?> toWire(T entity) => _descriptor.toWire(entity);
 
   @override
   ZfaWatch<List<T>> watchQuery(
@@ -407,6 +420,56 @@ final class ZfaBindingResolver {
     ZfaPathResolver<T>? resolvePath,
   }) {
     _types[descriptor.typeName] = _ZfaBindingType<T>(descriptor, resolvePath);
+  }
+
+  /// The registered adapter for [typeName], or `null` when none is.
+  ///
+  /// Collection renderers hold rows erased over the entity base, so they read
+  /// a row's identity and wire map through this typed seam instead of casting
+  /// a descriptor themselves.
+  ZfaBindingType<ZorphyEntityBase<Object?>>? bindingType(String typeName) =>
+      _types[typeName];
+
+  /// Whether [typeName] resolves [jsonPointer] through its registered
+  /// `Entity.resolvePath` switch-table.
+  bool canResolvePath(String typeName, String jsonPointer) {
+    final type = _types[typeName];
+    return type != null && type.canResolve(jsonPointer);
+  }
+
+  /// Reads [jsonPointer] out of [entity] as [typeName].
+  ///
+  /// Resolution runs through the generated `Entity.resolvePath` when the host
+  /// registered it, so nested pointers (`/address/city`) resolve without
+  /// reflection. Answers `null` for an unregistered type, a foreign entity or
+  /// an unresolvable pointer.
+  Object? selectPath(
+    String typeName,
+    ZorphyEntityBase<Object?> entity,
+    String jsonPointer,
+  ) {
+    final type = _types[typeName];
+    if (type == null ||
+        !type.accepts(entity) ||
+        !type.canResolve(jsonPointer)) {
+      return null;
+    }
+    return type.select(entity, jsonPointer);
+  }
+
+  /// The reactive document for [key] under [typeName], or `null` without a
+  /// store / registered type.
+  ///
+  /// Documents are cached per `(type, key)` for the resolver's lifetime, so
+  /// every row and every binding of one entity share it.
+  ZfaDocument<ZorphyEntityBase<Object?>>? documentFor(
+    String typeName,
+    Object key,
+  ) {
+    final store = _store;
+    final type = _types[typeName];
+    if (store == null || type == null) return null;
+    return _documentFor(type, store, key);
   }
 
   /// Overlays [entity] over the stored entity under [principalKey] until
