@@ -46,7 +46,7 @@ void main() {
     test('each variant round-trips through its pinned wire golden', () {
       final cases = <(DisplayUiNode, Map<String, Object?>)>[
         (
-          ZfaTextNode.fromTrusted(
+          const ZfaTextNode.fromTrusted(
             contractId: 'display.text',
             text: 'hello',
             template: r'Hi ${store:Cart/total}',
@@ -144,7 +144,7 @@ void main() {
       ];
 
       for (final (node, golden) in cases) {
-        expect(node.toWire(), golden, reason: golden['nodeType'] as String);
+        expect(node.toWire(), golden, reason: golden['nodeType']! as String);
         final decoded = UiNode.fromWire(golden);
         expect(decoded.isOk, isTrue, reason: golden.toString());
         expect(decoded.valueOrNull, node);

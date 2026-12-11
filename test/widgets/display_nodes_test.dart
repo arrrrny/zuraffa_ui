@@ -73,6 +73,7 @@ DisplayUiNode _display({
   return switch (displayType) {
     'badge' => ZfaBadgeNode.fromTrusted(
       contractId: contractId,
+      bind: bind,
       text: text,
       variant: variant,
     ),
