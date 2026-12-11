@@ -323,6 +323,37 @@ void main() {
       expect(result.isOk, isTrue);
     });
 
+    test('a brace inside a template span is not counted', () {
+      // The renderer ends a span at the first `}` (template_span.dart), so
+      // `${'{'}` is the closed span `'{'` there. A hand-counted brace scan
+      // reads the `{` as nesting and reports the span unterminated.
+      final result = _parser.parse(
+        _raw(
+          root: const DisplayUiNode.fromTrusted(
+            contractId: 'display.template',
+            template: r"Price: ${'{'}",
+          ),
+        ),
+      );
+
+      expect(result.isOk, isTrue);
+    });
+
+    test('an expression span with a colon is not an unknown scheme', () {
+      // A template span is an expression first: `a:` is not a binding
+      // scheme, so it is left to the expression engine.
+      final result = _parser.parse(
+        _raw(
+          root: const DisplayUiNode.fromTrusted(
+            contractId: 'display.template',
+            template: r'${a: 1}',
+          ),
+        ),
+      );
+
+      expect(result.isOk, isTrue);
+    });
+
     test('a depth bomb yields one bounded violation, not a stack overflow', () {
       var node = _display('display.leaf');
       for (var i = 0; i < 40; i++) {

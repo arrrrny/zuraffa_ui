@@ -6,6 +6,7 @@ import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
 import 'package:zuraffa_ui/src/utils/json_pointer.dart';
+import 'package:zuraffa_ui/src/utils/template_span.dart';
 
 /// Validates untrusted `UiScreenDocument` wire JSON at the v8 trust boundary.
 ///
@@ -346,13 +347,21 @@ class UiScreenBoundaryParser {
   void _checkBindingValue(
     String value,
     String path,
-    List<FieldViolation> violations,
-  ) {
+    List<FieldViolation> violations, {
+    bool isTemplateSpan = false,
+  }) {
     final match = _schemePrefix.firstMatch(value);
     if (match == null) {
       return;
     }
     final scheme = match.group(1)!;
+    if (isTemplateSpan && !bindingSchemes.contains(scheme)) {
+      // A template span is an expression first: `${a: 1}` starts with an
+      // identifier and a colon, not a binding scheme, so leave it to the
+      // expression engine instead of reporting a false unknown-scheme
+      // violation.
+      return;
+    }
     final uri = ZfaBindingUri.parse(value);
     if (uri is! ZfaInvalidBindingUri) {
       return;
@@ -390,8 +399,34 @@ class UiScreenBoundaryParser {
       if (start < 0) {
         return;
       }
-      final end = _spanEnd(template, start + 2);
-      if (end < 0) {
+      // The renderer's own grammar: a span ends at the first `}` and needs
+      // one content character. Never count braces here, or the boundary and
+      // the renderer disagree on `${'{'}` and `${foo({a: 1})}`.
+      final match = templatePlaceholder.matchAsPrefix(template, start);
+      if (match != null) {
+        final span = match.group(1)!.trim();
+        if (span.isEmpty) {
+          violations.add(
+            FieldViolation(
+              path: path,
+              expected: 'non-empty template span',
+              actual: 'empty template span',
+              code: 'invalid_template_span',
+            ),
+          );
+        } else {
+          _checkBindingValue(
+            span,
+            path,
+            violations,
+            isTemplateSpan: true,
+          );
+        }
+        cursor = match.end;
+        continue;
+      }
+      final close = template.indexOf('}', start + 2);
+      if (close < 0) {
         violations.add(
           FieldViolation(
             path: path,
@@ -402,38 +437,17 @@ class UiScreenBoundaryParser {
         );
         return;
       }
-      final span = template.substring(start + 2, end).trim();
-      if (span.isEmpty) {
-        violations.add(
-          FieldViolation(
-            path: path,
-            expected: 'non-empty template span',
-            actual: 'empty template span',
-            code: 'invalid_template_span',
-          ),
-        );
-      } else {
-        _checkBindingValue(span, path, violations);
-      }
-      cursor = end + 1;
+      // `${}`: the renderer's grammar needs one content character.
+      violations.add(
+        FieldViolation(
+          path: path,
+          expected: 'non-empty template span',
+          actual: 'empty template span',
+          code: 'invalid_template_span',
+        ),
+      );
+      cursor = close + 1;
     }
-  }
-
-  /// Index of the `}` closing a span that opened at [from], or `-1`.
-  static int _spanEnd(String template, int from) {
-    var depth = 1;
-    for (var i = from; i < template.length; i++) {
-      final char = template[i];
-      if (char == '{') {
-        depth++;
-      } else if (char == '}') {
-        depth--;
-        if (depth == 0) {
-          return i;
-        }
-      }
-    }
-    return -1;
   }
 }
 

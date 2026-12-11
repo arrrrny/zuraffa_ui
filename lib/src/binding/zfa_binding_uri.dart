@@ -59,8 +59,17 @@ sealed class ZfaBindingUri {
     };
   }
 
-  static ZfaBindingUri _parseDomain(String raw, String rest) =>
-      ZfaDomainBindingUri(raw: raw, jsonPointer: normalizeJsonPointer(rest));
+  static ZfaBindingUri _parseDomain(String raw, String rest) {
+    final pointer = normalizeJsonPointer(rest);
+    if (!isValidJsonPointer(pointer)) {
+      return ZfaInvalidBindingUri(
+        raw: raw,
+        scheme: 'domain',
+        reason: 'expected domain:<jsonPointer>',
+      );
+    }
+    return ZfaDomainBindingUri(raw: raw, jsonPointer: pointer);
+  }
 
   static ZfaBindingUri _parseUi(String raw, String rest) {
     final pointer = normalizeJsonPointer(rest);
@@ -104,6 +113,15 @@ sealed class ZfaBindingUri {
     final pointer = segments.length <= 2
         ? ''
         : '/${segments.skip(2).join('/')}';
+    if (!isValidJsonPointer(pointer)) {
+      return ZfaInvalidBindingUri(
+        raw: raw,
+        scheme: 'store',
+        reason:
+            'the JSON Pointer after the principal key must be well-formed '
+            '(a "~" is only valid as "~0" or "~1")',
+      );
+    }
     return ZfaStoreBindingUri(
       raw: raw,
       entityType: entityType,
