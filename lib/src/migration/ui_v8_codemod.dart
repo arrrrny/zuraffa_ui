@@ -72,7 +72,10 @@ class UiMigrationDiagnostic {
   /// The class of the diagnostic.
   final UiMigrationDiagnosticKind kind;
 
-  /// Whether this diagnostic requires a human decision.
+  /// Whether this diagnostic reports a capability the v8 AST does not carry.
+  ///
+  /// A [UiMigrationDiagnosticKind.decision] is informational and therefore
+  /// never manual work.
   bool get isManualWork => kind != UiMigrationDiagnosticKind.decision;
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -594,24 +597,39 @@ class _Migration {
       case 'card':
         return _card(raw, path, id);
       case 'cardHeader':
-        return SlotUiNode.fromTrusted(
+        report(
+          UiMigrationDiagnosticKind.decision,
+          path,
+          'the card.header slot is registered by no default builder; its '
+              'content was folded into the card',
+          'ZfaCardNode.children',
+        );
+        return ZfaColumnNode.fromTrusted(
           contractId: id,
-          slotName: 'card.header',
-          slotParams: <String, Object?>{
-            if (raw['title'] != null) 'title': raw['title'],
-            if (raw['description'] != null) 'description': raw['description'],
-          },
+          children: <UiNode>[
+            if (raw['title'] != null)
+              DisplayUiNode.fromTrusted(
+                contractId: contractId(null, '$path/title'),
+                text: _string(raw, 'title', path),
+              ),
+            if (raw['description'] != null)
+              DisplayUiNode.fromTrusted(
+                contractId: contractId(null, '$path/description'),
+                text: _string(raw, 'description', path),
+              ),
+          ],
         );
       case 'cardFooter':
-        return SlotUiNode.fromTrusted(
+        report(
+          UiMigrationDiagnosticKind.decision,
+          path,
+          'the card.footer slot is registered by no default builder; its '
+              'content was folded into the card',
+          'ZfaCardNode.children',
+        );
+        return ZfaColumnNode.fromTrusted(
           contractId: id,
-          slotName: 'card.footer',
-          slotParams: <String, Object?>{
-            'content': <Object?>[
-              for (final child in nodes(raw['content'], '$path/content'))
-                child.toWire(),
-            ],
-          },
+          children: nodes(raw['content'], '$path/content'),
         );
       case 'progress':
         return DisplayUiNode.fromTrusted(
@@ -764,6 +782,14 @@ class _Migration {
           dropped('$path/value', 'value', 'InteractiveUiNode.bind');
         }
         final options = _list(raw, 'options', path);
+        if (options.isNotEmpty) {
+          report(
+            UiMigrationDiagnosticKind.decision,
+            '$path/options',
+            'option labels were dropped; v8 select options are their values',
+            'InteractiveUiNode.options',
+          );
+        }
         return InteractiveUiNode.fromTrusted(
           contractId: id,
           enabled: _bool(raw, 'enabled', path) ?? true,
@@ -776,6 +802,11 @@ class _Migration {
           onTapIntent: _intent(raw, 'action', path),
         );
       case 'radioOption':
+        for (final field in <String>['value', 'enabled']) {
+          if (raw[field] != null) {
+            dropped('$path/$field', field, 'InteractiveUiNode.options');
+          }
+        }
         return DisplayUiNode.fromTrusted(
           contractId: id,
           displayType: 'text',
@@ -845,11 +876,28 @@ class _Migration {
             'title',
             'description',
             'open',
+            'action',
           ],
           contentKey: 'content',
           triggerKey: 'trigger',
         );
       case 'dialog':
+        for (final field in <String>[
+          'title',
+          'description',
+          'open',
+          'action',
+        ]) {
+          if (raw[field] != null) {
+            dropped('$path/$field', field, 'host route / overlay');
+          }
+        }
+        report(
+          UiMigrationDiagnosticKind.approximatedNode,
+          path,
+          'v8 has no dialog node; its content was folded into the tree',
+          'ZfaColumnNode / host overlay',
+        );
         final actions = nodes(raw['actions'], '$path/actions');
         final content = nodes(raw['content'], '$path/content');
         final trigger = raw['trigger'];
@@ -867,7 +915,7 @@ class _Migration {
           path,
           id,
           'popover',
-          <String>['open'],
+          <String>['open', 'action'],
           contentKey: 'content',
           triggerKey: 'trigger',
         );
@@ -1068,7 +1116,13 @@ class _Migration {
   }) {
     for (final field in droppedFields) {
       if (raw[field] != null) {
-        dropped('$path/$field', field, 'host route / overlay');
+        dropped(
+          '$path/$field',
+          field,
+          field == 'action'
+              ? 'UiActionDispatcher / InteractiveUiNode.onTapIntent'
+              : 'host route / overlay',
+        );
       }
     }
     report(

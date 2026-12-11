@@ -302,6 +302,10 @@ final class _SchemaValidator {
       if (min is int && value.length < min) {
         errors.add('$path: shorter than $min');
       }
+      final max = schema['maxLength'];
+      if (max is int && value.length > max) {
+        errors.add('$path: longer than $max');
+      }
       final pattern = schema['pattern'];
       if (pattern is String && !RegExp(pattern).hasMatch(value)) {
         errors.add('$path: "$value" does not match $pattern');
@@ -423,6 +427,13 @@ void _schemaTests() {
       expect(limits['maxCollectionSize'], 200);
       expect(limits['maxWireDepth'], 64);
       expect(validator.unknownKeywords(), isEmpty);
+    });
+
+    test('maxLength is enforced, not merely listed as supported', () {
+      final validator = _SchemaValidator(<String, Object?>{});
+      final schema = <String, Object?>{'type': 'string', 'maxLength': 3};
+      expect(validator.validate('abc', schema), isEmpty);
+      expect(validator.validate('abcd', schema), isNotEmpty);
     });
 
     test('every migrated corpus document validates', () {

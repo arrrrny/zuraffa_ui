@@ -291,6 +291,142 @@ void main() {
     });
   });
 
+  group('lossy constructs are reported', () {
+    List<UiMigrationDiagnostic> diagnosticsFor(Map<String, Object?> root) {
+      final result = codemod.migrate(
+        <String, Object?>{'schemaVersion': 1, 'root': root},
+        document: 'lossy.json',
+      );
+      expect(result.isOk, isTrue, reason: result.error);
+      return result.diagnostics;
+    }
+
+    Set<String> pointersOf(
+      List<UiMigrationDiagnostic> diagnostics,
+      UiMigrationDiagnosticKind kind,
+    ) => <String>{
+      for (final diagnostic in diagnostics)
+        if (diagnostic.kind == kind) diagnostic.jsonPointer,
+    };
+
+    test('a dialog reports its dropped shell and the approximation', () {
+      final diagnostics = diagnosticsFor(<String, Object?>{
+        'widgetType': 'dialog',
+        'title': 'Delete?',
+        'description': 'This cannot be undone',
+        'open': true,
+        'action': <String, Object?>{'action': 'confirm'},
+        'content': <Object?>[
+          <String, Object?>{'widgetType': 'text', 'text': 'body'},
+        ],
+      });
+      expect(
+        pointersOf(diagnostics, UiMigrationDiagnosticKind.droppedField),
+        containsAll(<String>[
+          '/root/title',
+          '/root/description',
+          '/root/open',
+          '/root/action',
+        ]),
+      );
+      expect(
+        pointersOf(diagnostics, UiMigrationDiagnosticKind.approximatedNode),
+        contains('/root'),
+      );
+    });
+
+    test('sheet and popover report their action', () {
+      for (final widgetType in <String>['sheet', 'popover']) {
+        final diagnostics = diagnosticsFor(<String, Object?>{
+          'widgetType': widgetType,
+          'open': true,
+          'action': <String, Object?>{'action': 'dismiss'},
+          'content': <Object?>[
+            <String, Object?>{'widgetType': 'text', 'text': 'body'},
+          ],
+        });
+        expect(
+          pointersOf(diagnostics, UiMigrationDiagnosticKind.droppedField),
+          contains('/root/action'),
+          reason: widgetType,
+        );
+      }
+    });
+
+    test('radio options report the labels and values they drop', () {
+      final group = diagnosticsFor(<String, Object?>{
+        'widgetType': 'radioGroup',
+        'options': <Object?>[
+          <String, Object?>{'value': 'a', 'label': 'Option A'},
+        ],
+      });
+      expect(
+        pointersOf(group, UiMigrationDiagnosticKind.decision),
+        contains('/root/options'),
+      );
+
+      final option = diagnosticsFor(<String, Object?>{
+        'widgetType': 'radioOption',
+        'value': 'a',
+        'label': 'Option A',
+        'enabled': false,
+      });
+      expect(
+        pointersOf(option, UiMigrationDiagnosticKind.droppedField),
+        containsAll(<String>['/root/value', '/root/enabled']),
+      );
+    });
+
+    test('card header and footer fold into the card, not an unknown slot', () {
+      final result = codemod.migrate(
+        <String, Object?>{
+          'schemaVersion': 1,
+          'root': <String, Object?>{
+            'widgetType': 'card',
+            'header': <String, Object?>{
+              'widgetType': 'cardHeader',
+              'title': 'Header',
+              'description': 'Subtitle',
+            },
+            'footer': <String, Object?>{
+              'widgetType': 'cardFooter',
+              'content': <Object?>[
+                <String, Object?>{'widgetType': 'text', 'text': 'Footer'},
+              ],
+            },
+          },
+        },
+        document: 'card.json',
+      );
+      expect(result.isOk, isTrue, reason: result.error);
+      final card = result.screen!.root as ZfaCardNode;
+      final flattened = <UiNode>[];
+      void collect(UiNode node) {
+        flattened.add(node);
+        if (node is ZfaColumnNode) {
+          node.children.forEach(collect);
+        }
+      }
+
+      card.children.forEach(collect);
+      expect(flattened.whereType<SlotUiNode>(), isEmpty);
+      expect(
+        flattened.whereType<DisplayUiNode>().map((node) => node.text),
+        containsAll(<String>['Header', 'Subtitle', 'Footer']),
+      );
+      expect(
+        result.diagnostics
+            .where(
+              (d) =>
+                  d.jsonPointer.startsWith('/root/header') ||
+                  d.jsonPointer.startsWith('/root/footer'),
+            )
+            .map((d) => d.kind),
+        everyElement(UiMigrationDiagnosticKind.decision),
+      );
+    });
+  });
+
   test('the migrated corpus JSON is a stable artifact', () {
     // Byte-stable output: migration is deterministic, so the report's
     // document order and pointers repeat exactly.

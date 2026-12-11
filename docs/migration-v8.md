@@ -143,7 +143,7 @@ codemod records every deviation as a diagnostic.
 | `row`, `column`, `stack` | `ZfaRowNode`, `ZfaColumnNode`, `ZfaStackNode` (children, gap, alignment) |
 | `padding`, `expanded`, `sizedBox` | a layout wrapper carrying `padding` / `flex`; unsupported size fields are reported |
 | `card` | `ZfaCardNode`; title/description become display children |
-| `cardHeader`, `cardFooter` | `SlotUiNode` (`card.header` / `card.footer`) |
+| `cardHeader`, `cardFooter` | `ZfaColumnNode` folded into the card's children (the `card.header` / `card.footer` slots have no default builder) |
 | `progress`, `text`, `badge`, `image`, `icon`, `separator` | `DisplayUiNode` |
 | `button`, `input`, `select`, `checkbox`, `switch`, `radioGroup` | `InteractiveUiNode` |
 | `formItem` | `ZfaColumnNode` (label, field, helper, error text) |
