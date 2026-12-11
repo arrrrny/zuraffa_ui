@@ -1,0 +1,139 @@
+import 'package:flutter/widgets.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_core/durable.dart';
+import 'package:zuraffa_core/runtime.dart';
+
+import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/boundary/ui_boundary_error_card.dart';
+import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
+import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
+
+/// The root entry widget of the v8 dynamic UI renderer.
+///
+/// It accepts a screen either already decoded ([UiScreenRenderer.fromDocument])
+/// or as raw wire JSON ([UiScreenRenderer.fromWire]). The wire path runs the
+/// [UiScreenBoundaryParser] first: valid JSON renders the tree, and every
+/// boundary failure renders a [UiBoundaryErrorCard] instead of throwing, so
+/// untrusted input can never crash the host.
+///
+/// Every rendered node goes through the [ZfaWidgetRegistry], which wraps it in
+/// a [ZfaContractMarker] carrying its `contractId`; native widgets are
+/// reachable only through the registry's slot allowlist.
+///
+/// The renderer emits plain Flutter widgets and installs no ambient widgets of
+/// its own: mount it under a [Directionality] (a `MaterialApp` or
+/// `WidgetsApp` provides one) and, for text scaling, a [MediaQuery]. Without a
+/// [Directionality] the default text builder throws
+/// `No Directionality widget found`.
+///
+/// ```dart
+/// UiScreenRenderer.fromWire(
+///   rawJson,
+///   controller: controller,
+///   store: store,
+///   registry: ZfaWidgetRegistry.defaultRegistry()
+///     ..registerSlot('webview.main', (context, node) => InAppWebView(...)),
+/// );
+/// ```
+class UiScreenRenderer extends StatelessWidget {
+  UiScreenRenderer._({
+    super.key,
+    this.document,
+    this.boundaryError,
+    required this.controller,
+    required this.store,
+    ZfaWidgetRegistry? registry,
+  }) : assert(
+         (document == null) != (boundaryError == null),
+         'exactly one of document or boundaryError must be provided',
+       ),
+       registry = registry ?? ZfaWidgetRegistry.defaultRegistry();
+
+  /// Renders an already-decoded [document].
+  ///
+  /// This entry point trusts its input: [document] must already be
+  /// structurally bounded (the depth, node-count and cycle guards live in
+  /// [UiScreenBoundaryParser]). Prefer [UiScreenRenderer.fromWire] for
+  /// untrusted wire JSON; a host that decodes with [UiScreenDocument.fromWire]
+  /// directly owns that guard itself, because rendering recurses over the
+  /// tree unguarded.
+  factory UiScreenRenderer.fromDocument(
+    UiScreenDocument document, {
+    required ZfaController controller,
+    required ZfaStore store,
+    ZfaWidgetRegistry? registry,
+    Key? key,
+  }) {
+    return UiScreenRenderer._(
+      key: key,
+      document: document,
+      controller: controller,
+      store: store,
+      registry: registry,
+    );
+  }
+
+  /// Decodes [rawJson] at the boundary and renders it, or renders the
+  /// boundary error card when the payload is invalid.
+  ///
+  /// This constructor never throws for malformed input: [parser] reports
+  /// every violation as a [BoundaryErr], which becomes a
+  /// [UiBoundaryErrorCard].
+  factory UiScreenRenderer.fromWire(
+    Map<String, Object?> rawJson, {
+    required ZfaController controller,
+    required ZfaStore store,
+    ZfaWidgetRegistry? registry,
+    UiScreenBoundaryParser parser = const UiScreenBoundaryParser(),
+    Key? key,
+  }) {
+    return switch (parser.parse(rawJson)) {
+      BoundaryOk<UiScreenDocument>(:final value) =>
+        UiScreenRenderer.fromDocument(
+          value,
+          controller: controller,
+          store: store,
+          registry: registry,
+          key: key,
+        ),
+      final BoundaryErr<UiScreenDocument> error => UiScreenRenderer._(
+        key: key,
+        boundaryError: error,
+        controller: controller,
+        store: store,
+        registry: registry,
+      ),
+    };
+  }
+
+  /// The decoded document, or `null` when the boundary rejected the payload.
+  final UiScreenDocument? document;
+
+  /// The boundary failure to render, when the wire payload was rejected.
+  final BoundaryErr<UiScreenDocument>? boundaryError;
+
+  /// The presentation controller handed to every node builder.
+  final ZfaController<Object, ZorphyIntentBase, Object> controller;
+
+  /// The reactive entity store handed to every node builder.
+  final ZfaStore store;
+
+  /// The registry resolving nodes to widgets.
+  final ZfaWidgetRegistry registry;
+
+  @override
+  Widget build(BuildContext context) {
+    final error = boundaryError;
+    if (error != null) {
+      return UiBoundaryErrorCard.fromBoundaryError(error);
+    }
+    final document = this.document!;
+    return UiRenderContext(
+      controller: controller,
+      store: store,
+      registry: registry,
+      document: document,
+    ).render(document.root);
+  }
+}
