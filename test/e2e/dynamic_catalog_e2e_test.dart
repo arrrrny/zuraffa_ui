@@ -20,13 +20,19 @@ import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
-import 'package:zuraffa_ui/src/binding/zfa_two_way_binding.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
+import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
+import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
 import 'package:zuraffa_ui/testing.dart';
 
-// The example package owns the Product entity; it is not a root dependency.
+// The example package owns the Product entity and the catalog support code;
+// it is not a root dependency.
+// ignore: avoid_relative_lib_imports
+import '../../example/lib/catalog_intents.dart';
+// ignore: avoid_relative_lib_imports
+import '../../example/lib/draft_binding.dart';
 // ignore: avoid_relative_lib_imports
 import '../../example/lib/product.dart';
 
@@ -104,23 +110,12 @@ final List<UiNode> _catalogNodes = _walk(_catalog().root).toList();
 /// The three async-boundary states the catalog can render.
 const List<String> _scenarios = <String>['ready', 'loading', 'failed'];
 
-final class _CatalogController
-    extends ZfaController<Object, ZorphyIntentBase, Object> {
-  _CatalogController() : _state = ZfaSignal<Object>(Object(), Object());
-
-  final ZfaSignal<Object> _state;
-
-  @override
-  ZfaSignal<Object> get state => _state;
-
-  @override
-  Future<Result<Object?, AppFailure>> dispatch(
-    ZorphyIntentBase intent,
-    ZfaContext ctx,
-  ) async => throw UnimplementedError();
-
-  @override
-  void dispose() {}
+/// The draft the document itself seeds, shared by page and harness.
+Map<String, Object?> get _initialDraft {
+  final draft = _catalog().initialLocalParams['draft'];
+  return draft is Map
+      ? Map<String, Object?>.from(draft)
+      : const <String, Object?>{};
 }
 
 /// One rendered catalog: its store, bindings and UI-state binder.
@@ -142,6 +137,8 @@ final class _Harness {
       ),
     );
     domainState.register('/products', products);
+    status = ZfaSignal<String>(_owner, 'Draft dirty');
+    domainState.register('/catalogStatus', status);
     resolver =
         ZfaBindingResolver(
             owner: _owner,
@@ -153,15 +150,38 @@ final class _Harness {
             UiScreenDocument.descriptor,
             resolvePath: UiScreenDocument.resolvePath,
           );
-    uiState = _uiStateBinder(_owner);
+    draft = DraftBinding(
+      owner: _owner,
+      draft: _initialDraft,
+      onDraftChanged: _syncDraftEntity,
+    );
+    uiState = draft.binder;
+  }
+
+  /// The same draft-to-entity mirror the catalog page runs.
+  void _syncDraftEntity(Map<String, Object?> values) {
+    store.upsert(
+      Product.descriptor,
+      Product.fromTrusted(
+        sku: 'draft-1',
+        name: values['name'] as String? ?? '',
+        price: (values['price'] as num?)?.toDouble() ?? 0,
+        inStock: values['inStock'] as bool? ?? false,
+      ),
+    );
   }
 
   late final Object _owner;
   late final ZfaStore store;
   late final ZfaDomainState domainState;
   late final ZfaSignal<Object?> products;
+  late final ZfaSignal<String> status;
   late final ZfaBindingResolver resolver;
+  late final DraftBinding draft;
   late final ZfaUiStateBinder uiState;
+
+  /// The owner every reactive node of this harness is scoped to.
+  Object get owner => _owner;
 
   void seed(List<Product> rows) {
     for (final row in rows) {
@@ -195,7 +215,7 @@ final class _Harness {
       ShadApp(
         home: UiScreenRenderer.fromDocument(
           _catalog(),
-          controller: _CatalogController(),
+          controller: CatalogController(owner: _owner),
           store: store,
           resolver: resolver,
           uiState: uiState,
@@ -204,73 +224,6 @@ final class _Harness {
     );
     await tester.pump();
   }
-}
-
-ZfaUiStateBinder _uiStateBinder(Object owner) {
-  final state = ZfaSignal<Map<String, Object?>>(owner, <String, Object?>{
-    'draft': <String, Object?>{
-      'name': 'Wireless Mouse',
-      'price': 39.90,
-      'inStock': true,
-      'category': 'Peripherals',
-      'rating': 4.5,
-      'search': '',
-    },
-  });
-  final binder = ZfaUiStateBinder();
-  void register<V>(String pointer, ZfaInputCoercion<V> coercion) {
-    binder.register<Map<String, Object?>, V>(
-      pointer: 'ui:$pointer',
-      state: state,
-      lens: _lens<V>(pointer),
-      coercion: coercion,
-    );
-  }
-
-  register<String>('/draft/name', const ZfaStringCoercion());
-  register<double>('/draft/price', const ZfaDoubleCoercion());
-  register<bool>('/draft/inStock', const ZfaBoolCoercion());
-  register<String>('/draft/category', const ZfaStringCoercion());
-  register<double>('/draft/rating', const ZfaDoubleCoercion());
-  register<String>('/draft/search', const ZfaStringCoercion());
-  return binder;
-}
-
-ZorphyLens<Map<String, Object?>, V> _lens<V>(String pointer) {
-  final tokens = pointer.split('/').where((token) => token.isNotEmpty).toList();
-  return ZorphyLens<Map<String, Object?>, V>(
-    path: pointer,
-    get: (root) => _read(root, tokens) as V,
-    set: (root, value) => _write(root, tokens, value),
-  );
-}
-
-Object? _read(Object? source, List<String> tokens) {
-  var current = source;
-  for (final token in tokens) {
-    if (current is! Map) return null;
-    current = current[token];
-  }
-  return current;
-}
-
-Map<String, Object?> _write(
-  Map<String, Object?> root,
-  List<String> tokens,
-  Object? value,
-) {
-  final next = Map<String, Object?>.of(root);
-  if (tokens.length == 1) {
-    next[tokens.single] = value;
-    return next;
-  }
-  final child = next[tokens.first];
-  next[tokens.first] = _write(
-    child is Map<String, Object?> ? child : <String, Object?>{},
-    tokens.sublist(1),
-    value,
-  );
-  return next;
 }
 
 int _percentile(List<int> sorted, int percent) =>
@@ -445,7 +398,55 @@ void main() {
       await tester.enterContractText('catalog.draft.price', '42.50');
       expect(harness.uiState.read('ui:/draft/price'), 42.5);
       tester.expectContractText('catalog.draft.price', '42.50');
+      // The editor drives the entity the tag binds to: one draft field in,
+      // one price tag out.
+      await tester.pump();
+      tester.expectContractText('catalog.draft.price_label', r'$42.50');
     });
+  });
+
+  test('a missing draft pointer fails with a named error', () {
+    final draft = DraftBinding(owner: Object());
+    draft.state.value = <String, Object?>{
+      'draft': <String, Object?>{'name': 'only a name'},
+    };
+    expect(
+      () => draft.binder.read('ui:/draft/price'),
+      throwsA(isA<DraftPointerError>()),
+    );
+  });
+
+  test('every intent wired in the document decodes and dispatches', () async {
+    final dispatched = <String>[];
+    final actions = catalogActionDispatcher(
+      onIntent: (intent, source) => dispatched.add(intent.kind),
+    );
+    final raw = <Map<String, Object?>>[
+      for (final node in _catalogNodes) ...<Map<String, Object?>>[
+        if (node is InteractiveUiNode && node.onTapIntent != null)
+          node.onTapIntent!,
+        if (node is AsyncBoundaryUiNode && node.retryIntent != null)
+          node.retryIntent!,
+        if (node is CollectionUiNode) ...<Map<String, Object?>>[
+          if (node.sortIntent != null) node.sortIntent!,
+          if (node.onRowTapIntent != null) node.onRowTapIntent!,
+        ],
+      ],
+    ];
+    expect(raw, isNotEmpty);
+    const context = UiActionContext(
+      item: <String, Object?>{'sku': 'sku-1'},
+      sort: <String, Object?>{'field': '/price', 'direction': 'asc'},
+    );
+    for (final intent in raw) {
+      final outcome = await actions.dispatch(
+        intent,
+        context: context,
+        sourceContractId: 'test',
+      );
+      expect(outcome, isA<UiActionDispatched>(), reason: 'intent $intent');
+    }
+    expect(dispatched, hasLength(raw.length));
   });
 
   // Every contractId of the document is exercised through the testing
@@ -485,11 +486,25 @@ void main() {
       if (node is InteractiveUiNode &&
           node.interactiveType == 'input' &&
           node.enabled) {
-        await tester.enterContractText(node.contractId, '42.50');
+        final text = switch (node.valueType) {
+          'double' => '42.50',
+          'bool' => 'false',
+          'int' => '7',
+          'dateTime' => '2026-12-11T00:00:00.000Z',
+          _ => 'edited',
+        };
+        final expected = switch (node.valueType) {
+          'double' => 42.5,
+          'bool' => false,
+          'int' => 7,
+          'dateTime' => DateTime.utc(2026, 12, 11),
+          _ => 'edited',
+        };
+        await tester.enterContractText(node.contractId, text);
         expect(
           harness.uiState.read(node.bind ?? ''),
-          isNotNull,
-          reason: 'the input wrote through its ui: lens',
+          expected,
+          reason: 'the input wrote "$text" through its ui: lens',
         );
       }
     });

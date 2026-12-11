@@ -418,6 +418,7 @@
         {
           "nodeType": "display_ui_node",
           "text": "Draft dirty",
+          "bind": "domain:/catalogStatus",
           "contractId": "catalog.bottom_bar.status"
         }
       ],
