@@ -18,6 +18,7 @@ Use `ZfaThemeData` within `ZfaApp` to define your light and dark themes.
 - [Typography](guides/typography.md)
 - [Material & Cupertino Interop](guides/interop.md)
 - [UINode](guides/uinode.md)
+- [Two-way Binding](guides/binding.md)
 - [Responsive](guides/responsive.md)
 - [Decorator](guides/decorator.md)
 
