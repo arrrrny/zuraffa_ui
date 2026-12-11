@@ -11,6 +11,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  zorphy_annotation: 3.3.5
+  zuraffa_core: ^8.0.0-dev.20
   zuraffa_ui:
     path: ..
   flutter_solidart: ^2.1.0

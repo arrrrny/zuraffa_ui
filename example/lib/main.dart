@@ -50,6 +50,7 @@ import 'package:example/pages/toggle.dart';
 import 'package:example/pages/toggle_group.dart';
 import 'package:example/pages/tooltip.dart';
 import 'package:example/pages/typography.dart';
+import 'package:example/pages/ui_screen_migration.dart';
 import 'package:flutter_solidart/flutter_solidart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/zfa.dart';
@@ -110,6 +111,7 @@ final routes = <String, WidgetBuilder>{
   '/toggle-group': (_) => const ToggleGroupPage(),
   '/tooltip': (_) => const TooltipPage(),
   '/typography': (_) => const TypographyPage(),
+  '/ui-screen': (_) => const UiScreenMigrationPage(),
 };
 final routeToNameRegex = RegExp('(?:^/|-)([a-zA-Z])');
 
