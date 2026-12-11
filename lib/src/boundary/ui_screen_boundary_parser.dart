@@ -4,6 +4,7 @@ import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 
 /// Validates untrusted `UiScreenDocument` wire JSON at the v8 trust boundary.
 ///
@@ -202,7 +203,7 @@ class UiScreenBoundaryParser {
           stack.add(
             _RawFrame(
               entry.value,
-              '${frame.path}/${_pointerToken('${entry.key}')}',
+              '${frame.path}/${escapePointerToken('${entry.key}')}',
               frame.depth + 1,
             ),
           );
@@ -333,10 +334,6 @@ class UiScreenBoundaryParser {
       );
     }
   }
-
-  /// Escapes one JSON-pointer token (RFC 6901).
-  static String _pointerToken(String key) =>
-      key.replaceAll('~', '~0').replaceAll('/', '~1');
 }
 
 class _RawFrame {
