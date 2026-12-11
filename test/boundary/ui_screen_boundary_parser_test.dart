@@ -157,7 +157,7 @@ void main() {
     test('a malformed binding URI is rejected on enabledWhen', () {
       final result = _parser.parse(
         _raw(
-          root: const InteractiveUiNode.fromTrusted(
+          root: InteractiveUiNode.fromTrusted(
             contractId: 'interactive.button',
             enabled: true,
             enabledWhen: 'domain:',

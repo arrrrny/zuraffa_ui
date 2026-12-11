@@ -105,7 +105,7 @@ void main() {
                   contractId: 'display.first',
                   text: 'first',
                 ),
-                const InteractiveUiNode.fromTrusted(
+                InteractiveUiNode.fromTrusted(
                   contractId: 'interactive.button',
                   enabled: true,
                 ),

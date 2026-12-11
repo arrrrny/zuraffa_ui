@@ -595,5 +595,28 @@ void main() {
       dispatcher.isEnabled(raw, other);
       expect(decodes, 2);
     });
+
+    test('keeps every live preparation cached, not just the last', () {
+      var decodes = 0;
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry()
+          ..register('delete_product', (payload) {
+            decodes++;
+            return _deleteProductFromWire(payload);
+          }),
+        controller: _RecordingController(),
+      );
+      final rawA = {'kind': 'delete_product', 'productId': 'p-1'};
+      final rawB = {'kind': 'delete_product', 'productId': 'p-2'};
+      final contextA = _context();
+      final contextB = UiActionContext(item: {...contextA.item, 'id': 'p-2'});
+
+      dispatcher.isEnabled(rawA, contextA);
+      dispatcher.isEnabled(rawB, contextB);
+      dispatcher.isEnabled(rawA, contextA);
+      dispatcher.isEnabled(rawB, contextB);
+
+      expect(decodes, 2);
+    });
   });
 }

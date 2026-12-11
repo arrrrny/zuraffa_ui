@@ -163,9 +163,13 @@ class UiActionDispatcher {
 
   final Set<String> _pending = <String>{};
 
-  Map<String, Object?>? _cachedRaw;
-  UiActionContext? _cachedContext;
-  _Prepared? _cachedPrepared;
+  /// How many recent preparations are remembered.
+  ///
+  /// Every button on a screen prepares its own template, so a single slot
+  /// would evict the others and re-decode on every rebuild; the small cache
+  /// keeps each live button's preparation hit.
+  static const int _prepareCacheLimit = 8;
+  final List<_PreparedCacheEntry> _prepareCache = <_PreparedCacheEntry>[];
 
   /// Whether [intent] is currently in flight (pending here or reported by
   /// the controller) and must not be dispatched again.
@@ -175,11 +179,39 @@ class UiActionDispatcher {
         controller.inFlightIntentDigests.contains(digest);
   }
 
+  /// The intent [rawIntent] decodes to under [context], or `null` when the
+  /// template or payload is rejected at the boundary.
+  ///
+  /// A renderer uses it to ask [isInFlight] about the exact intent it would
+  /// dispatch (the spinner state) without duplicating the boundary decoding.
+  /// Like [isEnabled], recent preparations are cached by the identity of
+  /// [rawIntent] and [context].
+  ZfaIntent? intentFor(
+    Map<String, Object?> rawIntent,
+    UiActionContext context,
+  ) {
+    final prepared = _prepareCached(rawIntent, context);
+    return prepared is _PreparedIntent ? prepared.intent : null;
+  }
+
+  /// The violations that keep [rawIntent] from dispatching under [context],
+  /// empty when it prepares to a dispatchable intent.
+  ///
+  /// A renderer uses it to explain a disabled action instead of dropping the
+  /// reason silently.
+  List<FieldViolation> violationsFor(
+    Map<String, Object?> rawIntent,
+    UiActionContext context,
+  ) => switch (_prepareCached(rawIntent, context)) {
+    _PreparedViolations(:final violations) => violations,
+    _PreparedIntent() => const <FieldViolation>[],
+  };
+
   /// Whether a tap on [rawIntent] would dispatch right now.
   ///
   /// False while the resolved intent is in flight and false for a rejected
   /// template or payload (a rejected action can never dispatch anything).
-  /// A renderer asks this per build, so the last preparation is cached by the
+  /// A renderer asks this per build, so recent preparations are cached by the
   /// identity of [rawIntent] and [context]: repeated calls with the same
   /// objects do not interpolate and decode again. Mutating either in place
   /// defeats the cache (and the classes' ownership contract).
@@ -192,16 +224,23 @@ class UiActionDispatcher {
     Map<String, Object?> rawIntent,
     UiActionContext context,
   ) {
-    final cached = _cachedPrepared;
-    if (cached != null &&
-        identical(rawIntent, _cachedRaw) &&
-        identical(context, _cachedContext)) {
-      return cached;
+    for (var index = 0; index < _prepareCache.length; index++) {
+      final entry = _prepareCache[index];
+      if (identical(rawIntent, entry.rawIntent) &&
+          identical(context, entry.context)) {
+        if (index > 0) {
+          _prepareCache
+            ..removeAt(index)
+            ..insert(0, entry);
+        }
+        return entry.prepared;
+      }
     }
     final prepared = _prepare(rawIntent, context);
-    _cachedRaw = rawIntent;
-    _cachedContext = context;
-    _cachedPrepared = prepared;
+    _prepareCache.insert(0, _PreparedCacheEntry(rawIntent, context, prepared));
+    if (_prepareCache.length > _prepareCacheLimit) {
+      _prepareCache.removeLast();
+    }
     return prepared;
   }
 
@@ -293,6 +332,14 @@ class UiActionDispatcher {
         };
     }
   }
+}
+
+final class _PreparedCacheEntry {
+  const _PreparedCacheEntry(this.rawIntent, this.context, this.prepared);
+
+  final Map<String, Object?> rawIntent;
+  final UiActionContext context;
+  final _Prepared prepared;
 }
 
 @immutable

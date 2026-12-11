@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/widgets/display/display_node_builders.dart';
+import 'package:zuraffa_ui/src/widgets/interactive/interactive_node_builders.dart';
 import 'package:zuraffa_ui/src/widgets/layout/layout_node_builders.dart';
 import 'package:zuraffa_ui/src/widgets/layout/responsive_scaffold_builder.dart';
 
@@ -59,10 +60,10 @@ final class ZfaWidgetRegistry {
       ..register<ZfaScrollNode>(buildScrollNode)
       ..register<ZfaResponsiveScaffoldNode>(buildResponsiveScaffoldNode)
       ..register<DisplayUiNode>(_display)
-      ..register<InteractiveUiNode>(_interactive)
       ..register<CollectionUiNode>(_collection)
       ..register<SlotUiNode>(_slot);
     registerDisplayNodeBuilders(registry);
+    registerInteractiveNodeBuilders(registry);
     return registry;
   }
 
@@ -149,20 +150,6 @@ final class ZfaWidgetRegistry {
 
   static Widget _display(UiRenderContext context, DisplayUiNode node) {
     return Text(node.text ?? '');
-  }
-
-  static Widget _interactive(
-    UiRenderContext context,
-    InteractiveUiNode node,
-  ) {
-    // No concrete interactive renderer exists yet (ZUI-011 owns them), and
-    // the node carries no action or content of its own. The placeholder is
-    // honest about the enabled state and keeps `enabledWhen` evaluation
-    // (ZUI-006) out of this layer.
-    return Semantics(
-      enabled: node.enabled,
-      child: Text('[interactive: ${node.contractId}]'),
-    );
   }
 
   static Widget _collection(UiRenderContext context, CollectionUiNode node) {
