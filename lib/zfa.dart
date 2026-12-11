@@ -44,11 +44,11 @@ export 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 export 'package:universal_image/universal_image.dart';
 
 export 'src/app.dart';
+// Binding
+export 'src/binding/ui_expression_evaluator.dart';
 export 'src/binding/zfa_binding_resolver.dart';
 export 'src/binding/zfa_binding_uri.dart';
 export 'src/binding/zfa_bound_builder.dart';
-// Binding
-export 'src/binding/ui_expression_evaluator.dart';
 export 'src/binding/zfa_two_way_binding.dart';
 // Components
 export 'src/components/accordion.dart';
@@ -196,10 +196,8 @@ export 'src/utils/provider_index.dart';
 export 'src/utils/responsive.dart';
 export 'src/utils/states_controller.dart';
 export 'src/utils/text_editing_controller.dart';
-
 // The UINode layer (generative-UI substrate) under its contract names.
 export 'uinode.dart';
-
 // The certified surface, so a single import reaches engine and certified
 // vocabulary both.
 export 'zuraffa_ui.dart';
