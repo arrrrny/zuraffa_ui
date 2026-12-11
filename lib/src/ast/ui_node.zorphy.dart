@@ -135,6 +135,16 @@ sealed class UiNode implements ZorphyValueBase {
 
   static const String slotNamePointer = '/slotName';
 
+  static const String slotParamsPointer = '/slotParams';
+
+  static const String loadingNodePointer = '/loadingNode';
+
+  static const String errorNodePointer = '/errorNode';
+
+  static const String contentNodePointer = '/contentNode';
+
+  static const String retryIntentPointer = '/retryIntent';
+
   String get contractId;
   String? get visibleWhen;
   UiStyle? get style;
@@ -290,6 +300,19 @@ sealed class UiNode implements ZorphyValueBase {
               violations: error.violations,
             ),
           );
+        case 'async_boundary_ui_node':
+          return AsyncBoundaryUiNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<UiNode>>(
+            (value) => BoundaryOk<UiNode>(value),
+            (error) => BoundaryErr<UiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
       }
     }
     return BoundaryErr<UiNode>(
@@ -297,7 +320,7 @@ sealed class UiNode implements ZorphyValueBase {
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node, display_ui_node, interactive_ui_node, collection_ui_node, slot_ui_node)',
+          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node, display_ui_node, interactive_ui_node, collection_ui_node, slot_ui_node, async_boundary_ui_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -327,6 +350,8 @@ sealed class UiNode implements ZorphyValueBase {
     if (value is CollectionUiNode)
       return value.toWire(depth: depth, maxDepth: maxDepth);
     if (value is SlotUiNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is AsyncBoundaryUiNode)
       return value.toWire(depth: depth, maxDepth: maxDepth);
     return <String, Object?>{'nodeType': '$runtimeType'};
   }
@@ -366,6 +391,9 @@ sealed class UiNode implements ZorphyValueBase {
           ),
           CollectionUiNode _node => _node.copyWith(contractId: value as String),
           SlotUiNode _node => _node.copyWith(contractId: value as String),
+          AsyncBoundaryUiNode _node => _node.copyWith(
+            contractId: value as String,
+          ),
         },
       ),
       visibleWhenPointer => ZorphyLens<UiNode, Object?>(
@@ -389,6 +417,9 @@ sealed class UiNode implements ZorphyValueBase {
             visibleWhen: value as String?,
           ),
           SlotUiNode _node => _node.copyWith(visibleWhen: value as String?),
+          AsyncBoundaryUiNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
         },
       ),
       stylePointer => ZorphyLens<UiNode, Object?>(
@@ -408,6 +439,7 @@ sealed class UiNode implements ZorphyValueBase {
           InteractiveUiNode _node => _node.copyWith(style: value as UiStyle?),
           CollectionUiNode _node => _node.copyWith(style: value as UiStyle?),
           SlotUiNode _node => _node.copyWith(style: value as UiStyle?),
+          AsyncBoundaryUiNode _node => _node.copyWith(style: value as UiStyle?),
         },
       ),
       mainAxisAlignmentPointer => ZorphyLens<UiNode, Object?>(
@@ -737,12 +769,14 @@ sealed class UiNode implements ZorphyValueBase {
           DisplayUiNode _node => _node.bind,
           InteractiveUiNode _node => _node.bind,
           CollectionUiNode _node => _node.bind,
+          AsyncBoundaryUiNode _node => _node.bind,
           _ => null,
         },
         set: (root, value) => switch (root) {
           DisplayUiNode _node => _node.copyWith(bind: value as String?),
           InteractiveUiNode _node => _node.copyWith(bind: value as String?),
           CollectionUiNode _node => _node.copyWith(bind: value as String?),
+          AsyncBoundaryUiNode _node => _node.copyWith(bind: value as String),
           _ => root,
         },
       ),
@@ -1164,6 +1198,71 @@ sealed class UiNode implements ZorphyValueBase {
         },
         set: (root, value) => switch (root) {
           SlotUiNode _node => _node.copyWith(slotName: value as String),
+          _ => root,
+        },
+      ),
+      slotParamsPointer => ZorphyLens<UiNode, Object?>(
+        path: slotParamsPointer,
+        get: (root) => switch (root) {
+          SlotUiNode _node => _node.slotParams,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          SlotUiNode _node => _node.copyWith(
+            slotParams: value as Map<String, Object?>?,
+          ),
+          _ => root,
+        },
+      ),
+      loadingNodePointer => ZorphyLens<UiNode, Object?>(
+        path: loadingNodePointer,
+        get: (root) => switch (root) {
+          AsyncBoundaryUiNode _node => _node.loadingNode,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          AsyncBoundaryUiNode _node => _node.copyWith(
+            loadingNode: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      errorNodePointer => ZorphyLens<UiNode, Object?>(
+        path: errorNodePointer,
+        get: (root) => switch (root) {
+          AsyncBoundaryUiNode _node => _node.errorNode,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          AsyncBoundaryUiNode _node => _node.copyWith(
+            errorNode: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      contentNodePointer => ZorphyLens<UiNode, Object?>(
+        path: contentNodePointer,
+        get: (root) => switch (root) {
+          AsyncBoundaryUiNode _node => _node.contentNode,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          AsyncBoundaryUiNode _node => _node.copyWith(
+            contentNode: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      retryIntentPointer => ZorphyLens<UiNode, Object?>(
+        path: retryIntentPointer,
+        get: (root) => switch (root) {
+          AsyncBoundaryUiNode _node => _node.retryIntent,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          AsyncBoundaryUiNode _node => _node.copyWith(
+            retryIntent: value as Map<String, Object?>?,
+          ),
           _ => root,
         },
       ),
@@ -7138,12 +7237,15 @@ final class _CollectionUiNodeCopyWith implements CollectionUiNodeCopyWith {
 }
 
 final class SlotUiNode extends UiNode implements ZorphyValueBase {
-  const SlotUiNode.fromTrusted({
+  SlotUiNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
     this.style,
     required this.slotName,
-  });
+    Map<String, Object?>? slotParams,
+  }) : slotParams = slotParams == null
+           ? null
+           : Map<String, Object?>.of(slotParams);
 
   @override
   final String contractId;
@@ -7156,9 +7258,13 @@ final class SlotUiNode extends UiNode implements ZorphyValueBase {
 
   final String slotName;
 
+  final Map<String, Object?>? slotParams;
+
   static const SlotUiNodeLenses lenses = SlotUiNodeLenses();
 
   static const String slotNamePointer = '/slotName';
+
+  static const String slotParamsPointer = '/slotParams';
 
   static const String contractIdPointer = '/contractId';
 
@@ -7175,16 +7281,22 @@ final class SlotUiNode extends UiNode implements ZorphyValueBase {
         this.contractId == other.contractId &&
         this.visibleWhen == other.visibleWhen &&
         this.style == other.style &&
-        this.slotName == other.slotName;
+        this.slotName == other.slotName &&
+        ZorphyCollections.equals(this.slotParams, other.slotParams);
   }
 
   @override
-  int get hashCode =>
-      Object.hashAll([contractId, visibleWhen, style, slotName]);
+  int get hashCode => Object.hashAll([
+    contractId,
+    visibleWhen,
+    style,
+    slotName,
+    ZorphyCollections.hash(slotParams),
+  ]);
 
   @override
   String toString() =>
-      'SlotUiNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, slotName: ${slotName})';
+      'SlotUiNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, slotName: ${slotName}, slotParams: ${slotParams})';
 
   static ZorphyBoundaryResult<SlotUiNode> fromWire(
     Map<String, Object?> raw, {
@@ -7234,6 +7346,7 @@ final class SlotUiNode extends UiNode implements ZorphyValueBase {
       for (final key in rawMap.keys) {
         if (!<String>{
           'slotName',
+          'slotParams',
           'contractId',
           'visibleWhen',
           'style',
@@ -7256,6 +7369,35 @@ final class SlotUiNode extends UiNode implements ZorphyValueBase {
       slotNamePointer,
       violations,
     );
+    final Object? raw_slotParams = rawMap['slotParams'];
+    Map<String, Object?>? _slotParams;
+    if (raw_slotParams != null) {
+      final map_slotParams = _boundaryObject(
+        raw_slotParams,
+        slotParamsPointer,
+        violations,
+      );
+      if (map_slotParams != null) {
+        final decoded_slotParams = <String, Object?>{};
+        for (final entry in map_slotParams.entries) {
+          final path_slotParams =
+              slotParamsPointer + '/' + ZorphyPatchWire.pointerToken(entry.key);
+          if (map_slotParams[entry.key] == null) {
+            decoded_slotParams[entry.key] = null;
+          } else {
+            final element_slotParams = _boundaryAs<Object?>(
+              map_slotParams[entry.key],
+              path_slotParams,
+              violations,
+            );
+            if (element_slotParams != null) {
+              decoded_slotParams[entry.key] = element_slotParams;
+            }
+          }
+        }
+        _slotParams = decoded_slotParams;
+      }
+    }
     final Object? raw_contractId = rawMap['contractId'];
     final String? _contractId = _boundaryAs<String>(
       raw_contractId,
@@ -7300,6 +7442,7 @@ final class SlotUiNode extends UiNode implements ZorphyValueBase {
     return BoundaryOk<SlotUiNode>(
       SlotUiNode.fromTrusted(
         slotName: _slotName!,
+        slotParams: _slotParams,
         contractId: _contractId!,
         visibleWhen: _visibleWhen,
         style: _style,
@@ -7315,6 +7458,10 @@ final class SlotUiNode extends UiNode implements ZorphyValueBase {
     }
     final map = <String, Object?>{'nodeType': 'slot_ui_node'};
     map['slotName'] = this.slotName;
+    final _slotParams = this.slotParams;
+    if (_slotParams != null) {
+      map['slotParams'] = _slotParams;
+    }
     map['contractId'] = this.contractId;
     final _visibleWhen = this.visibleWhen;
     if (_visibleWhen != null) {
@@ -7348,6 +7495,12 @@ final class SlotUiNode extends UiNode implements ZorphyValueBase {
         get: (root) => root.slotName,
         set: (root, value) => root.copyWith(slotName: value as String),
       ),
+      slotParamsPointer => ZorphyLens<SlotUiNode, Object?>(
+        path: slotParamsPointer,
+        get: (root) => root.slotParams,
+        set: (root, value) =>
+            root.copyWith(slotParams: value as Map<String, Object?>?),
+      ),
       contractIdPointer => ZorphyLens<SlotUiNode, Object?>(
         path: contractIdPointer,
         get: (root) => root.contractId,
@@ -7374,6 +7527,7 @@ abstract interface class SlotUiNodeCopyWith {
     String? visibleWhen,
     UiStyle? style,
     String? slotName,
+    Map<String, Object?>? slotParams,
   });
 }
 
@@ -7388,6 +7542,7 @@ final class _SlotUiNodeCopyWith implements SlotUiNodeCopyWith {
     Object? visibleWhen = _sentinel,
     Object? style = _sentinel,
     Object? slotName,
+    Object? slotParams = _sentinel,
   }) {
     _value;
     return SlotUiNode.fromTrusted(
@@ -7399,6 +7554,490 @@ final class _SlotUiNodeCopyWith implements SlotUiNodeCopyWith {
           ? _value.style
           : style as UiStyle?,
       slotName: slotName == null ? _value.slotName : slotName as String,
+      slotParams: _zorphyCopyWithIdentical(slotParams, _sentinel)
+          ? _value.slotParams
+          : slotParams as Map<String, Object?>?,
+    );
+  }
+}
+
+final class AsyncBoundaryUiNode extends UiNode implements ZorphyValueBase {
+  AsyncBoundaryUiNode.fromTrusted({
+    required this.contractId,
+    this.visibleWhen,
+    this.style,
+    required this.bind,
+    this.loadingNode,
+    this.errorNode,
+    this.contentNode,
+    Map<String, Object?>? retryIntent,
+  }) : retryIntent = retryIntent == null
+           ? null
+           : Map<String, Object?>.of(retryIntent);
+
+  @override
+  final String contractId;
+
+  @override
+  final String? visibleWhen;
+
+  @override
+  final UiStyle? style;
+
+  final String bind;
+
+  final UiNode? loadingNode;
+
+  final UiNode? errorNode;
+
+  final UiNode? contentNode;
+
+  final Map<String, Object?>? retryIntent;
+
+  static const AsyncBoundaryUiNodeLenses lenses = AsyncBoundaryUiNodeLenses();
+
+  static const String bindPointer = '/bind';
+
+  static const String loadingNodePointer = '/loadingNode';
+
+  static const String errorNodePointer = '/errorNode';
+
+  static const String contentNodePointer = '/contentNode';
+
+  static const String retryIntentPointer = '/retryIntent';
+
+  static const String contractIdPointer = '/contractId';
+
+  static const String visibleWhenPointer = '/visibleWhen';
+
+  static const String stylePointer = '/style';
+
+  AsyncBoundaryUiNodeCopyWith get copyWith =>
+      _AsyncBoundaryUiNodeCopyWith(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is AsyncBoundaryUiNode &&
+        this.contractId == other.contractId &&
+        this.visibleWhen == other.visibleWhen &&
+        this.style == other.style &&
+        this.bind == other.bind &&
+        this.loadingNode == other.loadingNode &&
+        this.errorNode == other.errorNode &&
+        this.contentNode == other.contentNode &&
+        ZorphyCollections.equals(this.retryIntent, other.retryIntent);
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    contractId,
+    visibleWhen,
+    style,
+    bind,
+    loadingNode,
+    errorNode,
+    contentNode,
+    ZorphyCollections.hash(retryIntent),
+  ]);
+
+  @override
+  String toString() =>
+      'AsyncBoundaryUiNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, bind: ${bind}, loadingNode: ${loadingNode}, errorNode: ${errorNode}, contentNode: ${contentNode}, retryIntent: ${retryIntent})';
+
+  static ZorphyBoundaryResult<AsyncBoundaryUiNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
+    }
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<AsyncBoundaryUiNode>(
+        targetType: 'AsyncBoundaryUiNode',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{
+          'bind',
+          'loadingNode',
+          'errorNode',
+          'contentNode',
+          'retryIntent',
+          'contractId',
+          'visibleWhen',
+          'style',
+          'nodeType',
+        }.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_bind = rawMap['bind'];
+    final String? _bind = _boundaryAs<String>(
+      raw_bind,
+      bindPointer,
+      violations,
+    );
+    final Object? raw_loadingNode = rawMap['loadingNode'];
+    UiNode? _loadingNode;
+    if (raw_loadingNode != null) {
+      final map_loadingNode = _boundaryObject(
+        raw_loadingNode,
+        loadingNodePointer,
+        violations,
+      );
+      if (map_loadingNode != null) {
+        UiNode.fromWire(
+          map_loadingNode,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _loadingNode = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, loadingNodePointer),
+          ),
+        );
+      }
+    }
+    final Object? raw_errorNode = rawMap['errorNode'];
+    UiNode? _errorNode;
+    if (raw_errorNode != null) {
+      final map_errorNode = _boundaryObject(
+        raw_errorNode,
+        errorNodePointer,
+        violations,
+      );
+      if (map_errorNode != null) {
+        UiNode.fromWire(
+          map_errorNode,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _errorNode = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, errorNodePointer),
+          ),
+        );
+      }
+    }
+    final Object? raw_contentNode = rawMap['contentNode'];
+    UiNode? _contentNode;
+    if (raw_contentNode != null) {
+      final map_contentNode = _boundaryObject(
+        raw_contentNode,
+        contentNodePointer,
+        violations,
+      );
+      if (map_contentNode != null) {
+        UiNode.fromWire(
+          map_contentNode,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _contentNode = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, contentNodePointer),
+          ),
+        );
+      }
+    }
+    final Object? raw_retryIntent = rawMap['retryIntent'];
+    Map<String, Object?>? _retryIntent;
+    if (raw_retryIntent != null) {
+      final map_retryIntent = _boundaryObject(
+        raw_retryIntent,
+        retryIntentPointer,
+        violations,
+      );
+      if (map_retryIntent != null) {
+        final decoded_retryIntent = <String, Object?>{};
+        for (final entry in map_retryIntent.entries) {
+          final path_retryIntent =
+              retryIntentPointer +
+              '/' +
+              ZorphyPatchWire.pointerToken(entry.key);
+          if (map_retryIntent[entry.key] == null) {
+            decoded_retryIntent[entry.key] = null;
+          } else {
+            final element_retryIntent = _boundaryAs<Object?>(
+              map_retryIntent[entry.key],
+              path_retryIntent,
+              violations,
+            );
+            if (element_retryIntent != null) {
+              decoded_retryIntent[entry.key] = element_retryIntent;
+            }
+          }
+        }
+        _retryIntent = decoded_retryIntent;
+      }
+    }
+    final Object? raw_contractId = rawMap['contractId'];
+    final String? _contractId = _boundaryAs<String>(
+      raw_contractId,
+      contractIdPointer,
+      violations,
+    );
+    final Object? raw_visibleWhen = rawMap['visibleWhen'];
+    String? _visibleWhen;
+    if (raw_visibleWhen != null) {
+      _visibleWhen = _boundaryAs<String>(
+        raw_visibleWhen,
+        visibleWhenPointer,
+        violations,
+      );
+    }
+    final Object? raw_style = rawMap['style'];
+    UiStyle? _style;
+    if (raw_style != null) {
+      final map_style = _boundaryObject(raw_style, stylePointer, violations);
+      if (map_style != null) {
+        UiStyle.fromWire(
+          map_style,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _style = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, stylePointer),
+          ),
+        );
+      }
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<AsyncBoundaryUiNode>(
+        targetType: 'AsyncBoundaryUiNode',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<AsyncBoundaryUiNode>(
+      AsyncBoundaryUiNode.fromTrusted(
+        bind: _bind!,
+        loadingNode: _loadingNode,
+        errorNode: _errorNode,
+        contentNode: _contentNode,
+        retryIntent: _retryIntent,
+        contractId: _contractId!,
+        visibleWhen: _visibleWhen,
+        style: _style,
+      ),
+    );
+  }
+
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding AsyncBoundaryUiNode',
+      );
+    }
+    final map = <String, Object?>{'nodeType': 'async_boundary_ui_node'};
+    map['bind'] = this.bind;
+    final _loadingNode = this.loadingNode;
+    if (_loadingNode != null) {
+      map['loadingNode'] = _loadingNode.toWire(
+        depth: depth + 1,
+        maxDepth: maxDepth,
+      );
+    }
+    final _errorNode = this.errorNode;
+    if (_errorNode != null) {
+      map['errorNode'] = _errorNode.toWire(
+        depth: depth + 1,
+        maxDepth: maxDepth,
+      );
+    }
+    final _contentNode = this.contentNode;
+    if (_contentNode != null) {
+      map['contentNode'] = _contentNode.toWire(
+        depth: depth + 1,
+        maxDepth: maxDepth,
+      );
+    }
+    final _retryIntent = this.retryIntent;
+    if (_retryIntent != null) {
+      map['retryIntent'] = _retryIntent;
+    }
+    map['contractId'] = this.contractId;
+    final _visibleWhen = this.visibleWhen;
+    if (_visibleWhen != null) {
+      map['visibleWhen'] = _visibleWhen;
+    }
+    final _style = this.style;
+    if (_style != null) {
+      map['style'] = _style.toWire(depth: depth + 1, maxDepth: maxDepth);
+    }
+    return map;
+  }
+
+  static ZorphyBoundaryResult<AsyncBoundaryUiNode> fromJson(
+    Map<String, dynamic> json,
+  ) {
+    return AsyncBoundaryUiNode.fromWire(json);
+  }
+
+  Map<String, dynamic> toJson() {
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [AsyncBoundaryUiNode].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<AsyncBoundaryUiNode, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      bindPointer => ZorphyLens<AsyncBoundaryUiNode, Object?>(
+        path: bindPointer,
+        get: (root) => root.bind,
+        set: (root, value) => root.copyWith(bind: value as String),
+      ),
+      loadingNodePointer => ZorphyLens<AsyncBoundaryUiNode, Object?>(
+        path: loadingNodePointer,
+        get: (root) => root.loadingNode,
+        set: (root, value) => root.copyWith(loadingNode: value as UiNode?),
+      ),
+      errorNodePointer => ZorphyLens<AsyncBoundaryUiNode, Object?>(
+        path: errorNodePointer,
+        get: (root) => root.errorNode,
+        set: (root, value) => root.copyWith(errorNode: value as UiNode?),
+      ),
+      contentNodePointer => ZorphyLens<AsyncBoundaryUiNode, Object?>(
+        path: contentNodePointer,
+        get: (root) => root.contentNode,
+        set: (root, value) => root.copyWith(contentNode: value as UiNode?),
+      ),
+      retryIntentPointer => ZorphyLens<AsyncBoundaryUiNode, Object?>(
+        path: retryIntentPointer,
+        get: (root) => root.retryIntent,
+        set: (root, value) =>
+            root.copyWith(retryIntent: value as Map<String, Object?>?),
+      ),
+      contractIdPointer => ZorphyLens<AsyncBoundaryUiNode, Object?>(
+        path: contractIdPointer,
+        get: (root) => root.contractId,
+        set: (root, value) => root.copyWith(contractId: value as String),
+      ),
+      visibleWhenPointer => ZorphyLens<AsyncBoundaryUiNode, Object?>(
+        path: visibleWhenPointer,
+        get: (root) => root.visibleWhen,
+        set: (root, value) => root.copyWith(visibleWhen: value as String?),
+      ),
+      stylePointer => ZorphyLens<AsyncBoundaryUiNode, Object?>(
+        path: stylePointer,
+        get: (root) => root.style,
+        set: (root, value) => root.copyWith(style: value as UiStyle?),
+      ),
+      _ => null,
+    };
+  }
+}
+
+abstract interface class AsyncBoundaryUiNodeCopyWith {
+  AsyncBoundaryUiNode call({
+    String? contractId,
+    String? visibleWhen,
+    UiStyle? style,
+    String? bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+  });
+}
+
+final class _AsyncBoundaryUiNodeCopyWith
+    implements AsyncBoundaryUiNodeCopyWith {
+  const _AsyncBoundaryUiNodeCopyWith(this._value);
+
+  final AsyncBoundaryUiNode _value;
+
+  @override
+  AsyncBoundaryUiNode call({
+    Object? contractId,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind,
+    Object? loadingNode = _sentinel,
+    Object? errorNode = _sentinel,
+    Object? contentNode = _sentinel,
+    Object? retryIntent = _sentinel,
+  }) {
+    _value;
+    return AsyncBoundaryUiNode.fromTrusted(
+      contractId: contractId == null ? _value.contractId : contractId as String,
+      visibleWhen: _zorphyCopyWithIdentical(visibleWhen, _sentinel)
+          ? _value.visibleWhen
+          : visibleWhen as String?,
+      style: _zorphyCopyWithIdentical(style, _sentinel)
+          ? _value.style
+          : style as UiStyle?,
+      bind: bind == null ? _value.bind : bind as String,
+      loadingNode: _zorphyCopyWithIdentical(loadingNode, _sentinel)
+          ? _value.loadingNode
+          : loadingNode as UiNode?,
+      errorNode: _zorphyCopyWithIdentical(errorNode, _sentinel)
+          ? _value.errorNode
+          : errorNode as UiNode?,
+      contentNode: _zorphyCopyWithIdentical(contentNode, _sentinel)
+          ? _value.contentNode
+          : contentNode as UiNode?,
+      retryIntent: _zorphyCopyWithIdentical(retryIntent, _sentinel)
+          ? _value.retryIntent
+          : retryIntent as Map<String, Object?>?,
     );
   }
 }
@@ -7412,7 +8051,7 @@ class UiNodeMockData {
         'UiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
       );
     }
-    return switch (seed % 11) {
+    return switch (seed % 12) {
       0 => ZfaColumnNodeMockData.single(seed: seed, depth: depth),
       1 => ZfaRowNodeMockData.single(seed: seed, depth: depth),
       2 => ZfaStackNodeMockData.single(seed: seed, depth: depth),
@@ -7424,6 +8063,7 @@ class UiNodeMockData {
       8 => InteractiveUiNodeMockData.single(seed: seed, depth: depth),
       9 => CollectionUiNodeMockData.single(seed: seed, depth: depth),
       10 => SlotUiNodeMockData.single(seed: seed, depth: depth),
+      11 => AsyncBoundaryUiNodeMockData.single(seed: seed, depth: depth),
       _ => throw StateError('seed outside the rotation'),
     };
   }
@@ -7871,6 +8511,7 @@ class SlotUiNodeMockData {
     }
     return SlotUiNode.fromTrusted(
       slotName: 'slotname-${seed}',
+      slotParams: {},
       contractId: 'contractid-${seed}',
       visibleWhen: 'visiblewhen-${seed}',
       style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
@@ -7887,6 +8528,43 @@ class SlotUiNodeMockData {
 
   static List<SlotUiNode> list({int count = 10}) {
     return List<SlotUiNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class AsyncBoundaryUiNodeMockData {
+  AsyncBoundaryUiNodeMockData._();
+
+  static AsyncBoundaryUiNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'AsyncBoundaryUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: 'bind-${seed}',
+      loadingNode: UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1),
+      errorNode: UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1),
+      contentNode: UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1),
+      retryIntent: {},
+      contractId: 'contractid-${seed}',
+      visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
+    );
+  }
+
+  static AsyncBoundaryUiNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<AsyncBoundaryUiNode> list({int count = 10}) {
+    return List<AsyncBoundaryUiNode>.generate(
+      count,
+      (index) => single(seed: index),
+    );
   }
 }
 
@@ -9543,6 +10221,21 @@ final class SlotUiNodeLenses {
   static SlotUiNode _setSlotName(SlotUiNode root, String value) =>
       root.copyWith(slotName: value);
 
+  ZorphyLens<SlotUiNode, Map<String, Object?>?> get slotParams =>
+      const ZorphyLens<SlotUiNode, Map<String, Object?>?>(
+        path: SlotUiNode.slotParamsPointer,
+        get: _getSlotParams,
+        set: _setSlotParams,
+      );
+
+  static Map<String, Object?>? _getSlotParams(SlotUiNode root) =>
+      root.slotParams;
+
+  static SlotUiNode _setSlotParams(
+    SlotUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(slotParams: value);
+
   ZorphyLens<SlotUiNode, String> get contractId =>
       const ZorphyLens<SlotUiNode, String>(
         path: SlotUiNode.contractIdPointer,
@@ -9578,6 +10271,125 @@ final class SlotUiNodeLenses {
 
   static SlotUiNode _setStyle(SlotUiNode root, UiStyle? value) =>
       root.copyWith(style: value);
+}
+
+/// Typed lenses over [AsyncBoundaryUiNode] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `AsyncBoundaryUiNode.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class AsyncBoundaryUiNodeLenses {
+  const AsyncBoundaryUiNodeLenses();
+
+  ZorphyLens<AsyncBoundaryUiNode, String> get bind =>
+      const ZorphyLens<AsyncBoundaryUiNode, String>(
+        path: AsyncBoundaryUiNode.bindPointer,
+        get: _getBind,
+        set: _setBind,
+      );
+
+  static String _getBind(AsyncBoundaryUiNode root) => root.bind;
+
+  static AsyncBoundaryUiNode _setBind(AsyncBoundaryUiNode root, String value) =>
+      root.copyWith(bind: value);
+
+  ZorphyLens<AsyncBoundaryUiNode, UiNode?> get loadingNode =>
+      const ZorphyLens<AsyncBoundaryUiNode, UiNode?>(
+        path: AsyncBoundaryUiNode.loadingNodePointer,
+        get: _getLoadingNode,
+        set: _setLoadingNode,
+      );
+
+  static UiNode? _getLoadingNode(AsyncBoundaryUiNode root) => root.loadingNode;
+
+  static AsyncBoundaryUiNode _setLoadingNode(
+    AsyncBoundaryUiNode root,
+    UiNode? value,
+  ) => root.copyWith(loadingNode: value);
+
+  ZorphyLens<AsyncBoundaryUiNode, UiNode?> get errorNode =>
+      const ZorphyLens<AsyncBoundaryUiNode, UiNode?>(
+        path: AsyncBoundaryUiNode.errorNodePointer,
+        get: _getErrorNode,
+        set: _setErrorNode,
+      );
+
+  static UiNode? _getErrorNode(AsyncBoundaryUiNode root) => root.errorNode;
+
+  static AsyncBoundaryUiNode _setErrorNode(
+    AsyncBoundaryUiNode root,
+    UiNode? value,
+  ) => root.copyWith(errorNode: value);
+
+  ZorphyLens<AsyncBoundaryUiNode, UiNode?> get contentNode =>
+      const ZorphyLens<AsyncBoundaryUiNode, UiNode?>(
+        path: AsyncBoundaryUiNode.contentNodePointer,
+        get: _getContentNode,
+        set: _setContentNode,
+      );
+
+  static UiNode? _getContentNode(AsyncBoundaryUiNode root) => root.contentNode;
+
+  static AsyncBoundaryUiNode _setContentNode(
+    AsyncBoundaryUiNode root,
+    UiNode? value,
+  ) => root.copyWith(contentNode: value);
+
+  ZorphyLens<AsyncBoundaryUiNode, Map<String, Object?>?> get retryIntent =>
+      const ZorphyLens<AsyncBoundaryUiNode, Map<String, Object?>?>(
+        path: AsyncBoundaryUiNode.retryIntentPointer,
+        get: _getRetryIntent,
+        set: _setRetryIntent,
+      );
+
+  static Map<String, Object?>? _getRetryIntent(AsyncBoundaryUiNode root) =>
+      root.retryIntent;
+
+  static AsyncBoundaryUiNode _setRetryIntent(
+    AsyncBoundaryUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(retryIntent: value);
+
+  ZorphyLens<AsyncBoundaryUiNode, String> get contractId =>
+      const ZorphyLens<AsyncBoundaryUiNode, String>(
+        path: AsyncBoundaryUiNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static String _getContractId(AsyncBoundaryUiNode root) => root.contractId;
+
+  static AsyncBoundaryUiNode _setContractId(
+    AsyncBoundaryUiNode root,
+    String value,
+  ) => root.copyWith(contractId: value);
+
+  ZorphyLens<AsyncBoundaryUiNode, String?> get visibleWhen =>
+      const ZorphyLens<AsyncBoundaryUiNode, String?>(
+        path: AsyncBoundaryUiNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static String? _getVisibleWhen(AsyncBoundaryUiNode root) => root.visibleWhen;
+
+  static AsyncBoundaryUiNode _setVisibleWhen(
+    AsyncBoundaryUiNode root,
+    String? value,
+  ) => root.copyWith(visibleWhen: value);
+
+  ZorphyLens<AsyncBoundaryUiNode, UiStyle?> get style =>
+      const ZorphyLens<AsyncBoundaryUiNode, UiStyle?>(
+        path: AsyncBoundaryUiNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static UiStyle? _getStyle(AsyncBoundaryUiNode root) => root.style;
+
+  static AsyncBoundaryUiNode _setStyle(
+    AsyncBoundaryUiNode root,
+    UiStyle? value,
+  ) => root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaColumnNode] — one
@@ -11545,6 +12357,15 @@ abstract final class SlotUiNodeFields {
         set: _setSlotName,
       );
 
+  static const ZorphyField<SlotUiNode, Map<String, Object?>?> slotParams =
+      ZorphyField<SlotUiNode, Map<String, Object?>?>(
+        name: 'slotParams',
+        jsonKey: 'slotParams',
+        pointer: SlotUiNode.slotParamsPointer,
+        get: _getSlotParams,
+        set: _setSlotParams,
+      );
+
   static const ZorphyField<SlotUiNode, String> contractId =
       ZorphyField<SlotUiNode, String>(
         name: 'contractId',
@@ -11574,6 +12395,7 @@ abstract final class SlotUiNodeFields {
 
   static final List<ZorphyField<SlotUiNode, Object?>> all = List.unmodifiable([
     slotName.asObject,
+    slotParams.asObject,
     contractId.asObject,
     visibleWhen.asObject,
     style.asObject,
@@ -11583,6 +12405,14 @@ abstract final class SlotUiNodeFields {
 
   static SlotUiNode _setSlotName(SlotUiNode root, String value) =>
       root.copyWith(slotName: value);
+
+  static Map<String, Object?>? _getSlotParams(SlotUiNode root) =>
+      root.slotParams;
+
+  static SlotUiNode _setSlotParams(
+    SlotUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(slotParams: value);
 
   static String _getContractId(SlotUiNode root) => root.contractId;
 
@@ -11598,6 +12428,154 @@ abstract final class SlotUiNodeFields {
 
   static SlotUiNode _setStyle(SlotUiNode root, UiStyle? value) =>
       root.copyWith(style: value);
+}
+
+/// Typed field descriptors over [AsyncBoundaryUiNode] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `AsyncBoundaryUiNodeFields.all`.
+abstract final class AsyncBoundaryUiNodeFields {
+  static const ZorphyField<AsyncBoundaryUiNode, String> bind =
+      ZorphyField<AsyncBoundaryUiNode, String>(
+        name: 'bind',
+        jsonKey: 'bind',
+        pointer: AsyncBoundaryUiNode.bindPointer,
+        get: _getBind,
+        set: _setBind,
+      );
+
+  static const ZorphyField<AsyncBoundaryUiNode, UiNode?> loadingNode =
+      ZorphyField<AsyncBoundaryUiNode, UiNode?>(
+        name: 'loadingNode',
+        jsonKey: 'loadingNode',
+        pointer: AsyncBoundaryUiNode.loadingNodePointer,
+        get: _getLoadingNode,
+        set: _setLoadingNode,
+      );
+
+  static const ZorphyField<AsyncBoundaryUiNode, UiNode?> errorNode =
+      ZorphyField<AsyncBoundaryUiNode, UiNode?>(
+        name: 'errorNode',
+        jsonKey: 'errorNode',
+        pointer: AsyncBoundaryUiNode.errorNodePointer,
+        get: _getErrorNode,
+        set: _setErrorNode,
+      );
+
+  static const ZorphyField<AsyncBoundaryUiNode, UiNode?> contentNode =
+      ZorphyField<AsyncBoundaryUiNode, UiNode?>(
+        name: 'contentNode',
+        jsonKey: 'contentNode',
+        pointer: AsyncBoundaryUiNode.contentNodePointer,
+        get: _getContentNode,
+        set: _setContentNode,
+      );
+
+  static const ZorphyField<AsyncBoundaryUiNode, Map<String, Object?>?>
+  retryIntent = ZorphyField<AsyncBoundaryUiNode, Map<String, Object?>?>(
+    name: 'retryIntent',
+    jsonKey: 'retryIntent',
+    pointer: AsyncBoundaryUiNode.retryIntentPointer,
+    get: _getRetryIntent,
+    set: _setRetryIntent,
+  );
+
+  static const ZorphyField<AsyncBoundaryUiNode, String> contractId =
+      ZorphyField<AsyncBoundaryUiNode, String>(
+        name: 'contractId',
+        jsonKey: 'contractId',
+        pointer: AsyncBoundaryUiNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static const ZorphyField<AsyncBoundaryUiNode, String?> visibleWhen =
+      ZorphyField<AsyncBoundaryUiNode, String?>(
+        name: 'visibleWhen',
+        jsonKey: 'visibleWhen',
+        pointer: AsyncBoundaryUiNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static const ZorphyField<AsyncBoundaryUiNode, UiStyle?> style =
+      ZorphyField<AsyncBoundaryUiNode, UiStyle?>(
+        name: 'style',
+        jsonKey: 'style',
+        pointer: AsyncBoundaryUiNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static final List<ZorphyField<AsyncBoundaryUiNode, Object?>> all =
+      List.unmodifiable([
+        bind.asObject,
+        loadingNode.asObject,
+        errorNode.asObject,
+        contentNode.asObject,
+        retryIntent.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
+
+  static String _getBind(AsyncBoundaryUiNode root) => root.bind;
+
+  static AsyncBoundaryUiNode _setBind(AsyncBoundaryUiNode root, String value) =>
+      root.copyWith(bind: value);
+
+  static UiNode? _getLoadingNode(AsyncBoundaryUiNode root) => root.loadingNode;
+
+  static AsyncBoundaryUiNode _setLoadingNode(
+    AsyncBoundaryUiNode root,
+    UiNode? value,
+  ) => root.copyWith(loadingNode: value);
+
+  static UiNode? _getErrorNode(AsyncBoundaryUiNode root) => root.errorNode;
+
+  static AsyncBoundaryUiNode _setErrorNode(
+    AsyncBoundaryUiNode root,
+    UiNode? value,
+  ) => root.copyWith(errorNode: value);
+
+  static UiNode? _getContentNode(AsyncBoundaryUiNode root) => root.contentNode;
+
+  static AsyncBoundaryUiNode _setContentNode(
+    AsyncBoundaryUiNode root,
+    UiNode? value,
+  ) => root.copyWith(contentNode: value);
+
+  static Map<String, Object?>? _getRetryIntent(AsyncBoundaryUiNode root) =>
+      root.retryIntent;
+
+  static AsyncBoundaryUiNode _setRetryIntent(
+    AsyncBoundaryUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(retryIntent: value);
+
+  static String _getContractId(AsyncBoundaryUiNode root) => root.contractId;
+
+  static AsyncBoundaryUiNode _setContractId(
+    AsyncBoundaryUiNode root,
+    String value,
+  ) => root.copyWith(contractId: value);
+
+  static String? _getVisibleWhen(AsyncBoundaryUiNode root) => root.visibleWhen;
+
+  static AsyncBoundaryUiNode _setVisibleWhen(
+    AsyncBoundaryUiNode root,
+    String? value,
+  ) => root.copyWith(visibleWhen: value);
+
+  static UiStyle? _getStyle(AsyncBoundaryUiNode root) => root.style;
+
+  static AsyncBoundaryUiNode _setStyle(
+    AsyncBoundaryUiNode root,
+    UiStyle? value,
+  ) => root.copyWith(style: value);
 }
 
 extension ZfaColumnNodeMorphing on ZfaColumnNode {
@@ -11856,11 +12834,34 @@ extension ZfaColumnNodeMorphing on ZfaColumnNode {
 
   SlotUiNode changeToSlotUiNode({
     required String slotName,
+    Map<String, Object?>? slotParams,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return SlotUiNode.fromTrusted(
       slotName: slotName,
+      slotParams: slotParams,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  AsyncBoundaryUiNode changeToAsyncBoundaryUiNode({
+    required String bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: bind,
+      loadingNode: loadingNode,
+      errorNode: errorNode,
+      contentNode: contentNode,
+      retryIntent: retryIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -12124,11 +13125,34 @@ extension ZfaRowNodeMorphing on ZfaRowNode {
 
   SlotUiNode changeToSlotUiNode({
     required String slotName,
+    Map<String, Object?>? slotParams,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return SlotUiNode.fromTrusted(
       slotName: slotName,
+      slotParams: slotParams,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  AsyncBoundaryUiNode changeToAsyncBoundaryUiNode({
+    required String bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: bind,
+      loadingNode: loadingNode,
+      errorNode: errorNode,
+      contentNode: contentNode,
+      retryIntent: retryIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -12392,11 +13416,34 @@ extension ZfaStackNodeMorphing on ZfaStackNode {
 
   SlotUiNode changeToSlotUiNode({
     required String slotName,
+    Map<String, Object?>? slotParams,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return SlotUiNode.fromTrusted(
       slotName: slotName,
+      slotParams: slotParams,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  AsyncBoundaryUiNode changeToAsyncBoundaryUiNode({
+    required String bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: bind,
+      loadingNode: loadingNode,
+      errorNode: errorNode,
+      contentNode: contentNode,
+      retryIntent: retryIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -12656,11 +13703,34 @@ extension ZfaGridNodeMorphing on ZfaGridNode {
 
   SlotUiNode changeToSlotUiNode({
     required String slotName,
+    Map<String, Object?>? slotParams,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return SlotUiNode.fromTrusted(
       slotName: slotName,
+      slotParams: slotParams,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  AsyncBoundaryUiNode changeToAsyncBoundaryUiNode({
+    required String bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: bind,
+      loadingNode: loadingNode,
+      errorNode: errorNode,
+      contentNode: contentNode,
+      retryIntent: retryIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -12926,11 +13996,34 @@ extension ZfaCardNodeMorphing on ZfaCardNode {
 
   SlotUiNode changeToSlotUiNode({
     required String slotName,
+    Map<String, Object?>? slotParams,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return SlotUiNode.fromTrusted(
       slotName: slotName,
+      slotParams: slotParams,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  AsyncBoundaryUiNode changeToAsyncBoundaryUiNode({
+    required String bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: bind,
+      loadingNode: loadingNode,
+      errorNode: errorNode,
+      contentNode: contentNode,
+      retryIntent: retryIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -13196,11 +14289,34 @@ extension ZfaScrollNodeMorphing on ZfaScrollNode {
 
   SlotUiNode changeToSlotUiNode({
     required String slotName,
+    Map<String, Object?>? slotParams,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return SlotUiNode.fromTrusted(
       slotName: slotName,
+      slotParams: slotParams,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  AsyncBoundaryUiNode changeToAsyncBoundaryUiNode({
+    required String bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: bind,
+      loadingNode: loadingNode,
+      errorNode: errorNode,
+      contentNode: contentNode,
+      retryIntent: retryIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -13458,11 +14574,34 @@ extension ZfaResponsiveScaffoldNodeMorphing on ZfaResponsiveScaffoldNode {
 
   SlotUiNode changeToSlotUiNode({
     required String slotName,
+    Map<String, Object?>? slotParams,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return SlotUiNode.fromTrusted(
       slotName: slotName,
+      slotParams: slotParams,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  AsyncBoundaryUiNode changeToAsyncBoundaryUiNode({
+    required String bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: bind,
+      loadingNode: loadingNode,
+      errorNode: errorNode,
+      contentNode: contentNode,
+      retryIntent: retryIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -13708,11 +14847,34 @@ extension DisplayUiNodeMorphing on DisplayUiNode {
 
   SlotUiNode changeToSlotUiNode({
     required String slotName,
+    Map<String, Object?>? slotParams,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return SlotUiNode.fromTrusted(
       slotName: slotName,
+      slotParams: slotParams,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  AsyncBoundaryUiNode changeToAsyncBoundaryUiNode({
+    required String bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: bind,
+      loadingNode: loadingNode,
+      errorNode: errorNode,
+      contentNode: contentNode,
+      retryIntent: retryIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -13964,11 +15126,34 @@ extension InteractiveUiNodeMorphing on InteractiveUiNode {
 
   SlotUiNode changeToSlotUiNode({
     required String slotName,
+    Map<String, Object?>? slotParams,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return SlotUiNode.fromTrusted(
       slotName: slotName,
+      slotParams: slotParams,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  AsyncBoundaryUiNode changeToAsyncBoundaryUiNode({
+    required String bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: bind,
+      loadingNode: loadingNode,
+      errorNode: errorNode,
+      contentNode: contentNode,
+      retryIntent: retryIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -14234,11 +15419,34 @@ extension CollectionUiNodeMorphing on CollectionUiNode {
 
   SlotUiNode changeToSlotUiNode({
     required String slotName,
+    Map<String, Object?>? slotParams,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return SlotUiNode.fromTrusted(
       slotName: slotName,
+      slotParams: slotParams,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  AsyncBoundaryUiNode changeToAsyncBoundaryUiNode({
+    required String bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: bind,
+      loadingNode: loadingNode,
+      errorNode: errorNode,
+      contentNode: contentNode,
+      retryIntent: retryIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -14523,6 +15731,326 @@ extension SlotUiNodeMorphing on SlotUiNode {
       columns: columns,
       sortIntent: sortIntent,
       onRowTapIntent: onRowTapIntent,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  AsyncBoundaryUiNode changeToAsyncBoundaryUiNode({
+    required String bind,
+    UiNode? loadingNode,
+    UiNode? errorNode,
+    UiNode? contentNode,
+    Map<String, Object?>? retryIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return AsyncBoundaryUiNode.fromTrusted(
+      bind: bind,
+      loadingNode: loadingNode,
+      errorNode: errorNode,
+      contentNode: contentNode,
+      retryIntent: retryIntent,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+}
+
+extension AsyncBoundaryUiNodeMorphing on AsyncBoundaryUiNode {
+  ZfaColumnNode changeToZfaColumnNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaRowNode changeToZfaRowNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaStackNode changeToZfaStackNode({
+    String? alignment,
+    String? fit,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaStackNode.fromTrusted(
+      alignment: alignment,
+      fit: fit,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaGridNode changeToZfaGridNode({
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      childAspectRatio: childAspectRatio,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaCardNode changeToZfaCardNode({
+    double? elevation,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaCardNode.fromTrusted(
+      elevation: elevation,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaScrollNode changeToZfaScrollNode({
+    String? axis,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaScrollNode.fromTrusted(
+      axis: axis,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaResponsiveScaffoldNode changeToZfaResponsiveScaffoldNode({
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: appBar,
+      body: body,
+      bottomBar: bottomBar,
+      drawer: drawer,
+      rail: rail,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  DisplayUiNode changeToDisplayUiNode({
+    String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return DisplayUiNode.fromTrusted(
+      text: text,
+      displayType: displayType,
+      bind: bind ?? this.bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  InteractiveUiNode changeToInteractiveUiNode({
+    required bool enabled,
+    String? enabledWhen,
+    String? interactiveType,
+    String? label,
+    String? bind,
+    String? valueType,
+    String? variant,
+    String? placeholder,
+    String? helperText,
+    List<String>? options,
+    double? min,
+    double? max,
+    double? step,
+    Map<String, Object?>? onTapIntent,
+    Map<String, Object?>? onSubmittedIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return InteractiveUiNode.fromTrusted(
+      enabled: enabled,
+      enabledWhen: enabledWhen,
+      interactiveType: interactiveType,
+      label: label,
+      bind: bind ?? this.bind,
+      valueType: valueType,
+      variant: variant,
+      placeholder: placeholder,
+      helperText: helperText,
+      options: options,
+      min: min,
+      max: max,
+      step: step,
+      onTapIntent: onTapIntent,
+      onSubmittedIntent: onSubmittedIntent,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  CollectionUiNode changeToCollectionUiNode({
+    required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return CollectionUiNode.fromTrusted(
+      items: items,
+      collectionType: collectionType,
+      bind: bind ?? this.bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  SlotUiNode changeToSlotUiNode({
+    required String slotName,
+    Map<String, Object?>? slotParams,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return SlotUiNode.fromTrusted(
+      slotName: slotName,
+      slotParams: slotParams,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,

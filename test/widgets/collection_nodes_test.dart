@@ -264,7 +264,7 @@ void main() {
         _collection(
           collectionType: 'listView',
           bind: 'store-query:UiScreenDocument',
-          itemTemplate: const SlotUiNode.fromTrusted(
+          itemTemplate: SlotUiNode.fromTrusted(
             contractId: 'row.slot',
             slotName: 'row.counter',
           ),

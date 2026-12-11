@@ -299,5 +299,40 @@ sealed class $CollectionUiNode implements $UiNode {
 /// Nodes that fill a named host slot.
 @ZorphyValue()
 sealed class $SlotUiNode implements $UiNode {
+  /// The registered slot id, e.g. `zikzak.webview`.
   String get slotName;
+
+  /// Typed parameters handed to the registered slot builder verbatim.
+  ///
+  /// The allowlist resolves [slotName] to native code; these params are the
+  /// node's payload for that builder (a URL, a height, …), never a widget or
+  /// a closure. Read them through the typed accessors of
+  /// `ZfaSlotParams` so a mistyped value is null, not a cast error.
+  Map<String, Object?>? get slotParams;
+}
+
+/// Nodes that render one of several template subtrees from an async slice.
+///
+/// [bind] is a `domain:` binding URI resolving to a zuraffa v8 `AsyncSlice`
+/// (e.g. `domain:/listIds`): idle and loading render [loadingNode], a failure
+/// renders [errorNode] (or a diagnosed default card), and ready renders
+/// [contentNode] with a top refresh indicator while the slice reports
+/// `isRefreshing`. [retryIntent] is the raw intent template the error
+/// affordance dispatches through the host's `UiActionDispatcher`.
+@ZorphyValue()
+sealed class $AsyncBoundaryUiNode implements $UiNode {
+  /// Binding URI resolving to an `AsyncSlice`.
+  String get bind;
+
+  /// Template rendered while the slice is idle or loading.
+  $UiNode? get loadingNode;
+
+  /// Template rendered when the slice failed.
+  $UiNode? get errorNode;
+
+  /// Template rendered when the slice is ready.
+  $UiNode? get contentNode;
+
+  /// Raw intent template dispatched by the error retry affordance.
+  Map<String, Object?>? get retryIntent;
 }

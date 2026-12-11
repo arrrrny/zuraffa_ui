@@ -248,7 +248,7 @@ void main() {
         tester,
         UiScreenRenderer.fromDocument(
           _document(
-            root: const SlotUiNode.fromTrusted(
+            root: SlotUiNode.fromTrusted(
               contractId: 'slot.webview',
               slotName: 'webview.main',
             ),
@@ -272,7 +272,7 @@ void main() {
         tester,
         UiScreenRenderer.fromDocument(
           _document(
-            root: const SlotUiNode.fromTrusted(
+            root: SlotUiNode.fromTrusted(
               contractId: 'slot.webview',
               slotName: 'webview.missing',
             ),
