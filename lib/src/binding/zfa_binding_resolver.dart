@@ -249,6 +249,13 @@ abstract interface class ZfaBindingType<T extends ZorphyEntityBase<Object?>> {
   /// The ordered identity of [entity], read through the descriptor.
   Object principalKeyOf(T entity);
 
+  /// A canonical, stable digest of [entity]'s identity.
+  ///
+  /// Unlike [principalKeyOf] on a composite identity (a fresh map on every
+  /// call), the digest compares by value across emissions, so it is the
+  /// identity a widget key or a document cache can use.
+  String keyDigestOf(T entity);
+
   /// The wire form of [entity], the row map a collection template scopes as
   /// `${item.*}`.
   Map<String, Object?> toWire(T entity);
@@ -287,6 +294,9 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
 
   @override
   Object principalKeyOf(T entity) => _descriptor.zfaPrincipalKeyOf(entity);
+
+  @override
+  String keyDigestOf(T entity) => _descriptor.keyDigest(entity);
 
   @override
   Map<String, Object?> toWire(T entity) => _descriptor.toWire(entity);
@@ -406,10 +416,16 @@ final class ZfaBindingResolver {
     ZfaBindingType<ZorphyEntityBase<Object?>> type,
     ZfaStore store,
     Object key,
-  ) => _documents.putIfAbsent(
-    (type.typeName, key),
-    () => type.document(store, key),
-  );
+  ) {
+    // A composite principal key is a fresh map on every emission; caching by
+    // its canonical text keeps one document per entity instead of one per
+    // emission, while the document itself is still opened with the real key.
+    final cacheKey = key is Map ? zfaCanonicalKeyText(key) : key;
+    return _documents.putIfAbsent(
+      (type.typeName, cacheKey),
+      () => type.document(store, key),
+    );
+  }
 
   /// Registers [descriptor]'s entity type for `store:` and `store-query:`.
   ///

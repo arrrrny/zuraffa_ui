@@ -331,6 +331,44 @@ void main() {
       expect(find.text('b: Beta'), findsOneWidget);
     });
 
+    testWidgets('a duplicated principal key keeps the real store address', (
+      tester,
+    ) async {
+      store.upsert(UiScreenDocument.descriptor, _entity('a', title: 'Alpha'));
+      final owner = Object();
+      final domainState = ZfaDomainState()
+        ..register(
+          '/ids',
+          ZfaSignal<Object?>(owner, <Object?>['a', 'a']),
+        );
+      final scoped =
+          ZfaBindingResolver(
+            owner: owner,
+            store: store,
+            domainState: domainState,
+          )..registerType(
+            UiScreenDocument.descriptor,
+            resolvePath: UiScreenDocument.resolvePath,
+          );
+
+      await pump(
+        tester,
+        _collection(
+          collectionType: 'listView',
+          bind: 'domain:/ids',
+          entityType: 'UiScreenDocument',
+          itemTemplate: _text(r'${item.screenId}: ${item.title}'),
+        ),
+        bindingResolver: scoped,
+      );
+
+      // The disambiguated identity must not replace the store address: both
+      // rows resolve the same entity.
+      expect(find.text('a: Alpha'), findsNWidgets(2));
+      expect(find.byKey(const ValueKey<Object>('a')), findsOneWidget);
+      expect(find.byKey(const ValueKey<Object>('a@1')), findsOneWidget);
+    });
+
     testWidgets('the template item map addresses nested dot paths', (
       tester,
     ) async {
@@ -415,6 +453,40 @@ void main() {
       );
       expect(
         tester.getTopLeft(find.text('B')).dy,
+        lessThan(tester.getTopLeft(find.text('A')).dy),
+      );
+    });
+
+    testWidgets('a patch to the sort field re-orders the table', (
+      tester,
+    ) async {
+      store.upsert(UiScreenDocument.descriptor, _entity('a', title: 'B'));
+      store.upsert(UiScreenDocument.descriptor, _entity('b', title: 'A'));
+      await pump(
+        tester,
+        _collection(
+          collectionType: 'dataTable',
+          bind: 'store-query:UiScreenDocument',
+          columns: const <String>['/title'],
+        ),
+      );
+      await tester.tap(find.text('title'));
+      await tester.pump();
+      expect(
+        tester.getTopLeft(find.text('A')).dy,
+        lessThan(tester.getTopLeft(find.text('B')).dy),
+      );
+
+      store.patch(
+        UiScreenDocument.descriptor,
+        'a',
+        UiScreenDocumentPatch().withTitle('0'),
+      );
+      await tester.pump();
+
+      // No header tap: the patched sort value alone must re-order the rows.
+      expect(
+        tester.getTopLeft(find.text('0')).dy,
         lessThan(tester.getTopLeft(find.text('A')).dy),
       );
     });

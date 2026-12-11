@@ -7,8 +7,12 @@ import 'package:flutter/widgets.dart';
 /// threaded through every builder signature:
 ///
 /// * display templates resolve `${item.price}` against [item];
-/// * action intents resolve `${item.id}` through their `UiActionContext.item`;
-/// * `visibleWhen` / `enabledWhen` expressions resolve it too.
+/// * action intents resolve `${item.id}` through their `UiActionContext.item`.
+///
+/// A `visibleWhen` / `enabledWhen` expression does not consult this scope: it
+/// resolves `ui:` against the local parameters and every other reference
+/// through the binding resolver, so an `item.<field>` reference there is an
+/// invalid binding and fails closed.
 ///
 /// The map is the row entity's wire form, so a field is addressed by the same
 /// name the entity's `toWire` emits.

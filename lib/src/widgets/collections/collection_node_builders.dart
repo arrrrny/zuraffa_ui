@@ -71,10 +71,25 @@ String? collectionEntityType(CollectionUiNode node) {
 @immutable
 final class ZfaCollectionRow {
   /// Creates a row.
-  const ZfaCollectionRow({required this.key, this.entity, this.typeName});
+  const ZfaCollectionRow({
+    required this.key,
+    required this.identity,
+    this.entity,
+    this.typeName,
+  });
 
-  /// The entity's principal key (the row's [ValueKey] identity).
+  /// The entity's principal key, the address the row's document is opened
+  /// under.
   final Object key;
+
+  /// The row's stable widget identity, used for [ValueKey] and de-duplication.
+  ///
+  /// For a scalar principal key this is [key] itself; a composite key (a map
+  /// rebuilt on every emission) is addressed by the descriptor's stable
+  /// [ZfaBindingType.keyDigestOf], and a duplicate of an already-seen identity
+  /// is disambiguated by position. It never replaces [key] as the store
+  /// address.
+  final Object identity;
 
   /// The entity, when the row source carried the entity itself.
   final ZorphyEntityBase<Object?>? entity;
@@ -119,6 +134,7 @@ class ZfaCollectionRows extends StatefulWidget {
     required this.context,
     required this.node,
     required this.builder,
+    this.rebuildOnValueChange = false,
   });
 
   /// The render context carrying the resolver and store.
@@ -131,6 +147,14 @@ class ZfaCollectionRows extends StatefulWidget {
   final Widget Function(BuildContext context, List<ZfaCollectionRow> rows)
   builder;
 
+  /// Whether a value change that keeps the key list identical still rebuilds.
+  ///
+  /// The default answers a field patch through the patched row's own document
+  /// instead of rebuilding the collection. A consumer whose derived state
+  /// depends on row VALUES rather than identities (the data table's sort) sets
+  /// this so a patched sort field re-orders the rows.
+  final bool rebuildOnValueChange;
+
   @override
   State<ZfaCollectionRows> createState() => _ZfaCollectionRowsState();
 }
@@ -139,8 +163,13 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
   ZfaBoundSignal? _bound;
   void Function()? _detach;
   List<ZfaCollectionRow> _rows = const <ZfaCollectionRow>[];
-  List<Object> _keys = const <Object>[];
+  List<Object> _identities = const <Object>[];
   bool _ready = false;
+
+  /// The listener is kept in a strong field: [ZfaBoundSignal.observe] holds it
+  /// weakly, and an inline tear-off would be collected by the next GC,
+  /// silently freezing the collection.
+  late final void Function() _listener = _recompute;
 
   @override
   void initState() {
@@ -171,12 +200,12 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
     final resolver = widget.context.resolver;
     if (bind == null || bind.isEmpty || resolver == null) {
       _rows = const <ZfaCollectionRow>[];
-      _keys = const <Object>[];
+      _identities = const <Object>[];
       return;
     }
     final bound = resolver.bind(bind);
     _bound = bound;
-    _detach = bound.observe(this, _recompute);
+    _detach = bound.observe(this, _listener);
     _recompute(initial: true);
   }
 
@@ -189,9 +218,16 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
 
   void _recompute({bool initial = false}) {
     final rows = _rowsOf(_bound?.value);
-    final keys = <Object>[for (final row in rows) row.key];
-    if (!initial && _sameKeys(keys, _keys)) return;
-    _keys = keys;
+    final identities = <Object>[for (final row in rows) row.identity];
+    // An observe callback only runs after the bound value changed, so a
+    // listener that wants value-dependent derived state (the table's sort)
+    // opts out of the key-list short-circuit.
+    if (!initial &&
+        _sameKeys(identities, _identities) &&
+        !widget.rebuildOnValueChange) {
+      return;
+    }
+    _identities = identities;
     _rows = rows;
     if (_ready && mounted && !initial) setState(() {});
   }
@@ -215,7 +251,7 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
       _ => const <Object?>[],
     };
     final rows = <ZfaCollectionRow>[];
-    final seen = <String>{};
+    final seen = <Object>{};
     for (var index = 0; index < entries.length; index++) {
       final entry = entries[index];
       ZfaCollectionRow row;
@@ -228,16 +264,23 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
           // fall back to its position so it still renders one row.
           key = index;
         }
-        row = ZfaCollectionRow(key: key, entity: entry, typeName: typeName);
-      } else {
-        row = ZfaCollectionRow(key: entry ?? index, typeName: typeName);
-      }
-      // A duplicated key is not a legal widget identity; disambiguate by
-      // position instead of crashing the list.
-      final identity = '${row.key}';
-      if (!seen.add(identity)) {
         row = ZfaCollectionRow(
-          key: '${row.key}@$index',
+          key: key,
+          identity: _identityOf(key, adapter, entry),
+          entity: entry,
+          typeName: typeName,
+        );
+      } else {
+        final key = entry ?? index;
+        row = ZfaCollectionRow(key: key, identity: key, typeName: typeName);
+      }
+      // A duplicated identity is not a legal widget identity; disambiguate by
+      // position instead of crashing the list. The store address stays real,
+      // so the duplicate row still resolves the entity's document.
+      if (!seen.add(row.identity)) {
+        row = ZfaCollectionRow(
+          key: row.key,
+          identity: '${row.identity}@$index',
           entity: row.entity,
           typeName: row.typeName,
         );
@@ -245,6 +288,22 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
       rows.add(row);
     }
     return rows;
+  }
+
+  /// A stable identity for [key]: a composite principal key is a fresh map on
+  /// every emission, so it is addressed by the descriptor's canonical digest
+  /// while a scalar key is its own identity.
+  static Object _identityOf(
+    Object key,
+    ZfaBindingType<ZorphyEntityBase<Object?>>? adapter,
+    ZorphyEntityBase<Object?> entity,
+  ) {
+    if (key is! Map) return key;
+    try {
+      return adapter?.keyDigestOf(entity) ?? '$key';
+    } on AppFailure {
+      return '$key';
+    }
   }
 
   @override
@@ -299,7 +358,7 @@ class _ZfaRowScopeState extends State<ZfaRowScope> {
   @override
   void didUpdateWidget(covariant ZfaRowScope oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.row.key != widget.row.key ||
+    if (oldWidget.row.identity != widget.row.identity ||
         oldWidget.row.typeName != widget.row.typeName ||
         oldWidget.context.resolver != widget.context.resolver) {
       _detach();

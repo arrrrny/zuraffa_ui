@@ -127,14 +127,17 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
 
   @override
   Widget build(BuildContext context) {
+    final columns = _columns;
+    if (columns.isEmpty) {
+      return plainCollectionItems(widget.context, widget.node);
+    }
     return ZfaCollectionRows(
       context: widget.context,
       node: widget.node,
+      // The sort reads row values, so a patch to a sort field must re-order
+      // even though the key list is unchanged.
+      rebuildOnValueChange: _sortPath != null,
       builder: (buildContext, rows) {
-        final columns = _columns;
-        if (columns.isEmpty) {
-          return plainCollectionItems(widget.context, widget.node);
-        }
         final sorted = _sorted(rows);
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -147,7 +150,7 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
             ),
             for (final row in sorted)
               ZfaRowScope(
-                key: ValueKey<Object>(row.key),
+                key: ValueKey<Object>(row.identity),
                 context: widget.context,
                 row: row,
                 builder: (rowContext, data) => _row(columns, data),

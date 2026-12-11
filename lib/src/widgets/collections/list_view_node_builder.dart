@@ -50,7 +50,7 @@ class ZfaListViewNode extends StatelessWidget {
           itemBuilder: (rowContext, index) {
             final row = rows[index];
             return ZfaRowScope(
-              key: ValueKey<Object>(row.key),
+              key: ValueKey<Object>(row.identity),
               context: this.context,
               row: row,
               contractId: node.contractId,
