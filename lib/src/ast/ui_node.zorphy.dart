@@ -121,6 +121,18 @@ sealed class UiNode implements ZorphyValueBase {
 
   static const String itemsPointer = '/items';
 
+  static const String collectionTypePointer = '/collectionType';
+
+  static const String entityTypePointer = '/entityType';
+
+  static const String itemTemplatePointer = '/itemTemplate';
+
+  static const String columnsPointer = '/columns';
+
+  static const String sortIntentPointer = '/sortIntent';
+
+  static const String onRowTapIntentPointer = '/onRowTapIntent';
+
   static const String slotNamePointer = '/slotName';
 
   static const String slotParamsPointer = '/slotParams';
@@ -756,12 +768,14 @@ sealed class UiNode implements ZorphyValueBase {
         get: (root) => switch (root) {
           DisplayUiNode _node => _node.bind,
           InteractiveUiNode _node => _node.bind,
+          CollectionUiNode _node => _node.bind,
           AsyncBoundaryUiNode _node => _node.bind,
           _ => null,
         },
         set: (root, value) => switch (root) {
           DisplayUiNode _node => _node.copyWith(bind: value as String?),
           InteractiveUiNode _node => _node.copyWith(bind: value as String?),
+          CollectionUiNode _node => _node.copyWith(bind: value as String?),
           AsyncBoundaryUiNode _node => _node.copyWith(bind: value as String),
           _ => root,
         },
@@ -1094,6 +1108,84 @@ sealed class UiNode implements ZorphyValueBase {
         set: (root, value) => switch (root) {
           CollectionUiNode _node => _node.copyWith(
             items: value as List<UiNode>,
+          ),
+          _ => root,
+        },
+      ),
+      collectionTypePointer => ZorphyLens<UiNode, Object?>(
+        path: collectionTypePointer,
+        get: (root) => switch (root) {
+          CollectionUiNode _node => _node.collectionType,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          CollectionUiNode _node => _node.copyWith(
+            collectionType: value as String?,
+          ),
+          _ => root,
+        },
+      ),
+      entityTypePointer => ZorphyLens<UiNode, Object?>(
+        path: entityTypePointer,
+        get: (root) => switch (root) {
+          CollectionUiNode _node => _node.entityType,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          CollectionUiNode _node => _node.copyWith(
+            entityType: value as String?,
+          ),
+          _ => root,
+        },
+      ),
+      itemTemplatePointer => ZorphyLens<UiNode, Object?>(
+        path: itemTemplatePointer,
+        get: (root) => switch (root) {
+          CollectionUiNode _node => _node.itemTemplate,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          CollectionUiNode _node => _node.copyWith(
+            itemTemplate: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      columnsPointer => ZorphyLens<UiNode, Object?>(
+        path: columnsPointer,
+        get: (root) => switch (root) {
+          CollectionUiNode _node => _node.columns,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          CollectionUiNode _node => _node.copyWith(
+            columns: value as List<String>?,
+          ),
+          _ => root,
+        },
+      ),
+      sortIntentPointer => ZorphyLens<UiNode, Object?>(
+        path: sortIntentPointer,
+        get: (root) => switch (root) {
+          CollectionUiNode _node => _node.sortIntent,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          CollectionUiNode _node => _node.copyWith(
+            sortIntent: value as Map<String, Object?>?,
+          ),
+          _ => root,
+        },
+      ),
+      onRowTapIntentPointer => ZorphyLens<UiNode, Object?>(
+        path: onRowTapIntentPointer,
+        get: (root) => switch (root) {
+          CollectionUiNode _node => _node.onRowTapIntent,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          CollectionUiNode _node => _node.copyWith(
+            onRowTapIntent: value as Map<String, Object?>?,
           ),
           _ => root,
         },
@@ -6550,7 +6642,21 @@ final class CollectionUiNode extends UiNode implements ZorphyValueBase {
     this.visibleWhen,
     this.style,
     required List<UiNode> items,
-  }) : items = List<UiNode>.of(items);
+    this.collectionType,
+    this.bind,
+    this.entityType,
+    this.itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
+  }) : items = List<UiNode>.of(items),
+       columns = columns == null ? null : List<String>.of(columns),
+       sortIntent = sortIntent == null
+           ? null
+           : Map<String, Object?>.of(sortIntent),
+       onRowTapIntent = onRowTapIntent == null
+           ? null
+           : Map<String, Object?>.of(onRowTapIntent);
 
   @override
   final String contractId;
@@ -6563,9 +6669,37 @@ final class CollectionUiNode extends UiNode implements ZorphyValueBase {
 
   final List<UiNode> items;
 
+  final String? collectionType;
+
+  final String? bind;
+
+  final String? entityType;
+
+  final UiNode? itemTemplate;
+
+  final List<String>? columns;
+
+  final Map<String, Object?>? sortIntent;
+
+  final Map<String, Object?>? onRowTapIntent;
+
   static const CollectionUiNodeLenses lenses = CollectionUiNodeLenses();
 
   static const String itemsPointer = '/items';
+
+  static const String collectionTypePointer = '/collectionType';
+
+  static const String bindPointer = '/bind';
+
+  static const String entityTypePointer = '/entityType';
+
+  static const String itemTemplatePointer = '/itemTemplate';
+
+  static const String columnsPointer = '/columns';
+
+  static const String sortIntentPointer = '/sortIntent';
+
+  static const String onRowTapIntentPointer = '/onRowTapIntent';
 
   static const String contractIdPointer = '/contractId';
 
@@ -6582,7 +6716,14 @@ final class CollectionUiNode extends UiNode implements ZorphyValueBase {
         this.contractId == other.contractId &&
         this.visibleWhen == other.visibleWhen &&
         this.style == other.style &&
-        ZorphyCollections.equals(this.items, other.items);
+        ZorphyCollections.equals(this.items, other.items) &&
+        this.collectionType == other.collectionType &&
+        this.bind == other.bind &&
+        this.entityType == other.entityType &&
+        this.itemTemplate == other.itemTemplate &&
+        ZorphyCollections.equals(this.columns, other.columns) &&
+        ZorphyCollections.equals(this.sortIntent, other.sortIntent) &&
+        ZorphyCollections.equals(this.onRowTapIntent, other.onRowTapIntent);
   }
 
   @override
@@ -6591,11 +6732,18 @@ final class CollectionUiNode extends UiNode implements ZorphyValueBase {
     visibleWhen,
     style,
     ZorphyCollections.hash(items),
+    collectionType,
+    bind,
+    entityType,
+    itemTemplate,
+    ZorphyCollections.hash(columns),
+    ZorphyCollections.hash(sortIntent),
+    ZorphyCollections.hash(onRowTapIntent),
   ]);
 
   @override
   String toString() =>
-      'CollectionUiNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, items: ${items})';
+      'CollectionUiNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, items: ${items}, collectionType: ${collectionType}, bind: ${bind}, entityType: ${entityType}, itemTemplate: ${itemTemplate}, columns: ${columns}, sortIntent: ${sortIntent}, onRowTapIntent: ${onRowTapIntent})';
 
   static ZorphyBoundaryResult<CollectionUiNode> fromWire(
     Map<String, Object?> raw, {
@@ -6645,6 +6793,13 @@ final class CollectionUiNode extends UiNode implements ZorphyValueBase {
       for (final key in rawMap.keys) {
         if (!<String>{
           'items',
+          'collectionType',
+          'bind',
+          'entityType',
+          'itemTemplate',
+          'columns',
+          'sortIntent',
+          'onRowTapIntent',
           'contractId',
           'visibleWhen',
           'style',
@@ -6688,6 +6843,137 @@ final class CollectionUiNode extends UiNode implements ZorphyValueBase {
         }
       }
       _items = decoded_items;
+    }
+    final Object? raw_collectionType = rawMap['collectionType'];
+    String? _collectionType;
+    if (raw_collectionType != null) {
+      _collectionType = _boundaryAs<String>(
+        raw_collectionType,
+        collectionTypePointer,
+        violations,
+      );
+    }
+    final Object? raw_bind = rawMap['bind'];
+    String? _bind;
+    if (raw_bind != null) {
+      _bind = _boundaryAs<String>(raw_bind, bindPointer, violations);
+    }
+    final Object? raw_entityType = rawMap['entityType'];
+    String? _entityType;
+    if (raw_entityType != null) {
+      _entityType = _boundaryAs<String>(
+        raw_entityType,
+        entityTypePointer,
+        violations,
+      );
+    }
+    final Object? raw_itemTemplate = rawMap['itemTemplate'];
+    UiNode? _itemTemplate;
+    if (raw_itemTemplate != null) {
+      final map_itemTemplate = _boundaryObject(
+        raw_itemTemplate,
+        itemTemplatePointer,
+        violations,
+      );
+      if (map_itemTemplate != null) {
+        UiNode.fromWire(
+          map_itemTemplate,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _itemTemplate = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, itemTemplatePointer),
+          ),
+        );
+      }
+    }
+    final Object? raw_columns = rawMap['columns'];
+    List<String>? _columns;
+    if (raw_columns != null) {
+      final list_columns = _boundaryList(
+        raw_columns,
+        columnsPointer,
+        violations,
+      );
+      if (list_columns != null) {
+        final decoded_columns = <String>[];
+        for (var i = 0; i < list_columns.length; i++) {
+          final path_columns = columnsPointer + '[$i]';
+          final element_columns = _boundaryAs<String>(
+            list_columns[i],
+            path_columns,
+            violations,
+          );
+          if (element_columns != null) {
+            decoded_columns.add(element_columns);
+          }
+        }
+        _columns = decoded_columns;
+      }
+    }
+    final Object? raw_sortIntent = rawMap['sortIntent'];
+    Map<String, Object?>? _sortIntent;
+    if (raw_sortIntent != null) {
+      final map_sortIntent = _boundaryObject(
+        raw_sortIntent,
+        sortIntentPointer,
+        violations,
+      );
+      if (map_sortIntent != null) {
+        final decoded_sortIntent = <String, Object?>{};
+        for (final entry in map_sortIntent.entries) {
+          final path_sortIntent =
+              sortIntentPointer + '/' + ZorphyPatchWire.pointerToken(entry.key);
+          if (map_sortIntent[entry.key] == null) {
+            decoded_sortIntent[entry.key] = null;
+          } else {
+            final element_sortIntent = _boundaryAs<Object?>(
+              map_sortIntent[entry.key],
+              path_sortIntent,
+              violations,
+            );
+            if (element_sortIntent != null) {
+              decoded_sortIntent[entry.key] = element_sortIntent;
+            }
+          }
+        }
+        _sortIntent = decoded_sortIntent;
+      }
+    }
+    final Object? raw_onRowTapIntent = rawMap['onRowTapIntent'];
+    Map<String, Object?>? _onRowTapIntent;
+    if (raw_onRowTapIntent != null) {
+      final map_onRowTapIntent = _boundaryObject(
+        raw_onRowTapIntent,
+        onRowTapIntentPointer,
+        violations,
+      );
+      if (map_onRowTapIntent != null) {
+        final decoded_onRowTapIntent = <String, Object?>{};
+        for (final entry in map_onRowTapIntent.entries) {
+          final path_onRowTapIntent =
+              onRowTapIntentPointer +
+              '/' +
+              ZorphyPatchWire.pointerToken(entry.key);
+          if (map_onRowTapIntent[entry.key] == null) {
+            decoded_onRowTapIntent[entry.key] = null;
+          } else {
+            final element_onRowTapIntent = _boundaryAs<Object?>(
+              map_onRowTapIntent[entry.key],
+              path_onRowTapIntent,
+              violations,
+            );
+            if (element_onRowTapIntent != null) {
+              decoded_onRowTapIntent[entry.key] = element_onRowTapIntent;
+            }
+          }
+        }
+        _onRowTapIntent = decoded_onRowTapIntent;
+      }
     }
     final Object? raw_contractId = rawMap['contractId'];
     final String? _contractId = _boundaryAs<String>(
@@ -6733,6 +7019,13 @@ final class CollectionUiNode extends UiNode implements ZorphyValueBase {
     return BoundaryOk<CollectionUiNode>(
       CollectionUiNode.fromTrusted(
         items: _items!,
+        collectionType: _collectionType,
+        bind: _bind,
+        entityType: _entityType,
+        itemTemplate: _itemTemplate,
+        columns: _columns,
+        sortIntent: _sortIntent,
+        onRowTapIntent: _onRowTapIntent,
         contractId: _contractId!,
         visibleWhen: _visibleWhen,
         style: _style,
@@ -6750,6 +7043,37 @@ final class CollectionUiNode extends UiNode implements ZorphyValueBase {
     map['items'] = this.items
         .map((e) => e.toWire(depth: depth + 1, maxDepth: maxDepth))
         .toList();
+    final _collectionType = this.collectionType;
+    if (_collectionType != null) {
+      map['collectionType'] = _collectionType;
+    }
+    final _bind = this.bind;
+    if (_bind != null) {
+      map['bind'] = _bind;
+    }
+    final _entityType = this.entityType;
+    if (_entityType != null) {
+      map['entityType'] = _entityType;
+    }
+    final _itemTemplate = this.itemTemplate;
+    if (_itemTemplate != null) {
+      map['itemTemplate'] = _itemTemplate.toWire(
+        depth: depth + 1,
+        maxDepth: maxDepth,
+      );
+    }
+    final _columns = this.columns;
+    if (_columns != null) {
+      map['columns'] = _columns;
+    }
+    final _sortIntent = this.sortIntent;
+    if (_sortIntent != null) {
+      map['sortIntent'] = _sortIntent;
+    }
+    final _onRowTapIntent = this.onRowTapIntent;
+    if (_onRowTapIntent != null) {
+      map['onRowTapIntent'] = _onRowTapIntent;
+    }
     map['contractId'] = this.contractId;
     final _visibleWhen = this.visibleWhen;
     if (_visibleWhen != null) {
@@ -6785,6 +7109,43 @@ final class CollectionUiNode extends UiNode implements ZorphyValueBase {
         get: (root) => root.items,
         set: (root, value) => root.copyWith(items: value as List<UiNode>),
       ),
+      collectionTypePointer => ZorphyLens<CollectionUiNode, Object?>(
+        path: collectionTypePointer,
+        get: (root) => root.collectionType,
+        set: (root, value) => root.copyWith(collectionType: value as String?),
+      ),
+      bindPointer => ZorphyLens<CollectionUiNode, Object?>(
+        path: bindPointer,
+        get: (root) => root.bind,
+        set: (root, value) => root.copyWith(bind: value as String?),
+      ),
+      entityTypePointer => ZorphyLens<CollectionUiNode, Object?>(
+        path: entityTypePointer,
+        get: (root) => root.entityType,
+        set: (root, value) => root.copyWith(entityType: value as String?),
+      ),
+      itemTemplatePointer => ZorphyLens<CollectionUiNode, Object?>(
+        path: itemTemplatePointer,
+        get: (root) => root.itemTemplate,
+        set: (root, value) => root.copyWith(itemTemplate: value as UiNode?),
+      ),
+      columnsPointer => ZorphyLens<CollectionUiNode, Object?>(
+        path: columnsPointer,
+        get: (root) => root.columns,
+        set: (root, value) => root.copyWith(columns: value as List<String>?),
+      ),
+      sortIntentPointer => ZorphyLens<CollectionUiNode, Object?>(
+        path: sortIntentPointer,
+        get: (root) => root.sortIntent,
+        set: (root, value) =>
+            root.copyWith(sortIntent: value as Map<String, Object?>?),
+      ),
+      onRowTapIntentPointer => ZorphyLens<CollectionUiNode, Object?>(
+        path: onRowTapIntentPointer,
+        get: (root) => root.onRowTapIntent,
+        set: (root, value) =>
+            root.copyWith(onRowTapIntent: value as Map<String, Object?>?),
+      ),
       contractIdPointer => ZorphyLens<CollectionUiNode, Object?>(
         path: contractIdPointer,
         get: (root) => root.contractId,
@@ -6811,6 +7172,13 @@ abstract interface class CollectionUiNodeCopyWith {
     String? visibleWhen,
     UiStyle? style,
     List<UiNode>? items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
   });
 }
 
@@ -6825,6 +7193,13 @@ final class _CollectionUiNodeCopyWith implements CollectionUiNodeCopyWith {
     Object? visibleWhen = _sentinel,
     Object? style = _sentinel,
     Object? items,
+    Object? collectionType = _sentinel,
+    Object? bind = _sentinel,
+    Object? entityType = _sentinel,
+    Object? itemTemplate = _sentinel,
+    Object? columns = _sentinel,
+    Object? sortIntent = _sentinel,
+    Object? onRowTapIntent = _sentinel,
   }) {
     _value;
     return CollectionUiNode.fromTrusted(
@@ -6836,6 +7211,27 @@ final class _CollectionUiNodeCopyWith implements CollectionUiNodeCopyWith {
           ? _value.style
           : style as UiStyle?,
       items: items == null ? _value.items : items as List<UiNode>,
+      collectionType: _zorphyCopyWithIdentical(collectionType, _sentinel)
+          ? _value.collectionType
+          : collectionType as String?,
+      bind: _zorphyCopyWithIdentical(bind, _sentinel)
+          ? _value.bind
+          : bind as String?,
+      entityType: _zorphyCopyWithIdentical(entityType, _sentinel)
+          ? _value.entityType
+          : entityType as String?,
+      itemTemplate: _zorphyCopyWithIdentical(itemTemplate, _sentinel)
+          ? _value.itemTemplate
+          : itemTemplate as UiNode?,
+      columns: _zorphyCopyWithIdentical(columns, _sentinel)
+          ? _value.columns
+          : columns as List<String>?,
+      sortIntent: _zorphyCopyWithIdentical(sortIntent, _sentinel)
+          ? _value.sortIntent
+          : sortIntent as Map<String, Object?>?,
+      onRowTapIntent: _zorphyCopyWithIdentical(onRowTapIntent, _sentinel)
+          ? _value.onRowTapIntent
+          : onRowTapIntent as Map<String, Object?>?,
     );
   }
 }
@@ -8075,6 +8471,13 @@ class CollectionUiNodeMockData {
     }
     return CollectionUiNode.fromTrusted(
       items: [?UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
+      collectionType: 'collectiontype-${seed}',
+      bind: 'bind-${seed}',
+      entityType: 'entitytype-${seed}',
+      itemTemplate: UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1),
+      columns: ['columns-${seed}'],
+      sortIntent: {},
+      onRowTapIntent: {},
       contractId: 'contractid-${seed}',
       visibleWhen: 'visiblewhen-${seed}',
       style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
@@ -9660,6 +10063,105 @@ final class CollectionUiNodeLenses {
     CollectionUiNode root,
     List<UiNode> value,
   ) => root.copyWith(items: value);
+
+  ZorphyLens<CollectionUiNode, String?> get collectionType =>
+      const ZorphyLens<CollectionUiNode, String?>(
+        path: CollectionUiNode.collectionTypePointer,
+        get: _getCollectionType,
+        set: _setCollectionType,
+      );
+
+  static String? _getCollectionType(CollectionUiNode root) =>
+      root.collectionType;
+
+  static CollectionUiNode _setCollectionType(
+    CollectionUiNode root,
+    String? value,
+  ) => root.copyWith(collectionType: value);
+
+  ZorphyLens<CollectionUiNode, String?> get bind =>
+      const ZorphyLens<CollectionUiNode, String?>(
+        path: CollectionUiNode.bindPointer,
+        get: _getBind,
+        set: _setBind,
+      );
+
+  static String? _getBind(CollectionUiNode root) => root.bind;
+
+  static CollectionUiNode _setBind(CollectionUiNode root, String? value) =>
+      root.copyWith(bind: value);
+
+  ZorphyLens<CollectionUiNode, String?> get entityType =>
+      const ZorphyLens<CollectionUiNode, String?>(
+        path: CollectionUiNode.entityTypePointer,
+        get: _getEntityType,
+        set: _setEntityType,
+      );
+
+  static String? _getEntityType(CollectionUiNode root) => root.entityType;
+
+  static CollectionUiNode _setEntityType(
+    CollectionUiNode root,
+    String? value,
+  ) => root.copyWith(entityType: value);
+
+  ZorphyLens<CollectionUiNode, UiNode?> get itemTemplate =>
+      const ZorphyLens<CollectionUiNode, UiNode?>(
+        path: CollectionUiNode.itemTemplatePointer,
+        get: _getItemTemplate,
+        set: _setItemTemplate,
+      );
+
+  static UiNode? _getItemTemplate(CollectionUiNode root) => root.itemTemplate;
+
+  static CollectionUiNode _setItemTemplate(
+    CollectionUiNode root,
+    UiNode? value,
+  ) => root.copyWith(itemTemplate: value);
+
+  ZorphyLens<CollectionUiNode, List<String>?> get columns =>
+      const ZorphyLens<CollectionUiNode, List<String>?>(
+        path: CollectionUiNode.columnsPointer,
+        get: _getColumns,
+        set: _setColumns,
+      );
+
+  static List<String>? _getColumns(CollectionUiNode root) => root.columns;
+
+  static CollectionUiNode _setColumns(
+    CollectionUiNode root,
+    List<String>? value,
+  ) => root.copyWith(columns: value);
+
+  ZorphyLens<CollectionUiNode, Map<String, Object?>?> get sortIntent =>
+      const ZorphyLens<CollectionUiNode, Map<String, Object?>?>(
+        path: CollectionUiNode.sortIntentPointer,
+        get: _getSortIntent,
+        set: _setSortIntent,
+      );
+
+  static Map<String, Object?>? _getSortIntent(CollectionUiNode root) =>
+      root.sortIntent;
+
+  static CollectionUiNode _setSortIntent(
+    CollectionUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(sortIntent: value);
+
+  ZorphyLens<CollectionUiNode, Map<String, Object?>?> get onRowTapIntent =>
+      const ZorphyLens<CollectionUiNode, Map<String, Object?>?>(
+        path: CollectionUiNode.onRowTapIntentPointer,
+        get: _getOnRowTapIntent,
+        set: _setOnRowTapIntent,
+      );
+
+  static Map<String, Object?>? _getOnRowTapIntent(CollectionUiNode root) =>
+      root.onRowTapIntent;
+
+  static CollectionUiNode _setOnRowTapIntent(
+    CollectionUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(onRowTapIntent: value);
 
   ZorphyLens<CollectionUiNode, String> get contractId =>
       const ZorphyLens<CollectionUiNode, String>(
@@ -11658,6 +12160,69 @@ abstract final class CollectionUiNodeFields {
         set: _setItems,
       );
 
+  static const ZorphyField<CollectionUiNode, String?> collectionType =
+      ZorphyField<CollectionUiNode, String?>(
+        name: 'collectionType',
+        jsonKey: 'collectionType',
+        pointer: CollectionUiNode.collectionTypePointer,
+        get: _getCollectionType,
+        set: _setCollectionType,
+      );
+
+  static const ZorphyField<CollectionUiNode, String?> bind =
+      ZorphyField<CollectionUiNode, String?>(
+        name: 'bind',
+        jsonKey: 'bind',
+        pointer: CollectionUiNode.bindPointer,
+        get: _getBind,
+        set: _setBind,
+      );
+
+  static const ZorphyField<CollectionUiNode, String?> entityType =
+      ZorphyField<CollectionUiNode, String?>(
+        name: 'entityType',
+        jsonKey: 'entityType',
+        pointer: CollectionUiNode.entityTypePointer,
+        get: _getEntityType,
+        set: _setEntityType,
+      );
+
+  static const ZorphyField<CollectionUiNode, UiNode?> itemTemplate =
+      ZorphyField<CollectionUiNode, UiNode?>(
+        name: 'itemTemplate',
+        jsonKey: 'itemTemplate',
+        pointer: CollectionUiNode.itemTemplatePointer,
+        get: _getItemTemplate,
+        set: _setItemTemplate,
+      );
+
+  static const ZorphyField<CollectionUiNode, List<String>?> columns =
+      ZorphyField<CollectionUiNode, List<String>?>(
+        name: 'columns',
+        jsonKey: 'columns',
+        pointer: CollectionUiNode.columnsPointer,
+        get: _getColumns,
+        set: _setColumns,
+      );
+
+  static const ZorphyField<CollectionUiNode, Map<String, Object?>?> sortIntent =
+      ZorphyField<CollectionUiNode, Map<String, Object?>?>(
+        name: 'sortIntent',
+        jsonKey: 'sortIntent',
+        pointer: CollectionUiNode.sortIntentPointer,
+        get: _getSortIntent,
+        set: _setSortIntent,
+      );
+
+  static const ZorphyField<CollectionUiNode, Map<String, Object?>?>
+  onRowTapIntent = ZorphyField<CollectionUiNode, Map<String, Object?>?>(
+    name: 'onRowTapIntent',
+    jsonKey: 'onRowTapIntent',
+    pointer: CollectionUiNode.onRowTapIntentPointer,
+    get: _getOnRowTapIntent,
+    set: _setOnRowTapIntent,
+  );
+
   static const ZorphyField<CollectionUiNode, String> contractId =
       ZorphyField<CollectionUiNode, String>(
         name: 'contractId',
@@ -11688,6 +12253,13 @@ abstract final class CollectionUiNodeFields {
   static final List<ZorphyField<CollectionUiNode, Object?>> all =
       List.unmodifiable([
         items.asObject,
+        collectionType.asObject,
+        bind.asObject,
+        entityType.asObject,
+        itemTemplate.asObject,
+        columns.asObject,
+        sortIntent.asObject,
+        onRowTapIntent.asObject,
         contractId.asObject,
         visibleWhen.asObject,
         style.asObject,
@@ -11699,6 +12271,56 @@ abstract final class CollectionUiNodeFields {
     CollectionUiNode root,
     List<UiNode> value,
   ) => root.copyWith(items: value);
+
+  static String? _getCollectionType(CollectionUiNode root) =>
+      root.collectionType;
+
+  static CollectionUiNode _setCollectionType(
+    CollectionUiNode root,
+    String? value,
+  ) => root.copyWith(collectionType: value);
+
+  static String? _getBind(CollectionUiNode root) => root.bind;
+
+  static CollectionUiNode _setBind(CollectionUiNode root, String? value) =>
+      root.copyWith(bind: value);
+
+  static String? _getEntityType(CollectionUiNode root) => root.entityType;
+
+  static CollectionUiNode _setEntityType(
+    CollectionUiNode root,
+    String? value,
+  ) => root.copyWith(entityType: value);
+
+  static UiNode? _getItemTemplate(CollectionUiNode root) => root.itemTemplate;
+
+  static CollectionUiNode _setItemTemplate(
+    CollectionUiNode root,
+    UiNode? value,
+  ) => root.copyWith(itemTemplate: value);
+
+  static List<String>? _getColumns(CollectionUiNode root) => root.columns;
+
+  static CollectionUiNode _setColumns(
+    CollectionUiNode root,
+    List<String>? value,
+  ) => root.copyWith(columns: value);
+
+  static Map<String, Object?>? _getSortIntent(CollectionUiNode root) =>
+      root.sortIntent;
+
+  static CollectionUiNode _setSortIntent(
+    CollectionUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(sortIntent: value);
+
+  static Map<String, Object?>? _getOnRowTapIntent(CollectionUiNode root) =>
+      root.onRowTapIntent;
+
+  static CollectionUiNode _setOnRowTapIntent(
+    CollectionUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(onRowTapIntent: value);
 
   static String _getContractId(CollectionUiNode root) => root.contractId;
 
@@ -12185,11 +12807,25 @@ extension ZfaColumnNodeMorphing on ZfaColumnNode {
 
   CollectionUiNode changeToCollectionUiNode({
     required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return CollectionUiNode.fromTrusted(
       items: items,
+      collectionType: collectionType,
+      bind: bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -12462,11 +13098,25 @@ extension ZfaRowNodeMorphing on ZfaRowNode {
 
   CollectionUiNode changeToCollectionUiNode({
     required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return CollectionUiNode.fromTrusted(
       items: items,
+      collectionType: collectionType,
+      bind: bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -12739,11 +13389,25 @@ extension ZfaStackNodeMorphing on ZfaStackNode {
 
   CollectionUiNode changeToCollectionUiNode({
     required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return CollectionUiNode.fromTrusted(
       items: items,
+      collectionType: collectionType,
+      bind: bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -13012,11 +13676,25 @@ extension ZfaGridNodeMorphing on ZfaGridNode {
 
   CollectionUiNode changeToCollectionUiNode({
     required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return CollectionUiNode.fromTrusted(
       items: items,
+      collectionType: collectionType,
+      bind: bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -13291,11 +13969,25 @@ extension ZfaCardNodeMorphing on ZfaCardNode {
 
   CollectionUiNode changeToCollectionUiNode({
     required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return CollectionUiNode.fromTrusted(
       items: items,
+      collectionType: collectionType,
+      bind: bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -13570,11 +14262,25 @@ extension ZfaScrollNodeMorphing on ZfaScrollNode {
 
   CollectionUiNode changeToCollectionUiNode({
     required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return CollectionUiNode.fromTrusted(
       items: items,
+      collectionType: collectionType,
+      bind: bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -13841,11 +14547,25 @@ extension ZfaResponsiveScaffoldNodeMorphing on ZfaResponsiveScaffoldNode {
 
   CollectionUiNode changeToCollectionUiNode({
     required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return CollectionUiNode.fromTrusted(
       items: items,
+      collectionType: collectionType,
+      bind: bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -14100,11 +14820,25 @@ extension DisplayUiNodeMorphing on DisplayUiNode {
 
   CollectionUiNode changeToCollectionUiNode({
     required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return CollectionUiNode.fromTrusted(
       items: items,
+      collectionType: collectionType,
+      bind: bind ?? this.bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -14365,11 +15099,25 @@ extension InteractiveUiNodeMorphing on InteractiveUiNode {
 
   CollectionUiNode changeToCollectionUiNode({
     required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return CollectionUiNode.fromTrusted(
       items: items,
+      collectionType: collectionType,
+      bind: bind ?? this.bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -14606,7 +15354,7 @@ extension CollectionUiNodeMorphing on CollectionUiNode {
     return DisplayUiNode.fromTrusted(
       text: text,
       displayType: displayType,
-      bind: bind,
+      bind: bind ?? this.bind,
       template: template,
       variant: variant,
       src: src,
@@ -14652,7 +15400,7 @@ extension CollectionUiNodeMorphing on CollectionUiNode {
       enabledWhen: enabledWhen,
       interactiveType: interactiveType,
       label: label,
-      bind: bind,
+      bind: bind ?? this.bind,
       valueType: valueType,
       variant: variant,
       placeholder: placeholder,
@@ -14964,11 +15712,25 @@ extension SlotUiNodeMorphing on SlotUiNode {
 
   CollectionUiNode changeToCollectionUiNode({
     required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return CollectionUiNode.fromTrusted(
       items: items,
+      collectionType: collectionType,
+      bind: bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -15255,11 +16017,25 @@ extension AsyncBoundaryUiNodeMorphing on AsyncBoundaryUiNode {
 
   CollectionUiNode changeToCollectionUiNode({
     required List<UiNode> items,
+    String? collectionType,
+    String? bind,
+    String? entityType,
+    UiNode? itemTemplate,
+    List<String>? columns,
+    Map<String, Object?>? sortIntent,
+    Map<String, Object?>? onRowTapIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return CollectionUiNode.fromTrusted(
       items: items,
+      collectionType: collectionType,
+      bind: bind ?? this.bind,
+      entityType: entityType,
+      itemTemplate: itemTemplate,
+      columns: columns,
+      sortIntent: sortIntent,
+      onRowTapIntent: onRowTapIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,

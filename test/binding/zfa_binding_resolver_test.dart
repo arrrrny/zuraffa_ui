@@ -15,6 +15,61 @@ import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
 /// same key as a [UiScreenDocument].
 final class _FakeEntity implements ZorphyEntityBase<Object?> {}
 
+/// An entity whose identity is whatever [identity] declares, so one test
+/// entity covers an `int` key and a composite key.
+final class _KeyedEntity implements ZorphyEntityBase<Object?> {
+  _KeyedEntity(this.identity, this.stock);
+
+  final Map<String, Object?> identity;
+  final int stock;
+}
+
+/// The descriptor for [_KeyedEntity], keyed by [keyNames] in declaration
+/// order. Only the members the binding path reads are implemented.
+final class _KeyedDescriptor implements ZorphyEntityDescriptor<_KeyedEntity> {
+  _KeyedDescriptor(this.keyNames);
+
+  final List<String> keyNames;
+
+  @override
+  String get typeName => 'Keyed';
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  List<Field<_KeyedEntity, Object?>> get principalKeyFields =>
+      <Field<_KeyedEntity, Object?>>[
+        for (final name in keyNames)
+          Field(name, (entity) => entity.identity[name]),
+      ];
+
+  @override
+  List<Field<_KeyedEntity, Object?>> get fields =>
+      <Field<_KeyedEntity, Object?>>[
+        ...principalKeyFields,
+        Field('stock', (entity) => entity.stock),
+      ];
+
+  @override
+  Field<_KeyedEntity, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+
+  @override
+  Map<String, Object?> encodeKey(_KeyedEntity entity) => entity.identity;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
 void main() {
   late Object owner;
   late ZfaDomainState domainState;
@@ -124,9 +179,186 @@ void main() {
       );
       expect(uri, isA<ZfaInvalidBindingUri>());
     });
+
+    test('a malformed domain pointer is invalid', () {
+      expect(
+        ZfaBindingUri.parse('domain:bad~2escape'),
+        isA<ZfaInvalidBindingUri>(),
+      );
+    });
+
+    test('a malformed store pointer is invalid', () {
+      expect(
+        ZfaBindingUri.parse('store:UiScreenDocument/u-1/bad~2'),
+        isA<ZfaInvalidBindingUri>(),
+      );
+    });
+
+    test('a raw space or quote in a binding target is kept verbatim', () {
+      // The boundary used to reject these characters itself; the grammar now
+      // lives here, which percent-decodes segments and does not re-impose a
+      // character allowlist. This pins the permissiveness.
+      final spaced = ZfaBindingUri.parse('store:UiScreenDocument/u 1/a b')
+          as ZfaStoreBindingUri;
+      expect(spaced.principalKey, 'u 1');
+      expect(spaced.jsonPointer, '/a b');
+      final quoted = ZfaBindingUri.parse('store:UiScreenDocument/u"1/a"b')
+          as ZfaStoreBindingUri;
+      expect(quoted.principalKey, 'u"1');
+      expect(quoted.jsonPointer, '/a"b');
+    });
+  });
+
+  group('ZfaBindingUri pointer encoding', () {
+    test('percent-decodes every pointer segment symmetrically', () {
+      for (final pointer in <String>['/root~1title', '/a%2Fb/c d', '/a/b']) {
+        final uri =
+            ZfaBindingUri.parse('store:T/k${encodeJsonPointer(pointer)}')
+                as ZfaStoreBindingUri;
+        expect(uri.jsonPointer, pointer, reason: 'pointer $pointer');
+      }
+    });
+
+    test('a malformed pointer segment is an explicit invalid URI', () {
+      final uri = ZfaBindingUri.parse('store:T/k/bad%zz');
+      expect(uri, isA<ZfaInvalidBindingUri>());
+    });
+
+    test('a key segment is read as the JSON value it names', () {
+      ZfaStoreBindingUri uriOf(String raw) =>
+          ZfaBindingUri.parse('store:T/$raw/field') as ZfaStoreBindingUri;
+      expect(uriOf('7').principalKeyValue, 7);
+      expect(uriOf('%227%22').principalKeyValue, '7');
+      expect(uriOf('sku-1').principalKeyValue, 'sku-1');
+      expect(
+        uriOf(
+          Uri.encodeComponent(
+            jsonEncode(<String, Object?>{
+              'sellerId': 'acme',
+              'sku': 'A1',
+            }),
+          ),
+        ).principalKeyValue,
+        <String, Object?>{'sellerId': 'acme', 'sku': 'A1'},
+      );
+      // The text form stays available for readers written before typed keys.
+      expect(uriOf('7').principalKey, '7');
+    });
+
+    test('a domain pointer keeps its text for the registry to own', () {
+      // The registry is keyed by the raw JSON Pointer, not by a URI: decoding
+      // here would retarget a registered '/a%20b' to '/a b'.
+      final uri = ZfaBindingUri.parse('domain:/a%20b') as ZfaDomainBindingUri;
+      expect(uri.jsonPointer, '/a%20b');
+      final stray = ZfaBindingUri.parse('domain:/100%');
+      expect(stray, isA<ZfaDomainBindingUri>());
+      expect((stray as ZfaDomainBindingUri).jsonPointer, '/100%');
+    });
+  });
+
+  group('ZfaBindingResolver typed principal keys', () {
+    (ZfaBindingResolver, ZfaStore) keyedResolver(
+      _KeyedDescriptor descriptor,
+    ) {
+      final keyedStore = ZfaStore(
+        registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[descriptor]),
+      );
+      final keyed = ZfaBindingResolver(owner: Object(), store: keyedStore);
+      keyed.registerType(descriptor);
+      return (keyed, keyedStore);
+    }
+
+    test('resolves an int-keyed entity', () {
+      final descriptor = _KeyedDescriptor(<String>['id']);
+      final (keyed, keyedStore) = keyedResolver(descriptor);
+      keyedStore.upsert(
+        descriptor,
+        _KeyedEntity(<String, Object?>{'id': 7}, 42),
+      );
+      final bound = keyed.bind('store:Keyed/7/stock');
+      expect(bound.value, 42);
+      bound.dispose();
+    });
+
+    test('resolves a composite-keyed entity', () {
+      final descriptor = _KeyedDescriptor(<String>['sellerId', 'sku']);
+      final (keyed, keyedStore) = keyedResolver(descriptor);
+      keyedStore.upsert(
+        descriptor,
+        _KeyedEntity(<String, Object?>{
+          'sellerId': 'acme',
+          'sku': 'A1',
+        }, 9),
+      );
+      final key = Uri.encodeComponent(
+        jsonEncode(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}),
+      );
+      final bound = keyed.bind('store:Keyed/$key/stock');
+      expect(bound.value, 9);
+      bound.dispose();
+    });
+
+    test('a numeric segment still reaches a String-keyed entity', () {
+      // `store:Keyed/7` parses as the int 7, but the historical key is the
+      // String "7": the typed lookup misses and the text key answers.
+      final descriptor = _KeyedDescriptor(<String>['id']);
+      final (keyed, keyedStore) = keyedResolver(descriptor);
+      keyedStore.upsert(
+        descriptor,
+        _KeyedEntity(<String, Object?>{'id': '7'}, 42),
+      );
+      final bound = keyed.bind('store:Keyed/7/stock');
+      expect(bound.value, 42);
+      bound.dispose();
+    });
+
+    test('an empty composite key segment is an explicit invalidKey', () {
+      final descriptor = _KeyedDescriptor(<String>['sellerId', 'sku']);
+      final (keyed, _) = keyedResolver(descriptor);
+      final bound = keyed.bind('store:Keyed/%7B%7D/stock');
+      expect(
+        (bound.value! as ZfaBindingDiagnostic).fault,
+        ZfaBindingFault.invalidKey,
+      );
+      bound.dispose();
+    });
+
+    test('an equal composite preview key matches by value', () {
+      final descriptor = _KeyedDescriptor(<String>['sellerId', 'sku']);
+      final (keyed, keyedStore) = keyedResolver(descriptor);
+      final stored = _KeyedEntity(<String, Object?>{
+        'sellerId': 'acme',
+        'sku': 'A1',
+      }, 9);
+      keyedStore.upsert(descriptor, stored);
+      final key = Uri.encodeComponent(
+        jsonEncode(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}),
+      );
+      final bound = keyed.bind('store:Keyed/$key/stock');
+      // A separately built but equal map must hit the same preview signal.
+      keyed.preview(<String, Object?>{
+        'sellerId': 'acme',
+        'sku': 'A1',
+      }, _KeyedEntity(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}, 3));
+      expect(bound.value, 3);
+      keyed.clearPreview(<String, Object?>{
+        'sellerId': 'acme',
+        'sku': 'A1',
+      });
+      expect(bound.value, 9);
+      bound.dispose();
+    });
   });
 
   group('ZfaBindingResolver over a ZfaStore', () {
+    test('reuses the parsed URI for an unchanged binding', () {
+      final first = resolver.bind('store:UiScreenDocument/k/title');
+      final second = resolver.bind('store:UiScreenDocument/k/title');
+      expect(identical(first.uri, second.uri), isTrue);
+      first.dispose();
+      second.dispose();
+    });
+
     test('binds one field and rebuilds only when it changes', () {
       final doc = document();
       store.upsert(UiScreenDocument.descriptor, doc);
@@ -333,6 +565,54 @@ void main() {
       bound.dispose();
     });
 
+    test(
+      'a structurally wrong nested where wire is an explicit diagnostic',
+      () {
+        final where = Uri.encodeQueryComponent(
+          jsonEncode(<String, dynamic>{
+            'op': 'nested',
+            'field': '/root',
+            'filter': 1,
+          }),
+        );
+        final bound = resolver.bind(
+          'store-query:UiScreenDocument?where=$where',
+        );
+        expect(
+          (bound.value! as ZfaBindingDiagnostic).fault,
+          ZfaBindingFault.invalidQuery,
+        );
+        bound.dispose();
+      },
+    );
+
+    test('a structurally wrong where field is an explicit diagnostic', () {
+      final where = Uri.encodeQueryComponent(
+        jsonEncode(<String, dynamic>{'field': 1, 'op': 'eq', 'value': 'x'}),
+      );
+      final bound = resolver.bind('store-query:UiScreenDocument?where=$where');
+      expect(
+        (bound.value! as ZfaBindingDiagnostic).fault,
+        ZfaBindingFault.invalidQuery,
+      );
+      bound.dispose();
+    });
+
+    test('a non-map and/or entry is an explicit diagnostic', () {
+      final where = Uri.encodeQueryComponent(
+        jsonEncode(<String, dynamic>{
+          'op': 'and',
+          'filters': <Object?>[1],
+        }),
+      );
+      final bound = resolver.bind('store-query:UiScreenDocument?where=$where');
+      expect(
+        (bound.value! as ZfaBindingDiagnostic).fault,
+        ZfaBindingFault.invalidQuery,
+      );
+      bound.dispose();
+    });
+
     test('a query binding does not notify when the result is unchanged', () {
       store.upsert(UiScreenDocument.descriptor, document());
       final bound = resolver.bind(
@@ -386,6 +666,15 @@ void main() {
       expect(
         (bound.value! as ZfaBindingDiagnostic).fault,
         ZfaBindingFault.missingDomainSlice,
+      );
+      bound.dispose();
+    });
+
+    test('a ui: binding is an explicit unsupported-scheme diagnostic', () {
+      final bound = resolver.bind('ui:/draft/price');
+      expect(
+        (bound.value! as ZfaBindingDiagnostic).fault,
+        ZfaBindingFault.unsupportedScheme,
       );
       bound.dispose();
     });

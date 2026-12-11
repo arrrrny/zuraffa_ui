@@ -4,6 +4,7 @@ import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/widgets/async_slot/async_boundary_node_builder.dart';
 import 'package:zuraffa_ui/src/widgets/async_slot/slot_node_builder.dart';
+import 'package:zuraffa_ui/src/widgets/collections/collection_node_builders.dart';
 import 'package:zuraffa_ui/src/widgets/display/display_node_builders.dart';
 import 'package:zuraffa_ui/src/widgets/interactive/interactive_node_builders.dart';
 import 'package:zuraffa_ui/src/widgets/layout/layout_node_builders.dart';
@@ -61,10 +62,10 @@ final class ZfaWidgetRegistry {
       ..register<ZfaCardNode>(buildCardNode)
       ..register<ZfaScrollNode>(buildScrollNode)
       ..register<ZfaResponsiveScaffoldNode>(buildResponsiveScaffoldNode)
-      ..register<DisplayUiNode>(_display)
-      ..register<CollectionUiNode>(_collection);
+      ..register<DisplayUiNode>(_display);
     registerDisplayNodeBuilders(registry);
     registerInteractiveNodeBuilders(registry);
+    registerCollectionNodeBuilders(registry);
     registerAsyncBoundaryNodeBuilders(registry);
     registerSlotNodeBuilders(registry);
     return registry;
@@ -156,16 +157,6 @@ final class ZfaWidgetRegistry {
     return Text(node.text ?? '');
   }
 
-  static Widget _collection(UiRenderContext context, CollectionUiNode node) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      // Same unbounded-width hazard as `_layout`: never `stretch` here.
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final item in node.items) context.render(item),
-      ],
-    );
-  }
 }
 
 /// The structured diagnostic of an unresolved native slot.

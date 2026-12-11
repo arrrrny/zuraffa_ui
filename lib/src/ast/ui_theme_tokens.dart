@@ -10,7 +10,7 @@ import 'package:zuraffa_ui/src/ast/ui_style.dart';
 import 'package:zuraffa_ui/src/ast/zfa_breakpoint.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 
-part 'ui_theme_tokens.g.dart';
+part 'ui_theme_tokens.zorphy.dart';
 
 /// A semantic color reference: a token name plus an optional alpha.
 @ZorphyValue()

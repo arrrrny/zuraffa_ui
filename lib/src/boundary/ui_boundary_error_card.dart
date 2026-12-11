@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
 
 /// Redacts a [FieldViolation.actual] before it is rendered.
 ///
@@ -88,12 +89,22 @@ class UiBoundaryErrorCard extends StatelessWidget {
   /// The maximum number of violations rendered before the rest are counted.
   final int maxViolations;
 
-  static const Color _background = Color(0xFFFFF1F0);
-  static const Color _accent = Color(0xFFB42318);
-  static const Color _text = Color(0xFF501313);
+  /// Fallback palette used when no [ShadTheme] is in scope.
+  static const Color _fallbackBackground = Color(0xFFFFF1F0);
+  static const Color _fallbackAccent = Color(0xFFB42318);
+  static const Color _fallbackText = Color(0xFF501313);
 
   @override
   Widget build(BuildContext context) {
+    final scheme = ShadTheme.maybeOf(context)?.colorScheme;
+    final accent = scheme?.destructive ?? _fallbackAccent;
+    final background = scheme == null
+        ? _fallbackBackground
+        : Color.alphaBlend(
+            accent.withValues(alpha: 0.08),
+            scheme.background,
+          );
+    final text = scheme?.foreground ?? _fallbackText;
     final details = showDetails ?? (agentPreview || kDebugMode);
     final limit = maxViolations < 0 ? 0 : maxViolations;
     final shown = violations.take(limit).toList(growable: false);
@@ -102,15 +113,15 @@ class UiBoundaryErrorCard extends StatelessWidget {
       container: true,
       label: 'UI boundary error for $targetType',
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: _background,
-          border: Border(left: BorderSide(color: _accent, width: 4)),
+        decoration: BoxDecoration(
+          color: background,
+          border: Border(left: BorderSide(color: accent, width: 4)),
         ),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: DefaultTextStyle(
-            style: const TextStyle(
-              color: _text,
+            style: TextStyle(
+              color: text,
               fontFamily: 'monospace',
               fontSize: 12,
               height: 1.4,
@@ -121,8 +132,8 @@ class UiBoundaryErrorCard extends StatelessWidget {
               children: <Widget>[
                 Text(
                   'UI boundary error ($targetType)',
-                  style: const TextStyle(
-                    color: _accent,
+                  style: TextStyle(
+                    color: accent,
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                   ),
