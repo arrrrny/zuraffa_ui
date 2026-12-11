@@ -11,6 +11,7 @@ import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
+import 'package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart';
 
 /// The root entry widget of the v8 dynamic UI renderer.
 ///
@@ -126,6 +127,43 @@ class UiScreenRenderer extends StatelessWidget {
         actions: actions,
       ),
     };
+  }
+
+  /// Renders the document stored under [screenId] live, applying streamed
+  /// patches from [link] as they arrive.
+  ///
+  /// The returned widget subscribes to the store's key-scoped document, so a
+  /// patch to another screen never rebuilds it, and to [link]'s patch stream,
+  /// where each frame is validated before it is applied (see
+  /// [LiveUiScreenRenderer] for the protocol rules). Nodes are keyed by their
+  /// contract id, so unchanged branches keep their element state: an active
+  /// text field keeps focus and text, and a scroll view keeps its offset.
+  static Widget live({
+    required String screenId,
+    required ZfaController<Object, ZorphyIntentBase, Object> controller,
+    required ZfaStore store,
+    ZfaLink<UiScreenDocument>? link,
+    Future<UiScreenDocument?> Function()? resync,
+    ZfaWidgetRegistry? registry,
+    ZfaBindingResolver? resolver,
+    ZfaUiStateBinder? uiState,
+    UiActionDispatcher? actions,
+    ValueChanged<UiScreenLiveIssue>? onIssue,
+    Key? key,
+  }) {
+    return LiveUiScreenRenderer(
+      key: key,
+      screenId: screenId,
+      controller: controller,
+      store: store,
+      link: link,
+      resync: resync,
+      registry: registry,
+      resolver: resolver,
+      uiState: uiState,
+      actions: actions,
+      onIssue: onIssue,
+    );
   }
 
   /// The decoded document, or `null` when the boundary rejected the payload.
