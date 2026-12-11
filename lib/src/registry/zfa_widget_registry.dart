@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/widgets/display/display_node_builders.dart';
 
 /// Builds the widget for one [UiNode] of type [T].
 ///
@@ -45,12 +46,14 @@ final class ZfaWidgetRegistry {
   /// lookup): the concrete per-component renderers are registered by the
   /// issues that own them, through [register], without touching this class.
   factory ZfaWidgetRegistry.defaultRegistry() {
-    return ZfaWidgetRegistry()
+    final registry = ZfaWidgetRegistry()
       ..register<LayoutUiNode>(_layout)
       ..register<DisplayUiNode>(_display)
       ..register<InteractiveUiNode>(_interactive)
       ..register<CollectionUiNode>(_collection)
       ..register<SlotUiNode>(_slot);
+    registerDisplayNodeBuilders(registry);
+    return registry;
   }
 
   final Map<Type, Widget Function(UiRenderContext, UiNode)> _builders =

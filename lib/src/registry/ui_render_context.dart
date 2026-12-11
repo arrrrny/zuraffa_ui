@@ -5,6 +5,7 @@ import 'package:zuraffa_core/runtime.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 
 /// The render-time context shared by every [UiNode] builder.
@@ -21,6 +22,7 @@ final class UiRenderContext {
     required this.controller,
     required this.store,
     required this.registry,
+    this.resolver,
     this.document,
   });
 
@@ -36,6 +38,14 @@ final class UiRenderContext {
 
   /// The registry that resolves every node to its widget builder.
   final ZfaWidgetRegistry registry;
+
+  /// The reactive binding resolver a bound node reads through, when the host
+  /// supplied one.
+  ///
+  /// A builder that finds it absent renders its static value instead: a
+  /// binding is an optimization of a leaf, never a requirement for rendering
+  /// the tree.
+  final ZfaBindingResolver? resolver;
 
   /// The document being rendered, when the entry point received one.
   ///
