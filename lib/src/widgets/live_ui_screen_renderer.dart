@@ -42,6 +42,9 @@ enum UiScreenLiveIssueKind {
 
   /// The patched document failed the boundary (duplicate contract id, …).
   invalidDocument,
+
+  /// The link's patch stream is already listened to (it is single-listen).
+  linkInUse,
 }
 
 /// One rejected live-UI frame, as reported to [LiveUiScreenRenderer.onIssue].
@@ -138,7 +141,20 @@ final class UiScreenPatchFrame implements ZorphyPatch<UiScreenDocument> {
   @override
   ZorphyPatch<UiScreenDocument> compose(
     covariant ZorphyPatch<UiScreenDocument> next,
-  ) => patch.compose(next);
+  ) {
+    // The generated `UiScreenDocumentPatch.compose` throws for anything that
+    // is not a `UiScreenDocumentPatch`, and a frame is not one. Unwrap a frame
+    // and merge its ordering metadata, so frame-over-frame composition yields
+    // a frame (the later one's revision/protocol win) instead of crashing.
+    if (next is UiScreenPatchFrame) {
+      return UiScreenPatchFrame(
+        revision: next.revision,
+        protocolVersion: next.protocolVersion,
+        patch: patch.compose(next.patch),
+      );
+    }
+    return patch.compose(next);
+  }
 
   @override
   ZorphyPatch<UiScreenDocument> invert(UiScreenDocument before) =>
@@ -200,14 +216,22 @@ class LiveUiScreenRenderer extends StatefulWidget {
   final ZfaStore store;
 
   /// The patch transport, when the screen is streamed.
+  ///
+  /// The renderer owns the link's patch stream exclusively: [ZfaLink.patches]
+  /// is single-listen, so two renderers must not share one link, and a second
+  /// listen (or a re-listen after cancel) is reported as
+  /// [UiScreenLiveIssueKind.linkInUse] instead of throwing into the widget
+  /// tree.
   final ZfaLink<UiScreenDocument>? link;
 
   /// Fetches a fresh snapshot when a revision gap is detected.
   ///
   /// The returned document is treated as the sender's latest state, so the
-  /// gapped frame that triggered the resync is consumed by it. When it is
-  /// absent (or returns `null`) the gap is reported and the current screen is
-  /// kept.
+  /// gapped frame that triggered the resync is consumed by it. At most one
+  /// resync is in flight at a time, and a snapshot is applied only when it is
+  /// for this renderer's [screenId] and passes [UiScreenBoundaryParser].
+  /// When it is absent (or returns `null`) the gap is reported and the
+  /// current screen is kept.
   final Future<UiScreenDocument?> Function()? resync;
 
   /// The registry resolving nodes to widgets.
@@ -235,7 +259,27 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   ZfaWatch<UiScreenDocument?>? _watch;
   ZfaEffect? _effect;
   StreamSubscription<ZorphyPatch<UiScreenDocument>>? _patchSubscription;
-  int _revision = 0;
+
+  /// The last revision applied, or `null` when nothing has been applied yet on
+  /// this attachment.
+  ///
+  /// It is nullable on purpose: `0` cannot tell "no frame yet" from "revision 0
+  /// applied", so a sender numbering from 0 had its first frame dropped as a
+  /// duplicate and a mid-stream mount always saw a gap.
+  int? _revision;
+
+  /// The resync currently in flight, if any.
+  ///
+  /// Only one runs at a time: two overlapping completions could move
+  /// [_revision] backwards and install an older snapshot over a newer one.
+  Future<void>? _resyncInFlight;
+
+  /// Bumped whenever the store or link is re-attached.
+  ///
+  /// An in-flight resync captures it and drops its snapshot when it no longer
+  /// matches, so a late answer for the previous screen/link can never be
+  /// written into the new one.
+  int _generation = 0;
 
   @override
   void initState() {
@@ -251,15 +295,27 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     if (oldWidget.store != widget.store ||
         oldWidget.screenId != widget.screenId) {
       _detachStore();
+      _resetStreamState();
       _attachStore();
     }
     if (oldWidget.link != widget.link) {
       _patchSubscription?.cancel();
+      _resetStreamState();
       _attachLink();
     }
     if (oldWidget.registry != widget.registry) {
       _registry = widget.registry ?? ZfaWidgetRegistry.defaultRegistry();
     }
+  }
+
+  /// Drops the revision/stream state of the attachment being replaced.
+  ///
+  /// Without this, a screen switch or a reconnect whose sender restarts at
+  /// revision 1 would classify every frame as a duplicate forever.
+  void _resetStreamState() {
+    _revision = null;
+    _resyncInFlight = null;
+    _generation++;
   }
 
   @override
@@ -293,11 +349,24 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   void _attachLink() {
     final link = widget.link;
     if (link == null) return;
-    _patchSubscription = link.patches.listen(
-      _onPatch,
-      onError: (Object error, StackTrace stackTrace) =>
-          _report(UiScreenLiveIssueKind.corruptFrame, 'corrupt frame: $error'),
-    );
+    try {
+      _patchSubscription = link.patches.listen(
+        _onPatch,
+        onError: (Object error, StackTrace stackTrace) => _report(
+          UiScreenLiveIssueKind.corruptFrame,
+          'corrupt frame: $error',
+        ),
+      );
+      // `Stream.listen` throws a StateError (an Error, not an Exception) when
+      // the single-listen stream is already subscribed; there is no capability
+      // check to ask first, so catching it is the documented way to report it.
+      // ignore: avoid_catching_errors
+    } on StateError catch (error) {
+      _report(
+        UiScreenLiveIssueKind.linkInUse,
+        'link patch stream is already listened to (single-listen): $error',
+      );
+    }
   }
 
   void _onPatch(ZorphyPatch<UiScreenDocument> incoming) {
@@ -319,20 +388,48 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
         );
         return;
       }
-      if (frame.revision <= _revision) {
-        _report(
-          UiScreenLiveIssueKind.duplicatePatch,
-          'revision ${frame.revision} already applied (last $_revision)',
-        );
-        return;
-      }
-      if (frame.revision > _revision + 1) {
-        unawaited(_resync(frame));
+      final last = _revision;
+      if (last != null) {
+        if (frame.revision <= last) {
+          _report(
+            UiScreenLiveIssueKind.duplicatePatch,
+            'revision ${frame.revision} already applied (last $last)',
+          );
+          return;
+        }
+        if (frame.revision > last + 1) {
+          _requestResync(frame);
+          return;
+        }
+      } else if (frame.revision > 1) {
+        // Nothing applied yet: a sender's first frames are 0 or 1, so a
+        // higher number means this mount joined mid-stream. Ask for a
+        // snapshot instead of applying a delta over unknown state; 0 and 1
+        // are adopted as-is so a sender numbering from 0 is not dropped.
+        _requestResync(frame);
         return;
       }
     }
-    if (incoming.isEmpty) return;
+    if (incoming.isEmpty) {
+      // The sender consumed this revision even though the delta changed
+      // nothing; record it, or the next frame is misread as a gap.
+      if (frame != null) _revision = frame.revision;
+      return;
+    }
     _apply(incoming, revision: frame?.revision);
+  }
+
+  void _requestResync(UiScreenPatchFrame frame) {
+    if (_resyncInFlight != null) return;
+    final future = _resync(frame);
+    _resyncInFlight = future;
+    unawaited(
+      future.whenComplete(() {
+        // A re-attach may have replaced it while this one was pending; only
+        // clear the slot when it is still ours.
+        if (identical(_resyncInFlight, future)) _resyncInFlight = null;
+      }),
+    );
   }
 
   Future<void> _resync(UiScreenPatchFrame frame) async {
@@ -340,12 +437,14 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     if (resync == null) {
       _report(
         UiScreenLiveIssueKind.revisionGap,
-        'revision gap: expected ${_revision + 1}, got ${frame.revision}',
+        'revision gap: expected ${(_revision ?? -1) + 1}, '
+        'got ${frame.revision}',
       );
       return;
     }
+    final generation = _generation;
     final snapshot = await resync();
-    if (!mounted) return;
+    if (!mounted || generation != _generation) return;
     if (snapshot == null) {
       _report(
         UiScreenLiveIssueKind.revisionGap,
@@ -353,8 +452,30 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       );
       return;
     }
+    if (snapshot.screenId != widget.screenId) {
+      _report(
+        UiScreenLiveIssueKind.invalidDocument,
+        'resync returned screen "${snapshot.screenId}", not '
+        '"${widget.screenId}"',
+      );
+      return;
+    }
+    const parser = UiScreenBoundaryParser();
+    final violations = parser.validate(snapshot);
+    if (violations.isNotEmpty) {
+      final first = violations.first;
+      _report(
+        UiScreenLiveIssueKind.invalidDocument,
+        'resynced document rejected: ${first.path} expected '
+        '${first.expected}, got ${first.actual}',
+      );
+      return;
+    }
     widget.store.upsert(UiScreenDocument.descriptor, snapshot);
-    _revision = frame.revision;
+    final last = _revision;
+    // Never decrease: a delta may have advanced the revision while the
+    // snapshot was in flight.
+    if (last == null || frame.revision > last) _revision = frame.revision;
   }
 
   void _apply(ZorphyPatch<UiScreenDocument> patch, {int? revision}) {
@@ -372,9 +493,12 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       return;
     }
     const parser = UiScreenBoundaryParser();
-    final validated = parser.parse(next.toWire());
-    if (validated is BoundaryErr<UiScreenDocument>) {
-      final first = validated.violations.first;
+    // Validate the typed tree directly: the document is already constructed,
+    // so re-encoding it to wire JSON and decoding it again would only repeat
+    // the structural invariants at O(document) cost per frame.
+    final violations = parser.validate(next);
+    if (violations.isNotEmpty) {
+      final first = violations.first;
       _report(
         UiScreenLiveIssueKind.invalidDocument,
         'patched document rejected: ${first.path} expected '

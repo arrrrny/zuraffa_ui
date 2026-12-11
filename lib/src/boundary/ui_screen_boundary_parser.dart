@@ -109,6 +109,33 @@ class UiScreenBoundaryParser {
     );
   }
 
+  /// Validates an in-memory [document] against the structural invariants
+  /// [parse] enforces after decoding: `schemaVersion` is one this runtime
+  /// speaks, every `contractId` is non-empty and unique across the document,
+  /// and every binding URI parses.
+  ///
+  /// It is the no-wire-round-trip path for a caller that already holds a
+  /// typed document (a live patch applied over a stored one): the same
+  /// guarantees [parse] gives, without re-encoding the whole tree to JSON and
+  /// decoding it again. Returns every violation found; an empty list means
+  /// the document is valid.
+  List<FieldViolation> validate(UiScreenDocument document) {
+    final violations = <FieldViolation>[];
+    final schemaVersion = document.schemaVersion;
+    if (schemaVersion < 1 || schemaVersion > currentSchemaVersion) {
+      violations.add(
+        FieldViolation(
+          path: UiScreenDocument.schemaVersionPointer,
+          expected: 'schemaVersion between 1 and $currentSchemaVersion',
+          actual: '$schemaVersion',
+          code: 'unsupported_schema_version',
+        ),
+      );
+    }
+    violations.addAll(_validateTree(document));
+    return violations;
+  }
+
   /// Bounded guards over the raw payload, run before any recursive decode.
   ///
   /// The walk is iterative and identity-tracked: a container already on the

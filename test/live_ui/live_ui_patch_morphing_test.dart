@@ -78,8 +78,11 @@ UiNode _input() => InteractiveUiNode.fromTrusted(
 UiNode _column({required List<UiNode> children}) =>
     ZfaColumnNode.fromTrusted(contractId: 'layout.page', children: children);
 
-UiScreenDocument _document(UiNode root) => UiScreenDocument.fromTrusted(
-  screenId: 'catalog.home',
+UiScreenDocument _document(
+  UiNode root, {
+  String screenId = 'catalog.home',
+}) => UiScreenDocument.fromTrusted(
+  screenId: screenId,
   title: 'Catalog',
   schemaVersion: 1,
   root: root,
@@ -101,6 +104,23 @@ Widget _harness(Widget child) => ShadTheme(
             ),
           ),
         ],
+      ),
+    ),
+  ),
+);
+
+/// The harness without an [Overlay]: an Overlay keeps the entries it was
+/// first built with (new `initialEntries` are ignored on update), so a widget
+/// tree pumped under one never receives `didUpdateWidget`.
+Widget _plainHarness(Widget child) => ShadTheme(
+  data: ShadThemeData(),
+  child: Directionality(
+    textDirection: TextDirection.ltr,
+    child: MediaQuery(
+      data: const MediaQueryData(size: Size(400, 600)),
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(width: 400, height: 400, child: child),
       ),
     ),
   ),
@@ -141,20 +161,19 @@ void main() {
 
   Future<void> pumpLive(
     WidgetTester tester, {
+    String screenId = 'catalog.home',
     Future<UiScreenDocument?> Function()? resync,
+    bool overlay = true,
   }) async {
-    await tester.pumpWidget(
-      _harness(
-        UiScreenRenderer.live(
-          screenId: 'catalog.home',
-          controller: _TestController(),
-          store: store,
-          link: link,
-          resync: resync,
-          onIssue: issues.add,
-        ),
-      ),
+    final child = UiScreenRenderer.live(
+      screenId: screenId,
+      controller: _TestController(),
+      store: store,
+      link: link,
+      resync: resync,
+      onIssue: issues.add,
     );
+    await tester.pumpWidget(overlay ? _harness(child) : _plainHarness(child));
     await tester.pump();
   }
 
@@ -434,6 +453,149 @@ void main() {
       expect(again.revision, 7);
       expect(again.protocolVersion, UiScreenPatchFrame.currentProtocolVersion);
       expect(again.patch.toWire(), frame.patch.toWire());
+    });
+  });
+
+  group('live revision state', () {
+    UiScreenDocumentPatch titlePatch(String title) => UiScreenDocumentPatch(
+      root: PatchValue.set(
+        _column(
+          children: <UiNode>[
+            DisplayUiNode.fromTrusted(
+              contractId: 'display.title',
+              text: title,
+            ),
+            _input(),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('a sender numbering from 0 is not dropped as a duplicate', (
+      tester,
+    ) async {
+      await pumpLive(tester);
+      await link.send(
+        UiScreenPatchFrame(revision: 0, patch: titlePatch('Zero')),
+      );
+      await tester.pump();
+
+      expect(find.text('Zero'), findsOneWidget);
+      expect(issues, isEmpty);
+    });
+
+    testWidgets('an empty frame still advances the revision', (tester) async {
+      await pumpLive(tester);
+      await link.send(
+        UiScreenPatchFrame(revision: 1, patch: UiScreenDocumentPatch()),
+      );
+      await link.send(
+        UiScreenPatchFrame(revision: 2, patch: titlePatch('After empty')),
+      );
+      await tester.pump();
+
+      expect(find.text('After empty'), findsOneWidget);
+      expect(issues, isEmpty, reason: 'the no-op frame is not a gap');
+    });
+
+    testWidgets('switching screens resets the revision', (tester) async {
+      store.upsert(
+        UiScreenDocument.descriptor,
+        _document(
+          _column(children: <UiNode>[_input()]),
+          screenId: 'catalog.other',
+        ),
+      );
+      final snapshot = _document(_column(children: <UiNode>[_input()]));
+      await pumpLive(tester, resync: () async => snapshot, overlay: false);
+
+      // A first frame past revision 1 resyncs; the snapshot sets _revision=7.
+      await link.send(
+        UiScreenPatchFrame(revision: 7, patch: titlePatch('Seven')),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      await pumpLive(tester, screenId: 'catalog.other', overlay: false);
+      await link.send(
+        UiScreenPatchFrame(revision: 1, patch: titlePatch('Fresh')),
+      );
+      await tester.pump();
+
+      expect(find.text('Fresh'), findsOneWidget);
+      expect(issues, isEmpty, reason: 'revision 1 is not a duplicate here');
+    });
+
+    testWidgets('only one resync runs at a time', (tester) async {
+      final completer = Completer<UiScreenDocument?>();
+      var calls = 0;
+      await pumpLive(
+        tester,
+        resync: () {
+          calls++;
+          return completer.future;
+        },
+      );
+
+      await link.send(UiScreenPatchFrame(revision: 5, patch: titlePatch('A')));
+      await link.send(UiScreenPatchFrame(revision: 9, patch: titlePatch('B')));
+      await tester.pump();
+
+      expect(calls, 1, reason: 'the second gap joins the in-flight resync');
+      completer.complete(_document(_column(children: <UiNode>[_input()])));
+      await tester.pump();
+
+      // The resynced revision is 5, so the next frame is 6, not a gap.
+      await link.send(
+        UiScreenPatchFrame(revision: 6, patch: titlePatch('Six')),
+      );
+      await tester.pump();
+      expect(find.text('Six'), findsOneWidget);
+      expect(issues, isEmpty);
+    });
+
+    testWidgets('a resync returning another screen is rejected', (
+      tester,
+    ) async {
+      final other = _document(
+        _column(children: <UiNode>[_input()]),
+        screenId: 'catalog.other',
+      );
+      await pumpLive(tester, resync: () async => other);
+
+      await link.send(
+        UiScreenPatchFrame(revision: 5, patch: titlePatch('Skipped')),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(issues.single.kind, UiScreenLiveIssueKind.invalidDocument);
+      expect(find.text('Hello'), findsOneWidget);
+    });
+
+    testWidgets('a frame for a missing document is reported', (tester) async {
+      await pumpLive(tester, screenId: 'catalog.missing');
+      await link.send(
+        UiScreenPatchFrame(revision: 1, patch: titlePatch('Nowhere')),
+      );
+      await tester.pump();
+
+      expect(issues.single.kind, UiScreenLiveIssueKind.missingDocument);
+    });
+
+    test('decode rejects non-int frame metadata', () {
+      final wire = UiScreenPatchFrame(
+        revision: 7,
+        patch: titlePatch('Wire'),
+      ).toWire();
+      expect(
+        () => UiScreenPatchFrame.decode({...wire, 'revision': 'seven'}),
+        throwsFormatException,
+      );
+      expect(
+        () => UiScreenPatchFrame.decode({...wire, 'protocolVersion': 1.5}),
+        throwsFormatException,
+      );
     });
   });
 }
