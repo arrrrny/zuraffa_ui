@@ -197,23 +197,34 @@ void main() {
     });
 
     test('a key segment is read as the JSON value it names', () {
-      Object keyOf(String raw) =>
-          (ZfaBindingUri.parse('store:T/$raw/field') as ZfaStoreBindingUri)
-              .principalKey;
-      expect(keyOf('7'), 7);
-      expect(keyOf('%227%22'), '7');
-      expect(keyOf('sku-1'), 'sku-1');
+      ZfaStoreBindingUri uriOf(String raw) =>
+          ZfaBindingUri.parse('store:T/$raw/field') as ZfaStoreBindingUri;
+      expect(uriOf('7').principalKeyValue, 7);
+      expect(uriOf('%227%22').principalKeyValue, '7');
+      expect(uriOf('sku-1').principalKeyValue, 'sku-1');
       expect(
-        keyOf(
+        uriOf(
           Uri.encodeComponent(
             jsonEncode(<String, Object?>{
               'sellerId': 'acme',
               'sku': 'A1',
             }),
           ),
-        ),
+        ).principalKeyValue,
         <String, Object?>{'sellerId': 'acme', 'sku': 'A1'},
       );
+      // The text form stays available for readers written before typed keys.
+      expect(uriOf('7').principalKey, '7');
+    });
+
+    test('a domain pointer keeps its text for the registry to own', () {
+      // The registry is keyed by the raw JSON Pointer, not by a URI: decoding
+      // here would retarget a registered '/a%20b' to '/a b'.
+      final uri = ZfaBindingUri.parse('domain:/a%20b') as ZfaDomainBindingUri;
+      expect(uri.jsonPointer, '/a%20b');
+      final stray = ZfaBindingUri.parse('domain:/100%');
+      expect(stray, isA<ZfaDomainBindingUri>());
+      expect((stray as ZfaDomainBindingUri).jsonPointer, '/100%');
     });
   });
 
@@ -255,6 +266,57 @@ void main() {
         jsonEncode(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}),
       );
       final bound = keyed.bind('store:Keyed/$key/stock');
+      expect(bound.value, 9);
+      bound.dispose();
+    });
+
+    test('a numeric segment still reaches a String-keyed entity', () {
+      // `store:Keyed/7` parses as the int 7, but the historical key is the
+      // String "7": the typed lookup misses and the text key answers.
+      final descriptor = _KeyedDescriptor(<String>['id']);
+      final (keyed, keyedStore) = keyedResolver(descriptor);
+      keyedStore.upsert(
+        descriptor,
+        _KeyedEntity(<String, Object?>{'id': '7'}, 42),
+      );
+      final bound = keyed.bind('store:Keyed/7/stock');
+      expect(bound.value, 42);
+      bound.dispose();
+    });
+
+    test('an empty composite key segment is an explicit invalidKey', () {
+      final descriptor = _KeyedDescriptor(<String>['sellerId', 'sku']);
+      final (keyed, _) = keyedResolver(descriptor);
+      final bound = keyed.bind('store:Keyed/%7B%7D/stock');
+      expect(
+        (bound.value! as ZfaBindingDiagnostic).fault,
+        ZfaBindingFault.invalidKey,
+      );
+      bound.dispose();
+    });
+
+    test('an equal composite preview key matches by value', () {
+      final descriptor = _KeyedDescriptor(<String>['sellerId', 'sku']);
+      final (keyed, keyedStore) = keyedResolver(descriptor);
+      final stored = _KeyedEntity(<String, Object?>{
+        'sellerId': 'acme',
+        'sku': 'A1',
+      }, 9);
+      keyedStore.upsert(descriptor, stored);
+      final key = Uri.encodeComponent(
+        jsonEncode(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}),
+      );
+      final bound = keyed.bind('store:Keyed/$key/stock');
+      // A separately built but equal map must hit the same preview signal.
+      keyed.preview(<String, Object?>{
+        'sellerId': 'acme',
+        'sku': 'A1',
+      }, _KeyedEntity(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}, 3));
+      expect(bound.value, 3);
+      keyed.clearPreview(<String, Object?>{
+        'sellerId': 'acme',
+        'sku': 'A1',
+      });
       expect(bound.value, 9);
       bound.dispose();
     });
@@ -495,6 +557,33 @@ void main() {
         bound.dispose();
       },
     );
+
+    test('a structurally wrong where field is an explicit diagnostic', () {
+      final where = Uri.encodeQueryComponent(
+        jsonEncode(<String, dynamic>{'field': 1, 'op': 'eq', 'value': 'x'}),
+      );
+      final bound = resolver.bind('store-query:UiScreenDocument?where=$where');
+      expect(
+        (bound.value! as ZfaBindingDiagnostic).fault,
+        ZfaBindingFault.invalidQuery,
+      );
+      bound.dispose();
+    });
+
+    test('a non-map and/or entry is an explicit diagnostic', () {
+      final where = Uri.encodeQueryComponent(
+        jsonEncode(<String, dynamic>{
+          'op': 'and',
+          'filters': <Object?>[1],
+        }),
+      );
+      final bound = resolver.bind('store-query:UiScreenDocument?where=$where');
+      expect(
+        (bound.value! as ZfaBindingDiagnostic).fault,
+        ZfaBindingFault.invalidQuery,
+      );
+      bound.dispose();
+    });
 
     test('a query binding does not notify when the result is unchanged', () {
       store.upsert(UiScreenDocument.descriptor, document());

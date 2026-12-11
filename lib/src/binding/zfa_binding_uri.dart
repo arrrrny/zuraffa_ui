@@ -33,17 +33,15 @@ sealed class ZfaBindingUri {
     return switch (scheme) {
       'store' => _parseStore(raw, rest),
       'store-query' => _parseStoreQuery(raw, rest),
-      'domain' => switch (_decodePointer(rest)) {
-        final pointer? => ZfaDomainBindingUri(
-          raw: raw,
-          jsonPointer: pointer,
-        ),
-        null => ZfaInvalidBindingUri(
-          raw: raw,
-          scheme: 'domain',
-          reason: 'the JSON pointer must be valid percent-encoded text',
-        ),
-      },
+      // The domain registry is keyed by the JSON Pointer text itself, not by
+      // a URI: `ZfaDomainState.register/select` store `normalizeJsonPointer`
+      // output verbatim. Percent-decoding here would retarget a registered
+      // `'/a%20b'` to `'/a b'` (and turn a stray `%` into a parse error), so
+      // the pointer travels untouched and the registry stays authoritative.
+      'domain' => ZfaDomainBindingUri(
+        raw: raw,
+        jsonPointer: normalizeJsonPointer(rest),
+      ),
       _ => ZfaInvalidBindingUri(
         raw: raw,
         scheme: scheme,
@@ -96,7 +94,8 @@ sealed class ZfaBindingUri {
     return ZfaStoreBindingUri(
       raw: raw,
       entityType: entityType,
-      principalKey: _decodeKey(principalKeyText),
+      principalKey: principalKeyText,
+      principalKeyValue: _decodeKey(principalKeyText),
       jsonPointer: pointerSegments.isEmpty
           ? ''
           : '/${pointerSegments.join('/')}',
@@ -126,20 +125,6 @@ sealed class ZfaBindingUri {
       // Not JSON: the raw text is the key.
     }
     return text;
-  }
-
-  /// Percent-decodes every segment of [pointer], keeping the RFC 6901
-  /// `~0`/`~1` escapes intact, or answers `null` for malformed encoding.
-  static String? _decodePointer(String pointer) {
-    final normalized = normalizeJsonPointer(pointer);
-    if (normalized.isEmpty) return '';
-    final decoded = <String>[];
-    for (final segment in normalized.substring(1).split('/')) {
-      final value = _decode(segment);
-      if (value == null) return null;
-      decoded.add(value);
-    }
-    return '/${decoded.join('/')}';
   }
 
   static ZfaBindingUri _parseStoreQuery(String raw, String rest) {
@@ -266,11 +251,19 @@ final class ZfaStoreBindingUri extends ZfaBindingUri {
     required super.raw,
     required this.entityType,
     required this.principalKey,
+    required this.principalKeyValue,
     required this.jsonPointer,
   });
 
   /// The registered entity type name, e.g. `Product`.
   final String entityType;
+
+  /// The principal-key segment as decoded text, e.g. `sku-1`.
+  ///
+  /// This is the historical key form and stays a [String] for every reader
+  /// written against it. A store addresses typed keys, so the resolver uses
+  /// [principalKeyValue] instead.
+  final String principalKey;
 
   /// The entity's principal key, in the typed form the segment named.
   ///
@@ -279,7 +272,7 @@ final class ZfaStoreBindingUri extends ZfaBindingUri {
   /// of a composite key; text that is not JSON stays a `String`. The resolver
   /// folds the value through `zfaDecodePrincipalKey`, so the key the store
   /// digests is the one this URI names.
-  final Object principalKey;
+  final Object principalKeyValue;
 
   /// The RFC 6901 pointer to the bound field; empty addresses the entity.
   final String jsonPointer;

@@ -240,15 +240,6 @@ abstract interface class ZfaBindingType<T extends ZorphyEntityBase<Object?>> {
   /// Opens the reactive document for [key].
   ZfaDocument<T> document(ZfaStore store, Object key);
 
-  /// Decodes a URI's principal-key segment into the typed key [T] is stored
-  /// under, through the entity descriptor.
-  ///
-  /// The segment is already JSON-typed by [ZfaBindingUri.parse]; a scalar is
-  /// wrapped under the descriptor's key field and a composite components map
-  /// is passed through, so `zfaDecodePrincipalKey` validates the shape and a
-  /// malformed key answers a boundary error instead of throwing.
-  ZorphyBoundaryResult<Object> decodeKey(Object keyText);
-
   /// Whether [jsonPointer] addresses a field of this entity.
   bool canResolve(String jsonPointer);
 
@@ -270,8 +261,25 @@ abstract interface class ZfaBindingType<T extends ZorphyEntityBase<Object?>> {
   );
 }
 
+/// Optional capability of a [ZfaBindingType]: decode a URI's principal-key
+/// segment into the typed key its entity is stored under.
+///
+/// It is a separate interface so adding it never breaks an external
+/// implementer of [ZfaBindingType]; a type without it keeps the historical
+/// behaviour and is addressed by the parsed key value as-is.
+abstract interface class ZfaKeyDecoding {
+  /// Decodes a URI's principal-key segment into the typed key the entity is
+  /// stored under, through the entity descriptor.
+  ///
+  /// The segment is already JSON-typed by [ZfaBindingUri.parse]; a scalar is
+  /// wrapped under the descriptor's key field and a composite components map
+  /// is passed through, so `zfaDecodePrincipalKey` validates the shape and a
+  /// malformed key answers a boundary error instead of throwing.
+  ZorphyBoundaryResult<Object> decodeKey(Object keyText);
+}
+
 final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
-    implements ZfaBindingType<T> {
+    implements ZfaBindingType<T>, ZfaKeyDecoding {
   _ZfaBindingType(this._descriptor, this._resolvePath);
 
   final ZorphyEntityDescriptor<T> _descriptor;
@@ -441,14 +449,31 @@ final class ZfaBindingResolver {
   final Map<String, ZfaBindingType<ZorphyEntityBase<Object?>>> _types =
       <String, ZfaBindingType<ZorphyEntityBase<Object?>>>{};
 
+  /// The store's own identity for [key]: canonical for a value, never an
+  /// address.
+  ///
+  /// Two equal composite (`Map` / `List`) keys built separately are the same
+  /// principal key, but `==` on them is identity; the canonical text is what
+  /// [ZfaStore] buckets a row by, so caching on it restores value semantics.
+  String _keyText(Object key) {
+    try {
+      return zfaCanonicalKeyText(key);
+    } on AppFailure {
+      // A key kind with no canonical form still gets a stable-per-instance
+      // bucket rather than a crash out of a preview or a bind.
+      return '${key.runtimeType}:$key';
+    }
+  }
+
   /// One document per `(typeName, principal key)`, reused across bindings.
   ///
   /// [ZfaDocument] registers a [ZfaComputed] in the store's island and has no
   /// dispose, so minting one per bind would accumulate a computed and its
   /// subscriptions per bind (one per list row). The resolver owns its
-  /// documents for its own lifetime instead.
-  final Map<(String, Object), ZfaDocument<ZorphyEntityBase<Object?>>>
-  _documents = <(String, Object), ZfaDocument<ZorphyEntityBase<Object?>>>{};
+  /// documents for its own lifetime instead. The key is the canonical key
+  /// text, so an equal composite key parsed from another URI reuses it.
+  final Map<(String, String), ZfaDocument<ZorphyEntityBase<Object?>>>
+  _documents = <(String, String), ZfaDocument<ZorphyEntityBase<Object?>>>{};
 
   /// Optimistic overlays, one signal per principal key. A bound entity reads
   /// its preview instead of the stored document until the overlay is cleared.
@@ -456,13 +481,15 @@ final class ZfaBindingResolver {
   /// A signal per key (rather than one map signal) keeps a preview change
   /// scoped to the bindings of that key: with one map signal every store
   /// binding re-ran whenever any preview changed. Keys keep their signal after
-  /// a clear (holding `null`) so an effect's subscription stays stable.
-  final Map<Object, ZfaSignal<ZorphyEntityBase<Object?>?>> _preview =
-      <Object, ZfaSignal<ZorphyEntityBase<Object?>?>>{};
+  /// a clear (holding `null`) so an effect's subscription stays stable. The
+  /// key is the canonical key text: a host may call [preview] with an equal
+  /// composite map built separately, and identity-keying would silently miss.
+  final Map<String, ZfaSignal<ZorphyEntityBase<Object?>?>> _preview =
+      <String, ZfaSignal<ZorphyEntityBase<Object?>?>>{};
 
   ZfaSignal<ZorphyEntityBase<Object?>?> _previewFor(Object principalKey) =>
       _preview.putIfAbsent(
-        principalKey,
+        _keyText(principalKey),
         () => ZfaSignal<ZorphyEntityBase<Object?>?>(owner, null),
       );
 
@@ -471,7 +498,7 @@ final class ZfaBindingResolver {
     ZfaStore store,
     Object key,
   ) => _documents.putIfAbsent(
-    (type.typeName, key),
+    (type.typeName, _keyText(key)),
     () => type.document(store, key),
   );
 
@@ -498,10 +525,18 @@ final class ZfaBindingResolver {
 
   /// Drops the optimistic overlay for [principalKey].
   void clearPreview(Object principalKey) {
-    _preview[principalKey]?.value = null;
+    _preview[_keyText(principalKey)]?.value = null;
   }
 
-  /// Parsed URIs, one entry per distinct raw text.
+  /// The maximum number of parsed URIs kept per resolver.
+  ///
+  /// A resolver lives as long as its binding island, and a per-row dynamic
+  /// URI is a distinct raw text, so an unbounded cache would grow with the
+  /// rows ever bound. The parsed value is immutable and cheap to rebuild, so
+  /// the oldest entry is dropped past this bound.
+  static const int maxParsedUris = 256;
+
+  /// Parsed URIs, one entry per distinct raw text, oldest first.
   ///
   /// A leaf rebuild re-binds the same URI, so parsing it again on every bind
   /// is pure waste; the parsed value is immutable and safe to share. The
@@ -509,9 +544,16 @@ final class ZfaBindingResolver {
   final Map<String, ZfaBindingUri> _parsedUris = <String, ZfaBindingUri>{};
 
   /// Parses and resolves [raw].
-  ZfaBoundSignal bind(String raw) => bindUri(
-    _parsedUris.putIfAbsent(raw, () => ZfaBindingUri.parse(raw)),
-  );
+  ZfaBoundSignal bind(String raw) {
+    final cached = _parsedUris[raw];
+    if (cached != null) return bindUri(cached);
+    if (_parsedUris.length >= maxParsedUris) {
+      _parsedUris.remove(_parsedUris.keys.first);
+    }
+    final parsed = ZfaBindingUri.parse(raw);
+    _parsedUris[raw] = parsed;
+    return bindUri(parsed);
+  }
 
   /// Resolves an already-parsed [uri].
   ZfaBoundSignal bindUri(ZfaBindingUri uri) => switch (uri) {
@@ -540,26 +582,66 @@ final class ZfaBindingResolver {
     if (!type.canResolve(uri.jsonPointer)) {
       return _invalidPointer(uri, uri.jsonPointer);
     }
-    return type.decodeKey(uri.principalKey).fold((principalKey) {
-      final document = _documentFor(type, store, principalKey);
-      return _mint(uri, () {
-        final preview = _previewFor(principalKey).value;
-        // The overlay is keyed by principal key alone, so a preview of another
-        // entity type sharing the key must never reach the erased `select`,
-        // whose covariant `T` would throw a TypeError out of the effect.
-        final entity = preview != null && type.accepts(preview)
-            ? preview
-            : document.value;
-        if (entity == null) {
-          return ZfaBindingDiagnostic(
-            fault: ZfaBindingFault.missingDocument,
-            binding: uri.raw,
-            message: 'no ${uri.entityType} stored under "$principalKey"',
-          );
+    final decoder = type is ZfaKeyDecoding ? type as ZfaKeyDecoding : null;
+    if (decoder == null) {
+      // A legacy external adapter cannot decode a typed key: address it by
+      // the parsed value, exactly as before this capability existed.
+      return _bindStoreKey(uri, type, store, uri.principalKeyValue);
+    }
+    return decoder
+        .decodeKey(uri.principalKeyValue)
+        .fold(
+          (principalKey) => _bindStoreKey(uri, type, store, principalKey),
+          (error) => _invalidKey(uri, error),
+        );
+  }
+
+  ZfaBoundSignal _bindStoreKey(
+    ZfaStoreBindingUri uri,
+    ZfaBindingType<ZorphyEntityBase<Object?>> type,
+    ZfaStore store,
+    Object principalKey,
+  ) {
+    final document = _documentFor(type, store, principalKey);
+    // A URI segment is text: `42` names the int key 42 for an int-keyed
+    // entity, but the String key "42" for a String-keyed one, which is what
+    // every URI addressed before keys became typed. The typed key wins; the
+    // text form is the historical key and is consulted when it has no
+    // document. Composite keys have no text form (`toString` is not a key),
+    // so they get no fallback.
+    final fallbackKey =
+        principalKey is String || principalKey is Map<String, Object?>
+        ? null
+        : principalKey.toString();
+    final fallback = fallbackKey == null
+        ? null
+        : _documentFor(type, store, fallbackKey);
+    final previews = <ZfaSignal<ZorphyEntityBase<Object?>?>>[
+      _previewFor(principalKey),
+      if (fallbackKey != null) _previewFor(fallbackKey),
+    ];
+    return _mint(uri, () {
+      // The overlay is keyed by principal key alone, so a preview of another
+      // entity type sharing the key must never reach the erased `select`,
+      // whose covariant `T` would throw a TypeError out of the effect.
+      ZorphyEntityBase<Object?>? preview;
+      for (final signal in previews) {
+        final value = signal.value;
+        if (value != null && type.accepts(value)) {
+          preview = value;
+          break;
         }
-        return type.select(entity, uri.jsonPointer);
-      });
-    }, (error) => _invalidKey(uri, error));
+      }
+      final entity = preview ?? document.value ?? fallback?.value;
+      if (entity == null) {
+        return ZfaBindingDiagnostic(
+          fault: ZfaBindingFault.missingDocument,
+          binding: uri.raw,
+          message: 'no ${uri.entityType} stored under "$principalKey"',
+        );
+      }
+      return type.select(entity, uri.jsonPointer);
+    });
   }
 
   ZfaBoundSignal _bindStoreQuery(ZfaStoreQueryBindingUri uri) {
