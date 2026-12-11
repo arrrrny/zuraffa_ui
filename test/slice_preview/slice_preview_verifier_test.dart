@@ -129,6 +129,7 @@ _verify(
   List<SlicePreviewInteraction> interactions =
       const <SlicePreviewInteraction>[],
   Set<String> requiredContractIds = const <String>{},
+  ZfaWidgetRegistry? registry,
   String? sdkVersion = '3.13.0',
 }) async {
   final resolvedSpec = spec ?? twoRouteSpec();
@@ -142,8 +143,10 @@ _verify(
   SlicePreviewScenarioState.of(
     resolvedSpec.scenario,
   ).registerDomain(runtime.domainState, owner);
-  final registry = ZfaWidgetRegistry.defaultRegistry()
-    ..registerSlot('map.view', (context, node) => const SizedBox());
+  final resolvedRegistry =
+      registry ??
+      (ZfaWidgetRegistry.defaultRegistry()
+        ..registerSlot('map.view', (context, node) => const SizedBox()));
 
   final receipt = await const SlicePreviewVerifier().verify(
     tester,
@@ -151,7 +154,7 @@ _verify(
     resolution: resolution,
     controller: _TestController(),
     store: runtime.store,
-    registry: registry,
+    registry: resolvedRegistry,
     bindingResolver: runtime.bindingResolver(owner),
     actions: runtime.dispatcher(_codecs()),
     interactions: interactions,
@@ -309,5 +312,30 @@ void main() {
     expect(mutatedDocument.normalizedHash, isNot(base.normalizedHash));
     expect(mutatedScenario.normalizedHash, isNot(base.normalizedHash));
     expect(mutatedScenario.scenarioHash, isNot(base.scenarioHash));
+  });
+
+  testWidgets('a verify with nothing to prove is never green', (tester) async {
+    final (receipt, _) = await _verify(tester);
+
+    expect(receipt.verdict, SlicePreviewVerdict.missingCoverage);
+    expect(receipt.isGreen, isFalse);
+    expect(
+      receipt.diagnostics.map((diagnostic) => diagnostic.code),
+      contains(SlicePreviewDiagnosticCode.missingCoverage),
+    );
+  });
+
+  testWidgets('a registry that cannot render a node is diagnosed before '
+      'launch', (tester) async {
+    final (receipt, _) = await _verify(
+      tester,
+      registry: ZfaWidgetRegistry(),
+    );
+
+    expect(receipt.verdict, SlicePreviewVerdict.boundaryFailure);
+    expect(
+      receipt.diagnostics.map((diagnostic) => diagnostic.code),
+      contains(SlicePreviewDiagnosticCode.unknownNode),
+    );
   });
 }

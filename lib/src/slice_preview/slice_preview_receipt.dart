@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_diagnostic.dart';
 import 'package:zuraffa_ui/src/slice_preview/stable_digest.dart';
+import 'package:zuraffa_ui/src/testing/contract_receipt_roles.dart';
 
 /// The renderer surface version recorded in every receipt.
 const String slicePreviewRendererVersion = 'zuraffa_ui.slice_preview.v1';
@@ -151,7 +152,7 @@ final class SlicePreviewReceipt {
   /// The contract ids actually exercised by a passed interaction.
   Set<String> get coveredContractIds => <String>{
     for (final interaction in interactions)
-      if (interaction.passed && interaction.role != 'test')
+      if (interaction.passed && interaction.role != ContractReceiptRoles.test)
         interaction.contractId,
   };
 

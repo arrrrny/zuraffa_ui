@@ -27,6 +27,10 @@ void main() {
     ];
     expect(types, isNotEmpty);
     expect(canonicalJson(<String, Object?>{'b': 1, 'a': 2}), '{"a":2,"b":1}');
+    expect(
+      canonicalJson(<Object?, Object?>{1: 'one', 'b': 2}),
+      '{"1":"one","b":2}',
+    );
     expect(stableDigest('same'), stableDigest('same'));
   });
 

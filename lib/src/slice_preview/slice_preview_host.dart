@@ -75,11 +75,13 @@ class SlicePreviewHost extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolved = resolution.route(route);
+    final diagnostics = routeDiagnostics;
     final Widget child;
-    if (resolved == null) {
+    if (resolved == null ||
+        diagnostics.any((diagnostic) => diagnostic.isError)) {
       child = _SlicePreviewDiagnosticCard(
         route: route,
-        diagnostics: routeDiagnostics,
+        diagnostics: diagnostics,
       );
     } else {
       child = UiScreenRenderer.fromDocument(

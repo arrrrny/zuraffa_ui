@@ -22,9 +22,10 @@ String canonicalJson(Object? value) => jsonEncode(_canonicalize(value));
 
 Object? _canonicalize(Object? value) {
   if (value is Map) {
-    final keys = value.keys.map((key) => '$key').toList()..sort();
+    final entries = value.entries.toList()
+      ..sort((a, b) => '${a.key}'.compareTo('${b.key}'));
     return <String, Object?>{
-      for (final key in keys) key: _canonicalize(value[key]),
+      for (final entry in entries) '${entry.key}': _canonicalize(entry.value),
     };
   }
   if (value is Iterable) {

@@ -9,6 +9,7 @@ import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_host.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_resolver.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_scenario.dart';
+import 'package:zuraffa_ui/src/slice_preview/slice_preview_spec.dart';
 
 import 'slice_preview_fixture.dart';
 
@@ -35,10 +36,12 @@ Future<void> _pumpHost(
   WidgetTester tester, {
   String route = '/checkout/confirmation',
   SliceScenario scenario = SliceScenario.ready,
+  SlicePreviewSpec? spec,
+  SlicePreviewAssets? assets,
 }) async {
   final resolution = const SlicePreviewResolver().resolve(
-    twoRouteSpec(),
-    fixtureAssets(),
+    spec ?? twoRouteSpec(),
+    assets ?? fixtureAssets(),
   );
   final owner = Object();
   final domainState = ZfaDomainState();
@@ -81,6 +84,27 @@ void main() {
     await _pumpHost(tester, route: '/not/declared');
 
     expect(find.textContaining('not declared'), findsOneWidget);
+    expect(find.text('Checkout'), findsNothing);
+  });
+
+  testWidgets('a declared route with a missing document names the real cause', (
+    tester,
+  ) async {
+    await _pumpHost(tester, assets: const SlicePreviewAssets());
+
+    expect(find.textContaining('missingDocument'), findsOneWidget);
+    expect(find.textContaining('not declared'), findsNothing);
+    expect(find.text('Checkout'), findsNothing);
+  });
+
+  testWidgets('a route with error diagnostics renders the card, not the '
+      'document', (tester) async {
+    await _pumpHost(
+      tester,
+      spec: twoRouteSpec(allowedSlots: const <String>{}),
+    );
+
+    expect(find.textContaining('unregisteredSlot'), findsOneWidget);
     expect(find.text('Checkout'), findsNothing);
   });
 

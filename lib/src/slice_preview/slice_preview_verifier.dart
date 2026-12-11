@@ -86,6 +86,14 @@ final class SlicePreviewVerifier {
   });
 
   /// The per-interaction bound.
+  ///
+  /// It is enforced with [Future.timeout], so it rides the ambient timer:
+  /// inside a `testWidgets` body that timer is the fake clock, and the bound
+  /// only fires when the interaction advances time itself (e.g. a
+  /// `pumpAndSettle`). A genuinely stuck interaction that never pumps cannot
+  /// be bounded from here and is caught by the test framework's own timeout
+  /// instead; running the interaction under `tester.runAsync` would give it a
+  /// real clock, but pumping interactions deadlock in that zone.
   final Duration timeout;
 
   /// Runs [route] of [spec] and returns its receipt.
@@ -120,6 +128,22 @@ final class SlicePreviewVerifier {
             diagnostic.path == declared?.schemaPath)
           diagnostic,
     ];
+    if (resolved != null && registry != null) {
+      final registered = registry.registeredNodeTypes.toSet();
+      for (final node in SlicePreviewResolver.walk(resolved.document.root)) {
+        if (!SlicePreviewResolver.isRenderable(node, registered)) {
+          diagnostics.add(
+            SlicePreviewDiagnostic(
+              code: SlicePreviewDiagnosticCode.unknownNode,
+              path: '$selectedRoute#${node.contractId}',
+              message: 'no renderer is registered for ${node.runtimeType}',
+              actual: '${node.runtimeType}',
+              hint: 'register the node type on ZfaWidgetRegistry',
+            ),
+          );
+        }
+      }
+    }
     final stopwatch = Stopwatch()..start();
 
     if (resolved == null ||
@@ -243,6 +267,21 @@ final class SlicePreviewVerifier {
           ),
         );
       }
+    }
+    if (verdict == SlicePreviewVerdict.pass &&
+        interactions.isEmpty &&
+        requiredContractIds.isEmpty) {
+      verdict = SlicePreviewVerdict.missingCoverage;
+      diagnostics.add(
+        SlicePreviewDiagnostic(
+          code: SlicePreviewDiagnosticCode.missingCoverage,
+          path: selectedRoute,
+          message:
+              'no interaction ran and no contract id was required, so '
+              'nothing was proven',
+          hint: 'declare at least one interaction or a required contract id',
+        ),
+      );
     }
 
     return _receipt(

@@ -49,6 +49,7 @@ final class SlicePreviewResolution {
   const SlicePreviewResolution({
     required this.routes,
     required this.diagnostics,
+    this.declaredRoutes = const <String, SlicePreviewRoute>{},
   });
 
   /// The routes that resolved, by path.
@@ -56,6 +57,10 @@ final class SlicePreviewResolution {
 
   /// Every diagnostic found, in resolution order.
   final List<SlicePreviewDiagnostic> diagnostics;
+
+  /// The spec's declared routes by path, so a diagnostic filed under an
+  /// asset path can still be attributed to the route that references it.
+  final Map<String, SlicePreviewRoute> declaredRoutes;
 
   /// Whether no error diagnostic blocks the preview.
   bool get isOk => !diagnostics.any((diagnostic) => diagnostic.isError);
@@ -77,12 +82,21 @@ final class SlicePreviewResolution {
   );
 
   /// The diagnostics raised for [path].
-  List<SlicePreviewDiagnostic> diagnosticsFor(String path) =>
-      <SlicePreviewDiagnostic>[
-        for (final diagnostic in diagnostics)
-          if (diagnostic.path == path || diagnostic.path.startsWith('$path#'))
-            diagnostic,
-      ];
+  ///
+  /// A route's diagnostics include the ones filed under its document and
+  /// schema asset paths: a missing document is attributed to the route that
+  /// declared it, not silently dropped.
+  List<SlicePreviewDiagnostic> diagnosticsFor(String path) {
+    final declared = declaredRoutes[path];
+    return <SlicePreviewDiagnostic>[
+      for (final diagnostic in diagnostics)
+        if (diagnostic.path == path ||
+            diagnostic.path.startsWith('$path#') ||
+            diagnostic.path == declared?.documentPath ||
+            diagnostic.path == declared?.schemaPath)
+          diagnostic,
+    ];
+  }
 
   /// The resolved route for [path], or `null`.
   SlicePreviewResolvedRoute? route(String path) => routes[path];
@@ -231,13 +245,13 @@ final class SlicePreviewResolver {
           final contractIds = <String>[];
           final duplicates = <String>[];
           final seenIds = <String>{};
-          for (final node in _walk(value.root)) {
+          for (final node in walk(value.root)) {
             final id = node.contractId;
             contractIds.add(id);
             if (!seenIds.add(id)) duplicates.add(id);
 
             if (registeredNodeTypes != null &&
-                !_isRenderable(node, registeredNodeTypes)) {
+                !isRenderable(node, registeredNodeTypes)) {
               diagnostics.add(
                 SlicePreviewDiagnostic(
                   code: SlicePreviewDiagnosticCode.unknownNode,
@@ -302,7 +316,13 @@ final class SlicePreviewResolver {
       }
     }
 
-    return SlicePreviewResolution(routes: routes, diagnostics: diagnostics);
+    return SlicePreviewResolution(
+      routes: routes,
+      diagnostics: diagnostics,
+      declaredRoutes: <String, SlicePreviewRoute>{
+        for (final route in spec.routes) route.path: route,
+      },
+    );
   }
 
   /// Whether [raw] is a v7 `uinode` document: it has a `root` node carrying
@@ -356,7 +376,7 @@ final class SlicePreviewResolver {
 
   /// Whether [node] resolves through [registered] by exact type or sealed
   /// branch.
-  bool _isRenderable(UiNode node, Set<Type> registered) {
+  static bool isRenderable(UiNode node, Set<Type> registered) {
     if (registered.contains(node.runtimeType)) return true;
     return switch (node) {
       LayoutUiNode() => registered.contains(LayoutUiNode),
@@ -369,12 +389,12 @@ final class SlicePreviewResolver {
   }
 
   /// Every node in [root], depth first, in document order.
-  Iterable<UiNode> _walk(UiNode root) sync* {
+  static Iterable<UiNode> walk(UiNode root) sync* {
     yield root;
-    yield* _childrenOf(root).expand(_walk);
+    yield* _childrenOf(root).expand(walk);
   }
 
-  Iterable<UiNode> _childrenOf(UiNode node) sync* {
+  static Iterable<UiNode> _childrenOf(UiNode node) sync* {
     switch (node) {
       case LayoutUiNode():
         yield* node.children;
