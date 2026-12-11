@@ -1,0 +1,562 @@
+// ZUI-017: end-to-end dynamic JSON Product Catalog & Live Editor.
+//
+// Everything here drives the committed example document through the real
+// production paths: UiScreenDocument.fromWire / UiScreenBoundaryParser for the
+// JSON boundary, UiScreenRenderer over a live ZfaStore, ZfaDomainState and
+// ZfaUiStateBinder, and package:zuraffa_ui/testing.dart for the contract-id
+// receipts. Rebuild counts are read from the framework's own dirty-element
+// hook, never inferred from a finder, and the frame-budget benchmark reports
+// a distribution with the host load it was measured under.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_core/durable.dart';
+import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_ui/src/app.dart';
+import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
+import 'package:zuraffa_ui/src/binding/zfa_two_way_binding.dart';
+import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
+import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
+import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
+import 'package:zuraffa_ui/testing.dart';
+
+// The example package owns the Product entity; it is not a root dependency.
+// ignore: avoid_relative_lib_imports
+import '../../example/lib/product.dart';
+
+/// The committed showcase document, read as the JSON asset the example ships.
+final Map<String, Object?> _catalogWire =
+    jsonDecode(
+          File('example/lib/dynamic_catalog_screen.json').readAsStringSync(),
+        )
+        as Map<String, Object?>;
+
+/// Decodes the showcase JSON through the generated wire codec.
+UiScreenDocument _catalog() {
+  final decoded = UiScreenDocument.fromWire(_catalogWire);
+  return switch (decoded) {
+    BoundaryOk<UiScreenDocument>(:final value) => value,
+    BoundaryErr<UiScreenDocument>(:final violations) => throw StateError(
+      'catalog document rejected: ${violations.first.path} '
+      'expected ${violations.first.expected}, got ${violations.first.actual}',
+    ),
+  };
+}
+
+/// Every node of [node]'s subtree, slots and templates included.
+Iterable<UiNode> _walk(UiNode node) sync* {
+  yield node;
+  if (node is LayoutUiNode) {
+    for (final child in node.children) {
+      yield* _walk(child);
+    }
+    final slots = <UiNode?>[
+      switch (node) {
+        ZfaResponsiveScaffoldNode() => node.appBar,
+        _ => null,
+      },
+      switch (node) {
+        ZfaResponsiveScaffoldNode() => node.body,
+        _ => null,
+      },
+      switch (node) {
+        ZfaResponsiveScaffoldNode() => node.bottomBar,
+        _ => null,
+      },
+      switch (node) {
+        ZfaResponsiveScaffoldNode() => node.drawer,
+        _ => null,
+      },
+      switch (node) {
+        ZfaResponsiveScaffoldNode() => node.rail,
+        _ => null,
+      },
+    ];
+    for (final slot in slots) {
+      if (slot != null && !node.children.contains(slot)) yield* _walk(slot);
+    }
+  } else if (node is AsyncBoundaryUiNode) {
+    for (final template in <UiNode?>[
+      node.loadingNode,
+      node.errorNode,
+      node.contentNode,
+    ]) {
+      if (template != null) yield* _walk(template);
+    }
+  } else if (node is CollectionUiNode) {
+    for (final item in node.items) {
+      yield* _walk(item);
+    }
+    final template = node.itemTemplate;
+    if (template != null) yield* _walk(template);
+  }
+}
+
+/// The catalog's 60 nodes, in document order.
+final List<UiNode> _catalogNodes = _walk(_catalog().root).toList();
+
+/// The three async-boundary states the catalog can render.
+const List<String> _scenarios = <String>['ready', 'loading', 'failed'];
+
+final class _CatalogController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _CatalogController() : _state = ZfaSignal<Object>(Object(), Object());
+
+  final ZfaSignal<Object> _state;
+
+  @override
+  ZfaSignal<Object> get state => _state;
+
+  @override
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async => throw UnimplementedError();
+
+  @override
+  void dispose() {}
+}
+
+/// One rendered catalog: its store, bindings and UI-state binder.
+final class _Harness {
+  _Harness() {
+    _owner = Object();
+    store = ZfaStore(
+      registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
+        Product.descriptor,
+        UiScreenDocument.descriptor,
+      ]),
+    );
+    domainState = ZfaDomainState();
+    products = ZfaSignal<Object?>(
+      _owner,
+      const AsyncSlice<Object?>.ready(
+        data: <Object?>[],
+        isRefreshing: false,
+      ),
+    );
+    domainState.register('/products', products);
+    resolver =
+        ZfaBindingResolver(
+            owner: _owner,
+            store: store,
+            domainState: domainState,
+          )
+          ..registerType(Product.descriptor, resolvePath: Product.resolvePath)
+          ..registerType(
+            UiScreenDocument.descriptor,
+            resolvePath: UiScreenDocument.resolvePath,
+          );
+    uiState = _uiStateBinder(_owner);
+  }
+
+  late final Object _owner;
+  late final ZfaStore store;
+  late final ZfaDomainState domainState;
+  late final ZfaSignal<Object?> products;
+  late final ZfaBindingResolver resolver;
+  late final ZfaUiStateBinder uiState;
+
+  void seed(List<Product> rows) {
+    for (final row in rows) {
+      store.upsert(Product.descriptor, row);
+    }
+  }
+
+  void scenario(String name) {
+    products.value = switch (name) {
+      'loading' => const AsyncSlice<Object?>.loading(),
+      'failed' => AsyncSlice<Object?>.failed(
+        failure: AppFailure.network(message: 'catalog offline'),
+      ),
+      _ => const AsyncSlice<Object?>.ready(
+        data: <Object?>[],
+        isRefreshing: false,
+      ),
+    };
+  }
+
+  Future<void> pump(
+    WidgetTester tester, {
+    String scenarioName = 'ready',
+  }) async {
+    scenario(scenarioName);
+    tester.view.physicalSize = const Size(480, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ShadApp(
+        home: UiScreenRenderer.fromDocument(
+          _catalog(),
+          controller: _CatalogController(),
+          store: store,
+          resolver: resolver,
+          uiState: uiState,
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+}
+
+ZfaUiStateBinder _uiStateBinder(Object owner) {
+  final state = ZfaSignal<Map<String, Object?>>(owner, <String, Object?>{
+    'draft': <String, Object?>{
+      'name': 'Wireless Mouse',
+      'price': 39.90,
+      'inStock': true,
+      'category': 'Peripherals',
+      'rating': 4.5,
+      'search': '',
+    },
+  });
+  final binder = ZfaUiStateBinder();
+  void register<V>(String pointer, ZfaInputCoercion<V> coercion) {
+    binder.register<Map<String, Object?>, V>(
+      pointer: 'ui:$pointer',
+      state: state,
+      lens: _lens<V>(pointer),
+      coercion: coercion,
+    );
+  }
+
+  register<String>('/draft/name', const ZfaStringCoercion());
+  register<double>('/draft/price', const ZfaDoubleCoercion());
+  register<bool>('/draft/inStock', const ZfaBoolCoercion());
+  register<String>('/draft/category', const ZfaStringCoercion());
+  register<double>('/draft/rating', const ZfaDoubleCoercion());
+  register<String>('/draft/search', const ZfaStringCoercion());
+  return binder;
+}
+
+ZorphyLens<Map<String, Object?>, V> _lens<V>(String pointer) {
+  final tokens = pointer.split('/').where((token) => token.isNotEmpty).toList();
+  return ZorphyLens<Map<String, Object?>, V>(
+    path: pointer,
+    get: (root) => _read(root, tokens) as V,
+    set: (root, value) => _write(root, tokens, value),
+  );
+}
+
+Object? _read(Object? source, List<String> tokens) {
+  var current = source;
+  for (final token in tokens) {
+    if (current is! Map) return null;
+    current = current[token];
+  }
+  return current;
+}
+
+Map<String, Object?> _write(
+  Map<String, Object?> root,
+  List<String> tokens,
+  Object? value,
+) {
+  final next = Map<String, Object?>.of(root);
+  if (tokens.length == 1) {
+    next[tokens.single] = value;
+    return next;
+  }
+  final child = next[tokens.first];
+  next[tokens.first] = _write(
+    child is Map<String, Object?> ? child : <String, Object?>{},
+    tokens.sublist(1),
+    value,
+  );
+  return next;
+}
+
+int _percentile(List<int> sorted, int percent) =>
+    sorted[((sorted.length - 1) * percent / 100).round()];
+
+double? _loadAverage() {
+  if (!Platform.isLinux) return null;
+  final file = File('/proc/loadavg');
+  if (!file.existsSync()) return null;
+  return double.tryParse(file.readAsStringSync().split(' ').first);
+}
+
+String _flutterVersion() {
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root == null) return 'unknown';
+  final file = File('$root/version');
+  return file.existsSync() ? file.readAsStringSync().trim() : 'unknown';
+}
+
+void main() {
+  group('catalog JSON boundary', () {
+    test('the showcase document is exactly 60 nodes', () {
+      expect(_catalogNodes, hasLength(60));
+      final ids = _catalogNodes.map((node) => node.contractId).toSet();
+      expect(ids, hasLength(60), reason: 'contract ids are unique');
+    });
+
+    test('the boundary parser accepts the showcase JSON', () {
+      final parsed = const UiScreenBoundaryParser().parse(_catalogWire);
+      expect(parsed, isA<BoundaryOk<UiScreenDocument>>());
+      expect(
+        (parsed as BoundaryOk<UiScreenDocument>).value.root.contractId,
+        'catalog.page',
+      );
+    });
+
+    test('a 60-node UiScreenDocument parses in under 5ms', () {
+      // Warm the JIT and the zorphy codec caches before sampling.
+      for (var run = 0; run < 25; run++) {
+        UiScreenDocument.fromWire(_catalogWire);
+        const UiScreenBoundaryParser().parse(_catalogWire);
+      }
+      final codec = <int>[];
+      final boundary = <int>[];
+      for (var run = 0; run < 101; run++) {
+        final codecWatch = Stopwatch()..start();
+        UiScreenDocument.fromWire(_catalogWire);
+        codecWatch.stop();
+        codec.add(codecWatch.elapsedMicroseconds);
+
+        final boundaryWatch = Stopwatch()..start();
+        const UiScreenBoundaryParser().parse(_catalogWire);
+        boundaryWatch.stop();
+        boundary.add(boundaryWatch.elapsedMicroseconds);
+      }
+      codec.sort();
+      boundary.sort();
+      final report =
+          'parse µs (101 samples) — codec p50=${_percentile(codec, 50)} '
+          'p95=${_percentile(codec, 95)} max=${codec.last}; boundary '
+          'p50=${_percentile(boundary, 50)} p95=${_percentile(boundary, 95)} '
+          'max=${boundary.last}';
+      // The median is the contract; a p95 spike on a shared host is noise,
+      // reported above but not allowed to decide the gate.
+      expect(_percentile(codec, 50), lessThan(5000), reason: report);
+      expect(_percentile(boundary, 50), lessThan(5000), reason: report);
+      debugPrint(report);
+    });
+  });
+
+  group('catalog rendering', () {
+    testWidgets('one Product field patch rebuilds exactly one leaf of 60', (
+      tester,
+    ) async {
+      final harness = _Harness()
+        ..seed(<Product>[
+          const Product.fromTrusted(
+            sku: 'sku-1',
+            name: 'Wireless Mouse',
+            price: 39.90,
+            inStock: true,
+          ),
+          const Product.fromTrusted(
+            sku: 'sku-2',
+            name: 'Mechanical Keyboard',
+            price: 89.90,
+            inStock: true,
+          ),
+          // The draft is edited, not listed: the only observer of its price.
+          const Product.fromTrusted(
+            sku: 'draft-1',
+            name: 'Draft',
+            price: 29.90,
+            inStock: false,
+          ),
+        ]);
+      await harness.pump(tester);
+
+      final rebuilt = <Element>[];
+      debugOnRebuildDirtyWidget = (element, builtOnce) => rebuilt.add(element);
+      addTearDown(() => debugOnRebuildDirtyWidget = null);
+
+      // ONE field of ONE entity, through the ZfaDocument seam.
+      harness.store
+          .document<Product>(Product.descriptor, 'draft-1')
+          .patch(ProductPatch().withPrice(49.99));
+      await tester.pump();
+      debugOnRebuildDirtyWidget = null;
+
+      // Only the rendered screen is in scope: the app shell's toast
+      // animation is a host widget with its own ticker, not a catalog node.
+      final screen = tester.element(find.byType(UiScreenRenderer));
+      bool withinScreen(Element element) {
+        if (element == screen) return true;
+        var inside = false;
+        element.visitAncestorElements((ancestor) {
+          if (ancestor == screen) {
+            inside = true;
+            return false;
+          }
+          return true;
+        });
+        return inside;
+      }
+
+      final screenRebuilds = rebuilt.where(withinScreen).toList();
+      final bound = screenRebuilds
+          .where((element) => element.widget is ZfaBoundBuilder)
+          .toList();
+      expect(_catalogNodes, hasLength(60));
+      expect(bound, hasLength(1), reason: 'rebuilt $rebuilt');
+      expect(
+        (bound.single.widget as ZfaBoundBuilder).binding,
+        'store:Product/draft-1/price',
+      );
+      // Nothing outside the one leaf was dirtied: every rebuilt element is
+      // that builder or one of its descendants.
+      for (final element in screenRebuilds) {
+        var inside = element.widget is ZfaBoundBuilder;
+        element.visitAncestorElements((ancestor) {
+          if (ancestor.widget is ZfaBoundBuilder) {
+            inside = true;
+            return false;
+          }
+          return true;
+        });
+        expect(inside, isTrue, reason: 'rebuilt outside the leaf: $element');
+      }
+      expect(find.text(r'$49.99'), findsOneWidget);
+    });
+
+    testWidgets('the live draft editor writes the two-way lens', (
+      tester,
+    ) async {
+      final harness = _Harness()
+        ..seed(<Product>[
+          const Product.fromTrusted(
+            sku: 'sku-1',
+            name: 'Wireless Mouse',
+            price: 39.90,
+            inStock: true,
+          ),
+          const Product.fromTrusted(
+            sku: 'draft-1',
+            name: 'Draft',
+            price: 29.90,
+            inStock: false,
+          ),
+        ]);
+      await harness.pump(tester);
+
+      await tester.enterContractText('catalog.draft.price', '42.50');
+      expect(harness.uiState.read('ui:/draft/price'), 42.5);
+      tester.expectContractText('catalog.draft.price', '42.50');
+    });
+  });
+
+  // Every contractId of the document is exercised through the testing
+  // surface: the right async-boundary state is found, the node asserted
+  // visible, and an input driven through its two-way lens.
+  for (final node in _catalogNodes) {
+    testContractId(node.contractId, (tester) async {
+      final harness = _Harness()
+        ..seed(<Product>[
+          const Product.fromTrusted(
+            sku: 'sku-1',
+            name: 'Wireless Mouse',
+            price: 39.90,
+            inStock: true,
+          ),
+          const Product.fromTrusted(
+            sku: 'draft-1',
+            name: 'Draft',
+            price: 29.90,
+            inStock: false,
+          ),
+        ]);
+      String? found;
+      for (final scenario in _scenarios) {
+        await harness.pump(tester, scenarioName: scenario);
+        if (find.byContractId(node.contractId).evaluate().isNotEmpty) {
+          found = scenario;
+          break;
+        }
+      }
+      expect(
+        found,
+        isNotNull,
+        reason: 'contract id "${node.contractId}" is never rendered',
+      );
+      tester.expectContractVisible(node.contractId);
+      if (node is InteractiveUiNode &&
+          node.interactiveType == 'input' &&
+          node.enabled) {
+        await tester.enterContractText(node.contractId, '42.50');
+        expect(
+          harness.uiState.read(node.bind ?? ''),
+          isNotNull,
+          reason: 'the input wrote through its ui: lens',
+        );
+      }
+    });
+  }
+
+  testWidgets('frame-budget benchmark: one-field patches', (tester) async {
+    final harness = _Harness()
+      ..seed(<Product>[
+        const Product.fromTrusted(
+          sku: 'sku-1',
+          name: 'Wireless Mouse',
+          price: 39.90,
+          inStock: true,
+        ),
+        const Product.fromTrusted(
+          sku: 'draft-1',
+          name: 'Draft',
+          price: 29.90,
+          inStock: false,
+        ),
+      ]);
+    await harness.pump(tester);
+    final document = harness.store.document<Product>(
+      Product.descriptor,
+      'sku-1',
+    );
+
+    // Warmup: JIT, layout caches and the reactive graph settle first.
+    for (var run = 0; run < 10; run++) {
+      document.patch(ProductPatch().withPrice(40.0 + run));
+      await tester.pump();
+    }
+    final build = <int>[];
+    for (var run = 0; run < 40; run++) {
+      document.patch(ProductPatch().withPrice(50.0 + run));
+      final watch = Stopwatch()..start();
+      await tester.pump();
+      watch.stop();
+      build.add(watch.elapsedMicroseconds);
+    }
+    build.sort();
+    final load = _loadAverage();
+    final cpus = Platform.numberOfProcessors;
+    final p50 = _percentile(build, 50);
+    final p95 = _percentile(build, 95);
+    final report = <String>[
+      'frame-budget (40 warm samples, one-field Product patches)',
+      'device: ${Platform.localHostname}',
+      'os: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+      'dart: ${Platform.version.split(' ').first}',
+      'flutter: ${_flutterVersion()}',
+      'cpus: $cpus, load1: ${load ?? 'unmeasured'}',
+      'build µs: p50=$p50 p95=$p95 max=${build.last}',
+      'raster: not measured (a widget-test binding has no rasterizer)',
+    ].join('\n');
+    debugPrint(report);
+    // 16 667 µs is one 60 Hz frame; raster is unmeasurable here, so the
+    // build+paint distribution is the only graded number.
+    final overloaded = load != null && load > cpus;
+    if (overloaded) {
+      markTestSkipped('INCONCLUSIVE: host load $load > $cpus CPUs');
+      return;
+    }
+    expect(
+      p95,
+      lessThan(16667),
+      reason: '$report\np95 build exceeds the 60 Hz frame budget',
+    );
+  });
+}

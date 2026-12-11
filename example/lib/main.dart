@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:disco/disco.dart';
+import 'package:example/product.dart' as catalog;
 import 'package:example/common/app_bar.dart';
 import 'package:example/common/extensions.dart';
 import 'package:example/pages/accordion.dart';
@@ -50,7 +53,11 @@ import 'package:example/pages/toggle.dart';
 import 'package:example/pages/toggle_group.dart';
 import 'package:example/pages/tooltip.dart';
 import 'package:example/pages/typography.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_solidart/flutter_solidart.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_core/durable.dart';
+import 'package:zuraffa_core/runtime.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
@@ -61,6 +68,7 @@ void main() {
 
 // Maps the routes to the specific widget page.
 final routes = <String, WidgetBuilder>{
+  '/dynamic-catalog': (_) => const DynamicCatalogPage(),
   '/accordion': (_) => const AccordionPage(),
   '/alert': (_) => const AlertPage(),
   '/avatar': (_) => const AvatarPage(),
@@ -277,4 +285,209 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
+}
+
+/// The end-to-end dynamic catalog showcase (ZUI-017).
+///
+/// Loads the committed [UiScreenDocument] JSON, seeds a [ZfaStore] with the
+/// generated product entities, and renders the document through
+/// [UiScreenRenderer] with a two-way [ZfaUiStateBinder] for the draft editor.
+class DynamicCatalogPage extends StatefulWidget {
+  const DynamicCatalogPage({super.key});
+
+  @override
+  State<DynamicCatalogPage> createState() => _DynamicCatalogPageState();
+}
+
+class _DynamicCatalogPageState extends State<DynamicCatalogPage> {
+  final Object _owner = Object();
+  late final ZfaStore _store;
+  late final ZfaDomainState _domainState;
+  late final ZfaSignal<Object?> _products;
+  late final ZfaSignal<Map<String, Object?>> _draft;
+  late final ZfaBindingResolver _resolver;
+  late final ZfaUiStateBinder _uiState;
+
+  UiScreenDocument? _document;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _store = ZfaStore(
+      registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
+        catalog.Product.descriptor,
+        UiScreenDocument.descriptor,
+      ]),
+    );
+    for (final product in catalog.ProductMockData.list(count: 6)) {
+      _store.upsert(catalog.Product.descriptor, product);
+    }
+    // The entity the draft editor edits: not part of the listed catalog.
+    _store.upsert(
+      catalog.Product.descriptor,
+      catalog.Product.fromTrusted(
+        sku: 'draft-1',
+        name: 'Draft product',
+        price: 29.90,
+        inStock: false,
+      ),
+    );
+    _domainState = ZfaDomainState();
+    _products = ZfaSignal<Object?>(
+      _owner,
+      AsyncSlice<Object?>.ready(data: const <Object?>[], isRefreshing: false),
+    );
+    _domainState.register('/products', _products);
+    _resolver =
+        ZfaBindingResolver(
+            owner: _owner,
+            store: _store,
+            domainState: _domainState,
+          )
+          ..registerType(
+            catalog.Product.descriptor,
+            resolvePath: catalog.Product.resolvePath,
+          )
+          ..registerType(
+            UiScreenDocument.descriptor,
+            resolvePath: UiScreenDocument.resolvePath,
+          );
+    _draft = ZfaSignal<Map<String, Object?>>(_owner, <String, Object?>{
+      'draft': <String, Object?>{
+        'name': 'Wireless Mouse',
+        'price': 29.90,
+        'inStock': true,
+        'category': 'Peripherals',
+        'rating': 4.5,
+        'search': '',
+      },
+    });
+    _uiState = _draftBinder(_draft);
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final raw = await rootBundle.loadString(
+        'lib/dynamic_catalog_screen.json',
+      );
+      final decoded = UiScreenDocument.fromWire(
+        jsonDecode(raw) as Map<String, Object?>,
+      );
+      final document = switch (decoded) {
+        BoundaryOk<UiScreenDocument>(:final value) => value,
+        BoundaryErr<UiScreenDocument>(:final violations) => throw StateError(
+          '${violations.first.path}: expected ${violations.first.expected}, '
+          'got ${violations.first.actual}',
+        ),
+      };
+      if (!mounted) return;
+      setState(() => _document = document);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error);
+    }
+  }
+
+  @override
+  void dispose() {
+    _store.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final document = _document;
+    final error = _error;
+    if (error != null) {
+      return Center(child: Text('Catalog failed to load: $error'));
+    }
+    if (document == null) {
+      return const Center(child: ShadProgress(semanticsLabel: 'Loading'));
+    }
+    return UiScreenRenderer.fromDocument(
+      document,
+      controller: _CatalogController(),
+      store: _store,
+      resolver: _resolver,
+      uiState: _uiState,
+    );
+  }
+}
+
+/// The smallest real controller: the catalog showcase dispatches no intents.
+final class _CatalogController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _CatalogController() : _state = ZfaSignal<Object>(Object(), Object());
+
+  final ZfaSignal<Object> _state;
+
+  @override
+  ZfaSignal<Object> get state => _state;
+
+  @override
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async => throw UnimplementedError();
+
+  @override
+  void dispose() {}
+}
+
+ZfaUiStateBinder _draftBinder(ZfaSignal<Map<String, Object?>> state) {
+  final binder = ZfaUiStateBinder();
+  void register<V>(String pointer, ZfaInputCoercion<V> coercion) {
+    binder.register<Map<String, Object?>, V>(
+      pointer: 'ui:$pointer',
+      state: state,
+      lens: _draftLens<V>(pointer),
+      coercion: coercion,
+    );
+  }
+
+  register<String>('/draft/name', const ZfaStringCoercion());
+  register<double>('/draft/price', const ZfaDoubleCoercion());
+  register<bool>('/draft/inStock', const ZfaBoolCoercion());
+  register<String>('/draft/category', const ZfaStringCoercion());
+  register<double>('/draft/rating', const ZfaDoubleCoercion());
+  register<String>('/draft/search', const ZfaStringCoercion());
+  return binder;
+}
+
+ZorphyLens<Map<String, Object?>, V> _draftLens<V>(String pointer) {
+  final tokens = pointer.split('/').where((token) => token.isNotEmpty).toList();
+  return ZorphyLens<Map<String, Object?>, V>(
+    path: pointer,
+    get: (root) => _readDraft(root, tokens) as V,
+    set: (root, value) => _writeDraft(root, tokens, value),
+  );
+}
+
+Object? _readDraft(Object? current, List<String> tokens) {
+  for (final token in tokens) {
+    if (current is! Map) return null;
+    current = current[token];
+  }
+  return current;
+}
+
+Map<String, Object?> _writeDraft(
+  Map<String, Object?> root,
+  List<String> tokens,
+  Object? value,
+) {
+  final next = Map<String, Object?>.of(root);
+  if (tokens.length == 1) {
+    next[tokens.single] = value;
+    return next;
+  }
+  final child = next[tokens.first];
+  next[tokens.first] = _writeDraft(
+    child is Map<String, Object?> ? child : <String, Object?>{},
+    tokens.sublist(1),
+    value,
+  );
+  return next;
 }
