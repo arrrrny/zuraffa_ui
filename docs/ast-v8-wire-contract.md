@@ -10,8 +10,10 @@ The authoritative wire contract of the v8 UI AST lives in `lib/src/ast/`:
 
 Every class is a zorphy 3 archetype: the abstract `$Name` declaration is the
 source, the `Name` implementation, wire codec (`fromWire`/`toWire`), patch,
-lenses, `resolvePath` and descriptor are generated into the sibling `.g.dart`
-part by `zfa build`.
+lenses, `resolvePath` and descriptor are generated into the sibling
+`.zorphy.dart` part by `zfa build`. Zorphy output is standardized on the
+`.zorphy.dart` suffix (the v7 tree's `nodes.zorphy.dart` already used it), so a
+single `**/*.zorphy.dart` exclude covers every generated part.
 
 ## Node envelope
 
