@@ -61,6 +61,38 @@ sealed class UiNode implements ZorphyValueBase {
 
   static const String textPointer = '/text';
 
+  static const String displayTypePointer = '/displayType';
+
+  static const String bindPointer = '/bind';
+
+  static const String templatePointer = '/template';
+
+  static const String variantPointer = '/variant';
+
+  static const String srcPointer = '/src';
+
+  static const String altPointer = '/alt';
+
+  static const String widthPointer = '/width';
+
+  static const String heightPointer = '/height';
+
+  static const String iconPointer = '/icon';
+
+  static const String sizePointer = '/size';
+
+  static const String valuePointer = '/value';
+
+  static const String indeterminatePointer = '/indeterminate';
+
+  static const String pricePointer = '/price';
+
+  static const String compareAtPricePointer = '/compareAtPrice';
+
+  static const String currencyPointer = '/currency';
+
+  static const String compareAtBindPointer = '/compareAtBind';
+
   static const String enabledPointer = '/enabled';
 
   static const String enabledWhenPointer = '/enabledWhen';
@@ -497,10 +529,12 @@ sealed class UiNode implements ZorphyValueBase {
         path: fitPointer,
         get: (root) => switch (root) {
           ZfaStackNode _node => _node.fit,
+          DisplayUiNode _node => _node.fit,
           _ => null,
         },
         set: (root, value) => switch (root) {
           ZfaStackNode _node => _node.copyWith(fit: value as String?),
+          DisplayUiNode _node => _node.copyWith(fit: value as String?),
           _ => root,
         },
       ),
@@ -649,6 +683,186 @@ sealed class UiNode implements ZorphyValueBase {
         },
         set: (root, value) => switch (root) {
           DisplayUiNode _node => _node.copyWith(text: value as String?),
+          _ => root,
+        },
+      ),
+      displayTypePointer => ZorphyLens<UiNode, Object?>(
+        path: displayTypePointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.displayType,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(displayType: value as String?),
+          _ => root,
+        },
+      ),
+      bindPointer => ZorphyLens<UiNode, Object?>(
+        path: bindPointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.bind,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(bind: value as String?),
+          _ => root,
+        },
+      ),
+      templatePointer => ZorphyLens<UiNode, Object?>(
+        path: templatePointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.template,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(template: value as String?),
+          _ => root,
+        },
+      ),
+      variantPointer => ZorphyLens<UiNode, Object?>(
+        path: variantPointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.variant,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(variant: value as String?),
+          _ => root,
+        },
+      ),
+      srcPointer => ZorphyLens<UiNode, Object?>(
+        path: srcPointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.src,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(src: value as String?),
+          _ => root,
+        },
+      ),
+      altPointer => ZorphyLens<UiNode, Object?>(
+        path: altPointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.alt,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(alt: value as String?),
+          _ => root,
+        },
+      ),
+      widthPointer => ZorphyLens<UiNode, Object?>(
+        path: widthPointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.width,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(width: value as double?),
+          _ => root,
+        },
+      ),
+      heightPointer => ZorphyLens<UiNode, Object?>(
+        path: heightPointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.height,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(height: value as double?),
+          _ => root,
+        },
+      ),
+      iconPointer => ZorphyLens<UiNode, Object?>(
+        path: iconPointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.icon,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(icon: value as String?),
+          _ => root,
+        },
+      ),
+      sizePointer => ZorphyLens<UiNode, Object?>(
+        path: sizePointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.size,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(size: value as double?),
+          _ => root,
+        },
+      ),
+      valuePointer => ZorphyLens<UiNode, Object?>(
+        path: valuePointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.value,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(value: value as double?),
+          _ => root,
+        },
+      ),
+      indeterminatePointer => ZorphyLens<UiNode, Object?>(
+        path: indeterminatePointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.indeterminate,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(indeterminate: value as bool?),
+          _ => root,
+        },
+      ),
+      pricePointer => ZorphyLens<UiNode, Object?>(
+        path: pricePointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.price,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(price: value as double?),
+          _ => root,
+        },
+      ),
+      compareAtPricePointer => ZorphyLens<UiNode, Object?>(
+        path: compareAtPricePointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.compareAtPrice,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(
+            compareAtPrice: value as double?,
+          ),
+          _ => root,
+        },
+      ),
+      currencyPointer => ZorphyLens<UiNode, Object?>(
+        path: currencyPointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.currency,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(currency: value as String?),
+          _ => root,
+        },
+      ),
+      compareAtBindPointer => ZorphyLens<UiNode, Object?>(
+        path: compareAtBindPointer,
+        get: (root) => switch (root) {
+          DisplayUiNode _node => _node.compareAtBind,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          DisplayUiNode _node => _node.copyWith(
+            compareAtBind: value as String?,
+          ),
           _ => root,
         },
       ),
@@ -4534,6 +4748,23 @@ final class DisplayUiNode extends UiNode implements ZorphyValueBase {
     this.visibleWhen,
     this.style,
     this.text,
+    this.displayType,
+    this.bind,
+    this.template,
+    this.variant,
+    this.src,
+    this.alt,
+    this.fit,
+    this.width,
+    this.height,
+    this.icon,
+    this.size,
+    this.value,
+    this.indeterminate,
+    this.price,
+    this.compareAtPrice,
+    this.currency,
+    this.compareAtBind,
   });
 
   @override
@@ -4547,9 +4778,77 @@ final class DisplayUiNode extends UiNode implements ZorphyValueBase {
 
   final String? text;
 
+  final String? displayType;
+
+  final String? bind;
+
+  final String? template;
+
+  final String? variant;
+
+  final String? src;
+
+  final String? alt;
+
+  final String? fit;
+
+  final double? width;
+
+  final double? height;
+
+  final String? icon;
+
+  final double? size;
+
+  final double? value;
+
+  final bool? indeterminate;
+
+  final double? price;
+
+  final double? compareAtPrice;
+
+  final String? currency;
+
+  final String? compareAtBind;
+
   static const DisplayUiNodeLenses lenses = DisplayUiNodeLenses();
 
   static const String textPointer = '/text';
+
+  static const String displayTypePointer = '/displayType';
+
+  static const String bindPointer = '/bind';
+
+  static const String templatePointer = '/template';
+
+  static const String variantPointer = '/variant';
+
+  static const String srcPointer = '/src';
+
+  static const String altPointer = '/alt';
+
+  static const String fitPointer = '/fit';
+
+  static const String widthPointer = '/width';
+
+  static const String heightPointer = '/height';
+
+  static const String iconPointer = '/icon';
+
+  static const String sizePointer = '/size';
+
+  static const String valuePointer = '/value';
+
+  static const String indeterminatePointer = '/indeterminate';
+
+  static const String pricePointer = '/price';
+
+  static const String compareAtPricePointer = '/compareAtPrice';
+
+  static const String currencyPointer = '/currency';
+
+  static const String compareAtBindPointer = '/compareAtBind';
 
   static const String contractIdPointer = '/contractId';
 
@@ -4566,15 +4865,54 @@ final class DisplayUiNode extends UiNode implements ZorphyValueBase {
         this.contractId == other.contractId &&
         this.visibleWhen == other.visibleWhen &&
         this.style == other.style &&
-        this.text == other.text;
+        this.text == other.text &&
+        this.displayType == other.displayType &&
+        this.bind == other.bind &&
+        this.template == other.template &&
+        this.variant == other.variant &&
+        this.src == other.src &&
+        this.alt == other.alt &&
+        this.fit == other.fit &&
+        this.width == other.width &&
+        this.height == other.height &&
+        this.icon == other.icon &&
+        this.size == other.size &&
+        this.value == other.value &&
+        this.indeterminate == other.indeterminate &&
+        this.price == other.price &&
+        this.compareAtPrice == other.compareAtPrice &&
+        this.currency == other.currency &&
+        this.compareAtBind == other.compareAtBind;
   }
 
   @override
-  int get hashCode => Object.hashAll([contractId, visibleWhen, style, text]);
+  int get hashCode => Object.hashAll([
+    contractId,
+    visibleWhen,
+    style,
+    text,
+    displayType,
+    bind,
+    template,
+    variant,
+    src,
+    alt,
+    fit,
+    width,
+    height,
+    icon,
+    size,
+    value,
+    indeterminate,
+    price,
+    compareAtPrice,
+    currency,
+    compareAtBind,
+  ]);
 
   @override
   String toString() =>
-      'DisplayUiNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, text: ${text})';
+      'DisplayUiNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, text: ${text}, displayType: ${displayType}, bind: ${bind}, template: ${template}, variant: ${variant}, src: ${src}, alt: ${alt}, fit: ${fit}, width: ${width}, height: ${height}, icon: ${icon}, size: ${size}, value: ${value}, indeterminate: ${indeterminate}, price: ${price}, compareAtPrice: ${compareAtPrice}, currency: ${currency}, compareAtBind: ${compareAtBind})';
 
   static ZorphyBoundaryResult<DisplayUiNode> fromWire(
     Map<String, Object?> raw, {
@@ -4624,6 +4962,23 @@ final class DisplayUiNode extends UiNode implements ZorphyValueBase {
       for (final key in rawMap.keys) {
         if (!<String>{
           'text',
+          'displayType',
+          'bind',
+          'template',
+          'variant',
+          'src',
+          'alt',
+          'fit',
+          'width',
+          'height',
+          'icon',
+          'size',
+          'value',
+          'indeterminate',
+          'price',
+          'compareAtPrice',
+          'currency',
+          'compareAtBind',
           'contractId',
           'visibleWhen',
           'style',
@@ -4644,6 +4999,115 @@ final class DisplayUiNode extends UiNode implements ZorphyValueBase {
     String? _text;
     if (raw_text != null) {
       _text = _boundaryAs<String>(raw_text, textPointer, violations);
+    }
+    final Object? raw_displayType = rawMap['displayType'];
+    String? _displayType;
+    if (raw_displayType != null) {
+      _displayType = _boundaryAs<String>(
+        raw_displayType,
+        displayTypePointer,
+        violations,
+      );
+    }
+    final Object? raw_bind = rawMap['bind'];
+    String? _bind;
+    if (raw_bind != null) {
+      _bind = _boundaryAs<String>(raw_bind, bindPointer, violations);
+    }
+    final Object? raw_template = rawMap['template'];
+    String? _template;
+    if (raw_template != null) {
+      _template = _boundaryAs<String>(
+        raw_template,
+        templatePointer,
+        violations,
+      );
+    }
+    final Object? raw_variant = rawMap['variant'];
+    String? _variant;
+    if (raw_variant != null) {
+      _variant = _boundaryAs<String>(raw_variant, variantPointer, violations);
+    }
+    final Object? raw_src = rawMap['src'];
+    String? _src;
+    if (raw_src != null) {
+      _src = _boundaryAs<String>(raw_src, srcPointer, violations);
+    }
+    final Object? raw_alt = rawMap['alt'];
+    String? _alt;
+    if (raw_alt != null) {
+      _alt = _boundaryAs<String>(raw_alt, altPointer, violations);
+    }
+    final Object? raw_fit = rawMap['fit'];
+    String? _fit;
+    if (raw_fit != null) {
+      _fit = _boundaryAs<String>(raw_fit, fitPointer, violations);
+    }
+    final Object? raw_width = rawMap['width'];
+    double? _width;
+    if (raw_width != null) {
+      _width = _boundaryDouble(raw_width, widthPointer, violations);
+    }
+    final Object? raw_height = rawMap['height'];
+    double? _height;
+    if (raw_height != null) {
+      _height = _boundaryDouble(raw_height, heightPointer, violations);
+    }
+    final Object? raw_icon = rawMap['icon'];
+    String? _icon;
+    if (raw_icon != null) {
+      _icon = _boundaryAs<String>(raw_icon, iconPointer, violations);
+    }
+    final Object? raw_size = rawMap['size'];
+    double? _size;
+    if (raw_size != null) {
+      _size = _boundaryDouble(raw_size, sizePointer, violations);
+    }
+    final Object? raw_value = rawMap['value'];
+    double? _value;
+    if (raw_value != null) {
+      _value = _boundaryDouble(raw_value, valuePointer, violations);
+    }
+    final Object? raw_indeterminate = rawMap['indeterminate'];
+    bool? _indeterminate;
+    if (raw_indeterminate != null) {
+      _indeterminate = _boundaryAs<bool>(
+        raw_indeterminate,
+        indeterminatePointer,
+        violations,
+      );
+    }
+    final Object? raw_price = rawMap['price'];
+    double? _price;
+    if (raw_price != null) {
+      _price = _boundaryDouble(raw_price, pricePointer, violations);
+    }
+    final Object? raw_compareAtPrice = rawMap['compareAtPrice'];
+    double? _compareAtPrice;
+    if (raw_compareAtPrice != null) {
+      _compareAtPrice = _boundaryDouble(
+        raw_compareAtPrice,
+        compareAtPricePointer,
+        violations,
+      );
+    }
+    final Object? raw_currency = rawMap['currency'];
+    String? _currency;
+    if (raw_currency != null) {
+      _currency = _boundaryAs<String>(
+        raw_currency,
+        currencyPointer,
+        violations,
+      );
+    }
+    final Object? raw_compareAtBind = rawMap['compareAtBind'];
+    String? _compareAtBind;
+    if (raw_compareAtBind != null) {
+      _compareAtBind = _boundaryAs<String>(
+        raw_compareAtBind,
+        compareAtBindPointer,
+        violations,
+      );
     }
     final Object? raw_contractId = rawMap['contractId'];
     final String? _contractId = _boundaryAs<String>(
@@ -4689,6 +5153,23 @@ final class DisplayUiNode extends UiNode implements ZorphyValueBase {
     return BoundaryOk<DisplayUiNode>(
       DisplayUiNode.fromTrusted(
         text: _text,
+        displayType: _displayType,
+        bind: _bind,
+        template: _template,
+        variant: _variant,
+        src: _src,
+        alt: _alt,
+        fit: _fit,
+        width: _width,
+        height: _height,
+        icon: _icon,
+        size: _size,
+        value: _value,
+        indeterminate: _indeterminate,
+        price: _price,
+        compareAtPrice: _compareAtPrice,
+        currency: _currency,
+        compareAtBind: _compareAtBind,
         contractId: _contractId!,
         visibleWhen: _visibleWhen,
         style: _style,
@@ -4706,6 +5187,74 @@ final class DisplayUiNode extends UiNode implements ZorphyValueBase {
     final _text = this.text;
     if (_text != null) {
       map['text'] = _text;
+    }
+    final _displayType = this.displayType;
+    if (_displayType != null) {
+      map['displayType'] = _displayType;
+    }
+    final _bind = this.bind;
+    if (_bind != null) {
+      map['bind'] = _bind;
+    }
+    final _template = this.template;
+    if (_template != null) {
+      map['template'] = _template;
+    }
+    final _variant = this.variant;
+    if (_variant != null) {
+      map['variant'] = _variant;
+    }
+    final _src = this.src;
+    if (_src != null) {
+      map['src'] = _src;
+    }
+    final _alt = this.alt;
+    if (_alt != null) {
+      map['alt'] = _alt;
+    }
+    final _fit = this.fit;
+    if (_fit != null) {
+      map['fit'] = _fit;
+    }
+    final _width = this.width;
+    if (_width != null) {
+      map['width'] = _width;
+    }
+    final _height = this.height;
+    if (_height != null) {
+      map['height'] = _height;
+    }
+    final _icon = this.icon;
+    if (_icon != null) {
+      map['icon'] = _icon;
+    }
+    final _size = this.size;
+    if (_size != null) {
+      map['size'] = _size;
+    }
+    final _value = this.value;
+    if (_value != null) {
+      map['value'] = _value;
+    }
+    final _indeterminate = this.indeterminate;
+    if (_indeterminate != null) {
+      map['indeterminate'] = _indeterminate;
+    }
+    final _price = this.price;
+    if (_price != null) {
+      map['price'] = _price;
+    }
+    final _compareAtPrice = this.compareAtPrice;
+    if (_compareAtPrice != null) {
+      map['compareAtPrice'] = _compareAtPrice;
+    }
+    final _currency = this.currency;
+    if (_currency != null) {
+      map['currency'] = _currency;
+    }
+    final _compareAtBind = this.compareAtBind;
+    if (_compareAtBind != null) {
+      map['compareAtBind'] = _compareAtBind;
     }
     map['contractId'] = this.contractId;
     final _visibleWhen = this.visibleWhen;
@@ -4742,6 +5291,91 @@ final class DisplayUiNode extends UiNode implements ZorphyValueBase {
         get: (root) => root.text,
         set: (root, value) => root.copyWith(text: value as String?),
       ),
+      displayTypePointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: displayTypePointer,
+        get: (root) => root.displayType,
+        set: (root, value) => root.copyWith(displayType: value as String?),
+      ),
+      bindPointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: bindPointer,
+        get: (root) => root.bind,
+        set: (root, value) => root.copyWith(bind: value as String?),
+      ),
+      templatePointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: templatePointer,
+        get: (root) => root.template,
+        set: (root, value) => root.copyWith(template: value as String?),
+      ),
+      variantPointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: variantPointer,
+        get: (root) => root.variant,
+        set: (root, value) => root.copyWith(variant: value as String?),
+      ),
+      srcPointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: srcPointer,
+        get: (root) => root.src,
+        set: (root, value) => root.copyWith(src: value as String?),
+      ),
+      altPointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: altPointer,
+        get: (root) => root.alt,
+        set: (root, value) => root.copyWith(alt: value as String?),
+      ),
+      fitPointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: fitPointer,
+        get: (root) => root.fit,
+        set: (root, value) => root.copyWith(fit: value as String?),
+      ),
+      widthPointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: widthPointer,
+        get: (root) => root.width,
+        set: (root, value) => root.copyWith(width: value as double?),
+      ),
+      heightPointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: heightPointer,
+        get: (root) => root.height,
+        set: (root, value) => root.copyWith(height: value as double?),
+      ),
+      iconPointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: iconPointer,
+        get: (root) => root.icon,
+        set: (root, value) => root.copyWith(icon: value as String?),
+      ),
+      sizePointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: sizePointer,
+        get: (root) => root.size,
+        set: (root, value) => root.copyWith(size: value as double?),
+      ),
+      valuePointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: valuePointer,
+        get: (root) => root.value,
+        set: (root, value) => root.copyWith(value: value as double?),
+      ),
+      indeterminatePointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: indeterminatePointer,
+        get: (root) => root.indeterminate,
+        set: (root, value) => root.copyWith(indeterminate: value as bool?),
+      ),
+      pricePointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: pricePointer,
+        get: (root) => root.price,
+        set: (root, value) => root.copyWith(price: value as double?),
+      ),
+      compareAtPricePointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: compareAtPricePointer,
+        get: (root) => root.compareAtPrice,
+        set: (root, value) => root.copyWith(compareAtPrice: value as double?),
+      ),
+      currencyPointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: currencyPointer,
+        get: (root) => root.currency,
+        set: (root, value) => root.copyWith(currency: value as String?),
+      ),
+      compareAtBindPointer => ZorphyLens<DisplayUiNode, Object?>(
+        path: compareAtBindPointer,
+        get: (root) => root.compareAtBind,
+        set: (root, value) => root.copyWith(compareAtBind: value as String?),
+      ),
       contractIdPointer => ZorphyLens<DisplayUiNode, Object?>(
         path: contractIdPointer,
         get: (root) => root.contractId,
@@ -4768,6 +5402,23 @@ abstract interface class DisplayUiNodeCopyWith {
     String? visibleWhen,
     UiStyle? style,
     String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
   });
 }
 
@@ -4782,6 +5433,23 @@ final class _DisplayUiNodeCopyWith implements DisplayUiNodeCopyWith {
     Object? visibleWhen = _sentinel,
     Object? style = _sentinel,
     Object? text = _sentinel,
+    Object? displayType = _sentinel,
+    Object? bind = _sentinel,
+    Object? template = _sentinel,
+    Object? variant = _sentinel,
+    Object? src = _sentinel,
+    Object? alt = _sentinel,
+    Object? fit = _sentinel,
+    Object? width = _sentinel,
+    Object? height = _sentinel,
+    Object? icon = _sentinel,
+    Object? size = _sentinel,
+    Object? value = _sentinel,
+    Object? indeterminate = _sentinel,
+    Object? price = _sentinel,
+    Object? compareAtPrice = _sentinel,
+    Object? currency = _sentinel,
+    Object? compareAtBind = _sentinel,
   }) {
     _value;
     return DisplayUiNode.fromTrusted(
@@ -4795,6 +5463,57 @@ final class _DisplayUiNodeCopyWith implements DisplayUiNodeCopyWith {
       text: _zorphyCopyWithIdentical(text, _sentinel)
           ? _value.text
           : text as String?,
+      displayType: _zorphyCopyWithIdentical(displayType, _sentinel)
+          ? _value.displayType
+          : displayType as String?,
+      bind: _zorphyCopyWithIdentical(bind, _sentinel)
+          ? _value.bind
+          : bind as String?,
+      template: _zorphyCopyWithIdentical(template, _sentinel)
+          ? _value.template
+          : template as String?,
+      variant: _zorphyCopyWithIdentical(variant, _sentinel)
+          ? _value.variant
+          : variant as String?,
+      src: _zorphyCopyWithIdentical(src, _sentinel)
+          ? _value.src
+          : src as String?,
+      alt: _zorphyCopyWithIdentical(alt, _sentinel)
+          ? _value.alt
+          : alt as String?,
+      fit: _zorphyCopyWithIdentical(fit, _sentinel)
+          ? _value.fit
+          : fit as String?,
+      width: _zorphyCopyWithIdentical(width, _sentinel)
+          ? _value.width
+          : width as double?,
+      height: _zorphyCopyWithIdentical(height, _sentinel)
+          ? _value.height
+          : height as double?,
+      icon: _zorphyCopyWithIdentical(icon, _sentinel)
+          ? _value.icon
+          : icon as String?,
+      size: _zorphyCopyWithIdentical(size, _sentinel)
+          ? _value.size
+          : size as double?,
+      value: _zorphyCopyWithIdentical(value, _sentinel)
+          ? _value.value
+          : value as double?,
+      indeterminate: _zorphyCopyWithIdentical(indeterminate, _sentinel)
+          ? _value.indeterminate
+          : indeterminate as bool?,
+      price: _zorphyCopyWithIdentical(price, _sentinel)
+          ? _value.price
+          : price as double?,
+      compareAtPrice: _zorphyCopyWithIdentical(compareAtPrice, _sentinel)
+          ? _value.compareAtPrice
+          : compareAtPrice as double?,
+      currency: _zorphyCopyWithIdentical(currency, _sentinel)
+          ? _value.currency
+          : currency as String?,
+      compareAtBind: _zorphyCopyWithIdentical(compareAtBind, _sentinel)
+          ? _value.compareAtBind
+          : compareAtBind as String?,
     );
   }
 }
@@ -5994,6 +6713,23 @@ class DisplayUiNodeMockData {
     }
     return DisplayUiNode.fromTrusted(
       text: 'text-${seed}',
+      displayType: 'displaytype-${seed}',
+      bind: 'bind-${seed}',
+      template: 'template-${seed}',
+      variant: 'variant-${seed}',
+      src: 'src-${seed}',
+      alt: 'alt-${seed}',
+      fit: 'fit-${seed}',
+      width: (seed % 97 + 854).toDouble() + 0.5,
+      height: (seed % 97 + 703).toDouble() + 0.5,
+      icon: 'icon-${seed}',
+      size: (seed % 97 + 753).toDouble() + 0.5,
+      value: (seed % 97 + 721).toDouble() + 0.5,
+      indeterminate: (seed + 275) % 2 == 0,
+      price: (seed % 97 + 601).toDouble() + 0.5,
+      compareAtPrice: (seed % 97 + 553).toDouble() + 0.5,
+      currency: 'currency-${seed}',
+      compareAtBind: 'compareatbind-${seed}',
       contractId: 'contractid-${seed}',
       visibleWhen: 'visiblewhen-${seed}',
       style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
@@ -7096,6 +7832,210 @@ final class DisplayUiNodeLenses {
 
   static DisplayUiNode _setText(DisplayUiNode root, String? value) =>
       root.copyWith(text: value);
+
+  ZorphyLens<DisplayUiNode, String?> get displayType =>
+      const ZorphyLens<DisplayUiNode, String?>(
+        path: DisplayUiNode.displayTypePointer,
+        get: _getDisplayType,
+        set: _setDisplayType,
+      );
+
+  static String? _getDisplayType(DisplayUiNode root) => root.displayType;
+
+  static DisplayUiNode _setDisplayType(DisplayUiNode root, String? value) =>
+      root.copyWith(displayType: value);
+
+  ZorphyLens<DisplayUiNode, String?> get bind =>
+      const ZorphyLens<DisplayUiNode, String?>(
+        path: DisplayUiNode.bindPointer,
+        get: _getBind,
+        set: _setBind,
+      );
+
+  static String? _getBind(DisplayUiNode root) => root.bind;
+
+  static DisplayUiNode _setBind(DisplayUiNode root, String? value) =>
+      root.copyWith(bind: value);
+
+  ZorphyLens<DisplayUiNode, String?> get template =>
+      const ZorphyLens<DisplayUiNode, String?>(
+        path: DisplayUiNode.templatePointer,
+        get: _getTemplate,
+        set: _setTemplate,
+      );
+
+  static String? _getTemplate(DisplayUiNode root) => root.template;
+
+  static DisplayUiNode _setTemplate(DisplayUiNode root, String? value) =>
+      root.copyWith(template: value);
+
+  ZorphyLens<DisplayUiNode, String?> get variant =>
+      const ZorphyLens<DisplayUiNode, String?>(
+        path: DisplayUiNode.variantPointer,
+        get: _getVariant,
+        set: _setVariant,
+      );
+
+  static String? _getVariant(DisplayUiNode root) => root.variant;
+
+  static DisplayUiNode _setVariant(DisplayUiNode root, String? value) =>
+      root.copyWith(variant: value);
+
+  ZorphyLens<DisplayUiNode, String?> get src =>
+      const ZorphyLens<DisplayUiNode, String?>(
+        path: DisplayUiNode.srcPointer,
+        get: _getSrc,
+        set: _setSrc,
+      );
+
+  static String? _getSrc(DisplayUiNode root) => root.src;
+
+  static DisplayUiNode _setSrc(DisplayUiNode root, String? value) =>
+      root.copyWith(src: value);
+
+  ZorphyLens<DisplayUiNode, String?> get alt =>
+      const ZorphyLens<DisplayUiNode, String?>(
+        path: DisplayUiNode.altPointer,
+        get: _getAlt,
+        set: _setAlt,
+      );
+
+  static String? _getAlt(DisplayUiNode root) => root.alt;
+
+  static DisplayUiNode _setAlt(DisplayUiNode root, String? value) =>
+      root.copyWith(alt: value);
+
+  ZorphyLens<DisplayUiNode, String?> get fit =>
+      const ZorphyLens<DisplayUiNode, String?>(
+        path: DisplayUiNode.fitPointer,
+        get: _getFit,
+        set: _setFit,
+      );
+
+  static String? _getFit(DisplayUiNode root) => root.fit;
+
+  static DisplayUiNode _setFit(DisplayUiNode root, String? value) =>
+      root.copyWith(fit: value);
+
+  ZorphyLens<DisplayUiNode, double?> get width =>
+      const ZorphyLens<DisplayUiNode, double?>(
+        path: DisplayUiNode.widthPointer,
+        get: _getWidth,
+        set: _setWidth,
+      );
+
+  static double? _getWidth(DisplayUiNode root) => root.width;
+
+  static DisplayUiNode _setWidth(DisplayUiNode root, double? value) =>
+      root.copyWith(width: value);
+
+  ZorphyLens<DisplayUiNode, double?> get height =>
+      const ZorphyLens<DisplayUiNode, double?>(
+        path: DisplayUiNode.heightPointer,
+        get: _getHeight,
+        set: _setHeight,
+      );
+
+  static double? _getHeight(DisplayUiNode root) => root.height;
+
+  static DisplayUiNode _setHeight(DisplayUiNode root, double? value) =>
+      root.copyWith(height: value);
+
+  ZorphyLens<DisplayUiNode, String?> get icon =>
+      const ZorphyLens<DisplayUiNode, String?>(
+        path: DisplayUiNode.iconPointer,
+        get: _getIcon,
+        set: _setIcon,
+      );
+
+  static String? _getIcon(DisplayUiNode root) => root.icon;
+
+  static DisplayUiNode _setIcon(DisplayUiNode root, String? value) =>
+      root.copyWith(icon: value);
+
+  ZorphyLens<DisplayUiNode, double?> get size =>
+      const ZorphyLens<DisplayUiNode, double?>(
+        path: DisplayUiNode.sizePointer,
+        get: _getSize,
+        set: _setSize,
+      );
+
+  static double? _getSize(DisplayUiNode root) => root.size;
+
+  static DisplayUiNode _setSize(DisplayUiNode root, double? value) =>
+      root.copyWith(size: value);
+
+  ZorphyLens<DisplayUiNode, double?> get value =>
+      const ZorphyLens<DisplayUiNode, double?>(
+        path: DisplayUiNode.valuePointer,
+        get: _getValue,
+        set: _setValue,
+      );
+
+  static double? _getValue(DisplayUiNode root) => root.value;
+
+  static DisplayUiNode _setValue(DisplayUiNode root, double? value) =>
+      root.copyWith(value: value);
+
+  ZorphyLens<DisplayUiNode, bool?> get indeterminate =>
+      const ZorphyLens<DisplayUiNode, bool?>(
+        path: DisplayUiNode.indeterminatePointer,
+        get: _getIndeterminate,
+        set: _setIndeterminate,
+      );
+
+  static bool? _getIndeterminate(DisplayUiNode root) => root.indeterminate;
+
+  static DisplayUiNode _setIndeterminate(DisplayUiNode root, bool? value) =>
+      root.copyWith(indeterminate: value);
+
+  ZorphyLens<DisplayUiNode, double?> get price =>
+      const ZorphyLens<DisplayUiNode, double?>(
+        path: DisplayUiNode.pricePointer,
+        get: _getPrice,
+        set: _setPrice,
+      );
+
+  static double? _getPrice(DisplayUiNode root) => root.price;
+
+  static DisplayUiNode _setPrice(DisplayUiNode root, double? value) =>
+      root.copyWith(price: value);
+
+  ZorphyLens<DisplayUiNode, double?> get compareAtPrice =>
+      const ZorphyLens<DisplayUiNode, double?>(
+        path: DisplayUiNode.compareAtPricePointer,
+        get: _getCompareAtPrice,
+        set: _setCompareAtPrice,
+      );
+
+  static double? _getCompareAtPrice(DisplayUiNode root) => root.compareAtPrice;
+
+  static DisplayUiNode _setCompareAtPrice(DisplayUiNode root, double? value) =>
+      root.copyWith(compareAtPrice: value);
+
+  ZorphyLens<DisplayUiNode, String?> get currency =>
+      const ZorphyLens<DisplayUiNode, String?>(
+        path: DisplayUiNode.currencyPointer,
+        get: _getCurrency,
+        set: _setCurrency,
+      );
+
+  static String? _getCurrency(DisplayUiNode root) => root.currency;
+
+  static DisplayUiNode _setCurrency(DisplayUiNode root, String? value) =>
+      root.copyWith(currency: value);
+
+  ZorphyLens<DisplayUiNode, String?> get compareAtBind =>
+      const ZorphyLens<DisplayUiNode, String?>(
+        path: DisplayUiNode.compareAtBindPointer,
+        get: _getCompareAtBind,
+        set: _setCompareAtBind,
+      );
+
+  static String? _getCompareAtBind(DisplayUiNode root) => root.compareAtBind;
+
+  static DisplayUiNode _setCompareAtBind(DisplayUiNode root, String? value) =>
+      root.copyWith(compareAtBind: value);
 
   ZorphyLens<DisplayUiNode, String> get contractId =>
       const ZorphyLens<DisplayUiNode, String>(
@@ -8458,6 +9398,159 @@ abstract final class DisplayUiNodeFields {
         set: _setText,
       );
 
+  static const ZorphyField<DisplayUiNode, String?> displayType =
+      ZorphyField<DisplayUiNode, String?>(
+        name: 'displayType',
+        jsonKey: 'displayType',
+        pointer: DisplayUiNode.displayTypePointer,
+        get: _getDisplayType,
+        set: _setDisplayType,
+      );
+
+  static const ZorphyField<DisplayUiNode, String?> bind =
+      ZorphyField<DisplayUiNode, String?>(
+        name: 'bind',
+        jsonKey: 'bind',
+        pointer: DisplayUiNode.bindPointer,
+        get: _getBind,
+        set: _setBind,
+      );
+
+  static const ZorphyField<DisplayUiNode, String?> template =
+      ZorphyField<DisplayUiNode, String?>(
+        name: 'template',
+        jsonKey: 'template',
+        pointer: DisplayUiNode.templatePointer,
+        get: _getTemplate,
+        set: _setTemplate,
+      );
+
+  static const ZorphyField<DisplayUiNode, String?> variant =
+      ZorphyField<DisplayUiNode, String?>(
+        name: 'variant',
+        jsonKey: 'variant',
+        pointer: DisplayUiNode.variantPointer,
+        get: _getVariant,
+        set: _setVariant,
+      );
+
+  static const ZorphyField<DisplayUiNode, String?> src =
+      ZorphyField<DisplayUiNode, String?>(
+        name: 'src',
+        jsonKey: 'src',
+        pointer: DisplayUiNode.srcPointer,
+        get: _getSrc,
+        set: _setSrc,
+      );
+
+  static const ZorphyField<DisplayUiNode, String?> alt =
+      ZorphyField<DisplayUiNode, String?>(
+        name: 'alt',
+        jsonKey: 'alt',
+        pointer: DisplayUiNode.altPointer,
+        get: _getAlt,
+        set: _setAlt,
+      );
+
+  static const ZorphyField<DisplayUiNode, String?> fit =
+      ZorphyField<DisplayUiNode, String?>(
+        name: 'fit',
+        jsonKey: 'fit',
+        pointer: DisplayUiNode.fitPointer,
+        get: _getFit,
+        set: _setFit,
+      );
+
+  static const ZorphyField<DisplayUiNode, double?> width =
+      ZorphyField<DisplayUiNode, double?>(
+        name: 'width',
+        jsonKey: 'width',
+        pointer: DisplayUiNode.widthPointer,
+        get: _getWidth,
+        set: _setWidth,
+      );
+
+  static const ZorphyField<DisplayUiNode, double?> height =
+      ZorphyField<DisplayUiNode, double?>(
+        name: 'height',
+        jsonKey: 'height',
+        pointer: DisplayUiNode.heightPointer,
+        get: _getHeight,
+        set: _setHeight,
+      );
+
+  static const ZorphyField<DisplayUiNode, String?> icon =
+      ZorphyField<DisplayUiNode, String?>(
+        name: 'icon',
+        jsonKey: 'icon',
+        pointer: DisplayUiNode.iconPointer,
+        get: _getIcon,
+        set: _setIcon,
+      );
+
+  static const ZorphyField<DisplayUiNode, double?> size =
+      ZorphyField<DisplayUiNode, double?>(
+        name: 'size',
+        jsonKey: 'size',
+        pointer: DisplayUiNode.sizePointer,
+        get: _getSize,
+        set: _setSize,
+      );
+
+  static const ZorphyField<DisplayUiNode, double?> value =
+      ZorphyField<DisplayUiNode, double?>(
+        name: 'value',
+        jsonKey: 'value',
+        pointer: DisplayUiNode.valuePointer,
+        get: _getValue,
+        set: _setValue,
+      );
+
+  static const ZorphyField<DisplayUiNode, bool?> indeterminate =
+      ZorphyField<DisplayUiNode, bool?>(
+        name: 'indeterminate',
+        jsonKey: 'indeterminate',
+        pointer: DisplayUiNode.indeterminatePointer,
+        get: _getIndeterminate,
+        set: _setIndeterminate,
+      );
+
+  static const ZorphyField<DisplayUiNode, double?> price =
+      ZorphyField<DisplayUiNode, double?>(
+        name: 'price',
+        jsonKey: 'price',
+        pointer: DisplayUiNode.pricePointer,
+        get: _getPrice,
+        set: _setPrice,
+      );
+
+  static const ZorphyField<DisplayUiNode, double?> compareAtPrice =
+      ZorphyField<DisplayUiNode, double?>(
+        name: 'compareAtPrice',
+        jsonKey: 'compareAtPrice',
+        pointer: DisplayUiNode.compareAtPricePointer,
+        get: _getCompareAtPrice,
+        set: _setCompareAtPrice,
+      );
+
+  static const ZorphyField<DisplayUiNode, String?> currency =
+      ZorphyField<DisplayUiNode, String?>(
+        name: 'currency',
+        jsonKey: 'currency',
+        pointer: DisplayUiNode.currencyPointer,
+        get: _getCurrency,
+        set: _setCurrency,
+      );
+
+  static const ZorphyField<DisplayUiNode, String?> compareAtBind =
+      ZorphyField<DisplayUiNode, String?>(
+        name: 'compareAtBind',
+        jsonKey: 'compareAtBind',
+        pointer: DisplayUiNode.compareAtBindPointer,
+        get: _getCompareAtBind,
+        set: _setCompareAtBind,
+      );
+
   static const ZorphyField<DisplayUiNode, String> contractId =
       ZorphyField<DisplayUiNode, String>(
         name: 'contractId',
@@ -8488,6 +9581,23 @@ abstract final class DisplayUiNodeFields {
   static final List<ZorphyField<DisplayUiNode, Object?>> all =
       List.unmodifiable([
         text.asObject,
+        displayType.asObject,
+        bind.asObject,
+        template.asObject,
+        variant.asObject,
+        src.asObject,
+        alt.asObject,
+        fit.asObject,
+        width.asObject,
+        height.asObject,
+        icon.asObject,
+        size.asObject,
+        value.asObject,
+        indeterminate.asObject,
+        price.asObject,
+        compareAtPrice.asObject,
+        currency.asObject,
+        compareAtBind.asObject,
         contractId.asObject,
         visibleWhen.asObject,
         style.asObject,
@@ -8497,6 +9607,91 @@ abstract final class DisplayUiNodeFields {
 
   static DisplayUiNode _setText(DisplayUiNode root, String? value) =>
       root.copyWith(text: value);
+
+  static String? _getDisplayType(DisplayUiNode root) => root.displayType;
+
+  static DisplayUiNode _setDisplayType(DisplayUiNode root, String? value) =>
+      root.copyWith(displayType: value);
+
+  static String? _getBind(DisplayUiNode root) => root.bind;
+
+  static DisplayUiNode _setBind(DisplayUiNode root, String? value) =>
+      root.copyWith(bind: value);
+
+  static String? _getTemplate(DisplayUiNode root) => root.template;
+
+  static DisplayUiNode _setTemplate(DisplayUiNode root, String? value) =>
+      root.copyWith(template: value);
+
+  static String? _getVariant(DisplayUiNode root) => root.variant;
+
+  static DisplayUiNode _setVariant(DisplayUiNode root, String? value) =>
+      root.copyWith(variant: value);
+
+  static String? _getSrc(DisplayUiNode root) => root.src;
+
+  static DisplayUiNode _setSrc(DisplayUiNode root, String? value) =>
+      root.copyWith(src: value);
+
+  static String? _getAlt(DisplayUiNode root) => root.alt;
+
+  static DisplayUiNode _setAlt(DisplayUiNode root, String? value) =>
+      root.copyWith(alt: value);
+
+  static String? _getFit(DisplayUiNode root) => root.fit;
+
+  static DisplayUiNode _setFit(DisplayUiNode root, String? value) =>
+      root.copyWith(fit: value);
+
+  static double? _getWidth(DisplayUiNode root) => root.width;
+
+  static DisplayUiNode _setWidth(DisplayUiNode root, double? value) =>
+      root.copyWith(width: value);
+
+  static double? _getHeight(DisplayUiNode root) => root.height;
+
+  static DisplayUiNode _setHeight(DisplayUiNode root, double? value) =>
+      root.copyWith(height: value);
+
+  static String? _getIcon(DisplayUiNode root) => root.icon;
+
+  static DisplayUiNode _setIcon(DisplayUiNode root, String? value) =>
+      root.copyWith(icon: value);
+
+  static double? _getSize(DisplayUiNode root) => root.size;
+
+  static DisplayUiNode _setSize(DisplayUiNode root, double? value) =>
+      root.copyWith(size: value);
+
+  static double? _getValue(DisplayUiNode root) => root.value;
+
+  static DisplayUiNode _setValue(DisplayUiNode root, double? value) =>
+      root.copyWith(value: value);
+
+  static bool? _getIndeterminate(DisplayUiNode root) => root.indeterminate;
+
+  static DisplayUiNode _setIndeterminate(DisplayUiNode root, bool? value) =>
+      root.copyWith(indeterminate: value);
+
+  static double? _getPrice(DisplayUiNode root) => root.price;
+
+  static DisplayUiNode _setPrice(DisplayUiNode root, double? value) =>
+      root.copyWith(price: value);
+
+  static double? _getCompareAtPrice(DisplayUiNode root) => root.compareAtPrice;
+
+  static DisplayUiNode _setCompareAtPrice(DisplayUiNode root, double? value) =>
+      root.copyWith(compareAtPrice: value);
+
+  static String? _getCurrency(DisplayUiNode root) => root.currency;
+
+  static DisplayUiNode _setCurrency(DisplayUiNode root, String? value) =>
+      root.copyWith(currency: value);
+
+  static String? _getCompareAtBind(DisplayUiNode root) => root.compareAtBind;
+
+  static DisplayUiNode _setCompareAtBind(DisplayUiNode root, String? value) =>
+      root.copyWith(compareAtBind: value);
 
   static String _getContractId(DisplayUiNode root) => root.contractId;
 
@@ -8898,11 +10093,45 @@ extension ZfaColumnNodeMorphing on ZfaColumnNode {
 
   DisplayUiNode changeToDisplayUiNode({
     String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return DisplayUiNode.fromTrusted(
       text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -9092,11 +10321,45 @@ extension ZfaRowNodeMorphing on ZfaRowNode {
 
   DisplayUiNode changeToDisplayUiNode({
     String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return DisplayUiNode.fromTrusted(
       text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -9286,11 +10549,45 @@ extension ZfaStackNodeMorphing on ZfaStackNode {
 
   DisplayUiNode changeToDisplayUiNode({
     String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return DisplayUiNode.fromTrusted(
       text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit ?? this.fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -9476,11 +10773,45 @@ extension ZfaGridNodeMorphing on ZfaGridNode {
 
   DisplayUiNode changeToDisplayUiNode({
     String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return DisplayUiNode.fromTrusted(
       text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -9672,11 +11003,45 @@ extension ZfaCardNodeMorphing on ZfaCardNode {
 
   DisplayUiNode changeToDisplayUiNode({
     String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return DisplayUiNode.fromTrusted(
       text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -9868,11 +11233,45 @@ extension ZfaScrollNodeMorphing on ZfaScrollNode {
 
   DisplayUiNode changeToDisplayUiNode({
     String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return DisplayUiNode.fromTrusted(
       text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -10056,11 +11455,45 @@ extension ZfaResponsiveScaffoldNodeMorphing on ZfaResponsiveScaffoldNode {
 
   DisplayUiNode changeToDisplayUiNode({
     String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return DisplayUiNode.fromTrusted(
       text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -10168,7 +11601,7 @@ extension DisplayUiNodeMorphing on DisplayUiNode {
   }) {
     return ZfaStackNode.fromTrusted(
       alignment: alignment,
-      fit: fit,
+      fit: fit ?? this.fit,
       children: children,
       gap: gap,
       flex: flex,
@@ -10489,11 +11922,45 @@ extension InteractiveUiNodeMorphing on InteractiveUiNode {
 
   DisplayUiNode changeToDisplayUiNode({
     String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return DisplayUiNode.fromTrusted(
       text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -10697,11 +12164,45 @@ extension CollectionUiNodeMorphing on CollectionUiNode {
 
   DisplayUiNode changeToDisplayUiNode({
     String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return DisplayUiNode.fromTrusted(
       text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -10907,11 +12408,45 @@ extension SlotUiNodeMorphing on SlotUiNode {
 
   DisplayUiNode changeToDisplayUiNode({
     String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return DisplayUiNode.fromTrusted(
       text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
