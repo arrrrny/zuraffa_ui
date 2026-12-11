@@ -33,14 +33,15 @@ Widget buildResponsiveScaffoldNode(
       final bodySlot = _slot(context, node.body);
       final bottomBar = _slot(context, node.bottomBar);
       final drawer = _slot(context, node.drawer);
-      final rail = _slot(context, node.rail) ?? bottomBar;
+      // The rail is discarded on compact widths, so it is only built there.
+      final rail = compact ? null : (_slot(context, node.rail) ?? bottomBar);
 
       final body =
           bodySlot ??
           Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: visibleChildren(context, node.children),
+            children: layoutChildren(context, node, axis: Axis.vertical),
           );
 
       final content = Column(
@@ -81,7 +82,10 @@ Widget buildResponsiveScaffoldNode(
         body: SafeArea(
           child: padding == null
               ? content
-              : Padding(padding: EdgeInsets.all(padding), child: content),
+              : Padding(
+                  padding: EdgeInsets.all(padding < 0 ? 0 : padding),
+                  child: content,
+                ),
         ),
       );
     },

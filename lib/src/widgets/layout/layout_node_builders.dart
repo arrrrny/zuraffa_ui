@@ -90,7 +90,8 @@ Widget buildColumnNode(UiRenderContext context, ZfaColumnNode node) {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: _mainAxisAlignment(node.mainAxisAlignment),
       crossAxisAlignment: _crossAxisAlignment(node.crossAxisAlignment),
-      children: _layoutChildren(context, node, axis: Axis.vertical),
+      textBaseline: _textBaseline(node.crossAxisAlignment),
+      children: layoutChildren(context, node, axis: Axis.vertical),
     ),
   );
 }
@@ -103,7 +104,8 @@ Widget buildRowNode(UiRenderContext context, ZfaRowNode node) {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: _mainAxisAlignment(node.mainAxisAlignment),
       crossAxisAlignment: _crossAxisAlignment(node.crossAxisAlignment),
-      children: _layoutChildren(context, node, axis: Axis.horizontal),
+      textBaseline: _textBaseline(node.crossAxisAlignment),
+      children: layoutChildren(context, node, axis: Axis.horizontal),
     ),
   );
 }
@@ -130,10 +132,10 @@ Widget buildGridNode(UiRenderContext context, ZfaGridNode node) {
   final crossAxisCount = requested < 1 ? 1 : requested;
   return GridView.count(
     crossAxisCount: crossAxisCount,
-    mainAxisSpacing: node.mainAxisSpacing ?? 0,
-    crossAxisSpacing: node.crossAxisSpacing ?? 0,
-    childAspectRatio: node.childAspectRatio ?? 1,
-    padding: EdgeInsets.all(node.padding ?? 0),
+    mainAxisSpacing: _nonNegative(node.mainAxisSpacing),
+    crossAxisSpacing: _nonNegative(node.crossAxisSpacing),
+    childAspectRatio: _positive(node.childAspectRatio),
+    padding: EdgeInsets.all(_nonNegative(node.padding)),
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
     children: visibleChildren(context, node.children),
@@ -143,21 +145,27 @@ Widget buildGridNode(UiRenderContext context, ZfaGridNode node) {
 /// Renders a themed card surface.
 Widget buildCardNode(UiRenderContext context, ZfaCardNode node) {
   final elevation = node.elevation;
+  final shadowBlur = elevation == null ? null : _nonNegative(elevation);
   return ShadCard(
-    padding: EdgeInsets.all(node.padding ?? 16),
-    shadows: elevation == null
+    padding: EdgeInsets.all(_nonNegative(node.padding, fallback: 16)),
+    shadows: shadowBlur == null
         ? null
         : <BoxShadow>[
             BoxShadow(
               color: const Color(0x1F000000),
-              blurRadius: elevation,
-              offset: Offset(0, elevation / 2),
+              blurRadius: shadowBlur,
+              offset: Offset(0, shadowBlur / 2),
             ),
           ],
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: _layoutChildren(context, node, axis: Axis.vertical),
+      children: layoutChildren(
+        context,
+        node,
+        axis: Axis.vertical,
+        canFlex: false,
+      ),
     ),
   );
 }
@@ -167,15 +175,27 @@ Widget buildScrollNode(UiRenderContext context, ZfaScrollNode node) {
   final axis = node.axis == 'horizontal' ? Axis.horizontal : Axis.vertical;
   return SingleChildScrollView(
     scrollDirection: axis,
-    padding: EdgeInsets.all(node.padding ?? 0),
+    padding: EdgeInsets.all(_nonNegative(node.padding)),
+    // A scroll view gives its child an unbounded main axis, where a
+    // [Flexible] asserts; flex has no meaning here.
     child: axis == Axis.horizontal
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: _layoutChildren(context, node, axis: axis),
+            children: layoutChildren(
+              context,
+              node,
+              axis: axis,
+              canFlex: false,
+            ),
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: _layoutChildren(context, node, axis: axis),
+            children: layoutChildren(
+              context,
+              node,
+              axis: axis,
+              canFlex: false,
+            ),
           ),
   );
 }
@@ -191,10 +211,16 @@ List<Widget> visibleChildren(UiRenderContext context, List<UiNode> children) {
   ];
 }
 
-List<Widget> _layoutChildren(
+/// The visible children of [node], spaced by [LayoutUiNode.gap].
+///
+/// [canFlex] is false where the surrounding layout cannot honour a flex
+/// factor: a [Flexible] under an unbounded main axis (a scroll view) asserts,
+/// and a card's inner column is not a declared flex parent.
+List<Widget> layoutChildren(
   UiRenderContext context,
   LayoutUiNode node, {
   required Axis axis,
+  bool canFlex = true,
 }) {
   final widgets = <Widget>[];
   for (final child in node.children) {
@@ -210,8 +236,8 @@ List<Widget> _layoutChildren(
       );
     }
     var widget = context.render(child);
-    final flex = child is LayoutUiNode ? child.flex : null;
-    if (flex != null) {
+    final flex = canFlex && child is LayoutUiNode ? child.flex : null;
+    if (flex != null && flex > 0) {
       widget = Flexible(flex: flex, child: widget);
     }
     widgets.add(widget);
@@ -224,8 +250,19 @@ Widget _padded(LayoutUiNode node, Widget child) {
   if (padding == null) {
     return child;
   }
-  return Padding(padding: EdgeInsets.all(padding), child: child);
+  return Padding(padding: EdgeInsets.all(_nonNegative(padding)), child: child);
 }
+
+/// A wire number Flutter asserts non-negative on (spacings, paddings).
+double _nonNegative(double? value, {double fallback = 0}) =>
+    value == null || value < 0 ? fallback : value;
+
+/// A wire number Flutter asserts strictly positive on (aspect ratios).
+double _positive(double? value, {double fallback = 1}) =>
+    value == null || value <= 0 ? fallback : value;
+
+TextBaseline? _textBaseline(String? value) =>
+    value == 'baseline' ? TextBaseline.alphabetic : null;
 
 MainAxisAlignment _mainAxisAlignment(String? value) => switch (value) {
   'end' => MainAxisAlignment.end,

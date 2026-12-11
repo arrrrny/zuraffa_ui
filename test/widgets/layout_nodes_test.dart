@@ -94,6 +94,25 @@ void main() {
       expect(column.children.whereType<SizedBox>(), hasLength(2));
     });
 
+    testWidgets('baseline cross alignment carries a text baseline', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        ZfaColumnNode.fromTrusted(
+          contractId: 'layout.column',
+          crossAxisAlignment: 'baseline',
+          children: [_text('a')],
+        ),
+      );
+
+      final column = tester.widget<Column>(
+        find.ancestor(of: find.text('a'), matching: find.byType(Column)).first,
+      );
+      expect(column.crossAxisAlignment, CrossAxisAlignment.baseline);
+      expect(column.textBaseline, TextBaseline.alphabetic);
+    });
+
     testWidgets('visibleWhen hides a child without a dead gap', (
       tester,
     ) async {
@@ -217,6 +236,30 @@ void main() {
       expect(delegate.crossAxisSpacing, 4);
       expect(delegate.childAspectRatio, 1.5);
     });
+
+    testWidgets('clamps non-positive spacing and aspect ratio', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        ZfaGridNode.fromTrusted(
+          contractId: 'layout.grid',
+          mainAxisSpacing: -6,
+          crossAxisSpacing: -4,
+          childAspectRatio: 0,
+          padding: -8,
+          children: [_text('a')],
+        ),
+      );
+
+      final grid = tester.widget<GridView>(find.byType(GridView).first);
+      final delegate =
+          grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+      expect(delegate.mainAxisSpacing, 0);
+      expect(delegate.crossAxisSpacing, 0);
+      expect(delegate.childAspectRatio, 1);
+      expect(grid.padding, EdgeInsets.zero);
+    });
   });
 
   group('ZfaCardNode', () {
@@ -279,6 +322,25 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a flex child is not wrapped in Flexible', (tester) async {
+      await _pump(
+        tester,
+        ZfaScrollNode.fromTrusted(
+          contractId: 'layout.scroll',
+          children: [
+            ZfaColumnNode.fromTrusted(
+              contractId: 'layout.flex',
+              flex: 2,
+              children: [_text('a')],
+            ),
+          ],
+        ),
+      );
+
+      expect(find.byType(Flexible), findsNothing);
+      expect(find.text('a'), findsOneWidget);
     });
   });
 
@@ -358,6 +420,47 @@ void main() {
       expect(find.text('slot body'), findsOneWidget);
       expect(find.text('child body'), findsNothing);
     });
+
+    testWidgets('children fallback honours gap and flex', (tester) async {
+      await _pump(
+        tester,
+        ZfaResponsiveScaffoldNode.fromTrusted(
+          contractId: 'layout.scaffold',
+          gap: 8,
+          children: [
+            _text('a'),
+            ZfaColumnNode.fromTrusted(
+              contractId: 'layout.flex',
+              flex: 2,
+              children: [_text('b')],
+            ),
+          ],
+        ),
+        withScaffold: false,
+      );
+
+      final column = tester.widget<Column>(
+        find.ancestor(of: find.text('a'), matching: find.byType(Column)).first,
+      );
+      expect(column.children.whereType<SizedBox>(), hasLength(1));
+      expect(find.byType(Flexible), findsOneWidget);
+    });
+  });
+
+  testWidgets('negative padding is clamped to zero', (tester) async {
+    await _pump(
+      tester,
+      ZfaColumnNode.fromTrusted(
+        contractId: 'layout.column',
+        padding: -10,
+        children: [_text('a')],
+      ),
+    );
+
+    final padding = tester.widget<Padding>(
+      find.ancestor(of: find.text('a'), matching: find.byType(Padding)).first,
+    );
+    expect(padding.padding, EdgeInsets.zero);
   });
 
   testWidgets('padding wraps the layout', (tester) async {
