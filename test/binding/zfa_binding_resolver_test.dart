@@ -124,6 +124,34 @@ void main() {
       );
       expect(uri, isA<ZfaInvalidBindingUri>());
     });
+
+    test('a malformed domain pointer is invalid', () {
+      expect(
+        ZfaBindingUri.parse('domain:bad~2escape'),
+        isA<ZfaInvalidBindingUri>(),
+      );
+    });
+
+    test('a malformed store pointer is invalid', () {
+      expect(
+        ZfaBindingUri.parse('store:UiScreenDocument/u-1/bad~2'),
+        isA<ZfaInvalidBindingUri>(),
+      );
+    });
+
+    test('a raw space or quote in a binding target is kept verbatim', () {
+      // The boundary used to reject these characters itself; the grammar now
+      // lives here, which percent-decodes segments and does not re-impose a
+      // character allowlist. This pins the permissiveness.
+      final spaced = ZfaBindingUri.parse('store:UiScreenDocument/u 1/a b')
+          as ZfaStoreBindingUri;
+      expect(spaced.principalKey, 'u 1');
+      expect(spaced.jsonPointer, '/a b');
+      final quoted = ZfaBindingUri.parse('store:UiScreenDocument/u"1/a"b')
+          as ZfaStoreBindingUri;
+      expect(quoted.principalKey, 'u"1');
+      expect(quoted.jsonPointer, '/a"b');
+    });
   });
 
   group('ZfaBindingResolver over a ZfaStore', () {
@@ -386,6 +414,15 @@ void main() {
       expect(
         (bound.value! as ZfaBindingDiagnostic).fault,
         ZfaBindingFault.missingDomainSlice,
+      );
+      bound.dispose();
+    });
+
+    test('a ui: binding is an explicit unsupported-scheme diagnostic', () {
+      final bound = resolver.bind('ui:/draft/price');
+      expect(
+        (bound.value! as ZfaBindingDiagnostic).fault,
+        ZfaBindingFault.unsupportedScheme,
       );
       bound.dispose();
     });

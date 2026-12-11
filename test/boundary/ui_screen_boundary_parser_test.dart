@@ -10,6 +10,8 @@ import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/boundary/ui_boundary_error_card.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
+import 'package:zuraffa_ui/src/theme/data.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
 
 const _parser = UiScreenBoundaryParser();
 
@@ -160,7 +162,7 @@ void main() {
           root: InteractiveUiNode.fromTrusted(
             contractId: 'interactive.button',
             enabled: true,
-            enabledWhen: 'domain:',
+            enabledWhen: 'store:',
           ),
         ),
       );
@@ -176,7 +178,8 @@ void main() {
 
     test('well-formed binding URIs and plain expressions pass', () {
       for (final expression in <String>[
-        'store:user.signedIn',
+        'store:User/user-1/name',
+        'store-query:Product?where=%7B%22sku%22%3A%22a%22%7D',
         'ui:cart.total',
         'domain:order.id',
         'user.signedIn',
@@ -192,6 +195,163 @@ void main() {
 
         expect(result.isOk, isTrue, reason: expression);
       }
+    });
+
+    test(
+      'an unknown binding scheme is rejected naming the field and scheme',
+      () {
+        final result = _parser.parse(
+          _raw(
+            root: const DisplayUiNode.fromTrusted(
+              contractId: 'display.bound',
+              visibleWhen: 'javascript:alert(1)',
+            ),
+          ),
+        );
+
+        expect(result.isOk, isFalse);
+        final unknown = _violations(result).singleWhere(
+          (v) => v.code == 'unknown_binding_scheme',
+        );
+        expect(unknown.path, '/root/visibleWhen');
+        expect(unknown.actual, contains('javascript'));
+      },
+    );
+
+    test('a malformed bind is rejected', () {
+      final result = _parser.parse(
+        _raw(
+          root: const DisplayUiNode.fromTrusted(
+            contractId: 'display.bound',
+            bind: 'http://example.com/value',
+          ),
+        ),
+      );
+
+      expect(result.isOk, isFalse);
+      expect(
+        _violations(
+          result,
+        ).where((v) => v.code == 'unknown_binding_scheme').map((v) => v.path),
+        contains('/root/bind'),
+      );
+    });
+
+    test('a malformed compareAtBind is rejected', () {
+      final result = _parser.parse(
+        _raw(
+          root: const DisplayUiNode.fromTrusted(
+            contractId: 'display.price',
+            compareAtBind: 'store:',
+          ),
+        ),
+      );
+
+      expect(result.isOk, isFalse);
+      expect(
+        _violations(
+          result,
+        ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
+        contains('/root/compareAtBind'),
+      );
+    });
+
+    test('a malformed interactive bind is rejected', () {
+      final result = _parser.parse(
+        _raw(
+          root: InteractiveUiNode.fromTrusted(
+            contractId: 'interactive.input',
+            enabled: true,
+            bind: 'ui:bad~2escape',
+          ),
+        ),
+      );
+
+      expect(result.isOk, isFalse);
+      expect(
+        _violations(
+          result,
+        ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
+        contains('/root/bind'),
+      );
+    });
+
+    test('a malformed template span is rejected', () {
+      final result = _parser.parse(
+        _raw(
+          root: const DisplayUiNode.fromTrusted(
+            contractId: 'display.template',
+            template: r'Price: ${store:}',
+          ),
+        ),
+      );
+
+      expect(result.isOk, isFalse);
+      expect(
+        _violations(result).map((v) => v.path),
+        contains('/root/template'),
+      );
+    });
+
+    test('an unterminated template span is rejected', () {
+      final result = _parser.parse(
+        _raw(
+          root: const DisplayUiNode.fromTrusted(
+            contractId: 'display.template',
+            template: r'Price: ${store:Product/sku-1/price',
+          ),
+        ),
+      );
+
+      expect(result.isOk, isFalse);
+      final span = _violations(result).singleWhere(
+        (v) => v.code == 'invalid_template_span',
+      );
+      expect(span.path, '/root/template');
+    });
+
+    test('a well-formed template span passes', () {
+      final result = _parser.parse(
+        _raw(
+          root: const DisplayUiNode.fromTrusted(
+            contractId: 'display.template',
+            template: r'Price: ${store:Product/sku-1/price}',
+          ),
+        ),
+      );
+
+      expect(result.isOk, isTrue);
+    });
+
+    test('a brace inside a template span is not counted', () {
+      // The renderer ends a span at the first `}` (template_span.dart), so
+      // `${'{'}` is the closed span `'{'` there. A hand-counted brace scan
+      // reads the `{` as nesting and reports the span unterminated.
+      final result = _parser.parse(
+        _raw(
+          root: const DisplayUiNode.fromTrusted(
+            contractId: 'display.template',
+            template: r"Price: ${'{'}",
+          ),
+        ),
+      );
+
+      expect(result.isOk, isTrue);
+    });
+
+    test('an expression span with a colon is not an unknown scheme', () {
+      // A template span is an expression first: `a:` is not a binding
+      // scheme, so it is left to the expression engine.
+      final result = _parser.parse(
+        _raw(
+          root: const DisplayUiNode.fromTrusted(
+            contractId: 'display.template',
+            template: r'${a: 1}',
+          ),
+        ),
+      );
+
+      expect(result.isOk, isTrue);
     });
 
     test('a depth bomb yields one bounded violation, not a stack overflow', () {
@@ -372,6 +532,56 @@ void main() {
 
       expect(find.text('/root/contractId'), findsNothing);
       expect(find.textContaining('hidden'), findsOneWidget);
+    });
+
+    testWidgets('resolves its colors from the theme in dark mode', (
+      tester,
+    ) async {
+      final data = ShadThemeData(brightness: Brightness.dark);
+      final scheme = data.colorScheme;
+      await tester.pumpWidget(
+        ShadTheme(
+          data: data,
+          child: const Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: MediaQueryData(),
+              child: UiBoundaryErrorCard(
+                violations: <FieldViolation>[
+                  FieldViolation(
+                    path: '/root/bind',
+                    expected: 'binding URI',
+                    actual: 'unknown scheme',
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final decorated = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byType(UiBoundaryErrorCard),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final decoration = decorated.decoration as BoxDecoration;
+      expect(decoration.color, isNot(const Color(0xFFFFF1F0)));
+      expect(
+        decoration.color,
+        Color.alphaBlend(
+          scheme.destructive.withValues(alpha: 0.08),
+          scheme.background,
+        ),
+      );
+      expect((decoration.border! as Border).left.color, scheme.destructive);
+      final title = tester.widget<Text>(
+        find.textContaining('UI boundary error'),
+      );
+      expect(title.style?.color, scheme.destructive);
     });
 
     testWidgets('caps the rendered violations and reports the remainder', (

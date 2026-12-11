@@ -20,6 +20,7 @@ import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/uinode/render/node_mappers.dart'
     show resolveLucideIcon;
+import 'package:zuraffa_ui/src/utils/template_span.dart';
 
 /// Registers the six display renderers, replacing the plain [DisplayUiNode]
 /// branch default.
@@ -325,8 +326,6 @@ class ZfaTemplateText extends StatefulWidget {
 }
 
 class _ZfaTemplateTextState extends State<ZfaTemplateText> {
-  static final RegExp _placeholder = RegExp(r'\$\{([^}]+)\}');
-
   final List<ZfaBoundSignal> _bounds = <ZfaBoundSignal>[];
   final List<void Function()> _detachers = <void Function()>[];
 
@@ -362,7 +361,7 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
   void _attach() {
     final resolver = widget.resolver;
     if (resolver == null) return;
-    for (final match in _placeholder.allMatches(widget.template)) {
+    for (final match in templatePlaceholder.allMatches(widget.template)) {
       final source = match.group(1)!;
       if (_isItemReference(source)) continue;
       final bound = resolver.bind(source);
@@ -390,7 +389,7 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
     final buffer = StringBuffer();
     var cursor = 0;
     var boundIndex = 0;
-    for (final match in _placeholder.allMatches(widget.template)) {
+    for (final match in templatePlaceholder.allMatches(widget.template)) {
       buffer.write(widget.template.substring(cursor, match.start));
       final source = match.group(1)!.trim();
       final Object? value;
