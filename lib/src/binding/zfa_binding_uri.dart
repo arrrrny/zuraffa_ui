@@ -2,18 +2,34 @@ import 'dart:convert';
 
 /// A declarative binding URI, parsed without reflection.
 ///
-/// Three schemes are supported, each addressing one reactive source:
+/// Four schemes are supported, each addressing one reactive source:
 ///
 /// * `store:<EntityType>/<principalKey>/<jsonPointer>` — one entity field.
 /// * `store-query:<EntityType>?where=<wire>&sort=<wire>` — a filtered,
 ///   ordered query over one entity type.
+/// * `ui:<jsonPointer>` — one slice of the host's two-way UI state.
 /// * `domain:<jsonPointer>` — one slice of the host's domain state.
+///
+/// This is the single strict parser for the binding grammar: the boundary
+/// validator and the runtime resolvers all go through [parse].
 ///
 /// Parsing never throws: a URI that cannot be understood becomes a
 /// [ZfaInvalidBindingUri] carrying the reason, and the resolver turns that
 /// into an explicit boundary diagnostic instead of a null-safety crash.
 sealed class ZfaBindingUri {
   const ZfaBindingUri({required this.raw});
+
+  /// Every scheme [parse] understands.
+  ///
+  /// Kept beside the [parse] switch so a new scheme is added in one place;
+  /// callers that must distinguish an unknown scheme from a malformed URI
+  /// read this set.
+  static const Set<String> schemes = <String>{
+    'store',
+    'store-query',
+    'ui',
+    'domain',
+  };
 
   /// The URI exactly as it was written, kept for diagnostics.
   final String raw;
@@ -33,21 +49,43 @@ sealed class ZfaBindingUri {
     return switch (scheme) {
       'store' => _parseStore(raw, rest),
       'store-query' => _parseStoreQuery(raw, rest),
+      'ui' => _parseUi(raw, rest),
       // The domain registry is keyed by the JSON Pointer text itself, not by
       // a URI: `ZfaDomainState.register/select` store `normalizeJsonPointer`
       // output verbatim. Percent-decoding here would retarget a registered
       // `'/a%20b'` to `'/a b'` (and turn a stray `%` into a parse error), so
       // the pointer travels untouched and the registry stays authoritative.
-      'domain' => ZfaDomainBindingUri(
-        raw: raw,
-        jsonPointer: normalizeJsonPointer(rest),
-      ),
+      'domain' => _parseDomain(raw, rest),
       _ => ZfaInvalidBindingUri(
         raw: raw,
         scheme: scheme,
         reason: 'unknown binding scheme "$scheme"',
       ),
     };
+  }
+
+  static ZfaBindingUri _parseDomain(String raw, String rest) {
+    final pointer = normalizeJsonPointer(rest);
+    if (!isValidJsonPointer(pointer)) {
+      return ZfaInvalidBindingUri(
+        raw: raw,
+        scheme: 'domain',
+        reason: 'expected domain:<jsonPointer>',
+      );
+    }
+    return ZfaDomainBindingUri(raw: raw, jsonPointer: pointer);
+  }
+
+  static ZfaBindingUri _parseUi(String raw, String rest) {
+    final pointer = normalizeJsonPointer(rest);
+    if (!isValidJsonPointer(pointer)) {
+      return ZfaInvalidBindingUri(
+        raw: raw,
+        scheme: 'ui',
+        reason: 'expected ui:<jsonPointer>',
+      );
+    }
+    return ZfaUiBindingUri(raw: raw, jsonPointer: pointer);
   }
 
   static ZfaBindingUri _parseStore(String raw, String rest) {
@@ -91,14 +129,24 @@ sealed class ZfaBindingUri {
       }
       pointerSegments.add(decoded);
     }
+    final pointer = pointerSegments.isEmpty
+        ? ''
+        : '/${pointerSegments.join('/')}';
+    if (!isValidJsonPointer(pointer)) {
+      return ZfaInvalidBindingUri(
+        raw: raw,
+        scheme: 'store',
+        reason:
+            'the JSON Pointer after the principal key must be well-formed '
+            '(a "~" is only valid as "~0" or "~1")',
+      );
+    }
     return ZfaStoreBindingUri(
       raw: raw,
       entityType: entityType,
       principalKey: principalKeyText,
       principalKeyValue: _decodeKey(principalKeyText),
-      jsonPointer: pointerSegments.isEmpty
-          ? ''
-          : '/${pointerSegments.join('/')}',
+      jsonPointer: pointer,
     );
   }
 
@@ -245,6 +293,17 @@ String encodeJsonPointer(String pointer) {
   return '/${normalized.substring(1).split('/').map(Uri.encodeComponent).join('/')}';
 }
 
+/// `~` must be followed by `0` or `1`; anything else is not a JSON Pointer.
+final RegExp _invalidPointerEscape = RegExp('~(?![01])');
+
+/// Whether [pointer] is a well-formed RFC 6901 JSON Pointer.
+///
+/// The only escape rule a pointer carries is `~0` / `~1`; a bare `~` or
+/// `~2` addresses nothing, so a binding that carries one is rejected here
+/// rather than failing later in the state root.
+bool isValidJsonPointer(String pointer) =>
+    !_invalidPointerEscape.hasMatch(pointer);
+
 /// One entity field of a `ZfaStore`: `store:Product/sku-1/price`.
 final class ZfaStoreBindingUri extends ZfaBindingUri {
   const ZfaStoreBindingUri({
@@ -302,6 +361,17 @@ final class ZfaStoreQueryBindingUri extends ZfaBindingUri {
 
   @override
   String toString() => 'ZfaStoreQueryBindingUri($raw)';
+}
+
+/// One slice of the host's two-way UI state: `ui:/editDraft/price`.
+final class ZfaUiBindingUri extends ZfaBindingUri {
+  const ZfaUiBindingUri({required super.raw, required this.jsonPointer});
+
+  /// The RFC 6901 pointer into the UI-state root; empty addresses the root.
+  final String jsonPointer;
+
+  @override
+  String toString() => 'ZfaUiBindingUri($raw)';
 }
 
 /// One slice of the host's domain state: `domain:/listIds`.

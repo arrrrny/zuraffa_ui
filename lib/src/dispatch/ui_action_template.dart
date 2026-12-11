@@ -58,6 +58,7 @@ class UiActionContext {
     this.ui = const <String, Object?>{},
     this.store = const <String, Object?>{},
     this.param = const <String, Object?>{},
+    this.sort = const <String, Object?>{},
   });
 
   /// The current row/item the action was triggered from.
@@ -71,6 +72,9 @@ class UiActionContext {
 
   /// Route/initial params by dot path.
   final Map<String, Object?> param;
+
+  /// The SortSpec of a table header action (`field`, `direction`) by dot path.
+  final Map<String, Object?> sort;
 }
 
 /// The outcome of resolving a [UiActionTemplate].
@@ -495,7 +499,7 @@ _Reference? _parseReference(
   }
   final dot = trimmed.indexOf('.');
   final namespace = dot < 0 ? trimmed : trimmed.substring(0, dot);
-  if (namespace == 'item' || namespace == 'param') {
+  if (namespace == 'item' || namespace == 'param' || namespace == 'sort') {
     return _Reference(
       namespace: namespace,
       source: trimmed,
@@ -505,7 +509,8 @@ _Reference? _parseReference(
   violations.add(
     FieldViolation(
       path: path,
-      expected: r'one of ${item.…}, ${ui:/…}, ${store:/…}, ${param.…}',
+      expected:
+          r'one of ${item.…}, ${ui:/…}, ${store:/…}, ${param.…}, ${sort.…}',
       actual: 'unknown namespace "$namespace"',
       code: 'unknown_reference_namespace',
     ),
@@ -516,6 +521,7 @@ _Reference? _parseReference(
 Object? _resolve(_Reference reference, UiActionContext context) {
   final root = switch (reference.namespace) {
     'item' => context.item,
+    'sort' => context.sort,
     'ui' => context.ui,
     'store' => context.store,
     'param' => context.param,
