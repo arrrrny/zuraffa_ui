@@ -173,8 +173,7 @@ sealed class UiNode implements ZorphyValueBase {
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected:
-              'String (one of: layout_ui_node, display_ui_node, interactive_ui_node, collection_ui_node, slot_ui_node)',
+          expected: 'String (one of: layout_ui_node, display_ui_node, interactive_ui_node, collection_ui_node, slot_ui_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
