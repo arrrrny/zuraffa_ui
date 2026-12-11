@@ -20,7 +20,7 @@ zorphy's default `kind`).
 
 ```json
 {
-  "nodeType": "layout_ui_node",
+  "nodeType": "zfa_row_node",
   "contractId": "layout.row",
   "children": [ { "nodeType": "display_ui_node", "contractId": "display.text", "text": "hello" } ],
   "visibleWhen": "user.signedIn",
@@ -28,7 +28,11 @@ zorphy's default `kind`).
 }
 ```
 
-- `nodeType` is the snake_case tag of the concrete branch: `layout_ui_node`,
+- `nodeType` is the snake_case tag of the concrete branch. The layout branch
+  is itself a sealed union of seven typed variants, so a layout node's tag is
+  its variant's: `zfa_column_node`, `zfa_row_node`, `zfa_stack_node`,
+  `zfa_grid_node`, `zfa_card_node`, `zfa_scroll_node`,
+  `zfa_responsive_scaffold_node`. The remaining branches are
   `display_ui_node`, `interactive_ui_node`, `collection_ui_node`,
   `slot_ui_node`.
 - Common fields on every node: `contractId` (required), `visibleWhen`
@@ -62,7 +66,7 @@ zorphy's default `kind`).
   "screenId": "home",
   "title": "Home",
   "schemaVersion": 1,
-  "root": { "nodeType": "layout_ui_node", "contractId": "layout.page", "children": [] },
+  "root": { "nodeType": "zfa_column_node", "contractId": "layout.page", "children": [] },
   "initialLocalParams": { "theme": "dark" }
 }
 ```
@@ -75,6 +79,13 @@ descends into the node AST.
 `schemaVersion` is the document's own protocol version, carried in the payload.
 It is independent of the zorphy descriptor's `schemaVersion`, which versions
 the codec envelope.
+
+The v8 AST is still unreleased, so its tag vocabulary may change without a
+version bump: the layout branch's tags moved from the single `layout_ui_node`
+to the seven variant tags above before any v8 payload shipped, and
+`schemaVersion` stays `1` with no migration. Once v8 ships, a breaking wire
+change bumps it, and the boundary parser rejects a document newer than its
+`currentSchemaVersion`.
 
 ## v7 → v8 inventory
 

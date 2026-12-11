@@ -21,7 +21,43 @@ sealed class UiNode implements ZorphyValueBase {
 
   static const String stylePointer = '/style';
 
+  static const String mainAxisAlignmentPointer = '/mainAxisAlignment';
+
+  static const String crossAxisAlignmentPointer = '/crossAxisAlignment';
+
   static const String childrenPointer = '/children';
+
+  static const String gapPointer = '/gap';
+
+  static const String flexPointer = '/flex';
+
+  static const String paddingPointer = '/padding';
+
+  static const String alignmentPointer = '/alignment';
+
+  static const String fitPointer = '/fit';
+
+  static const String crossAxisCountPointer = '/crossAxisCount';
+
+  static const String mainAxisSpacingPointer = '/mainAxisSpacing';
+
+  static const String crossAxisSpacingPointer = '/crossAxisSpacing';
+
+  static const String childAspectRatioPointer = '/childAspectRatio';
+
+  static const String elevationPointer = '/elevation';
+
+  static const String axisPointer = '/axis';
+
+  static const String appBarPointer = '/appBar';
+
+  static const String bodyPointer = '/body';
+
+  static const String bottomBarPointer = '/bottomBar';
+
+  static const String drawerPointer = '/drawer';
+
+  static const String railPointer = '/rail';
 
   static const String textPointer = '/text';
 
@@ -36,8 +72,6 @@ sealed class UiNode implements ZorphyValueBase {
   static const String srcPointer = '/src';
 
   static const String altPointer = '/alt';
-
-  static const String fitPointer = '/fit';
 
   static const String widthPointer = '/width';
 
@@ -79,8 +113,86 @@ sealed class UiNode implements ZorphyValueBase {
     final Object? tag = raw['nodeType'];
     if (tag is String) {
       switch (tag) {
-        case 'layout_ui_node':
-          return LayoutUiNode.fromWire(
+        case 'zfa_column_node':
+          return ZfaColumnNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<UiNode>>(
+            (value) => BoundaryOk<UiNode>(value),
+            (error) => BoundaryErr<UiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_row_node':
+          return ZfaRowNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<UiNode>>(
+            (value) => BoundaryOk<UiNode>(value),
+            (error) => BoundaryErr<UiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_stack_node':
+          return ZfaStackNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<UiNode>>(
+            (value) => BoundaryOk<UiNode>(value),
+            (error) => BoundaryErr<UiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_grid_node':
+          return ZfaGridNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<UiNode>>(
+            (value) => BoundaryOk<UiNode>(value),
+            (error) => BoundaryErr<UiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_card_node':
+          return ZfaCardNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<UiNode>>(
+            (value) => BoundaryOk<UiNode>(value),
+            (error) => BoundaryErr<UiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_scroll_node':
+          return ZfaScrollNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<UiNode>>(
+            (value) => BoundaryOk<UiNode>(value),
+            (error) => BoundaryErr<UiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_responsive_scaffold_node':
+          return ZfaResponsiveScaffoldNode.fromWire(
             raw,
             mode: mode,
             depth: depth,
@@ -151,7 +263,7 @@ sealed class UiNode implements ZorphyValueBase {
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected: 'String (one of: layout_ui_node, display_ui_node, interactive_ui_node, collection_ui_node, slot_ui_node)',
+          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node, display_ui_node, interactive_ui_node, collection_ui_node, slot_ui_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -160,7 +272,19 @@ sealed class UiNode implements ZorphyValueBase {
 
   Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     final value = this;
-    if (value is LayoutUiNode)
+    if (value is ZfaColumnNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaRowNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaStackNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaGridNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaCardNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaScrollNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaResponsiveScaffoldNode)
       return value.toWire(depth: depth, maxDepth: maxDepth);
     if (value is DisplayUiNode)
       return value.toWire(depth: depth, maxDepth: maxDepth);
@@ -193,7 +317,15 @@ sealed class UiNode implements ZorphyValueBase {
         path: contractIdPointer,
         get: (root) => root.contractId,
         set: (root, value) => switch (root) {
-          LayoutUiNode _node => _node.copyWith(contractId: value as String),
+          ZfaColumnNode _node => _node.copyWith(contractId: value as String),
+          ZfaRowNode _node => _node.copyWith(contractId: value as String),
+          ZfaStackNode _node => _node.copyWith(contractId: value as String),
+          ZfaGridNode _node => _node.copyWith(contractId: value as String),
+          ZfaCardNode _node => _node.copyWith(contractId: value as String),
+          ZfaScrollNode _node => _node.copyWith(contractId: value as String),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            contractId: value as String,
+          ),
           DisplayUiNode _node => _node.copyWith(contractId: value as String),
           InteractiveUiNode _node => _node.copyWith(
             contractId: value as String,
@@ -206,7 +338,15 @@ sealed class UiNode implements ZorphyValueBase {
         path: visibleWhenPointer,
         get: (root) => root.visibleWhen,
         set: (root, value) => switch (root) {
-          LayoutUiNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaColumnNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaRowNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaStackNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaGridNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaCardNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaScrollNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
           DisplayUiNode _node => _node.copyWith(visibleWhen: value as String?),
           InteractiveUiNode _node => _node.copyWith(
             visibleWhen: value as String?,
@@ -221,21 +361,317 @@ sealed class UiNode implements ZorphyValueBase {
         path: stylePointer,
         get: (root) => root.style,
         set: (root, value) => switch (root) {
-          LayoutUiNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaColumnNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaRowNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaStackNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaGridNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaCardNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaScrollNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            style: value as UiStyle?,
+          ),
           DisplayUiNode _node => _node.copyWith(style: value as UiStyle?),
           InteractiveUiNode _node => _node.copyWith(style: value as UiStyle?),
           CollectionUiNode _node => _node.copyWith(style: value as UiStyle?),
           SlotUiNode _node => _node.copyWith(style: value as UiStyle?),
         },
       ),
-      childrenPointer => ZorphyLens<UiNode, Object?>(
-        path: childrenPointer,
+      mainAxisAlignmentPointer => ZorphyLens<UiNode, Object?>(
+        path: mainAxisAlignmentPointer,
         get: (root) => switch (root) {
-          LayoutUiNode _node => _node.children,
+          ZfaColumnNode _node => _node.mainAxisAlignment,
+          ZfaRowNode _node => _node.mainAxisAlignment,
           _ => null,
         },
         set: (root, value) => switch (root) {
-          LayoutUiNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaColumnNode _node => _node.copyWith(
+            mainAxisAlignment: value as String?,
+          ),
+          ZfaRowNode _node => _node.copyWith(
+            mainAxisAlignment: value as String?,
+          ),
+          _ => root,
+        },
+      ),
+      crossAxisAlignmentPointer => ZorphyLens<UiNode, Object?>(
+        path: crossAxisAlignmentPointer,
+        get: (root) => switch (root) {
+          ZfaColumnNode _node => _node.crossAxisAlignment,
+          ZfaRowNode _node => _node.crossAxisAlignment,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(
+            crossAxisAlignment: value as String?,
+          ),
+          ZfaRowNode _node => _node.copyWith(
+            crossAxisAlignment: value as String?,
+          ),
+          _ => root,
+        },
+      ),
+      childrenPointer => ZorphyLens<UiNode, Object?>(
+        path: childrenPointer,
+        get: (root) => switch (root) {
+          ZfaColumnNode _node => _node.children,
+          ZfaRowNode _node => _node.children,
+          ZfaStackNode _node => _node.children,
+          ZfaGridNode _node => _node.children,
+          ZfaCardNode _node => _node.children,
+          ZfaScrollNode _node => _node.children,
+          ZfaResponsiveScaffoldNode _node => _node.children,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(
+            children: value as List<UiNode>,
+          ),
+          ZfaRowNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaStackNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaGridNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaCardNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaScrollNode _node => _node.copyWith(
+            children: value as List<UiNode>,
+          ),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            children: value as List<UiNode>,
+          ),
+          _ => root,
+        },
+      ),
+      gapPointer => ZorphyLens<UiNode, Object?>(
+        path: gapPointer,
+        get: (root) => switch (root) {
+          ZfaColumnNode _node => _node.gap,
+          ZfaRowNode _node => _node.gap,
+          ZfaStackNode _node => _node.gap,
+          ZfaGridNode _node => _node.gap,
+          ZfaCardNode _node => _node.gap,
+          ZfaScrollNode _node => _node.gap,
+          ZfaResponsiveScaffoldNode _node => _node.gap,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(gap: value as double?),
+          ZfaRowNode _node => _node.copyWith(gap: value as double?),
+          ZfaStackNode _node => _node.copyWith(gap: value as double?),
+          ZfaGridNode _node => _node.copyWith(gap: value as double?),
+          ZfaCardNode _node => _node.copyWith(gap: value as double?),
+          ZfaScrollNode _node => _node.copyWith(gap: value as double?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            gap: value as double?,
+          ),
+          _ => root,
+        },
+      ),
+      flexPointer => ZorphyLens<UiNode, Object?>(
+        path: flexPointer,
+        get: (root) => switch (root) {
+          ZfaColumnNode _node => _node.flex,
+          ZfaRowNode _node => _node.flex,
+          ZfaStackNode _node => _node.flex,
+          ZfaGridNode _node => _node.flex,
+          ZfaCardNode _node => _node.flex,
+          ZfaScrollNode _node => _node.flex,
+          ZfaResponsiveScaffoldNode _node => _node.flex,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(flex: value as int?),
+          ZfaRowNode _node => _node.copyWith(flex: value as int?),
+          ZfaStackNode _node => _node.copyWith(flex: value as int?),
+          ZfaGridNode _node => _node.copyWith(flex: value as int?),
+          ZfaCardNode _node => _node.copyWith(flex: value as int?),
+          ZfaScrollNode _node => _node.copyWith(flex: value as int?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            flex: value as int?,
+          ),
+          _ => root,
+        },
+      ),
+      paddingPointer => ZorphyLens<UiNode, Object?>(
+        path: paddingPointer,
+        get: (root) => switch (root) {
+          ZfaColumnNode _node => _node.padding,
+          ZfaRowNode _node => _node.padding,
+          ZfaStackNode _node => _node.padding,
+          ZfaGridNode _node => _node.padding,
+          ZfaCardNode _node => _node.padding,
+          ZfaScrollNode _node => _node.padding,
+          ZfaResponsiveScaffoldNode _node => _node.padding,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(padding: value as double?),
+          ZfaRowNode _node => _node.copyWith(padding: value as double?),
+          ZfaStackNode _node => _node.copyWith(padding: value as double?),
+          ZfaGridNode _node => _node.copyWith(padding: value as double?),
+          ZfaCardNode _node => _node.copyWith(padding: value as double?),
+          ZfaScrollNode _node => _node.copyWith(padding: value as double?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            padding: value as double?,
+          ),
+          _ => root,
+        },
+      ),
+      alignmentPointer => ZorphyLens<UiNode, Object?>(
+        path: alignmentPointer,
+        get: (root) => switch (root) {
+          ZfaStackNode _node => _node.alignment,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaStackNode _node => _node.copyWith(alignment: value as String?),
+          _ => root,
+        },
+      ),
+      fitPointer => ZorphyLens<UiNode, Object?>(
+        path: fitPointer,
+        get: (root) => switch (root) {
+          ZfaStackNode _node => _node.fit,
+          DisplayUiNode _node => _node.fit,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaStackNode _node => _node.copyWith(fit: value as String?),
+          DisplayUiNode _node => _node.copyWith(fit: value as String?),
+          _ => root,
+        },
+      ),
+      crossAxisCountPointer => ZorphyLens<UiNode, Object?>(
+        path: crossAxisCountPointer,
+        get: (root) => switch (root) {
+          ZfaGridNode _node => _node.crossAxisCount,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaGridNode _node => _node.copyWith(crossAxisCount: value as int?),
+          _ => root,
+        },
+      ),
+      mainAxisSpacingPointer => ZorphyLens<UiNode, Object?>(
+        path: mainAxisSpacingPointer,
+        get: (root) => switch (root) {
+          ZfaGridNode _node => _node.mainAxisSpacing,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaGridNode _node => _node.copyWith(
+            mainAxisSpacing: value as double?,
+          ),
+          _ => root,
+        },
+      ),
+      crossAxisSpacingPointer => ZorphyLens<UiNode, Object?>(
+        path: crossAxisSpacingPointer,
+        get: (root) => switch (root) {
+          ZfaGridNode _node => _node.crossAxisSpacing,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaGridNode _node => _node.copyWith(
+            crossAxisSpacing: value as double?,
+          ),
+          _ => root,
+        },
+      ),
+      childAspectRatioPointer => ZorphyLens<UiNode, Object?>(
+        path: childAspectRatioPointer,
+        get: (root) => switch (root) {
+          ZfaGridNode _node => _node.childAspectRatio,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaGridNode _node => _node.copyWith(
+            childAspectRatio: value as double?,
+          ),
+          _ => root,
+        },
+      ),
+      elevationPointer => ZorphyLens<UiNode, Object?>(
+        path: elevationPointer,
+        get: (root) => switch (root) {
+          ZfaCardNode _node => _node.elevation,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaCardNode _node => _node.copyWith(elevation: value as double?),
+          _ => root,
+        },
+      ),
+      axisPointer => ZorphyLens<UiNode, Object?>(
+        path: axisPointer,
+        get: (root) => switch (root) {
+          ZfaScrollNode _node => _node.axis,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaScrollNode _node => _node.copyWith(axis: value as String?),
+          _ => root,
+        },
+      ),
+      appBarPointer => ZorphyLens<UiNode, Object?>(
+        path: appBarPointer,
+        get: (root) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.appBar,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            appBar: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      bodyPointer => ZorphyLens<UiNode, Object?>(
+        path: bodyPointer,
+        get: (root) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.body,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            body: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      bottomBarPointer => ZorphyLens<UiNode, Object?>(
+        path: bottomBarPointer,
+        get: (root) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.bottomBar,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            bottomBar: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      drawerPointer => ZorphyLens<UiNode, Object?>(
+        path: drawerPointer,
+        get: (root) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.drawer,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            drawer: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      railPointer => ZorphyLens<UiNode, Object?>(
+        path: railPointer,
+        get: (root) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.rail,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            rail: value as UiNode?,
+          ),
           _ => root,
         },
       ),
@@ -313,17 +749,6 @@ sealed class UiNode implements ZorphyValueBase {
         },
         set: (root, value) => switch (root) {
           DisplayUiNode _node => _node.copyWith(alt: value as String?),
-          _ => root,
-        },
-      ),
-      fitPointer => ZorphyLens<UiNode, Object?>(
-        path: fitPointer,
-        get: (root) => switch (root) {
-          DisplayUiNode _node => _node.fit,
-          _ => null,
-        },
-        set: (root, value) => switch (root) {
-          DisplayUiNode _node => _node.copyWith(fit: value as String?),
           _ => root,
         },
       ),
@@ -494,12 +919,526 @@ sealed class UiNode implements ZorphyValueBase {
   }
 }
 
-final class LayoutUiNode extends UiNode implements ZorphyValueBase {
-  LayoutUiNode.fromTrusted({
+sealed class LayoutUiNode extends UiNode implements ZorphyValueBase {
+  const LayoutUiNode();
+
+  static const String childrenPointer = '/children';
+
+  static const String gapPointer = '/gap';
+
+  static const String flexPointer = '/flex';
+
+  static const String paddingPointer = '/padding';
+
+  static const String contractIdPointer = '/contractId';
+
+  static const String visibleWhenPointer = '/visibleWhen';
+
+  static const String stylePointer = '/style';
+
+  static const String mainAxisAlignmentPointer = '/mainAxisAlignment';
+
+  static const String crossAxisAlignmentPointer = '/crossAxisAlignment';
+
+  static const String alignmentPointer = '/alignment';
+
+  static const String fitPointer = '/fit';
+
+  static const String crossAxisCountPointer = '/crossAxisCount';
+
+  static const String mainAxisSpacingPointer = '/mainAxisSpacing';
+
+  static const String crossAxisSpacingPointer = '/crossAxisSpacing';
+
+  static const String childAspectRatioPointer = '/childAspectRatio';
+
+  static const String elevationPointer = '/elevation';
+
+  static const String axisPointer = '/axis';
+
+  static const String appBarPointer = '/appBar';
+
+  static const String bodyPointer = '/body';
+
+  static const String bottomBarPointer = '/bottomBar';
+
+  static const String drawerPointer = '/drawer';
+
+  static const String railPointer = '/rail';
+
+  List<UiNode> get children;
+  double? get gap;
+  int? get flex;
+  double? get padding;
+  static ZorphyBoundaryResult<LayoutUiNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final Object? tag = raw['nodeType'];
+    if (tag is String) {
+      switch (tag) {
+        case 'zfa_column_node':
+          return ZfaColumnNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<LayoutUiNode>>(
+            (value) => BoundaryOk<LayoutUiNode>(value),
+            (error) => BoundaryErr<LayoutUiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_row_node':
+          return ZfaRowNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<LayoutUiNode>>(
+            (value) => BoundaryOk<LayoutUiNode>(value),
+            (error) => BoundaryErr<LayoutUiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_stack_node':
+          return ZfaStackNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<LayoutUiNode>>(
+            (value) => BoundaryOk<LayoutUiNode>(value),
+            (error) => BoundaryErr<LayoutUiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_grid_node':
+          return ZfaGridNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<LayoutUiNode>>(
+            (value) => BoundaryOk<LayoutUiNode>(value),
+            (error) => BoundaryErr<LayoutUiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_card_node':
+          return ZfaCardNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<LayoutUiNode>>(
+            (value) => BoundaryOk<LayoutUiNode>(value),
+            (error) => BoundaryErr<LayoutUiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_scroll_node':
+          return ZfaScrollNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<LayoutUiNode>>(
+            (value) => BoundaryOk<LayoutUiNode>(value),
+            (error) => BoundaryErr<LayoutUiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+        case 'zfa_responsive_scaffold_node':
+          return ZfaResponsiveScaffoldNode.fromWire(
+            raw,
+            mode: mode,
+            depth: depth,
+            maxDepth: maxDepth,
+          ).fold<ZorphyBoundaryResult<LayoutUiNode>>(
+            (value) => BoundaryOk<LayoutUiNode>(value),
+            (error) => BoundaryErr<LayoutUiNode>(
+              targetType: error.targetType,
+              violations: error.violations,
+            ),
+          );
+      }
+    }
+    return BoundaryErr<LayoutUiNode>(
+      targetType: 'LayoutUiNode',
+      violations: <FieldViolation>[
+        FieldViolation(
+          path: '/nodeType',
+          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node)',
+          actual: _boundaryDescribe(tag),
+        ),
+      ],
+    );
+  }
+
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    final value = this;
+    if (value is ZfaColumnNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaRowNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaStackNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaGridNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaCardNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaScrollNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    if (value is ZfaResponsiveScaffoldNode)
+      return value.toWire(depth: depth, maxDepth: maxDepth);
+    return <String, Object?>{'nodeType': '$runtimeType'};
+  }
+
+  static ZorphyBoundaryResult<LayoutUiNode> fromJson(
+    Map<String, dynamic> json,
+  ) {
+    return LayoutUiNode.fromWire(json);
+  }
+
+  Map<String, dynamic> toJson() {
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [LayoutUiNode].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<LayoutUiNode, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      childrenPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: childrenPointer,
+        get: (root) => root.children,
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(
+            children: value as List<UiNode>,
+          ),
+          ZfaRowNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaStackNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaGridNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaCardNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaScrollNode _node => _node.copyWith(
+            children: value as List<UiNode>,
+          ),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            children: value as List<UiNode>,
+          ),
+        },
+      ),
+      gapPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: gapPointer,
+        get: (root) => root.gap,
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(gap: value as double?),
+          ZfaRowNode _node => _node.copyWith(gap: value as double?),
+          ZfaStackNode _node => _node.copyWith(gap: value as double?),
+          ZfaGridNode _node => _node.copyWith(gap: value as double?),
+          ZfaCardNode _node => _node.copyWith(gap: value as double?),
+          ZfaScrollNode _node => _node.copyWith(gap: value as double?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            gap: value as double?,
+          ),
+        },
+      ),
+      flexPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: flexPointer,
+        get: (root) => root.flex,
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(flex: value as int?),
+          ZfaRowNode _node => _node.copyWith(flex: value as int?),
+          ZfaStackNode _node => _node.copyWith(flex: value as int?),
+          ZfaGridNode _node => _node.copyWith(flex: value as int?),
+          ZfaCardNode _node => _node.copyWith(flex: value as int?),
+          ZfaScrollNode _node => _node.copyWith(flex: value as int?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            flex: value as int?,
+          ),
+        },
+      ),
+      paddingPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: paddingPointer,
+        get: (root) => root.padding,
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(padding: value as double?),
+          ZfaRowNode _node => _node.copyWith(padding: value as double?),
+          ZfaStackNode _node => _node.copyWith(padding: value as double?),
+          ZfaGridNode _node => _node.copyWith(padding: value as double?),
+          ZfaCardNode _node => _node.copyWith(padding: value as double?),
+          ZfaScrollNode _node => _node.copyWith(padding: value as double?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            padding: value as double?,
+          ),
+        },
+      ),
+      contractIdPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: contractIdPointer,
+        get: (root) => root.contractId,
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(contractId: value as String),
+          ZfaRowNode _node => _node.copyWith(contractId: value as String),
+          ZfaStackNode _node => _node.copyWith(contractId: value as String),
+          ZfaGridNode _node => _node.copyWith(contractId: value as String),
+          ZfaCardNode _node => _node.copyWith(contractId: value as String),
+          ZfaScrollNode _node => _node.copyWith(contractId: value as String),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            contractId: value as String,
+          ),
+        },
+      ),
+      visibleWhenPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: visibleWhenPointer,
+        get: (root) => root.visibleWhen,
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaRowNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaStackNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaGridNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaCardNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaScrollNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
+        },
+      ),
+      stylePointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: stylePointer,
+        get: (root) => root.style,
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaRowNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaStackNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaGridNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaCardNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaScrollNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            style: value as UiStyle?,
+          ),
+        },
+      ),
+      mainAxisAlignmentPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: mainAxisAlignmentPointer,
+        get: (root) => switch (root) {
+          ZfaColumnNode _node => _node.mainAxisAlignment,
+          ZfaRowNode _node => _node.mainAxisAlignment,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(
+            mainAxisAlignment: value as String?,
+          ),
+          ZfaRowNode _node => _node.copyWith(
+            mainAxisAlignment: value as String?,
+          ),
+          _ => root,
+        },
+      ),
+      crossAxisAlignmentPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: crossAxisAlignmentPointer,
+        get: (root) => switch (root) {
+          ZfaColumnNode _node => _node.crossAxisAlignment,
+          ZfaRowNode _node => _node.crossAxisAlignment,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaColumnNode _node => _node.copyWith(
+            crossAxisAlignment: value as String?,
+          ),
+          ZfaRowNode _node => _node.copyWith(
+            crossAxisAlignment: value as String?,
+          ),
+          _ => root,
+        },
+      ),
+      alignmentPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: alignmentPointer,
+        get: (root) => switch (root) {
+          ZfaStackNode _node => _node.alignment,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaStackNode _node => _node.copyWith(alignment: value as String?),
+          _ => root,
+        },
+      ),
+      fitPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: fitPointer,
+        get: (root) => switch (root) {
+          ZfaStackNode _node => _node.fit,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaStackNode _node => _node.copyWith(fit: value as String?),
+          _ => root,
+        },
+      ),
+      crossAxisCountPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: crossAxisCountPointer,
+        get: (root) => switch (root) {
+          ZfaGridNode _node => _node.crossAxisCount,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaGridNode _node => _node.copyWith(crossAxisCount: value as int?),
+          _ => root,
+        },
+      ),
+      mainAxisSpacingPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: mainAxisSpacingPointer,
+        get: (root) => switch (root) {
+          ZfaGridNode _node => _node.mainAxisSpacing,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaGridNode _node => _node.copyWith(
+            mainAxisSpacing: value as double?,
+          ),
+          _ => root,
+        },
+      ),
+      crossAxisSpacingPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: crossAxisSpacingPointer,
+        get: (root) => switch (root) {
+          ZfaGridNode _node => _node.crossAxisSpacing,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaGridNode _node => _node.copyWith(
+            crossAxisSpacing: value as double?,
+          ),
+          _ => root,
+        },
+      ),
+      childAspectRatioPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: childAspectRatioPointer,
+        get: (root) => switch (root) {
+          ZfaGridNode _node => _node.childAspectRatio,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaGridNode _node => _node.copyWith(
+            childAspectRatio: value as double?,
+          ),
+          _ => root,
+        },
+      ),
+      elevationPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: elevationPointer,
+        get: (root) => switch (root) {
+          ZfaCardNode _node => _node.elevation,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaCardNode _node => _node.copyWith(elevation: value as double?),
+          _ => root,
+        },
+      ),
+      axisPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: axisPointer,
+        get: (root) => switch (root) {
+          ZfaScrollNode _node => _node.axis,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaScrollNode _node => _node.copyWith(axis: value as String?),
+          _ => root,
+        },
+      ),
+      appBarPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: appBarPointer,
+        get: (root) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.appBar,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            appBar: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      bodyPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: bodyPointer,
+        get: (root) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.body,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            body: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      bottomBarPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: bottomBarPointer,
+        get: (root) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.bottomBar,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            bottomBar: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      drawerPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: drawerPointer,
+        get: (root) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.drawer,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            drawer: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      railPointer => ZorphyLens<LayoutUiNode, Object?>(
+        path: railPointer,
+        get: (root) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.rail,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            rail: value as UiNode?,
+          ),
+          _ => root,
+        },
+      ),
+      _ => null,
+    };
+  }
+}
+
+final class ZfaColumnNode extends LayoutUiNode implements ZorphyValueBase {
+  ZfaColumnNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
     this.style,
     required List<UiNode> children,
+    this.gap,
+    this.flex,
+    this.padding,
+    this.mainAxisAlignment,
+    this.crossAxisAlignment,
   }) : children = List<UiNode>.of(children);
 
   @override
@@ -511,11 +1450,35 @@ final class LayoutUiNode extends UiNode implements ZorphyValueBase {
   @override
   final UiStyle? style;
 
+  @override
   final List<UiNode> children;
 
-  static const LayoutUiNodeLenses lenses = LayoutUiNodeLenses();
+  @override
+  final double? gap;
+
+  @override
+  final int? flex;
+
+  @override
+  final double? padding;
+
+  final String? mainAxisAlignment;
+
+  final String? crossAxisAlignment;
+
+  static const ZfaColumnNodeLenses lenses = ZfaColumnNodeLenses();
+
+  static const String mainAxisAlignmentPointer = '/mainAxisAlignment';
+
+  static const String crossAxisAlignmentPointer = '/crossAxisAlignment';
 
   static const String childrenPointer = '/children';
+
+  static const String gapPointer = '/gap';
+
+  static const String flexPointer = '/flex';
+
+  static const String paddingPointer = '/padding';
 
   static const String contractIdPointer = '/contractId';
 
@@ -523,16 +1486,21 @@ final class LayoutUiNode extends UiNode implements ZorphyValueBase {
 
   static const String stylePointer = '/style';
 
-  LayoutUiNodeCopyWith get copyWith => _LayoutUiNodeCopyWith(this);
+  ZfaColumnNodeCopyWith get copyWith => _ZfaColumnNodeCopyWith(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is LayoutUiNode &&
+    return other is ZfaColumnNode &&
         this.contractId == other.contractId &&
         this.visibleWhen == other.visibleWhen &&
         this.style == other.style &&
-        ZorphyCollections.equals(this.children, other.children);
+        ZorphyCollections.equals(this.children, other.children) &&
+        this.gap == other.gap &&
+        this.flex == other.flex &&
+        this.padding == other.padding &&
+        this.mainAxisAlignment == other.mainAxisAlignment &&
+        this.crossAxisAlignment == other.crossAxisAlignment;
   }
 
   @override
@@ -541,13 +1509,18 @@ final class LayoutUiNode extends UiNode implements ZorphyValueBase {
     visibleWhen,
     style,
     ZorphyCollections.hash(children),
+    gap,
+    flex,
+    padding,
+    mainAxisAlignment,
+    crossAxisAlignment,
   ]);
 
   @override
   String toString() =>
-      'LayoutUiNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, children: ${children})';
+      'ZfaColumnNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, children: ${children}, gap: ${gap}, flex: ${flex}, padding: ${padding}, mainAxisAlignment: ${mainAxisAlignment}, crossAxisAlignment: ${crossAxisAlignment})';
 
-  static ZorphyBoundaryResult<LayoutUiNode> fromWire(
+  static ZorphyBoundaryResult<ZfaColumnNode> fromWire(
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
     int depth = 0,
@@ -579,8 +1552,8 @@ final class LayoutUiNode extends UiNode implements ZorphyValueBase {
       rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
     }
     if (depth > maxDepth) {
-      return BoundaryErr<LayoutUiNode>(
-        targetType: 'LayoutUiNode',
+      return BoundaryErr<ZfaColumnNode>(
+        targetType: 'ZfaColumnNode',
         violations: <FieldViolation>[
           FieldViolation(
             path: '',
@@ -594,7 +1567,12 @@ final class LayoutUiNode extends UiNode implements ZorphyValueBase {
     if (mode == ZorphyWireMode.strict) {
       for (final key in rawMap.keys) {
         if (!<String>{
+          'mainAxisAlignment',
+          'crossAxisAlignment',
           'children',
+          'gap',
+          'flex',
+          'padding',
           'contractId',
           'visibleWhen',
           'style',
@@ -610,6 +1588,24 @@ final class LayoutUiNode extends UiNode implements ZorphyValueBase {
           );
         }
       }
+    }
+    final Object? raw_mainAxisAlignment = rawMap['mainAxisAlignment'];
+    String? _mainAxisAlignment;
+    if (raw_mainAxisAlignment != null) {
+      _mainAxisAlignment = _boundaryAs<String>(
+        raw_mainAxisAlignment,
+        mainAxisAlignmentPointer,
+        violations,
+      );
+    }
+    final Object? raw_crossAxisAlignment = rawMap['crossAxisAlignment'];
+    String? _crossAxisAlignment;
+    if (raw_crossAxisAlignment != null) {
+      _crossAxisAlignment = _boundaryAs<String>(
+        raw_crossAxisAlignment,
+        crossAxisAlignmentPointer,
+        violations,
+      );
     }
     final Object? raw_children = rawMap['children'];
     List<UiNode>? _children;
@@ -642,6 +1638,21 @@ final class LayoutUiNode extends UiNode implements ZorphyValueBase {
         }
       }
       _children = decoded_children;
+    }
+    final Object? raw_gap = rawMap['gap'];
+    double? _gap;
+    if (raw_gap != null) {
+      _gap = _boundaryDouble(raw_gap, gapPointer, violations);
+    }
+    final Object? raw_flex = rawMap['flex'];
+    int? _flex;
+    if (raw_flex != null) {
+      _flex = _boundaryAs<int>(raw_flex, flexPointer, violations);
+    }
+    final Object? raw_padding = rawMap['padding'];
+    double? _padding;
+    if (raw_padding != null) {
+      _padding = _boundaryDouble(raw_padding, paddingPointer, violations);
     }
     final Object? raw_contractId = rawMap['contractId'];
     final String? _contractId = _boundaryAs<String>(
@@ -679,14 +1690,19 @@ final class LayoutUiNode extends UiNode implements ZorphyValueBase {
       }
     }
     if (violations.isNotEmpty) {
-      return BoundaryErr<LayoutUiNode>(
-        targetType: 'LayoutUiNode',
+      return BoundaryErr<ZfaColumnNode>(
+        targetType: 'ZfaColumnNode',
         violations: violations,
       );
     }
-    return BoundaryOk<LayoutUiNode>(
-      LayoutUiNode.fromTrusted(
+    return BoundaryOk<ZfaColumnNode>(
+      ZfaColumnNode.fromTrusted(
+        mainAxisAlignment: _mainAxisAlignment,
+        crossAxisAlignment: _crossAxisAlignment,
         children: _children!,
+        gap: _gap,
+        flex: _flex,
+        padding: _padding,
         contractId: _contractId!,
         visibleWhen: _visibleWhen,
         style: _style,
@@ -697,13 +1713,33 @@ final class LayoutUiNode extends UiNode implements ZorphyValueBase {
   Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
-        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding LayoutUiNode',
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaColumnNode',
       );
     }
-    final map = <String, Object?>{'nodeType': 'layout_ui_node'};
+    final map = <String, Object?>{'nodeType': 'zfa_column_node'};
+    final _mainAxisAlignment = this.mainAxisAlignment;
+    if (_mainAxisAlignment != null) {
+      map['mainAxisAlignment'] = _mainAxisAlignment;
+    }
+    final _crossAxisAlignment = this.crossAxisAlignment;
+    if (_crossAxisAlignment != null) {
+      map['crossAxisAlignment'] = _crossAxisAlignment;
+    }
     map['children'] = this.children
         .map((e) => e.toWire(depth: depth + 1, maxDepth: maxDepth))
         .toList();
+    final _gap = this.gap;
+    if (_gap != null) {
+      map['gap'] = _gap;
+    }
+    final _flex = this.flex;
+    if (_flex != null) {
+      map['flex'] = _flex;
+    }
+    final _padding = this.padding;
+    if (_padding != null) {
+      map['padding'] = _padding;
+    }
     map['contractId'] = this.contractId;
     final _visibleWhen = this.visibleWhen;
     if (_visibleWhen != null) {
@@ -716,40 +1752,67 @@ final class LayoutUiNode extends UiNode implements ZorphyValueBase {
     return map;
   }
 
-  static ZorphyBoundaryResult<LayoutUiNode> fromJson(
+  static ZorphyBoundaryResult<ZfaColumnNode> fromJson(
     Map<String, dynamic> json,
   ) {
-    return LayoutUiNode.fromWire(json);
+    return ZfaColumnNode.fromWire(json);
   }
 
   Map<String, dynamic> toJson() {
     return toWire();
   }
 
-  /// Resolves a JSON Pointer into a [ZorphyLens] over [LayoutUiNode].
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [ZfaColumnNode].
   ///
   /// One switch step per segment, so a pointer costs O(depth)
   /// — no regex, no mirrors, no reflective lookup.
   ///
   /// A pointer this node does not carry answers `null`.
-  static ZorphyLens<LayoutUiNode, Object?>? resolvePath(String pointer) {
+  static ZorphyLens<ZfaColumnNode, Object?>? resolvePath(String pointer) {
     return switch (pointer) {
-      childrenPointer => ZorphyLens<LayoutUiNode, Object?>(
+      mainAxisAlignmentPointer => ZorphyLens<ZfaColumnNode, Object?>(
+        path: mainAxisAlignmentPointer,
+        get: (root) => root.mainAxisAlignment,
+        set: (root, value) =>
+            root.copyWith(mainAxisAlignment: value as String?),
+      ),
+      crossAxisAlignmentPointer => ZorphyLens<ZfaColumnNode, Object?>(
+        path: crossAxisAlignmentPointer,
+        get: (root) => root.crossAxisAlignment,
+        set: (root, value) =>
+            root.copyWith(crossAxisAlignment: value as String?),
+      ),
+      childrenPointer => ZorphyLens<ZfaColumnNode, Object?>(
         path: childrenPointer,
         get: (root) => root.children,
         set: (root, value) => root.copyWith(children: value as List<UiNode>),
       ),
-      contractIdPointer => ZorphyLens<LayoutUiNode, Object?>(
+      gapPointer => ZorphyLens<ZfaColumnNode, Object?>(
+        path: gapPointer,
+        get: (root) => root.gap,
+        set: (root, value) => root.copyWith(gap: value as double?),
+      ),
+      flexPointer => ZorphyLens<ZfaColumnNode, Object?>(
+        path: flexPointer,
+        get: (root) => root.flex,
+        set: (root, value) => root.copyWith(flex: value as int?),
+      ),
+      paddingPointer => ZorphyLens<ZfaColumnNode, Object?>(
+        path: paddingPointer,
+        get: (root) => root.padding,
+        set: (root, value) => root.copyWith(padding: value as double?),
+      ),
+      contractIdPointer => ZorphyLens<ZfaColumnNode, Object?>(
         path: contractIdPointer,
         get: (root) => root.contractId,
         set: (root, value) => root.copyWith(contractId: value as String),
       ),
-      visibleWhenPointer => ZorphyLens<LayoutUiNode, Object?>(
+      visibleWhenPointer => ZorphyLens<ZfaColumnNode, Object?>(
         path: visibleWhenPointer,
         get: (root) => root.visibleWhen,
         set: (root, value) => root.copyWith(visibleWhen: value as String?),
       ),
-      stylePointer => ZorphyLens<LayoutUiNode, Object?>(
+      stylePointer => ZorphyLens<ZfaColumnNode, Object?>(
         path: stylePointer,
         get: (root) => root.style,
         set: (root, value) => root.copyWith(style: value as UiStyle?),
@@ -759,29 +1822,39 @@ final class LayoutUiNode extends UiNode implements ZorphyValueBase {
   }
 }
 
-abstract interface class LayoutUiNodeCopyWith {
-  LayoutUiNode call({
+abstract interface class ZfaColumnNodeCopyWith {
+  ZfaColumnNode call({
     String? contractId,
     String? visibleWhen,
     UiStyle? style,
     List<UiNode>? children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
   });
 }
 
-final class _LayoutUiNodeCopyWith implements LayoutUiNodeCopyWith {
-  const _LayoutUiNodeCopyWith(this._value);
+final class _ZfaColumnNodeCopyWith implements ZfaColumnNodeCopyWith {
+  const _ZfaColumnNodeCopyWith(this._value);
 
-  final LayoutUiNode _value;
+  final ZfaColumnNode _value;
 
   @override
-  LayoutUiNode call({
+  ZfaColumnNode call({
     Object? contractId,
     Object? visibleWhen = _sentinel,
     Object? style = _sentinel,
     Object? children,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? mainAxisAlignment = _sentinel,
+    Object? crossAxisAlignment = _sentinel,
   }) {
     _value;
-    return LayoutUiNode.fromTrusted(
+    return ZfaColumnNode.fromTrusted(
       contractId: contractId == null ? _value.contractId : contractId as String,
       visibleWhen: _zorphyCopyWithIdentical(visibleWhen, _sentinel)
           ? _value.visibleWhen
@@ -790,6 +1863,2881 @@ final class _LayoutUiNodeCopyWith implements LayoutUiNodeCopyWith {
           ? _value.style
           : style as UiStyle?,
       children: children == null ? _value.children : children as List<UiNode>,
+      gap: _zorphyCopyWithIdentical(gap, _sentinel)
+          ? _value.gap
+          : gap as double?,
+      flex: _zorphyCopyWithIdentical(flex, _sentinel)
+          ? _value.flex
+          : flex as int?,
+      padding: _zorphyCopyWithIdentical(padding, _sentinel)
+          ? _value.padding
+          : padding as double?,
+      mainAxisAlignment: _zorphyCopyWithIdentical(mainAxisAlignment, _sentinel)
+          ? _value.mainAxisAlignment
+          : mainAxisAlignment as String?,
+      crossAxisAlignment:
+          _zorphyCopyWithIdentical(crossAxisAlignment, _sentinel)
+          ? _value.crossAxisAlignment
+          : crossAxisAlignment as String?,
+    );
+  }
+}
+
+final class ZfaRowNode extends LayoutUiNode implements ZorphyValueBase {
+  ZfaRowNode.fromTrusted({
+    required this.contractId,
+    this.visibleWhen,
+    this.style,
+    required List<UiNode> children,
+    this.gap,
+    this.flex,
+    this.padding,
+    this.mainAxisAlignment,
+    this.crossAxisAlignment,
+  }) : children = List<UiNode>.of(children);
+
+  @override
+  final String contractId;
+
+  @override
+  final String? visibleWhen;
+
+  @override
+  final UiStyle? style;
+
+  @override
+  final List<UiNode> children;
+
+  @override
+  final double? gap;
+
+  @override
+  final int? flex;
+
+  @override
+  final double? padding;
+
+  final String? mainAxisAlignment;
+
+  final String? crossAxisAlignment;
+
+  static const ZfaRowNodeLenses lenses = ZfaRowNodeLenses();
+
+  static const String mainAxisAlignmentPointer = '/mainAxisAlignment';
+
+  static const String crossAxisAlignmentPointer = '/crossAxisAlignment';
+
+  static const String childrenPointer = '/children';
+
+  static const String gapPointer = '/gap';
+
+  static const String flexPointer = '/flex';
+
+  static const String paddingPointer = '/padding';
+
+  static const String contractIdPointer = '/contractId';
+
+  static const String visibleWhenPointer = '/visibleWhen';
+
+  static const String stylePointer = '/style';
+
+  ZfaRowNodeCopyWith get copyWith => _ZfaRowNodeCopyWith(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ZfaRowNode &&
+        this.contractId == other.contractId &&
+        this.visibleWhen == other.visibleWhen &&
+        this.style == other.style &&
+        ZorphyCollections.equals(this.children, other.children) &&
+        this.gap == other.gap &&
+        this.flex == other.flex &&
+        this.padding == other.padding &&
+        this.mainAxisAlignment == other.mainAxisAlignment &&
+        this.crossAxisAlignment == other.crossAxisAlignment;
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    contractId,
+    visibleWhen,
+    style,
+    ZorphyCollections.hash(children),
+    gap,
+    flex,
+    padding,
+    mainAxisAlignment,
+    crossAxisAlignment,
+  ]);
+
+  @override
+  String toString() =>
+      'ZfaRowNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, children: ${children}, gap: ${gap}, flex: ${flex}, padding: ${padding}, mainAxisAlignment: ${mainAxisAlignment}, crossAxisAlignment: ${crossAxisAlignment})';
+
+  static ZorphyBoundaryResult<ZfaRowNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
+    }
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<ZfaRowNode>(
+        targetType: 'ZfaRowNode',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{
+          'mainAxisAlignment',
+          'crossAxisAlignment',
+          'children',
+          'gap',
+          'flex',
+          'padding',
+          'contractId',
+          'visibleWhen',
+          'style',
+          'nodeType',
+        }.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_mainAxisAlignment = rawMap['mainAxisAlignment'];
+    String? _mainAxisAlignment;
+    if (raw_mainAxisAlignment != null) {
+      _mainAxisAlignment = _boundaryAs<String>(
+        raw_mainAxisAlignment,
+        mainAxisAlignmentPointer,
+        violations,
+      );
+    }
+    final Object? raw_crossAxisAlignment = rawMap['crossAxisAlignment'];
+    String? _crossAxisAlignment;
+    if (raw_crossAxisAlignment != null) {
+      _crossAxisAlignment = _boundaryAs<String>(
+        raw_crossAxisAlignment,
+        crossAxisAlignmentPointer,
+        violations,
+      );
+    }
+    final Object? raw_children = rawMap['children'];
+    List<UiNode>? _children;
+    final list_children = _boundaryList(
+      raw_children,
+      childrenPointer,
+      violations,
+    );
+    if (list_children != null) {
+      final decoded_children = <UiNode>[];
+      for (var i = 0; i < list_children.length; i++) {
+        final path_children = childrenPointer + '[$i]';
+        final element_children = _boundaryObject(
+          list_children[i],
+          path_children,
+          violations,
+        );
+        if (element_children != null) {
+          UiNode.fromWire(
+            element_children,
+            mode: mode,
+            depth: depth + 1,
+            maxDepth: maxDepth,
+          ).fold(
+            (value) => decoded_children.add(value),
+            (error) => violations.addAll(
+              _boundaryPrefix(error.violations, path_children),
+            ),
+          );
+        }
+      }
+      _children = decoded_children;
+    }
+    final Object? raw_gap = rawMap['gap'];
+    double? _gap;
+    if (raw_gap != null) {
+      _gap = _boundaryDouble(raw_gap, gapPointer, violations);
+    }
+    final Object? raw_flex = rawMap['flex'];
+    int? _flex;
+    if (raw_flex != null) {
+      _flex = _boundaryAs<int>(raw_flex, flexPointer, violations);
+    }
+    final Object? raw_padding = rawMap['padding'];
+    double? _padding;
+    if (raw_padding != null) {
+      _padding = _boundaryDouble(raw_padding, paddingPointer, violations);
+    }
+    final Object? raw_contractId = rawMap['contractId'];
+    final String? _contractId = _boundaryAs<String>(
+      raw_contractId,
+      contractIdPointer,
+      violations,
+    );
+    final Object? raw_visibleWhen = rawMap['visibleWhen'];
+    String? _visibleWhen;
+    if (raw_visibleWhen != null) {
+      _visibleWhen = _boundaryAs<String>(
+        raw_visibleWhen,
+        visibleWhenPointer,
+        violations,
+      );
+    }
+    final Object? raw_style = rawMap['style'];
+    UiStyle? _style;
+    if (raw_style != null) {
+      final map_style = _boundaryObject(raw_style, stylePointer, violations);
+      if (map_style != null) {
+        UiStyle.fromWire(
+          map_style,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _style = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, stylePointer),
+          ),
+        );
+      }
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<ZfaRowNode>(
+        targetType: 'ZfaRowNode',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<ZfaRowNode>(
+      ZfaRowNode.fromTrusted(
+        mainAxisAlignment: _mainAxisAlignment,
+        crossAxisAlignment: _crossAxisAlignment,
+        children: _children!,
+        gap: _gap,
+        flex: _flex,
+        padding: _padding,
+        contractId: _contractId!,
+        visibleWhen: _visibleWhen,
+        style: _style,
+      ),
+    );
+  }
+
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaRowNode',
+      );
+    }
+    final map = <String, Object?>{'nodeType': 'zfa_row_node'};
+    final _mainAxisAlignment = this.mainAxisAlignment;
+    if (_mainAxisAlignment != null) {
+      map['mainAxisAlignment'] = _mainAxisAlignment;
+    }
+    final _crossAxisAlignment = this.crossAxisAlignment;
+    if (_crossAxisAlignment != null) {
+      map['crossAxisAlignment'] = _crossAxisAlignment;
+    }
+    map['children'] = this.children
+        .map((e) => e.toWire(depth: depth + 1, maxDepth: maxDepth))
+        .toList();
+    final _gap = this.gap;
+    if (_gap != null) {
+      map['gap'] = _gap;
+    }
+    final _flex = this.flex;
+    if (_flex != null) {
+      map['flex'] = _flex;
+    }
+    final _padding = this.padding;
+    if (_padding != null) {
+      map['padding'] = _padding;
+    }
+    map['contractId'] = this.contractId;
+    final _visibleWhen = this.visibleWhen;
+    if (_visibleWhen != null) {
+      map['visibleWhen'] = _visibleWhen;
+    }
+    final _style = this.style;
+    if (_style != null) {
+      map['style'] = _style.toWire(depth: depth + 1, maxDepth: maxDepth);
+    }
+    return map;
+  }
+
+  static ZorphyBoundaryResult<ZfaRowNode> fromJson(Map<String, dynamic> json) {
+    return ZfaRowNode.fromWire(json);
+  }
+
+  Map<String, dynamic> toJson() {
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [ZfaRowNode].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<ZfaRowNode, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      mainAxisAlignmentPointer => ZorphyLens<ZfaRowNode, Object?>(
+        path: mainAxisAlignmentPointer,
+        get: (root) => root.mainAxisAlignment,
+        set: (root, value) =>
+            root.copyWith(mainAxisAlignment: value as String?),
+      ),
+      crossAxisAlignmentPointer => ZorphyLens<ZfaRowNode, Object?>(
+        path: crossAxisAlignmentPointer,
+        get: (root) => root.crossAxisAlignment,
+        set: (root, value) =>
+            root.copyWith(crossAxisAlignment: value as String?),
+      ),
+      childrenPointer => ZorphyLens<ZfaRowNode, Object?>(
+        path: childrenPointer,
+        get: (root) => root.children,
+        set: (root, value) => root.copyWith(children: value as List<UiNode>),
+      ),
+      gapPointer => ZorphyLens<ZfaRowNode, Object?>(
+        path: gapPointer,
+        get: (root) => root.gap,
+        set: (root, value) => root.copyWith(gap: value as double?),
+      ),
+      flexPointer => ZorphyLens<ZfaRowNode, Object?>(
+        path: flexPointer,
+        get: (root) => root.flex,
+        set: (root, value) => root.copyWith(flex: value as int?),
+      ),
+      paddingPointer => ZorphyLens<ZfaRowNode, Object?>(
+        path: paddingPointer,
+        get: (root) => root.padding,
+        set: (root, value) => root.copyWith(padding: value as double?),
+      ),
+      contractIdPointer => ZorphyLens<ZfaRowNode, Object?>(
+        path: contractIdPointer,
+        get: (root) => root.contractId,
+        set: (root, value) => root.copyWith(contractId: value as String),
+      ),
+      visibleWhenPointer => ZorphyLens<ZfaRowNode, Object?>(
+        path: visibleWhenPointer,
+        get: (root) => root.visibleWhen,
+        set: (root, value) => root.copyWith(visibleWhen: value as String?),
+      ),
+      stylePointer => ZorphyLens<ZfaRowNode, Object?>(
+        path: stylePointer,
+        get: (root) => root.style,
+        set: (root, value) => root.copyWith(style: value as UiStyle?),
+      ),
+      _ => null,
+    };
+  }
+}
+
+abstract interface class ZfaRowNodeCopyWith {
+  ZfaRowNode call({
+    String? contractId,
+    String? visibleWhen,
+    UiStyle? style,
+    List<UiNode>? children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+  });
+}
+
+final class _ZfaRowNodeCopyWith implements ZfaRowNodeCopyWith {
+  const _ZfaRowNodeCopyWith(this._value);
+
+  final ZfaRowNode _value;
+
+  @override
+  ZfaRowNode call({
+    Object? contractId,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? children,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? mainAxisAlignment = _sentinel,
+    Object? crossAxisAlignment = _sentinel,
+  }) {
+    _value;
+    return ZfaRowNode.fromTrusted(
+      contractId: contractId == null ? _value.contractId : contractId as String,
+      visibleWhen: _zorphyCopyWithIdentical(visibleWhen, _sentinel)
+          ? _value.visibleWhen
+          : visibleWhen as String?,
+      style: _zorphyCopyWithIdentical(style, _sentinel)
+          ? _value.style
+          : style as UiStyle?,
+      children: children == null ? _value.children : children as List<UiNode>,
+      gap: _zorphyCopyWithIdentical(gap, _sentinel)
+          ? _value.gap
+          : gap as double?,
+      flex: _zorphyCopyWithIdentical(flex, _sentinel)
+          ? _value.flex
+          : flex as int?,
+      padding: _zorphyCopyWithIdentical(padding, _sentinel)
+          ? _value.padding
+          : padding as double?,
+      mainAxisAlignment: _zorphyCopyWithIdentical(mainAxisAlignment, _sentinel)
+          ? _value.mainAxisAlignment
+          : mainAxisAlignment as String?,
+      crossAxisAlignment:
+          _zorphyCopyWithIdentical(crossAxisAlignment, _sentinel)
+          ? _value.crossAxisAlignment
+          : crossAxisAlignment as String?,
+    );
+  }
+}
+
+final class ZfaStackNode extends LayoutUiNode implements ZorphyValueBase {
+  ZfaStackNode.fromTrusted({
+    required this.contractId,
+    this.visibleWhen,
+    this.style,
+    required List<UiNode> children,
+    this.gap,
+    this.flex,
+    this.padding,
+    this.alignment,
+    this.fit,
+  }) : children = List<UiNode>.of(children);
+
+  @override
+  final String contractId;
+
+  @override
+  final String? visibleWhen;
+
+  @override
+  final UiStyle? style;
+
+  @override
+  final List<UiNode> children;
+
+  @override
+  final double? gap;
+
+  @override
+  final int? flex;
+
+  @override
+  final double? padding;
+
+  final String? alignment;
+
+  final String? fit;
+
+  static const ZfaStackNodeLenses lenses = ZfaStackNodeLenses();
+
+  static const String alignmentPointer = '/alignment';
+
+  static const String fitPointer = '/fit';
+
+  static const String childrenPointer = '/children';
+
+  static const String gapPointer = '/gap';
+
+  static const String flexPointer = '/flex';
+
+  static const String paddingPointer = '/padding';
+
+  static const String contractIdPointer = '/contractId';
+
+  static const String visibleWhenPointer = '/visibleWhen';
+
+  static const String stylePointer = '/style';
+
+  ZfaStackNodeCopyWith get copyWith => _ZfaStackNodeCopyWith(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ZfaStackNode &&
+        this.contractId == other.contractId &&
+        this.visibleWhen == other.visibleWhen &&
+        this.style == other.style &&
+        ZorphyCollections.equals(this.children, other.children) &&
+        this.gap == other.gap &&
+        this.flex == other.flex &&
+        this.padding == other.padding &&
+        this.alignment == other.alignment &&
+        this.fit == other.fit;
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    contractId,
+    visibleWhen,
+    style,
+    ZorphyCollections.hash(children),
+    gap,
+    flex,
+    padding,
+    alignment,
+    fit,
+  ]);
+
+  @override
+  String toString() =>
+      'ZfaStackNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, children: ${children}, gap: ${gap}, flex: ${flex}, padding: ${padding}, alignment: ${alignment}, fit: ${fit})';
+
+  static ZorphyBoundaryResult<ZfaStackNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
+    }
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<ZfaStackNode>(
+        targetType: 'ZfaStackNode',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{
+          'alignment',
+          'fit',
+          'children',
+          'gap',
+          'flex',
+          'padding',
+          'contractId',
+          'visibleWhen',
+          'style',
+          'nodeType',
+        }.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_alignment = rawMap['alignment'];
+    String? _alignment;
+    if (raw_alignment != null) {
+      _alignment = _boundaryAs<String>(
+        raw_alignment,
+        alignmentPointer,
+        violations,
+      );
+    }
+    final Object? raw_fit = rawMap['fit'];
+    String? _fit;
+    if (raw_fit != null) {
+      _fit = _boundaryAs<String>(raw_fit, fitPointer, violations);
+    }
+    final Object? raw_children = rawMap['children'];
+    List<UiNode>? _children;
+    final list_children = _boundaryList(
+      raw_children,
+      childrenPointer,
+      violations,
+    );
+    if (list_children != null) {
+      final decoded_children = <UiNode>[];
+      for (var i = 0; i < list_children.length; i++) {
+        final path_children = childrenPointer + '[$i]';
+        final element_children = _boundaryObject(
+          list_children[i],
+          path_children,
+          violations,
+        );
+        if (element_children != null) {
+          UiNode.fromWire(
+            element_children,
+            mode: mode,
+            depth: depth + 1,
+            maxDepth: maxDepth,
+          ).fold(
+            (value) => decoded_children.add(value),
+            (error) => violations.addAll(
+              _boundaryPrefix(error.violations, path_children),
+            ),
+          );
+        }
+      }
+      _children = decoded_children;
+    }
+    final Object? raw_gap = rawMap['gap'];
+    double? _gap;
+    if (raw_gap != null) {
+      _gap = _boundaryDouble(raw_gap, gapPointer, violations);
+    }
+    final Object? raw_flex = rawMap['flex'];
+    int? _flex;
+    if (raw_flex != null) {
+      _flex = _boundaryAs<int>(raw_flex, flexPointer, violations);
+    }
+    final Object? raw_padding = rawMap['padding'];
+    double? _padding;
+    if (raw_padding != null) {
+      _padding = _boundaryDouble(raw_padding, paddingPointer, violations);
+    }
+    final Object? raw_contractId = rawMap['contractId'];
+    final String? _contractId = _boundaryAs<String>(
+      raw_contractId,
+      contractIdPointer,
+      violations,
+    );
+    final Object? raw_visibleWhen = rawMap['visibleWhen'];
+    String? _visibleWhen;
+    if (raw_visibleWhen != null) {
+      _visibleWhen = _boundaryAs<String>(
+        raw_visibleWhen,
+        visibleWhenPointer,
+        violations,
+      );
+    }
+    final Object? raw_style = rawMap['style'];
+    UiStyle? _style;
+    if (raw_style != null) {
+      final map_style = _boundaryObject(raw_style, stylePointer, violations);
+      if (map_style != null) {
+        UiStyle.fromWire(
+          map_style,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _style = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, stylePointer),
+          ),
+        );
+      }
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<ZfaStackNode>(
+        targetType: 'ZfaStackNode',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<ZfaStackNode>(
+      ZfaStackNode.fromTrusted(
+        alignment: _alignment,
+        fit: _fit,
+        children: _children!,
+        gap: _gap,
+        flex: _flex,
+        padding: _padding,
+        contractId: _contractId!,
+        visibleWhen: _visibleWhen,
+        style: _style,
+      ),
+    );
+  }
+
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaStackNode',
+      );
+    }
+    final map = <String, Object?>{'nodeType': 'zfa_stack_node'};
+    final _alignment = this.alignment;
+    if (_alignment != null) {
+      map['alignment'] = _alignment;
+    }
+    final _fit = this.fit;
+    if (_fit != null) {
+      map['fit'] = _fit;
+    }
+    map['children'] = this.children
+        .map((e) => e.toWire(depth: depth + 1, maxDepth: maxDepth))
+        .toList();
+    final _gap = this.gap;
+    if (_gap != null) {
+      map['gap'] = _gap;
+    }
+    final _flex = this.flex;
+    if (_flex != null) {
+      map['flex'] = _flex;
+    }
+    final _padding = this.padding;
+    if (_padding != null) {
+      map['padding'] = _padding;
+    }
+    map['contractId'] = this.contractId;
+    final _visibleWhen = this.visibleWhen;
+    if (_visibleWhen != null) {
+      map['visibleWhen'] = _visibleWhen;
+    }
+    final _style = this.style;
+    if (_style != null) {
+      map['style'] = _style.toWire(depth: depth + 1, maxDepth: maxDepth);
+    }
+    return map;
+  }
+
+  static ZorphyBoundaryResult<ZfaStackNode> fromJson(
+    Map<String, dynamic> json,
+  ) {
+    return ZfaStackNode.fromWire(json);
+  }
+
+  Map<String, dynamic> toJson() {
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [ZfaStackNode].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<ZfaStackNode, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      alignmentPointer => ZorphyLens<ZfaStackNode, Object?>(
+        path: alignmentPointer,
+        get: (root) => root.alignment,
+        set: (root, value) => root.copyWith(alignment: value as String?),
+      ),
+      fitPointer => ZorphyLens<ZfaStackNode, Object?>(
+        path: fitPointer,
+        get: (root) => root.fit,
+        set: (root, value) => root.copyWith(fit: value as String?),
+      ),
+      childrenPointer => ZorphyLens<ZfaStackNode, Object?>(
+        path: childrenPointer,
+        get: (root) => root.children,
+        set: (root, value) => root.copyWith(children: value as List<UiNode>),
+      ),
+      gapPointer => ZorphyLens<ZfaStackNode, Object?>(
+        path: gapPointer,
+        get: (root) => root.gap,
+        set: (root, value) => root.copyWith(gap: value as double?),
+      ),
+      flexPointer => ZorphyLens<ZfaStackNode, Object?>(
+        path: flexPointer,
+        get: (root) => root.flex,
+        set: (root, value) => root.copyWith(flex: value as int?),
+      ),
+      paddingPointer => ZorphyLens<ZfaStackNode, Object?>(
+        path: paddingPointer,
+        get: (root) => root.padding,
+        set: (root, value) => root.copyWith(padding: value as double?),
+      ),
+      contractIdPointer => ZorphyLens<ZfaStackNode, Object?>(
+        path: contractIdPointer,
+        get: (root) => root.contractId,
+        set: (root, value) => root.copyWith(contractId: value as String),
+      ),
+      visibleWhenPointer => ZorphyLens<ZfaStackNode, Object?>(
+        path: visibleWhenPointer,
+        get: (root) => root.visibleWhen,
+        set: (root, value) => root.copyWith(visibleWhen: value as String?),
+      ),
+      stylePointer => ZorphyLens<ZfaStackNode, Object?>(
+        path: stylePointer,
+        get: (root) => root.style,
+        set: (root, value) => root.copyWith(style: value as UiStyle?),
+      ),
+      _ => null,
+    };
+  }
+}
+
+abstract interface class ZfaStackNodeCopyWith {
+  ZfaStackNode call({
+    String? contractId,
+    String? visibleWhen,
+    UiStyle? style,
+    List<UiNode>? children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? alignment,
+    String? fit,
+  });
+}
+
+final class _ZfaStackNodeCopyWith implements ZfaStackNodeCopyWith {
+  const _ZfaStackNodeCopyWith(this._value);
+
+  final ZfaStackNode _value;
+
+  @override
+  ZfaStackNode call({
+    Object? contractId,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? children,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? alignment = _sentinel,
+    Object? fit = _sentinel,
+  }) {
+    _value;
+    return ZfaStackNode.fromTrusted(
+      contractId: contractId == null ? _value.contractId : contractId as String,
+      visibleWhen: _zorphyCopyWithIdentical(visibleWhen, _sentinel)
+          ? _value.visibleWhen
+          : visibleWhen as String?,
+      style: _zorphyCopyWithIdentical(style, _sentinel)
+          ? _value.style
+          : style as UiStyle?,
+      children: children == null ? _value.children : children as List<UiNode>,
+      gap: _zorphyCopyWithIdentical(gap, _sentinel)
+          ? _value.gap
+          : gap as double?,
+      flex: _zorphyCopyWithIdentical(flex, _sentinel)
+          ? _value.flex
+          : flex as int?,
+      padding: _zorphyCopyWithIdentical(padding, _sentinel)
+          ? _value.padding
+          : padding as double?,
+      alignment: _zorphyCopyWithIdentical(alignment, _sentinel)
+          ? _value.alignment
+          : alignment as String?,
+      fit: _zorphyCopyWithIdentical(fit, _sentinel)
+          ? _value.fit
+          : fit as String?,
+    );
+  }
+}
+
+final class ZfaGridNode extends LayoutUiNode implements ZorphyValueBase {
+  ZfaGridNode.fromTrusted({
+    required this.contractId,
+    this.visibleWhen,
+    this.style,
+    required List<UiNode> children,
+    this.gap,
+    this.flex,
+    this.padding,
+    this.crossAxisCount,
+    this.mainAxisSpacing,
+    this.crossAxisSpacing,
+    this.childAspectRatio,
+  }) : children = List<UiNode>.of(children);
+
+  @override
+  final String contractId;
+
+  @override
+  final String? visibleWhen;
+
+  @override
+  final UiStyle? style;
+
+  @override
+  final List<UiNode> children;
+
+  @override
+  final double? gap;
+
+  @override
+  final int? flex;
+
+  @override
+  final double? padding;
+
+  final int? crossAxisCount;
+
+  final double? mainAxisSpacing;
+
+  final double? crossAxisSpacing;
+
+  final double? childAspectRatio;
+
+  static const ZfaGridNodeLenses lenses = ZfaGridNodeLenses();
+
+  static const String crossAxisCountPointer = '/crossAxisCount';
+
+  static const String mainAxisSpacingPointer = '/mainAxisSpacing';
+
+  static const String crossAxisSpacingPointer = '/crossAxisSpacing';
+
+  static const String childAspectRatioPointer = '/childAspectRatio';
+
+  static const String childrenPointer = '/children';
+
+  static const String gapPointer = '/gap';
+
+  static const String flexPointer = '/flex';
+
+  static const String paddingPointer = '/padding';
+
+  static const String contractIdPointer = '/contractId';
+
+  static const String visibleWhenPointer = '/visibleWhen';
+
+  static const String stylePointer = '/style';
+
+  ZfaGridNodeCopyWith get copyWith => _ZfaGridNodeCopyWith(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ZfaGridNode &&
+        this.contractId == other.contractId &&
+        this.visibleWhen == other.visibleWhen &&
+        this.style == other.style &&
+        ZorphyCollections.equals(this.children, other.children) &&
+        this.gap == other.gap &&
+        this.flex == other.flex &&
+        this.padding == other.padding &&
+        this.crossAxisCount == other.crossAxisCount &&
+        this.mainAxisSpacing == other.mainAxisSpacing &&
+        this.crossAxisSpacing == other.crossAxisSpacing &&
+        this.childAspectRatio == other.childAspectRatio;
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    contractId,
+    visibleWhen,
+    style,
+    ZorphyCollections.hash(children),
+    gap,
+    flex,
+    padding,
+    crossAxisCount,
+    mainAxisSpacing,
+    crossAxisSpacing,
+    childAspectRatio,
+  ]);
+
+  @override
+  String toString() =>
+      'ZfaGridNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, children: ${children}, gap: ${gap}, flex: ${flex}, padding: ${padding}, crossAxisCount: ${crossAxisCount}, mainAxisSpacing: ${mainAxisSpacing}, crossAxisSpacing: ${crossAxisSpacing}, childAspectRatio: ${childAspectRatio})';
+
+  static ZorphyBoundaryResult<ZfaGridNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
+    }
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<ZfaGridNode>(
+        targetType: 'ZfaGridNode',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{
+          'crossAxisCount',
+          'mainAxisSpacing',
+          'crossAxisSpacing',
+          'childAspectRatio',
+          'children',
+          'gap',
+          'flex',
+          'padding',
+          'contractId',
+          'visibleWhen',
+          'style',
+          'nodeType',
+        }.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_crossAxisCount = rawMap['crossAxisCount'];
+    int? _crossAxisCount;
+    if (raw_crossAxisCount != null) {
+      _crossAxisCount = _boundaryAs<int>(
+        raw_crossAxisCount,
+        crossAxisCountPointer,
+        violations,
+      );
+    }
+    final Object? raw_mainAxisSpacing = rawMap['mainAxisSpacing'];
+    double? _mainAxisSpacing;
+    if (raw_mainAxisSpacing != null) {
+      _mainAxisSpacing = _boundaryDouble(
+        raw_mainAxisSpacing,
+        mainAxisSpacingPointer,
+        violations,
+      );
+    }
+    final Object? raw_crossAxisSpacing = rawMap['crossAxisSpacing'];
+    double? _crossAxisSpacing;
+    if (raw_crossAxisSpacing != null) {
+      _crossAxisSpacing = _boundaryDouble(
+        raw_crossAxisSpacing,
+        crossAxisSpacingPointer,
+        violations,
+      );
+    }
+    final Object? raw_childAspectRatio = rawMap['childAspectRatio'];
+    double? _childAspectRatio;
+    if (raw_childAspectRatio != null) {
+      _childAspectRatio = _boundaryDouble(
+        raw_childAspectRatio,
+        childAspectRatioPointer,
+        violations,
+      );
+    }
+    final Object? raw_children = rawMap['children'];
+    List<UiNode>? _children;
+    final list_children = _boundaryList(
+      raw_children,
+      childrenPointer,
+      violations,
+    );
+    if (list_children != null) {
+      final decoded_children = <UiNode>[];
+      for (var i = 0; i < list_children.length; i++) {
+        final path_children = childrenPointer + '[$i]';
+        final element_children = _boundaryObject(
+          list_children[i],
+          path_children,
+          violations,
+        );
+        if (element_children != null) {
+          UiNode.fromWire(
+            element_children,
+            mode: mode,
+            depth: depth + 1,
+            maxDepth: maxDepth,
+          ).fold(
+            (value) => decoded_children.add(value),
+            (error) => violations.addAll(
+              _boundaryPrefix(error.violations, path_children),
+            ),
+          );
+        }
+      }
+      _children = decoded_children;
+    }
+    final Object? raw_gap = rawMap['gap'];
+    double? _gap;
+    if (raw_gap != null) {
+      _gap = _boundaryDouble(raw_gap, gapPointer, violations);
+    }
+    final Object? raw_flex = rawMap['flex'];
+    int? _flex;
+    if (raw_flex != null) {
+      _flex = _boundaryAs<int>(raw_flex, flexPointer, violations);
+    }
+    final Object? raw_padding = rawMap['padding'];
+    double? _padding;
+    if (raw_padding != null) {
+      _padding = _boundaryDouble(raw_padding, paddingPointer, violations);
+    }
+    final Object? raw_contractId = rawMap['contractId'];
+    final String? _contractId = _boundaryAs<String>(
+      raw_contractId,
+      contractIdPointer,
+      violations,
+    );
+    final Object? raw_visibleWhen = rawMap['visibleWhen'];
+    String? _visibleWhen;
+    if (raw_visibleWhen != null) {
+      _visibleWhen = _boundaryAs<String>(
+        raw_visibleWhen,
+        visibleWhenPointer,
+        violations,
+      );
+    }
+    final Object? raw_style = rawMap['style'];
+    UiStyle? _style;
+    if (raw_style != null) {
+      final map_style = _boundaryObject(raw_style, stylePointer, violations);
+      if (map_style != null) {
+        UiStyle.fromWire(
+          map_style,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _style = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, stylePointer),
+          ),
+        );
+      }
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<ZfaGridNode>(
+        targetType: 'ZfaGridNode',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<ZfaGridNode>(
+      ZfaGridNode.fromTrusted(
+        crossAxisCount: _crossAxisCount,
+        mainAxisSpacing: _mainAxisSpacing,
+        crossAxisSpacing: _crossAxisSpacing,
+        childAspectRatio: _childAspectRatio,
+        children: _children!,
+        gap: _gap,
+        flex: _flex,
+        padding: _padding,
+        contractId: _contractId!,
+        visibleWhen: _visibleWhen,
+        style: _style,
+      ),
+    );
+  }
+
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaGridNode',
+      );
+    }
+    final map = <String, Object?>{'nodeType': 'zfa_grid_node'};
+    final _crossAxisCount = this.crossAxisCount;
+    if (_crossAxisCount != null) {
+      map['crossAxisCount'] = _crossAxisCount;
+    }
+    final _mainAxisSpacing = this.mainAxisSpacing;
+    if (_mainAxisSpacing != null) {
+      map['mainAxisSpacing'] = _mainAxisSpacing;
+    }
+    final _crossAxisSpacing = this.crossAxisSpacing;
+    if (_crossAxisSpacing != null) {
+      map['crossAxisSpacing'] = _crossAxisSpacing;
+    }
+    final _childAspectRatio = this.childAspectRatio;
+    if (_childAspectRatio != null) {
+      map['childAspectRatio'] = _childAspectRatio;
+    }
+    map['children'] = this.children
+        .map((e) => e.toWire(depth: depth + 1, maxDepth: maxDepth))
+        .toList();
+    final _gap = this.gap;
+    if (_gap != null) {
+      map['gap'] = _gap;
+    }
+    final _flex = this.flex;
+    if (_flex != null) {
+      map['flex'] = _flex;
+    }
+    final _padding = this.padding;
+    if (_padding != null) {
+      map['padding'] = _padding;
+    }
+    map['contractId'] = this.contractId;
+    final _visibleWhen = this.visibleWhen;
+    if (_visibleWhen != null) {
+      map['visibleWhen'] = _visibleWhen;
+    }
+    final _style = this.style;
+    if (_style != null) {
+      map['style'] = _style.toWire(depth: depth + 1, maxDepth: maxDepth);
+    }
+    return map;
+  }
+
+  static ZorphyBoundaryResult<ZfaGridNode> fromJson(Map<String, dynamic> json) {
+    return ZfaGridNode.fromWire(json);
+  }
+
+  Map<String, dynamic> toJson() {
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [ZfaGridNode].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<ZfaGridNode, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      crossAxisCountPointer => ZorphyLens<ZfaGridNode, Object?>(
+        path: crossAxisCountPointer,
+        get: (root) => root.crossAxisCount,
+        set: (root, value) => root.copyWith(crossAxisCount: value as int?),
+      ),
+      mainAxisSpacingPointer => ZorphyLens<ZfaGridNode, Object?>(
+        path: mainAxisSpacingPointer,
+        get: (root) => root.mainAxisSpacing,
+        set: (root, value) => root.copyWith(mainAxisSpacing: value as double?),
+      ),
+      crossAxisSpacingPointer => ZorphyLens<ZfaGridNode, Object?>(
+        path: crossAxisSpacingPointer,
+        get: (root) => root.crossAxisSpacing,
+        set: (root, value) => root.copyWith(crossAxisSpacing: value as double?),
+      ),
+      childAspectRatioPointer => ZorphyLens<ZfaGridNode, Object?>(
+        path: childAspectRatioPointer,
+        get: (root) => root.childAspectRatio,
+        set: (root, value) => root.copyWith(childAspectRatio: value as double?),
+      ),
+      childrenPointer => ZorphyLens<ZfaGridNode, Object?>(
+        path: childrenPointer,
+        get: (root) => root.children,
+        set: (root, value) => root.copyWith(children: value as List<UiNode>),
+      ),
+      gapPointer => ZorphyLens<ZfaGridNode, Object?>(
+        path: gapPointer,
+        get: (root) => root.gap,
+        set: (root, value) => root.copyWith(gap: value as double?),
+      ),
+      flexPointer => ZorphyLens<ZfaGridNode, Object?>(
+        path: flexPointer,
+        get: (root) => root.flex,
+        set: (root, value) => root.copyWith(flex: value as int?),
+      ),
+      paddingPointer => ZorphyLens<ZfaGridNode, Object?>(
+        path: paddingPointer,
+        get: (root) => root.padding,
+        set: (root, value) => root.copyWith(padding: value as double?),
+      ),
+      contractIdPointer => ZorphyLens<ZfaGridNode, Object?>(
+        path: contractIdPointer,
+        get: (root) => root.contractId,
+        set: (root, value) => root.copyWith(contractId: value as String),
+      ),
+      visibleWhenPointer => ZorphyLens<ZfaGridNode, Object?>(
+        path: visibleWhenPointer,
+        get: (root) => root.visibleWhen,
+        set: (root, value) => root.copyWith(visibleWhen: value as String?),
+      ),
+      stylePointer => ZorphyLens<ZfaGridNode, Object?>(
+        path: stylePointer,
+        get: (root) => root.style,
+        set: (root, value) => root.copyWith(style: value as UiStyle?),
+      ),
+      _ => null,
+    };
+  }
+}
+
+abstract interface class ZfaGridNodeCopyWith {
+  ZfaGridNode call({
+    String? contractId,
+    String? visibleWhen,
+    UiStyle? style,
+    List<UiNode>? children,
+    double? gap,
+    int? flex,
+    double? padding,
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+  });
+}
+
+final class _ZfaGridNodeCopyWith implements ZfaGridNodeCopyWith {
+  const _ZfaGridNodeCopyWith(this._value);
+
+  final ZfaGridNode _value;
+
+  @override
+  ZfaGridNode call({
+    Object? contractId,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? children,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? crossAxisCount = _sentinel,
+    Object? mainAxisSpacing = _sentinel,
+    Object? crossAxisSpacing = _sentinel,
+    Object? childAspectRatio = _sentinel,
+  }) {
+    _value;
+    return ZfaGridNode.fromTrusted(
+      contractId: contractId == null ? _value.contractId : contractId as String,
+      visibleWhen: _zorphyCopyWithIdentical(visibleWhen, _sentinel)
+          ? _value.visibleWhen
+          : visibleWhen as String?,
+      style: _zorphyCopyWithIdentical(style, _sentinel)
+          ? _value.style
+          : style as UiStyle?,
+      children: children == null ? _value.children : children as List<UiNode>,
+      gap: _zorphyCopyWithIdentical(gap, _sentinel)
+          ? _value.gap
+          : gap as double?,
+      flex: _zorphyCopyWithIdentical(flex, _sentinel)
+          ? _value.flex
+          : flex as int?,
+      padding: _zorphyCopyWithIdentical(padding, _sentinel)
+          ? _value.padding
+          : padding as double?,
+      crossAxisCount: _zorphyCopyWithIdentical(crossAxisCount, _sentinel)
+          ? _value.crossAxisCount
+          : crossAxisCount as int?,
+      mainAxisSpacing: _zorphyCopyWithIdentical(mainAxisSpacing, _sentinel)
+          ? _value.mainAxisSpacing
+          : mainAxisSpacing as double?,
+      crossAxisSpacing: _zorphyCopyWithIdentical(crossAxisSpacing, _sentinel)
+          ? _value.crossAxisSpacing
+          : crossAxisSpacing as double?,
+      childAspectRatio: _zorphyCopyWithIdentical(childAspectRatio, _sentinel)
+          ? _value.childAspectRatio
+          : childAspectRatio as double?,
+    );
+  }
+}
+
+final class ZfaCardNode extends LayoutUiNode implements ZorphyValueBase {
+  ZfaCardNode.fromTrusted({
+    required this.contractId,
+    this.visibleWhen,
+    this.style,
+    required List<UiNode> children,
+    this.gap,
+    this.flex,
+    this.padding,
+    this.elevation,
+  }) : children = List<UiNode>.of(children);
+
+  @override
+  final String contractId;
+
+  @override
+  final String? visibleWhen;
+
+  @override
+  final UiStyle? style;
+
+  @override
+  final List<UiNode> children;
+
+  @override
+  final double? gap;
+
+  @override
+  final int? flex;
+
+  @override
+  final double? padding;
+
+  final double? elevation;
+
+  static const ZfaCardNodeLenses lenses = ZfaCardNodeLenses();
+
+  static const String elevationPointer = '/elevation';
+
+  static const String childrenPointer = '/children';
+
+  static const String gapPointer = '/gap';
+
+  static const String flexPointer = '/flex';
+
+  static const String paddingPointer = '/padding';
+
+  static const String contractIdPointer = '/contractId';
+
+  static const String visibleWhenPointer = '/visibleWhen';
+
+  static const String stylePointer = '/style';
+
+  ZfaCardNodeCopyWith get copyWith => _ZfaCardNodeCopyWith(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ZfaCardNode &&
+        this.contractId == other.contractId &&
+        this.visibleWhen == other.visibleWhen &&
+        this.style == other.style &&
+        ZorphyCollections.equals(this.children, other.children) &&
+        this.gap == other.gap &&
+        this.flex == other.flex &&
+        this.padding == other.padding &&
+        this.elevation == other.elevation;
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    contractId,
+    visibleWhen,
+    style,
+    ZorphyCollections.hash(children),
+    gap,
+    flex,
+    padding,
+    elevation,
+  ]);
+
+  @override
+  String toString() =>
+      'ZfaCardNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, children: ${children}, gap: ${gap}, flex: ${flex}, padding: ${padding}, elevation: ${elevation})';
+
+  static ZorphyBoundaryResult<ZfaCardNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
+    }
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<ZfaCardNode>(
+        targetType: 'ZfaCardNode',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{
+          'elevation',
+          'children',
+          'gap',
+          'flex',
+          'padding',
+          'contractId',
+          'visibleWhen',
+          'style',
+          'nodeType',
+        }.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_elevation = rawMap['elevation'];
+    double? _elevation;
+    if (raw_elevation != null) {
+      _elevation = _boundaryDouble(raw_elevation, elevationPointer, violations);
+    }
+    final Object? raw_children = rawMap['children'];
+    List<UiNode>? _children;
+    final list_children = _boundaryList(
+      raw_children,
+      childrenPointer,
+      violations,
+    );
+    if (list_children != null) {
+      final decoded_children = <UiNode>[];
+      for (var i = 0; i < list_children.length; i++) {
+        final path_children = childrenPointer + '[$i]';
+        final element_children = _boundaryObject(
+          list_children[i],
+          path_children,
+          violations,
+        );
+        if (element_children != null) {
+          UiNode.fromWire(
+            element_children,
+            mode: mode,
+            depth: depth + 1,
+            maxDepth: maxDepth,
+          ).fold(
+            (value) => decoded_children.add(value),
+            (error) => violations.addAll(
+              _boundaryPrefix(error.violations, path_children),
+            ),
+          );
+        }
+      }
+      _children = decoded_children;
+    }
+    final Object? raw_gap = rawMap['gap'];
+    double? _gap;
+    if (raw_gap != null) {
+      _gap = _boundaryDouble(raw_gap, gapPointer, violations);
+    }
+    final Object? raw_flex = rawMap['flex'];
+    int? _flex;
+    if (raw_flex != null) {
+      _flex = _boundaryAs<int>(raw_flex, flexPointer, violations);
+    }
+    final Object? raw_padding = rawMap['padding'];
+    double? _padding;
+    if (raw_padding != null) {
+      _padding = _boundaryDouble(raw_padding, paddingPointer, violations);
+    }
+    final Object? raw_contractId = rawMap['contractId'];
+    final String? _contractId = _boundaryAs<String>(
+      raw_contractId,
+      contractIdPointer,
+      violations,
+    );
+    final Object? raw_visibleWhen = rawMap['visibleWhen'];
+    String? _visibleWhen;
+    if (raw_visibleWhen != null) {
+      _visibleWhen = _boundaryAs<String>(
+        raw_visibleWhen,
+        visibleWhenPointer,
+        violations,
+      );
+    }
+    final Object? raw_style = rawMap['style'];
+    UiStyle? _style;
+    if (raw_style != null) {
+      final map_style = _boundaryObject(raw_style, stylePointer, violations);
+      if (map_style != null) {
+        UiStyle.fromWire(
+          map_style,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _style = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, stylePointer),
+          ),
+        );
+      }
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<ZfaCardNode>(
+        targetType: 'ZfaCardNode',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<ZfaCardNode>(
+      ZfaCardNode.fromTrusted(
+        elevation: _elevation,
+        children: _children!,
+        gap: _gap,
+        flex: _flex,
+        padding: _padding,
+        contractId: _contractId!,
+        visibleWhen: _visibleWhen,
+        style: _style,
+      ),
+    );
+  }
+
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaCardNode',
+      );
+    }
+    final map = <String, Object?>{'nodeType': 'zfa_card_node'};
+    final _elevation = this.elevation;
+    if (_elevation != null) {
+      map['elevation'] = _elevation;
+    }
+    map['children'] = this.children
+        .map((e) => e.toWire(depth: depth + 1, maxDepth: maxDepth))
+        .toList();
+    final _gap = this.gap;
+    if (_gap != null) {
+      map['gap'] = _gap;
+    }
+    final _flex = this.flex;
+    if (_flex != null) {
+      map['flex'] = _flex;
+    }
+    final _padding = this.padding;
+    if (_padding != null) {
+      map['padding'] = _padding;
+    }
+    map['contractId'] = this.contractId;
+    final _visibleWhen = this.visibleWhen;
+    if (_visibleWhen != null) {
+      map['visibleWhen'] = _visibleWhen;
+    }
+    final _style = this.style;
+    if (_style != null) {
+      map['style'] = _style.toWire(depth: depth + 1, maxDepth: maxDepth);
+    }
+    return map;
+  }
+
+  static ZorphyBoundaryResult<ZfaCardNode> fromJson(Map<String, dynamic> json) {
+    return ZfaCardNode.fromWire(json);
+  }
+
+  Map<String, dynamic> toJson() {
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [ZfaCardNode].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<ZfaCardNode, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      elevationPointer => ZorphyLens<ZfaCardNode, Object?>(
+        path: elevationPointer,
+        get: (root) => root.elevation,
+        set: (root, value) => root.copyWith(elevation: value as double?),
+      ),
+      childrenPointer => ZorphyLens<ZfaCardNode, Object?>(
+        path: childrenPointer,
+        get: (root) => root.children,
+        set: (root, value) => root.copyWith(children: value as List<UiNode>),
+      ),
+      gapPointer => ZorphyLens<ZfaCardNode, Object?>(
+        path: gapPointer,
+        get: (root) => root.gap,
+        set: (root, value) => root.copyWith(gap: value as double?),
+      ),
+      flexPointer => ZorphyLens<ZfaCardNode, Object?>(
+        path: flexPointer,
+        get: (root) => root.flex,
+        set: (root, value) => root.copyWith(flex: value as int?),
+      ),
+      paddingPointer => ZorphyLens<ZfaCardNode, Object?>(
+        path: paddingPointer,
+        get: (root) => root.padding,
+        set: (root, value) => root.copyWith(padding: value as double?),
+      ),
+      contractIdPointer => ZorphyLens<ZfaCardNode, Object?>(
+        path: contractIdPointer,
+        get: (root) => root.contractId,
+        set: (root, value) => root.copyWith(contractId: value as String),
+      ),
+      visibleWhenPointer => ZorphyLens<ZfaCardNode, Object?>(
+        path: visibleWhenPointer,
+        get: (root) => root.visibleWhen,
+        set: (root, value) => root.copyWith(visibleWhen: value as String?),
+      ),
+      stylePointer => ZorphyLens<ZfaCardNode, Object?>(
+        path: stylePointer,
+        get: (root) => root.style,
+        set: (root, value) => root.copyWith(style: value as UiStyle?),
+      ),
+      _ => null,
+    };
+  }
+}
+
+abstract interface class ZfaCardNodeCopyWith {
+  ZfaCardNode call({
+    String? contractId,
+    String? visibleWhen,
+    UiStyle? style,
+    List<UiNode>? children,
+    double? gap,
+    int? flex,
+    double? padding,
+    double? elevation,
+  });
+}
+
+final class _ZfaCardNodeCopyWith implements ZfaCardNodeCopyWith {
+  const _ZfaCardNodeCopyWith(this._value);
+
+  final ZfaCardNode _value;
+
+  @override
+  ZfaCardNode call({
+    Object? contractId,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? children,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? elevation = _sentinel,
+  }) {
+    _value;
+    return ZfaCardNode.fromTrusted(
+      contractId: contractId == null ? _value.contractId : contractId as String,
+      visibleWhen: _zorphyCopyWithIdentical(visibleWhen, _sentinel)
+          ? _value.visibleWhen
+          : visibleWhen as String?,
+      style: _zorphyCopyWithIdentical(style, _sentinel)
+          ? _value.style
+          : style as UiStyle?,
+      children: children == null ? _value.children : children as List<UiNode>,
+      gap: _zorphyCopyWithIdentical(gap, _sentinel)
+          ? _value.gap
+          : gap as double?,
+      flex: _zorphyCopyWithIdentical(flex, _sentinel)
+          ? _value.flex
+          : flex as int?,
+      padding: _zorphyCopyWithIdentical(padding, _sentinel)
+          ? _value.padding
+          : padding as double?,
+      elevation: _zorphyCopyWithIdentical(elevation, _sentinel)
+          ? _value.elevation
+          : elevation as double?,
+    );
+  }
+}
+
+final class ZfaScrollNode extends LayoutUiNode implements ZorphyValueBase {
+  ZfaScrollNode.fromTrusted({
+    required this.contractId,
+    this.visibleWhen,
+    this.style,
+    required List<UiNode> children,
+    this.gap,
+    this.flex,
+    this.padding,
+    this.axis,
+  }) : children = List<UiNode>.of(children);
+
+  @override
+  final String contractId;
+
+  @override
+  final String? visibleWhen;
+
+  @override
+  final UiStyle? style;
+
+  @override
+  final List<UiNode> children;
+
+  @override
+  final double? gap;
+
+  @override
+  final int? flex;
+
+  @override
+  final double? padding;
+
+  final String? axis;
+
+  static const ZfaScrollNodeLenses lenses = ZfaScrollNodeLenses();
+
+  static const String axisPointer = '/axis';
+
+  static const String childrenPointer = '/children';
+
+  static const String gapPointer = '/gap';
+
+  static const String flexPointer = '/flex';
+
+  static const String paddingPointer = '/padding';
+
+  static const String contractIdPointer = '/contractId';
+
+  static const String visibleWhenPointer = '/visibleWhen';
+
+  static const String stylePointer = '/style';
+
+  ZfaScrollNodeCopyWith get copyWith => _ZfaScrollNodeCopyWith(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ZfaScrollNode &&
+        this.contractId == other.contractId &&
+        this.visibleWhen == other.visibleWhen &&
+        this.style == other.style &&
+        ZorphyCollections.equals(this.children, other.children) &&
+        this.gap == other.gap &&
+        this.flex == other.flex &&
+        this.padding == other.padding &&
+        this.axis == other.axis;
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    contractId,
+    visibleWhen,
+    style,
+    ZorphyCollections.hash(children),
+    gap,
+    flex,
+    padding,
+    axis,
+  ]);
+
+  @override
+  String toString() =>
+      'ZfaScrollNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, children: ${children}, gap: ${gap}, flex: ${flex}, padding: ${padding}, axis: ${axis})';
+
+  static ZorphyBoundaryResult<ZfaScrollNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
+    }
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<ZfaScrollNode>(
+        targetType: 'ZfaScrollNode',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{
+          'axis',
+          'children',
+          'gap',
+          'flex',
+          'padding',
+          'contractId',
+          'visibleWhen',
+          'style',
+          'nodeType',
+        }.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_axis = rawMap['axis'];
+    String? _axis;
+    if (raw_axis != null) {
+      _axis = _boundaryAs<String>(raw_axis, axisPointer, violations);
+    }
+    final Object? raw_children = rawMap['children'];
+    List<UiNode>? _children;
+    final list_children = _boundaryList(
+      raw_children,
+      childrenPointer,
+      violations,
+    );
+    if (list_children != null) {
+      final decoded_children = <UiNode>[];
+      for (var i = 0; i < list_children.length; i++) {
+        final path_children = childrenPointer + '[$i]';
+        final element_children = _boundaryObject(
+          list_children[i],
+          path_children,
+          violations,
+        );
+        if (element_children != null) {
+          UiNode.fromWire(
+            element_children,
+            mode: mode,
+            depth: depth + 1,
+            maxDepth: maxDepth,
+          ).fold(
+            (value) => decoded_children.add(value),
+            (error) => violations.addAll(
+              _boundaryPrefix(error.violations, path_children),
+            ),
+          );
+        }
+      }
+      _children = decoded_children;
+    }
+    final Object? raw_gap = rawMap['gap'];
+    double? _gap;
+    if (raw_gap != null) {
+      _gap = _boundaryDouble(raw_gap, gapPointer, violations);
+    }
+    final Object? raw_flex = rawMap['flex'];
+    int? _flex;
+    if (raw_flex != null) {
+      _flex = _boundaryAs<int>(raw_flex, flexPointer, violations);
+    }
+    final Object? raw_padding = rawMap['padding'];
+    double? _padding;
+    if (raw_padding != null) {
+      _padding = _boundaryDouble(raw_padding, paddingPointer, violations);
+    }
+    final Object? raw_contractId = rawMap['contractId'];
+    final String? _contractId = _boundaryAs<String>(
+      raw_contractId,
+      contractIdPointer,
+      violations,
+    );
+    final Object? raw_visibleWhen = rawMap['visibleWhen'];
+    String? _visibleWhen;
+    if (raw_visibleWhen != null) {
+      _visibleWhen = _boundaryAs<String>(
+        raw_visibleWhen,
+        visibleWhenPointer,
+        violations,
+      );
+    }
+    final Object? raw_style = rawMap['style'];
+    UiStyle? _style;
+    if (raw_style != null) {
+      final map_style = _boundaryObject(raw_style, stylePointer, violations);
+      if (map_style != null) {
+        UiStyle.fromWire(
+          map_style,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _style = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, stylePointer),
+          ),
+        );
+      }
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<ZfaScrollNode>(
+        targetType: 'ZfaScrollNode',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<ZfaScrollNode>(
+      ZfaScrollNode.fromTrusted(
+        axis: _axis,
+        children: _children!,
+        gap: _gap,
+        flex: _flex,
+        padding: _padding,
+        contractId: _contractId!,
+        visibleWhen: _visibleWhen,
+        style: _style,
+      ),
+    );
+  }
+
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaScrollNode',
+      );
+    }
+    final map = <String, Object?>{'nodeType': 'zfa_scroll_node'};
+    final _axis = this.axis;
+    if (_axis != null) {
+      map['axis'] = _axis;
+    }
+    map['children'] = this.children
+        .map((e) => e.toWire(depth: depth + 1, maxDepth: maxDepth))
+        .toList();
+    final _gap = this.gap;
+    if (_gap != null) {
+      map['gap'] = _gap;
+    }
+    final _flex = this.flex;
+    if (_flex != null) {
+      map['flex'] = _flex;
+    }
+    final _padding = this.padding;
+    if (_padding != null) {
+      map['padding'] = _padding;
+    }
+    map['contractId'] = this.contractId;
+    final _visibleWhen = this.visibleWhen;
+    if (_visibleWhen != null) {
+      map['visibleWhen'] = _visibleWhen;
+    }
+    final _style = this.style;
+    if (_style != null) {
+      map['style'] = _style.toWire(depth: depth + 1, maxDepth: maxDepth);
+    }
+    return map;
+  }
+
+  static ZorphyBoundaryResult<ZfaScrollNode> fromJson(
+    Map<String, dynamic> json,
+  ) {
+    return ZfaScrollNode.fromWire(json);
+  }
+
+  Map<String, dynamic> toJson() {
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [ZfaScrollNode].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<ZfaScrollNode, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      axisPointer => ZorphyLens<ZfaScrollNode, Object?>(
+        path: axisPointer,
+        get: (root) => root.axis,
+        set: (root, value) => root.copyWith(axis: value as String?),
+      ),
+      childrenPointer => ZorphyLens<ZfaScrollNode, Object?>(
+        path: childrenPointer,
+        get: (root) => root.children,
+        set: (root, value) => root.copyWith(children: value as List<UiNode>),
+      ),
+      gapPointer => ZorphyLens<ZfaScrollNode, Object?>(
+        path: gapPointer,
+        get: (root) => root.gap,
+        set: (root, value) => root.copyWith(gap: value as double?),
+      ),
+      flexPointer => ZorphyLens<ZfaScrollNode, Object?>(
+        path: flexPointer,
+        get: (root) => root.flex,
+        set: (root, value) => root.copyWith(flex: value as int?),
+      ),
+      paddingPointer => ZorphyLens<ZfaScrollNode, Object?>(
+        path: paddingPointer,
+        get: (root) => root.padding,
+        set: (root, value) => root.copyWith(padding: value as double?),
+      ),
+      contractIdPointer => ZorphyLens<ZfaScrollNode, Object?>(
+        path: contractIdPointer,
+        get: (root) => root.contractId,
+        set: (root, value) => root.copyWith(contractId: value as String),
+      ),
+      visibleWhenPointer => ZorphyLens<ZfaScrollNode, Object?>(
+        path: visibleWhenPointer,
+        get: (root) => root.visibleWhen,
+        set: (root, value) => root.copyWith(visibleWhen: value as String?),
+      ),
+      stylePointer => ZorphyLens<ZfaScrollNode, Object?>(
+        path: stylePointer,
+        get: (root) => root.style,
+        set: (root, value) => root.copyWith(style: value as UiStyle?),
+      ),
+      _ => null,
+    };
+  }
+}
+
+abstract interface class ZfaScrollNodeCopyWith {
+  ZfaScrollNode call({
+    String? contractId,
+    String? visibleWhen,
+    UiStyle? style,
+    List<UiNode>? children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? axis,
+  });
+}
+
+final class _ZfaScrollNodeCopyWith implements ZfaScrollNodeCopyWith {
+  const _ZfaScrollNodeCopyWith(this._value);
+
+  final ZfaScrollNode _value;
+
+  @override
+  ZfaScrollNode call({
+    Object? contractId,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? children,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? axis = _sentinel,
+  }) {
+    _value;
+    return ZfaScrollNode.fromTrusted(
+      contractId: contractId == null ? _value.contractId : contractId as String,
+      visibleWhen: _zorphyCopyWithIdentical(visibleWhen, _sentinel)
+          ? _value.visibleWhen
+          : visibleWhen as String?,
+      style: _zorphyCopyWithIdentical(style, _sentinel)
+          ? _value.style
+          : style as UiStyle?,
+      children: children == null ? _value.children : children as List<UiNode>,
+      gap: _zorphyCopyWithIdentical(gap, _sentinel)
+          ? _value.gap
+          : gap as double?,
+      flex: _zorphyCopyWithIdentical(flex, _sentinel)
+          ? _value.flex
+          : flex as int?,
+      padding: _zorphyCopyWithIdentical(padding, _sentinel)
+          ? _value.padding
+          : padding as double?,
+      axis: _zorphyCopyWithIdentical(axis, _sentinel)
+          ? _value.axis
+          : axis as String?,
+    );
+  }
+}
+
+final class ZfaResponsiveScaffoldNode extends LayoutUiNode
+    implements ZorphyValueBase {
+  ZfaResponsiveScaffoldNode.fromTrusted({
+    required this.contractId,
+    this.visibleWhen,
+    this.style,
+    required List<UiNode> children,
+    this.gap,
+    this.flex,
+    this.padding,
+    this.appBar,
+    this.body,
+    this.bottomBar,
+    this.drawer,
+    this.rail,
+  }) : children = List<UiNode>.of(children);
+
+  @override
+  final String contractId;
+
+  @override
+  final String? visibleWhen;
+
+  @override
+  final UiStyle? style;
+
+  @override
+  final List<UiNode> children;
+
+  @override
+  final double? gap;
+
+  @override
+  final int? flex;
+
+  @override
+  final double? padding;
+
+  final UiNode? appBar;
+
+  final UiNode? body;
+
+  final UiNode? bottomBar;
+
+  final UiNode? drawer;
+
+  final UiNode? rail;
+
+  static const ZfaResponsiveScaffoldNodeLenses lenses =
+      ZfaResponsiveScaffoldNodeLenses();
+
+  static const String appBarPointer = '/appBar';
+
+  static const String bodyPointer = '/body';
+
+  static const String bottomBarPointer = '/bottomBar';
+
+  static const String drawerPointer = '/drawer';
+
+  static const String railPointer = '/rail';
+
+  static const String childrenPointer = '/children';
+
+  static const String gapPointer = '/gap';
+
+  static const String flexPointer = '/flex';
+
+  static const String paddingPointer = '/padding';
+
+  static const String contractIdPointer = '/contractId';
+
+  static const String visibleWhenPointer = '/visibleWhen';
+
+  static const String stylePointer = '/style';
+
+  ZfaResponsiveScaffoldNodeCopyWith get copyWith =>
+      _ZfaResponsiveScaffoldNodeCopyWith(this);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is ZfaResponsiveScaffoldNode &&
+        this.contractId == other.contractId &&
+        this.visibleWhen == other.visibleWhen &&
+        this.style == other.style &&
+        ZorphyCollections.equals(this.children, other.children) &&
+        this.gap == other.gap &&
+        this.flex == other.flex &&
+        this.padding == other.padding &&
+        this.appBar == other.appBar &&
+        this.body == other.body &&
+        this.bottomBar == other.bottomBar &&
+        this.drawer == other.drawer &&
+        this.rail == other.rail;
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    contractId,
+    visibleWhen,
+    style,
+    ZorphyCollections.hash(children),
+    gap,
+    flex,
+    padding,
+    appBar,
+    body,
+    bottomBar,
+    drawer,
+    rail,
+  ]);
+
+  @override
+  String toString() =>
+      'ZfaResponsiveScaffoldNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, children: ${children}, gap: ${gap}, flex: ${flex}, padding: ${padding}, appBar: ${appBar}, body: ${body}, bottomBar: ${bottomBar}, drawer: ${drawer}, rail: ${rail})';
+
+  static ZorphyBoundaryResult<ZfaResponsiveScaffoldNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
+    }
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<ZfaResponsiveScaffoldNode>(
+        targetType: 'ZfaResponsiveScaffoldNode',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{
+          'appBar',
+          'body',
+          'bottomBar',
+          'drawer',
+          'rail',
+          'children',
+          'gap',
+          'flex',
+          'padding',
+          'contractId',
+          'visibleWhen',
+          'style',
+          'nodeType',
+        }.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_appBar = rawMap['appBar'];
+    UiNode? _appBar;
+    if (raw_appBar != null) {
+      final map_appBar = _boundaryObject(raw_appBar, appBarPointer, violations);
+      if (map_appBar != null) {
+        UiNode.fromWire(
+          map_appBar,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _appBar = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, appBarPointer),
+          ),
+        );
+      }
+    }
+    final Object? raw_body = rawMap['body'];
+    UiNode? _body;
+    if (raw_body != null) {
+      final map_body = _boundaryObject(raw_body, bodyPointer, violations);
+      if (map_body != null) {
+        UiNode.fromWire(
+          map_body,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _body = value;
+          },
+          (error) =>
+              violations.addAll(_boundaryPrefix(error.violations, bodyPointer)),
+        );
+      }
+    }
+    final Object? raw_bottomBar = rawMap['bottomBar'];
+    UiNode? _bottomBar;
+    if (raw_bottomBar != null) {
+      final map_bottomBar = _boundaryObject(
+        raw_bottomBar,
+        bottomBarPointer,
+        violations,
+      );
+      if (map_bottomBar != null) {
+        UiNode.fromWire(
+          map_bottomBar,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _bottomBar = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, bottomBarPointer),
+          ),
+        );
+      }
+    }
+    final Object? raw_drawer = rawMap['drawer'];
+    UiNode? _drawer;
+    if (raw_drawer != null) {
+      final map_drawer = _boundaryObject(raw_drawer, drawerPointer, violations);
+      if (map_drawer != null) {
+        UiNode.fromWire(
+          map_drawer,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _drawer = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, drawerPointer),
+          ),
+        );
+      }
+    }
+    final Object? raw_rail = rawMap['rail'];
+    UiNode? _rail;
+    if (raw_rail != null) {
+      final map_rail = _boundaryObject(raw_rail, railPointer, violations);
+      if (map_rail != null) {
+        UiNode.fromWire(
+          map_rail,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _rail = value;
+          },
+          (error) =>
+              violations.addAll(_boundaryPrefix(error.violations, railPointer)),
+        );
+      }
+    }
+    final Object? raw_children = rawMap['children'];
+    List<UiNode>? _children;
+    final list_children = _boundaryList(
+      raw_children,
+      childrenPointer,
+      violations,
+    );
+    if (list_children != null) {
+      final decoded_children = <UiNode>[];
+      for (var i = 0; i < list_children.length; i++) {
+        final path_children = childrenPointer + '[$i]';
+        final element_children = _boundaryObject(
+          list_children[i],
+          path_children,
+          violations,
+        );
+        if (element_children != null) {
+          UiNode.fromWire(
+            element_children,
+            mode: mode,
+            depth: depth + 1,
+            maxDepth: maxDepth,
+          ).fold(
+            (value) => decoded_children.add(value),
+            (error) => violations.addAll(
+              _boundaryPrefix(error.violations, path_children),
+            ),
+          );
+        }
+      }
+      _children = decoded_children;
+    }
+    final Object? raw_gap = rawMap['gap'];
+    double? _gap;
+    if (raw_gap != null) {
+      _gap = _boundaryDouble(raw_gap, gapPointer, violations);
+    }
+    final Object? raw_flex = rawMap['flex'];
+    int? _flex;
+    if (raw_flex != null) {
+      _flex = _boundaryAs<int>(raw_flex, flexPointer, violations);
+    }
+    final Object? raw_padding = rawMap['padding'];
+    double? _padding;
+    if (raw_padding != null) {
+      _padding = _boundaryDouble(raw_padding, paddingPointer, violations);
+    }
+    final Object? raw_contractId = rawMap['contractId'];
+    final String? _contractId = _boundaryAs<String>(
+      raw_contractId,
+      contractIdPointer,
+      violations,
+    );
+    final Object? raw_visibleWhen = rawMap['visibleWhen'];
+    String? _visibleWhen;
+    if (raw_visibleWhen != null) {
+      _visibleWhen = _boundaryAs<String>(
+        raw_visibleWhen,
+        visibleWhenPointer,
+        violations,
+      );
+    }
+    final Object? raw_style = rawMap['style'];
+    UiStyle? _style;
+    if (raw_style != null) {
+      final map_style = _boundaryObject(raw_style, stylePointer, violations);
+      if (map_style != null) {
+        UiStyle.fromWire(
+          map_style,
+          mode: mode,
+          depth: depth + 1,
+          maxDepth: maxDepth,
+        ).fold(
+          (value) {
+            _style = value;
+          },
+          (error) => violations.addAll(
+            _boundaryPrefix(error.violations, stylePointer),
+          ),
+        );
+      }
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<ZfaResponsiveScaffoldNode>(
+        targetType: 'ZfaResponsiveScaffoldNode',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<ZfaResponsiveScaffoldNode>(
+      ZfaResponsiveScaffoldNode.fromTrusted(
+        appBar: _appBar,
+        body: _body,
+        bottomBar: _bottomBar,
+        drawer: _drawer,
+        rail: _rail,
+        children: _children!,
+        gap: _gap,
+        flex: _flex,
+        padding: _padding,
+        contractId: _contractId!,
+        visibleWhen: _visibleWhen,
+        style: _style,
+      ),
+    );
+  }
+
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaResponsiveScaffoldNode',
+      );
+    }
+    final map = <String, Object?>{'nodeType': 'zfa_responsive_scaffold_node'};
+    final _appBar = this.appBar;
+    if (_appBar != null) {
+      map['appBar'] = _appBar.toWire(depth: depth + 1, maxDepth: maxDepth);
+    }
+    final _body = this.body;
+    if (_body != null) {
+      map['body'] = _body.toWire(depth: depth + 1, maxDepth: maxDepth);
+    }
+    final _bottomBar = this.bottomBar;
+    if (_bottomBar != null) {
+      map['bottomBar'] = _bottomBar.toWire(
+        depth: depth + 1,
+        maxDepth: maxDepth,
+      );
+    }
+    final _drawer = this.drawer;
+    if (_drawer != null) {
+      map['drawer'] = _drawer.toWire(depth: depth + 1, maxDepth: maxDepth);
+    }
+    final _rail = this.rail;
+    if (_rail != null) {
+      map['rail'] = _rail.toWire(depth: depth + 1, maxDepth: maxDepth);
+    }
+    map['children'] = this.children
+        .map((e) => e.toWire(depth: depth + 1, maxDepth: maxDepth))
+        .toList();
+    final _gap = this.gap;
+    if (_gap != null) {
+      map['gap'] = _gap;
+    }
+    final _flex = this.flex;
+    if (_flex != null) {
+      map['flex'] = _flex;
+    }
+    final _padding = this.padding;
+    if (_padding != null) {
+      map['padding'] = _padding;
+    }
+    map['contractId'] = this.contractId;
+    final _visibleWhen = this.visibleWhen;
+    if (_visibleWhen != null) {
+      map['visibleWhen'] = _visibleWhen;
+    }
+    final _style = this.style;
+    if (_style != null) {
+      map['style'] = _style.toWire(depth: depth + 1, maxDepth: maxDepth);
+    }
+    return map;
+  }
+
+  static ZorphyBoundaryResult<ZfaResponsiveScaffoldNode> fromJson(
+    Map<String, dynamic> json,
+  ) {
+    return ZfaResponsiveScaffoldNode.fromWire(json);
+  }
+
+  Map<String, dynamic> toJson() {
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [ZfaResponsiveScaffoldNode].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<ZfaResponsiveScaffoldNode, Object?>? resolvePath(
+    String pointer,
+  ) {
+    return switch (pointer) {
+      appBarPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: appBarPointer,
+        get: (root) => root.appBar,
+        set: (root, value) => root.copyWith(appBar: value as UiNode?),
+      ),
+      bodyPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: bodyPointer,
+        get: (root) => root.body,
+        set: (root, value) => root.copyWith(body: value as UiNode?),
+      ),
+      bottomBarPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: bottomBarPointer,
+        get: (root) => root.bottomBar,
+        set: (root, value) => root.copyWith(bottomBar: value as UiNode?),
+      ),
+      drawerPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: drawerPointer,
+        get: (root) => root.drawer,
+        set: (root, value) => root.copyWith(drawer: value as UiNode?),
+      ),
+      railPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: railPointer,
+        get: (root) => root.rail,
+        set: (root, value) => root.copyWith(rail: value as UiNode?),
+      ),
+      childrenPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: childrenPointer,
+        get: (root) => root.children,
+        set: (root, value) => root.copyWith(children: value as List<UiNode>),
+      ),
+      gapPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: gapPointer,
+        get: (root) => root.gap,
+        set: (root, value) => root.copyWith(gap: value as double?),
+      ),
+      flexPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: flexPointer,
+        get: (root) => root.flex,
+        set: (root, value) => root.copyWith(flex: value as int?),
+      ),
+      paddingPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: paddingPointer,
+        get: (root) => root.padding,
+        set: (root, value) => root.copyWith(padding: value as double?),
+      ),
+      contractIdPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: contractIdPointer,
+        get: (root) => root.contractId,
+        set: (root, value) => root.copyWith(contractId: value as String),
+      ),
+      visibleWhenPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: visibleWhenPointer,
+        get: (root) => root.visibleWhen,
+        set: (root, value) => root.copyWith(visibleWhen: value as String?),
+      ),
+      stylePointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+        path: stylePointer,
+        get: (root) => root.style,
+        set: (root, value) => root.copyWith(style: value as UiStyle?),
+      ),
+      _ => null,
+    };
+  }
+}
+
+abstract interface class ZfaResponsiveScaffoldNodeCopyWith {
+  ZfaResponsiveScaffoldNode call({
+    String? contractId,
+    String? visibleWhen,
+    UiStyle? style,
+    List<UiNode>? children,
+    double? gap,
+    int? flex,
+    double? padding,
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+  });
+}
+
+final class _ZfaResponsiveScaffoldNodeCopyWith
+    implements ZfaResponsiveScaffoldNodeCopyWith {
+  const _ZfaResponsiveScaffoldNodeCopyWith(this._value);
+
+  final ZfaResponsiveScaffoldNode _value;
+
+  @override
+  ZfaResponsiveScaffoldNode call({
+    Object? contractId,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? children,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? appBar = _sentinel,
+    Object? body = _sentinel,
+    Object? bottomBar = _sentinel,
+    Object? drawer = _sentinel,
+    Object? rail = _sentinel,
+  }) {
+    _value;
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      contractId: contractId == null ? _value.contractId : contractId as String,
+      visibleWhen: _zorphyCopyWithIdentical(visibleWhen, _sentinel)
+          ? _value.visibleWhen
+          : visibleWhen as String?,
+      style: _zorphyCopyWithIdentical(style, _sentinel)
+          ? _value.style
+          : style as UiStyle?,
+      children: children == null ? _value.children : children as List<UiNode>,
+      gap: _zorphyCopyWithIdentical(gap, _sentinel)
+          ? _value.gap
+          : gap as double?,
+      flex: _zorphyCopyWithIdentical(flex, _sentinel)
+          ? _value.flex
+          : flex as int?,
+      padding: _zorphyCopyWithIdentical(padding, _sentinel)
+          ? _value.padding
+          : padding as double?,
+      appBar: _zorphyCopyWithIdentical(appBar, _sentinel)
+          ? _value.appBar
+          : appBar as UiNode?,
+      body: _zorphyCopyWithIdentical(body, _sentinel)
+          ? _value.body
+          : body as UiNode?,
+      bottomBar: _zorphyCopyWithIdentical(bottomBar, _sentinel)
+          ? _value.bottomBar
+          : bottomBar as UiNode?,
+      drawer: _zorphyCopyWithIdentical(drawer, _sentinel)
+          ? _value.drawer
+          : drawer as UiNode?,
+      rail: _zorphyCopyWithIdentical(rail, _sentinel)
+          ? _value.rail
+          : rail as UiNode?,
     );
   }
 }
@@ -2440,12 +6388,18 @@ class UiNodeMockData {
         'UiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
       );
     }
-    return switch (seed % 5) {
-      0 => LayoutUiNodeMockData.single(seed: seed, depth: depth),
-      1 => DisplayUiNodeMockData.single(seed: seed, depth: depth),
-      2 => InteractiveUiNodeMockData.single(seed: seed, depth: depth),
-      3 => CollectionUiNodeMockData.single(seed: seed, depth: depth),
-      4 => SlotUiNodeMockData.single(seed: seed, depth: depth),
+    return switch (seed % 11) {
+      0 => ZfaColumnNodeMockData.single(seed: seed, depth: depth),
+      1 => ZfaRowNodeMockData.single(seed: seed, depth: depth),
+      2 => ZfaStackNodeMockData.single(seed: seed, depth: depth),
+      3 => ZfaGridNodeMockData.single(seed: seed, depth: depth),
+      4 => ZfaCardNodeMockData.single(seed: seed, depth: depth),
+      5 => ZfaScrollNodeMockData.single(seed: seed, depth: depth),
+      6 => ZfaResponsiveScaffoldNodeMockData.single(seed: seed, depth: depth),
+      7 => DisplayUiNodeMockData.single(seed: seed, depth: depth),
+      8 => InteractiveUiNodeMockData.single(seed: seed, depth: depth),
+      9 => CollectionUiNodeMockData.single(seed: seed, depth: depth),
+      10 => SlotUiNodeMockData.single(seed: seed, depth: depth),
       _ => throw StateError('seed outside the rotation'),
     };
   }
@@ -2472,12 +6426,16 @@ class LayoutUiNodeMockData {
         'LayoutUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
       );
     }
-    return LayoutUiNode.fromTrusted(
-      children: [?UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
-      contractId: 'contractid-${seed}',
-      visibleWhen: 'visiblewhen-${seed}',
-      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
-    );
+    return switch (seed % 7) {
+      0 => ZfaColumnNodeMockData.single(seed: seed, depth: depth),
+      1 => ZfaRowNodeMockData.single(seed: seed, depth: depth),
+      2 => ZfaStackNodeMockData.single(seed: seed, depth: depth),
+      3 => ZfaGridNodeMockData.single(seed: seed, depth: depth),
+      4 => ZfaCardNodeMockData.single(seed: seed, depth: depth),
+      5 => ZfaScrollNodeMockData.single(seed: seed, depth: depth),
+      6 => ZfaResponsiveScaffoldNodeMockData.single(seed: seed, depth: depth),
+      _ => throw StateError('seed outside the rotation'),
+    };
   }
 
   static LayoutUiNode? maybeSingle({int seed = 0, int depth = 0}) {
@@ -2490,6 +6448,257 @@ class LayoutUiNodeMockData {
 
   static List<LayoutUiNode> list({int count = 10}) {
     return List<LayoutUiNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaColumnNodeMockData {
+  ZfaColumnNodeMockData._();
+
+  static ZfaColumnNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'ZfaColumnNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: 'mainaxisalignment-${seed}',
+      crossAxisAlignment: 'crossaxisalignment-${seed}',
+      children: [?UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
+      gap: (seed % 97 + 102).toDouble() + 0.5,
+      flex: seed % 97 + 721,
+      padding: (seed % 97 + 537).toDouble() + 0.5,
+      contractId: 'contractid-${seed}',
+      visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
+    );
+  }
+
+  static ZfaColumnNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<ZfaColumnNode> list({int count = 10}) {
+    return List<ZfaColumnNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaRowNodeMockData {
+  ZfaRowNodeMockData._();
+
+  static ZfaRowNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'ZfaRowNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: 'mainaxisalignment-${seed}',
+      crossAxisAlignment: 'crossaxisalignment-${seed}',
+      children: [?UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
+      gap: (seed % 97 + 102).toDouble() + 0.5,
+      flex: seed % 97 + 721,
+      padding: (seed % 97 + 537).toDouble() + 0.5,
+      contractId: 'contractid-${seed}',
+      visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
+    );
+  }
+
+  static ZfaRowNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<ZfaRowNode> list({int count = 10}) {
+    return List<ZfaRowNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaStackNodeMockData {
+  ZfaStackNodeMockData._();
+
+  static ZfaStackNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'ZfaStackNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
+    return ZfaStackNode.fromTrusted(
+      alignment: 'alignment-${seed}',
+      fit: 'fit-${seed}',
+      children: [?UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
+      gap: (seed % 97 + 102).toDouble() + 0.5,
+      flex: seed % 97 + 721,
+      padding: (seed % 97 + 537).toDouble() + 0.5,
+      contractId: 'contractid-${seed}',
+      visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
+    );
+  }
+
+  static ZfaStackNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<ZfaStackNode> list({int count = 10}) {
+    return List<ZfaStackNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaGridNodeMockData {
+  ZfaGridNodeMockData._();
+
+  static ZfaGridNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'ZfaGridNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: seed % 97 + 310,
+      mainAxisSpacing: (seed % 97 + 985).toDouble() + 0.5,
+      crossAxisSpacing: (seed % 97 + 778).toDouble() + 0.5,
+      childAspectRatio: (seed % 97 + 935).toDouble() + 0.5,
+      children: [?UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
+      gap: (seed % 97 + 102).toDouble() + 0.5,
+      flex: seed % 97 + 721,
+      padding: (seed % 97 + 537).toDouble() + 0.5,
+      contractId: 'contractid-${seed}',
+      visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
+    );
+  }
+
+  static ZfaGridNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<ZfaGridNode> list({int count = 10}) {
+    return List<ZfaGridNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaCardNodeMockData {
+  ZfaCardNodeMockData._();
+
+  static ZfaCardNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'ZfaCardNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
+    return ZfaCardNode.fromTrusted(
+      elevation: (seed % 97 + 877).toDouble() + 0.5,
+      children: [?UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
+      gap: (seed % 97 + 102).toDouble() + 0.5,
+      flex: seed % 97 + 721,
+      padding: (seed % 97 + 537).toDouble() + 0.5,
+      contractId: 'contractid-${seed}',
+      visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
+    );
+  }
+
+  static ZfaCardNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<ZfaCardNode> list({int count = 10}) {
+    return List<ZfaCardNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaScrollNodeMockData {
+  ZfaScrollNodeMockData._();
+
+  static ZfaScrollNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'ZfaScrollNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
+    return ZfaScrollNode.fromTrusted(
+      axis: 'axis-${seed}',
+      children: [?UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
+      gap: (seed % 97 + 102).toDouble() + 0.5,
+      flex: seed % 97 + 721,
+      padding: (seed % 97 + 537).toDouble() + 0.5,
+      contractId: 'contractid-${seed}',
+      visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
+    );
+  }
+
+  static ZfaScrollNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<ZfaScrollNode> list({int count = 10}) {
+    return List<ZfaScrollNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaResponsiveScaffoldNodeMockData {
+  ZfaResponsiveScaffoldNodeMockData._();
+
+  static ZfaResponsiveScaffoldNode single({int seed = 0, int depth = 0}) {
+    if (depth > 8) {
+      throw UnsupportedError(
+        'ZfaResponsiveScaffoldNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
+      );
+    }
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1),
+      body: UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1),
+      bottomBar: UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1),
+      drawer: UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1),
+      rail: UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1),
+      children: [?UiNodeMockData.maybeSingle(seed: seed, depth: depth + 1)],
+      gap: (seed % 97 + 102).toDouble() + 0.5,
+      flex: seed % 97 + 721,
+      padding: (seed % 97 + 537).toDouble() + 0.5,
+      contractId: 'contractid-${seed}',
+      visibleWhen: 'visiblewhen-${seed}',
+      style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
+    );
+  }
+
+  static ZfaResponsiveScaffoldNode? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<ZfaResponsiveScaffoldNode> list({int count = 10}) {
+    return List<ZfaResponsiveScaffoldNode>.generate(
+      count,
+      (index) => single(seed: index),
+    );
   }
 }
 
@@ -2722,60 +6931,887 @@ double? _boundaryDouble(
   return null;
 }
 
-/// Typed lenses over [LayoutUiNode] — one per writable field.
+/// Typed lenses over [ZfaColumnNode] — one per writable field.
 ///
 /// Compose with `then` to reach a nested value:
-/// `LayoutUiNode.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
-final class LayoutUiNodeLenses {
-  const LayoutUiNodeLenses();
+/// `ZfaColumnNode.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class ZfaColumnNodeLenses {
+  const ZfaColumnNodeLenses();
 
-  ZorphyLens<LayoutUiNode, List<UiNode>> get children =>
-      const ZorphyLens<LayoutUiNode, List<UiNode>>(
-        path: LayoutUiNode.childrenPointer,
+  ZorphyLens<ZfaColumnNode, String?> get mainAxisAlignment =>
+      const ZorphyLens<ZfaColumnNode, String?>(
+        path: ZfaColumnNode.mainAxisAlignmentPointer,
+        get: _getMainAxisAlignment,
+        set: _setMainAxisAlignment,
+      );
+
+  static String? _getMainAxisAlignment(ZfaColumnNode root) =>
+      root.mainAxisAlignment;
+
+  static ZfaColumnNode _setMainAxisAlignment(
+    ZfaColumnNode root,
+    String? value,
+  ) => root.copyWith(mainAxisAlignment: value);
+
+  ZorphyLens<ZfaColumnNode, String?> get crossAxisAlignment =>
+      const ZorphyLens<ZfaColumnNode, String?>(
+        path: ZfaColumnNode.crossAxisAlignmentPointer,
+        get: _getCrossAxisAlignment,
+        set: _setCrossAxisAlignment,
+      );
+
+  static String? _getCrossAxisAlignment(ZfaColumnNode root) =>
+      root.crossAxisAlignment;
+
+  static ZfaColumnNode _setCrossAxisAlignment(
+    ZfaColumnNode root,
+    String? value,
+  ) => root.copyWith(crossAxisAlignment: value);
+
+  ZorphyLens<ZfaColumnNode, List<UiNode>> get children =>
+      const ZorphyLens<ZfaColumnNode, List<UiNode>>(
+        path: ZfaColumnNode.childrenPointer,
         get: _getChildren,
         set: _setChildren,
       );
 
-  static List<UiNode> _getChildren(LayoutUiNode root) => root.children;
+  static List<UiNode> _getChildren(ZfaColumnNode root) => root.children;
 
-  static LayoutUiNode _setChildren(LayoutUiNode root, List<UiNode> value) =>
+  static ZfaColumnNode _setChildren(ZfaColumnNode root, List<UiNode> value) =>
       root.copyWith(children: value);
 
-  ZorphyLens<LayoutUiNode, String> get contractId =>
-      const ZorphyLens<LayoutUiNode, String>(
-        path: LayoutUiNode.contractIdPointer,
+  ZorphyLens<ZfaColumnNode, double?> get gap =>
+      const ZorphyLens<ZfaColumnNode, double?>(
+        path: ZfaColumnNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static double? _getGap(ZfaColumnNode root) => root.gap;
+
+  static ZfaColumnNode _setGap(ZfaColumnNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  ZorphyLens<ZfaColumnNode, int?> get flex =>
+      const ZorphyLens<ZfaColumnNode, int?>(
+        path: ZfaColumnNode.flexPointer,
+        get: _getFlex,
+        set: _setFlex,
+      );
+
+  static int? _getFlex(ZfaColumnNode root) => root.flex;
+
+  static ZfaColumnNode _setFlex(ZfaColumnNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  ZorphyLens<ZfaColumnNode, double?> get padding =>
+      const ZorphyLens<ZfaColumnNode, double?>(
+        path: ZfaColumnNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static double? _getPadding(ZfaColumnNode root) => root.padding;
+
+  static ZfaColumnNode _setPadding(ZfaColumnNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  ZorphyLens<ZfaColumnNode, String> get contractId =>
+      const ZorphyLens<ZfaColumnNode, String>(
+        path: ZfaColumnNode.contractIdPointer,
         get: _getContractId,
         set: _setContractId,
       );
 
-  static String _getContractId(LayoutUiNode root) => root.contractId;
+  static String _getContractId(ZfaColumnNode root) => root.contractId;
 
-  static LayoutUiNode _setContractId(LayoutUiNode root, String value) =>
+  static ZfaColumnNode _setContractId(ZfaColumnNode root, String value) =>
       root.copyWith(contractId: value);
 
-  ZorphyLens<LayoutUiNode, String?> get visibleWhen =>
-      const ZorphyLens<LayoutUiNode, String?>(
-        path: LayoutUiNode.visibleWhenPointer,
+  ZorphyLens<ZfaColumnNode, String?> get visibleWhen =>
+      const ZorphyLens<ZfaColumnNode, String?>(
+        path: ZfaColumnNode.visibleWhenPointer,
         get: _getVisibleWhen,
         set: _setVisibleWhen,
       );
 
-  static String? _getVisibleWhen(LayoutUiNode root) => root.visibleWhen;
+  static String? _getVisibleWhen(ZfaColumnNode root) => root.visibleWhen;
 
-  static LayoutUiNode _setVisibleWhen(LayoutUiNode root, String? value) =>
+  static ZfaColumnNode _setVisibleWhen(ZfaColumnNode root, String? value) =>
       root.copyWith(visibleWhen: value);
 
-  ZorphyLens<LayoutUiNode, UiStyle?> get style =>
-      const ZorphyLens<LayoutUiNode, UiStyle?>(
-        path: LayoutUiNode.stylePointer,
+  ZorphyLens<ZfaColumnNode, UiStyle?> get style =>
+      const ZorphyLens<ZfaColumnNode, UiStyle?>(
+        path: ZfaColumnNode.stylePointer,
         get: _getStyle,
         set: _setStyle,
       );
 
-  static UiStyle? _getStyle(LayoutUiNode root) => root.style;
+  static UiStyle? _getStyle(ZfaColumnNode root) => root.style;
 
-  static LayoutUiNode _setStyle(LayoutUiNode root, UiStyle? value) =>
+  static ZfaColumnNode _setStyle(ZfaColumnNode root, UiStyle? value) =>
       root.copyWith(style: value);
+}
+
+/// Typed lenses over [ZfaRowNode] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `ZfaRowNode.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class ZfaRowNodeLenses {
+  const ZfaRowNodeLenses();
+
+  ZorphyLens<ZfaRowNode, String?> get mainAxisAlignment =>
+      const ZorphyLens<ZfaRowNode, String?>(
+        path: ZfaRowNode.mainAxisAlignmentPointer,
+        get: _getMainAxisAlignment,
+        set: _setMainAxisAlignment,
+      );
+
+  static String? _getMainAxisAlignment(ZfaRowNode root) =>
+      root.mainAxisAlignment;
+
+  static ZfaRowNode _setMainAxisAlignment(ZfaRowNode root, String? value) =>
+      root.copyWith(mainAxisAlignment: value);
+
+  ZorphyLens<ZfaRowNode, String?> get crossAxisAlignment =>
+      const ZorphyLens<ZfaRowNode, String?>(
+        path: ZfaRowNode.crossAxisAlignmentPointer,
+        get: _getCrossAxisAlignment,
+        set: _setCrossAxisAlignment,
+      );
+
+  static String? _getCrossAxisAlignment(ZfaRowNode root) =>
+      root.crossAxisAlignment;
+
+  static ZfaRowNode _setCrossAxisAlignment(ZfaRowNode root, String? value) =>
+      root.copyWith(crossAxisAlignment: value);
+
+  ZorphyLens<ZfaRowNode, List<UiNode>> get children =>
+      const ZorphyLens<ZfaRowNode, List<UiNode>>(
+        path: ZfaRowNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static List<UiNode> _getChildren(ZfaRowNode root) => root.children;
+
+  static ZfaRowNode _setChildren(ZfaRowNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
+
+  ZorphyLens<ZfaRowNode, double?> get gap =>
+      const ZorphyLens<ZfaRowNode, double?>(
+        path: ZfaRowNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static double? _getGap(ZfaRowNode root) => root.gap;
+
+  static ZfaRowNode _setGap(ZfaRowNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  ZorphyLens<ZfaRowNode, int?> get flex => const ZorphyLens<ZfaRowNode, int?>(
+    path: ZfaRowNode.flexPointer,
+    get: _getFlex,
+    set: _setFlex,
+  );
+
+  static int? _getFlex(ZfaRowNode root) => root.flex;
+
+  static ZfaRowNode _setFlex(ZfaRowNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  ZorphyLens<ZfaRowNode, double?> get padding =>
+      const ZorphyLens<ZfaRowNode, double?>(
+        path: ZfaRowNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static double? _getPadding(ZfaRowNode root) => root.padding;
+
+  static ZfaRowNode _setPadding(ZfaRowNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  ZorphyLens<ZfaRowNode, String> get contractId =>
+      const ZorphyLens<ZfaRowNode, String>(
+        path: ZfaRowNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static String _getContractId(ZfaRowNode root) => root.contractId;
+
+  static ZfaRowNode _setContractId(ZfaRowNode root, String value) =>
+      root.copyWith(contractId: value);
+
+  ZorphyLens<ZfaRowNode, String?> get visibleWhen =>
+      const ZorphyLens<ZfaRowNode, String?>(
+        path: ZfaRowNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static String? _getVisibleWhen(ZfaRowNode root) => root.visibleWhen;
+
+  static ZfaRowNode _setVisibleWhen(ZfaRowNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
+
+  ZorphyLens<ZfaRowNode, UiStyle?> get style =>
+      const ZorphyLens<ZfaRowNode, UiStyle?>(
+        path: ZfaRowNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static UiStyle? _getStyle(ZfaRowNode root) => root.style;
+
+  static ZfaRowNode _setStyle(ZfaRowNode root, UiStyle? value) =>
+      root.copyWith(style: value);
+}
+
+/// Typed lenses over [ZfaStackNode] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `ZfaStackNode.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class ZfaStackNodeLenses {
+  const ZfaStackNodeLenses();
+
+  ZorphyLens<ZfaStackNode, String?> get alignment =>
+      const ZorphyLens<ZfaStackNode, String?>(
+        path: ZfaStackNode.alignmentPointer,
+        get: _getAlignment,
+        set: _setAlignment,
+      );
+
+  static String? _getAlignment(ZfaStackNode root) => root.alignment;
+
+  static ZfaStackNode _setAlignment(ZfaStackNode root, String? value) =>
+      root.copyWith(alignment: value);
+
+  ZorphyLens<ZfaStackNode, String?> get fit =>
+      const ZorphyLens<ZfaStackNode, String?>(
+        path: ZfaStackNode.fitPointer,
+        get: _getFit,
+        set: _setFit,
+      );
+
+  static String? _getFit(ZfaStackNode root) => root.fit;
+
+  static ZfaStackNode _setFit(ZfaStackNode root, String? value) =>
+      root.copyWith(fit: value);
+
+  ZorphyLens<ZfaStackNode, List<UiNode>> get children =>
+      const ZorphyLens<ZfaStackNode, List<UiNode>>(
+        path: ZfaStackNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static List<UiNode> _getChildren(ZfaStackNode root) => root.children;
+
+  static ZfaStackNode _setChildren(ZfaStackNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
+
+  ZorphyLens<ZfaStackNode, double?> get gap =>
+      const ZorphyLens<ZfaStackNode, double?>(
+        path: ZfaStackNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static double? _getGap(ZfaStackNode root) => root.gap;
+
+  static ZfaStackNode _setGap(ZfaStackNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  ZorphyLens<ZfaStackNode, int?> get flex =>
+      const ZorphyLens<ZfaStackNode, int?>(
+        path: ZfaStackNode.flexPointer,
+        get: _getFlex,
+        set: _setFlex,
+      );
+
+  static int? _getFlex(ZfaStackNode root) => root.flex;
+
+  static ZfaStackNode _setFlex(ZfaStackNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  ZorphyLens<ZfaStackNode, double?> get padding =>
+      const ZorphyLens<ZfaStackNode, double?>(
+        path: ZfaStackNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static double? _getPadding(ZfaStackNode root) => root.padding;
+
+  static ZfaStackNode _setPadding(ZfaStackNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  ZorphyLens<ZfaStackNode, String> get contractId =>
+      const ZorphyLens<ZfaStackNode, String>(
+        path: ZfaStackNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static String _getContractId(ZfaStackNode root) => root.contractId;
+
+  static ZfaStackNode _setContractId(ZfaStackNode root, String value) =>
+      root.copyWith(contractId: value);
+
+  ZorphyLens<ZfaStackNode, String?> get visibleWhen =>
+      const ZorphyLens<ZfaStackNode, String?>(
+        path: ZfaStackNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static String? _getVisibleWhen(ZfaStackNode root) => root.visibleWhen;
+
+  static ZfaStackNode _setVisibleWhen(ZfaStackNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
+
+  ZorphyLens<ZfaStackNode, UiStyle?> get style =>
+      const ZorphyLens<ZfaStackNode, UiStyle?>(
+        path: ZfaStackNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static UiStyle? _getStyle(ZfaStackNode root) => root.style;
+
+  static ZfaStackNode _setStyle(ZfaStackNode root, UiStyle? value) =>
+      root.copyWith(style: value);
+}
+
+/// Typed lenses over [ZfaGridNode] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `ZfaGridNode.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class ZfaGridNodeLenses {
+  const ZfaGridNodeLenses();
+
+  ZorphyLens<ZfaGridNode, int?> get crossAxisCount =>
+      const ZorphyLens<ZfaGridNode, int?>(
+        path: ZfaGridNode.crossAxisCountPointer,
+        get: _getCrossAxisCount,
+        set: _setCrossAxisCount,
+      );
+
+  static int? _getCrossAxisCount(ZfaGridNode root) => root.crossAxisCount;
+
+  static ZfaGridNode _setCrossAxisCount(ZfaGridNode root, int? value) =>
+      root.copyWith(crossAxisCount: value);
+
+  ZorphyLens<ZfaGridNode, double?> get mainAxisSpacing =>
+      const ZorphyLens<ZfaGridNode, double?>(
+        path: ZfaGridNode.mainAxisSpacingPointer,
+        get: _getMainAxisSpacing,
+        set: _setMainAxisSpacing,
+      );
+
+  static double? _getMainAxisSpacing(ZfaGridNode root) => root.mainAxisSpacing;
+
+  static ZfaGridNode _setMainAxisSpacing(ZfaGridNode root, double? value) =>
+      root.copyWith(mainAxisSpacing: value);
+
+  ZorphyLens<ZfaGridNode, double?> get crossAxisSpacing =>
+      const ZorphyLens<ZfaGridNode, double?>(
+        path: ZfaGridNode.crossAxisSpacingPointer,
+        get: _getCrossAxisSpacing,
+        set: _setCrossAxisSpacing,
+      );
+
+  static double? _getCrossAxisSpacing(ZfaGridNode root) =>
+      root.crossAxisSpacing;
+
+  static ZfaGridNode _setCrossAxisSpacing(ZfaGridNode root, double? value) =>
+      root.copyWith(crossAxisSpacing: value);
+
+  ZorphyLens<ZfaGridNode, double?> get childAspectRatio =>
+      const ZorphyLens<ZfaGridNode, double?>(
+        path: ZfaGridNode.childAspectRatioPointer,
+        get: _getChildAspectRatio,
+        set: _setChildAspectRatio,
+      );
+
+  static double? _getChildAspectRatio(ZfaGridNode root) =>
+      root.childAspectRatio;
+
+  static ZfaGridNode _setChildAspectRatio(ZfaGridNode root, double? value) =>
+      root.copyWith(childAspectRatio: value);
+
+  ZorphyLens<ZfaGridNode, List<UiNode>> get children =>
+      const ZorphyLens<ZfaGridNode, List<UiNode>>(
+        path: ZfaGridNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static List<UiNode> _getChildren(ZfaGridNode root) => root.children;
+
+  static ZfaGridNode _setChildren(ZfaGridNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
+
+  ZorphyLens<ZfaGridNode, double?> get gap =>
+      const ZorphyLens<ZfaGridNode, double?>(
+        path: ZfaGridNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static double? _getGap(ZfaGridNode root) => root.gap;
+
+  static ZfaGridNode _setGap(ZfaGridNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  ZorphyLens<ZfaGridNode, int?> get flex => const ZorphyLens<ZfaGridNode, int?>(
+    path: ZfaGridNode.flexPointer,
+    get: _getFlex,
+    set: _setFlex,
+  );
+
+  static int? _getFlex(ZfaGridNode root) => root.flex;
+
+  static ZfaGridNode _setFlex(ZfaGridNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  ZorphyLens<ZfaGridNode, double?> get padding =>
+      const ZorphyLens<ZfaGridNode, double?>(
+        path: ZfaGridNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static double? _getPadding(ZfaGridNode root) => root.padding;
+
+  static ZfaGridNode _setPadding(ZfaGridNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  ZorphyLens<ZfaGridNode, String> get contractId =>
+      const ZorphyLens<ZfaGridNode, String>(
+        path: ZfaGridNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static String _getContractId(ZfaGridNode root) => root.contractId;
+
+  static ZfaGridNode _setContractId(ZfaGridNode root, String value) =>
+      root.copyWith(contractId: value);
+
+  ZorphyLens<ZfaGridNode, String?> get visibleWhen =>
+      const ZorphyLens<ZfaGridNode, String?>(
+        path: ZfaGridNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static String? _getVisibleWhen(ZfaGridNode root) => root.visibleWhen;
+
+  static ZfaGridNode _setVisibleWhen(ZfaGridNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
+
+  ZorphyLens<ZfaGridNode, UiStyle?> get style =>
+      const ZorphyLens<ZfaGridNode, UiStyle?>(
+        path: ZfaGridNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static UiStyle? _getStyle(ZfaGridNode root) => root.style;
+
+  static ZfaGridNode _setStyle(ZfaGridNode root, UiStyle? value) =>
+      root.copyWith(style: value);
+}
+
+/// Typed lenses over [ZfaCardNode] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `ZfaCardNode.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class ZfaCardNodeLenses {
+  const ZfaCardNodeLenses();
+
+  ZorphyLens<ZfaCardNode, double?> get elevation =>
+      const ZorphyLens<ZfaCardNode, double?>(
+        path: ZfaCardNode.elevationPointer,
+        get: _getElevation,
+        set: _setElevation,
+      );
+
+  static double? _getElevation(ZfaCardNode root) => root.elevation;
+
+  static ZfaCardNode _setElevation(ZfaCardNode root, double? value) =>
+      root.copyWith(elevation: value);
+
+  ZorphyLens<ZfaCardNode, List<UiNode>> get children =>
+      const ZorphyLens<ZfaCardNode, List<UiNode>>(
+        path: ZfaCardNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static List<UiNode> _getChildren(ZfaCardNode root) => root.children;
+
+  static ZfaCardNode _setChildren(ZfaCardNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
+
+  ZorphyLens<ZfaCardNode, double?> get gap =>
+      const ZorphyLens<ZfaCardNode, double?>(
+        path: ZfaCardNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static double? _getGap(ZfaCardNode root) => root.gap;
+
+  static ZfaCardNode _setGap(ZfaCardNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  ZorphyLens<ZfaCardNode, int?> get flex => const ZorphyLens<ZfaCardNode, int?>(
+    path: ZfaCardNode.flexPointer,
+    get: _getFlex,
+    set: _setFlex,
+  );
+
+  static int? _getFlex(ZfaCardNode root) => root.flex;
+
+  static ZfaCardNode _setFlex(ZfaCardNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  ZorphyLens<ZfaCardNode, double?> get padding =>
+      const ZorphyLens<ZfaCardNode, double?>(
+        path: ZfaCardNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static double? _getPadding(ZfaCardNode root) => root.padding;
+
+  static ZfaCardNode _setPadding(ZfaCardNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  ZorphyLens<ZfaCardNode, String> get contractId =>
+      const ZorphyLens<ZfaCardNode, String>(
+        path: ZfaCardNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static String _getContractId(ZfaCardNode root) => root.contractId;
+
+  static ZfaCardNode _setContractId(ZfaCardNode root, String value) =>
+      root.copyWith(contractId: value);
+
+  ZorphyLens<ZfaCardNode, String?> get visibleWhen =>
+      const ZorphyLens<ZfaCardNode, String?>(
+        path: ZfaCardNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static String? _getVisibleWhen(ZfaCardNode root) => root.visibleWhen;
+
+  static ZfaCardNode _setVisibleWhen(ZfaCardNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
+
+  ZorphyLens<ZfaCardNode, UiStyle?> get style =>
+      const ZorphyLens<ZfaCardNode, UiStyle?>(
+        path: ZfaCardNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static UiStyle? _getStyle(ZfaCardNode root) => root.style;
+
+  static ZfaCardNode _setStyle(ZfaCardNode root, UiStyle? value) =>
+      root.copyWith(style: value);
+}
+
+/// Typed lenses over [ZfaScrollNode] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `ZfaScrollNode.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class ZfaScrollNodeLenses {
+  const ZfaScrollNodeLenses();
+
+  ZorphyLens<ZfaScrollNode, String?> get axis =>
+      const ZorphyLens<ZfaScrollNode, String?>(
+        path: ZfaScrollNode.axisPointer,
+        get: _getAxis,
+        set: _setAxis,
+      );
+
+  static String? _getAxis(ZfaScrollNode root) => root.axis;
+
+  static ZfaScrollNode _setAxis(ZfaScrollNode root, String? value) =>
+      root.copyWith(axis: value);
+
+  ZorphyLens<ZfaScrollNode, List<UiNode>> get children =>
+      const ZorphyLens<ZfaScrollNode, List<UiNode>>(
+        path: ZfaScrollNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static List<UiNode> _getChildren(ZfaScrollNode root) => root.children;
+
+  static ZfaScrollNode _setChildren(ZfaScrollNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
+
+  ZorphyLens<ZfaScrollNode, double?> get gap =>
+      const ZorphyLens<ZfaScrollNode, double?>(
+        path: ZfaScrollNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static double? _getGap(ZfaScrollNode root) => root.gap;
+
+  static ZfaScrollNode _setGap(ZfaScrollNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  ZorphyLens<ZfaScrollNode, int?> get flex =>
+      const ZorphyLens<ZfaScrollNode, int?>(
+        path: ZfaScrollNode.flexPointer,
+        get: _getFlex,
+        set: _setFlex,
+      );
+
+  static int? _getFlex(ZfaScrollNode root) => root.flex;
+
+  static ZfaScrollNode _setFlex(ZfaScrollNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  ZorphyLens<ZfaScrollNode, double?> get padding =>
+      const ZorphyLens<ZfaScrollNode, double?>(
+        path: ZfaScrollNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static double? _getPadding(ZfaScrollNode root) => root.padding;
+
+  static ZfaScrollNode _setPadding(ZfaScrollNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  ZorphyLens<ZfaScrollNode, String> get contractId =>
+      const ZorphyLens<ZfaScrollNode, String>(
+        path: ZfaScrollNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static String _getContractId(ZfaScrollNode root) => root.contractId;
+
+  static ZfaScrollNode _setContractId(ZfaScrollNode root, String value) =>
+      root.copyWith(contractId: value);
+
+  ZorphyLens<ZfaScrollNode, String?> get visibleWhen =>
+      const ZorphyLens<ZfaScrollNode, String?>(
+        path: ZfaScrollNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static String? _getVisibleWhen(ZfaScrollNode root) => root.visibleWhen;
+
+  static ZfaScrollNode _setVisibleWhen(ZfaScrollNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
+
+  ZorphyLens<ZfaScrollNode, UiStyle?> get style =>
+      const ZorphyLens<ZfaScrollNode, UiStyle?>(
+        path: ZfaScrollNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static UiStyle? _getStyle(ZfaScrollNode root) => root.style;
+
+  static ZfaScrollNode _setStyle(ZfaScrollNode root, UiStyle? value) =>
+      root.copyWith(style: value);
+}
+
+/// Typed lenses over [ZfaResponsiveScaffoldNode] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `ZfaResponsiveScaffoldNode.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class ZfaResponsiveScaffoldNodeLenses {
+  const ZfaResponsiveScaffoldNodeLenses();
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, UiNode?> get appBar =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, UiNode?>(
+        path: ZfaResponsiveScaffoldNode.appBarPointer,
+        get: _getAppBar,
+        set: _setAppBar,
+      );
+
+  static UiNode? _getAppBar(ZfaResponsiveScaffoldNode root) => root.appBar;
+
+  static ZfaResponsiveScaffoldNode _setAppBar(
+    ZfaResponsiveScaffoldNode root,
+    UiNode? value,
+  ) => root.copyWith(appBar: value);
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, UiNode?> get body =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, UiNode?>(
+        path: ZfaResponsiveScaffoldNode.bodyPointer,
+        get: _getBody,
+        set: _setBody,
+      );
+
+  static UiNode? _getBody(ZfaResponsiveScaffoldNode root) => root.body;
+
+  static ZfaResponsiveScaffoldNode _setBody(
+    ZfaResponsiveScaffoldNode root,
+    UiNode? value,
+  ) => root.copyWith(body: value);
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, UiNode?> get bottomBar =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, UiNode?>(
+        path: ZfaResponsiveScaffoldNode.bottomBarPointer,
+        get: _getBottomBar,
+        set: _setBottomBar,
+      );
+
+  static UiNode? _getBottomBar(ZfaResponsiveScaffoldNode root) =>
+      root.bottomBar;
+
+  static ZfaResponsiveScaffoldNode _setBottomBar(
+    ZfaResponsiveScaffoldNode root,
+    UiNode? value,
+  ) => root.copyWith(bottomBar: value);
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, UiNode?> get drawer =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, UiNode?>(
+        path: ZfaResponsiveScaffoldNode.drawerPointer,
+        get: _getDrawer,
+        set: _setDrawer,
+      );
+
+  static UiNode? _getDrawer(ZfaResponsiveScaffoldNode root) => root.drawer;
+
+  static ZfaResponsiveScaffoldNode _setDrawer(
+    ZfaResponsiveScaffoldNode root,
+    UiNode? value,
+  ) => root.copyWith(drawer: value);
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, UiNode?> get rail =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, UiNode?>(
+        path: ZfaResponsiveScaffoldNode.railPointer,
+        get: _getRail,
+        set: _setRail,
+      );
+
+  static UiNode? _getRail(ZfaResponsiveScaffoldNode root) => root.rail;
+
+  static ZfaResponsiveScaffoldNode _setRail(
+    ZfaResponsiveScaffoldNode root,
+    UiNode? value,
+  ) => root.copyWith(rail: value);
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, List<UiNode>> get children =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, List<UiNode>>(
+        path: ZfaResponsiveScaffoldNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static List<UiNode> _getChildren(ZfaResponsiveScaffoldNode root) =>
+      root.children;
+
+  static ZfaResponsiveScaffoldNode _setChildren(
+    ZfaResponsiveScaffoldNode root,
+    List<UiNode> value,
+  ) => root.copyWith(children: value);
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, double?> get gap =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, double?>(
+        path: ZfaResponsiveScaffoldNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static double? _getGap(ZfaResponsiveScaffoldNode root) => root.gap;
+
+  static ZfaResponsiveScaffoldNode _setGap(
+    ZfaResponsiveScaffoldNode root,
+    double? value,
+  ) => root.copyWith(gap: value);
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, int?> get flex =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, int?>(
+        path: ZfaResponsiveScaffoldNode.flexPointer,
+        get: _getFlex,
+        set: _setFlex,
+      );
+
+  static int? _getFlex(ZfaResponsiveScaffoldNode root) => root.flex;
+
+  static ZfaResponsiveScaffoldNode _setFlex(
+    ZfaResponsiveScaffoldNode root,
+    int? value,
+  ) => root.copyWith(flex: value);
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, double?> get padding =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, double?>(
+        path: ZfaResponsiveScaffoldNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static double? _getPadding(ZfaResponsiveScaffoldNode root) => root.padding;
+
+  static ZfaResponsiveScaffoldNode _setPadding(
+    ZfaResponsiveScaffoldNode root,
+    double? value,
+  ) => root.copyWith(padding: value);
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, String> get contractId =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, String>(
+        path: ZfaResponsiveScaffoldNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static String _getContractId(ZfaResponsiveScaffoldNode root) =>
+      root.contractId;
+
+  static ZfaResponsiveScaffoldNode _setContractId(
+    ZfaResponsiveScaffoldNode root,
+    String value,
+  ) => root.copyWith(contractId: value);
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, String?> get visibleWhen =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, String?>(
+        path: ZfaResponsiveScaffoldNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static String? _getVisibleWhen(ZfaResponsiveScaffoldNode root) =>
+      root.visibleWhen;
+
+  static ZfaResponsiveScaffoldNode _setVisibleWhen(
+    ZfaResponsiveScaffoldNode root,
+    String? value,
+  ) => root.copyWith(visibleWhen: value);
+
+  ZorphyLens<ZfaResponsiveScaffoldNode, UiStyle?> get style =>
+      const ZorphyLens<ZfaResponsiveScaffoldNode, UiStyle?>(
+        path: ZfaResponsiveScaffoldNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static UiStyle? _getStyle(ZfaResponsiveScaffoldNode root) => root.style;
+
+  static ZfaResponsiveScaffoldNode _setStyle(
+    ZfaResponsiveScaffoldNode root,
+    UiStyle? value,
+  ) => root.copyWith(style: value);
 }
 
 /// Typed lenses over [DisplayUiNode] — one per writable field.
@@ -3228,78 +8264,1121 @@ final class SlotUiNodeLenses {
       root.copyWith(style: value);
 }
 
-/// Typed field descriptors over [LayoutUiNode] — one
+/// Typed field descriptors over [ZfaColumnNode] — one
 /// `ZorphyField` per payload field, inherited fields
 /// included (issue #247).
 ///
 /// Query with the predicate methods, sort with `asc` /
 /// `desc`, resolve wire pointers through
-/// `LayoutUiNodeFields.all`.
-abstract final class LayoutUiNodeFields {
-  static const ZorphyField<LayoutUiNode, List<UiNode>> children =
-      ZorphyField<LayoutUiNode, List<UiNode>>(
+/// `ZfaColumnNodeFields.all`.
+abstract final class ZfaColumnNodeFields {
+  static const ZorphyField<ZfaColumnNode, String?> mainAxisAlignment =
+      ZorphyField<ZfaColumnNode, String?>(
+        name: 'mainAxisAlignment',
+        jsonKey: 'mainAxisAlignment',
+        pointer: ZfaColumnNode.mainAxisAlignmentPointer,
+        get: _getMainAxisAlignment,
+        set: _setMainAxisAlignment,
+      );
+
+  static const ZorphyField<ZfaColumnNode, String?> crossAxisAlignment =
+      ZorphyField<ZfaColumnNode, String?>(
+        name: 'crossAxisAlignment',
+        jsonKey: 'crossAxisAlignment',
+        pointer: ZfaColumnNode.crossAxisAlignmentPointer,
+        get: _getCrossAxisAlignment,
+        set: _setCrossAxisAlignment,
+      );
+
+  static const ZorphyField<ZfaColumnNode, List<UiNode>> children =
+      ZorphyField<ZfaColumnNode, List<UiNode>>(
         name: 'children',
         jsonKey: 'children',
-        pointer: LayoutUiNode.childrenPointer,
+        pointer: ZfaColumnNode.childrenPointer,
         get: _getChildren,
         set: _setChildren,
       );
 
-  static const ZorphyField<LayoutUiNode, String> contractId =
-      ZorphyField<LayoutUiNode, String>(
+  static const ZorphyField<ZfaColumnNode, double?> gap =
+      ZorphyField<ZfaColumnNode, double?>(
+        name: 'gap',
+        jsonKey: 'gap',
+        pointer: ZfaColumnNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static const ZorphyField<ZfaColumnNode, int?> flex =
+      ZorphyField<ZfaColumnNode, int?>(
+        name: 'flex',
+        jsonKey: 'flex',
+        pointer: ZfaColumnNode.flexPointer,
+        get: _getFlex,
+        set: _setFlex,
+      );
+
+  static const ZorphyField<ZfaColumnNode, double?> padding =
+      ZorphyField<ZfaColumnNode, double?>(
+        name: 'padding',
+        jsonKey: 'padding',
+        pointer: ZfaColumnNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static const ZorphyField<ZfaColumnNode, String> contractId =
+      ZorphyField<ZfaColumnNode, String>(
         name: 'contractId',
         jsonKey: 'contractId',
-        pointer: LayoutUiNode.contractIdPointer,
+        pointer: ZfaColumnNode.contractIdPointer,
         get: _getContractId,
         set: _setContractId,
       );
 
-  static const ZorphyField<LayoutUiNode, String?> visibleWhen =
-      ZorphyField<LayoutUiNode, String?>(
+  static const ZorphyField<ZfaColumnNode, String?> visibleWhen =
+      ZorphyField<ZfaColumnNode, String?>(
         name: 'visibleWhen',
         jsonKey: 'visibleWhen',
-        pointer: LayoutUiNode.visibleWhenPointer,
+        pointer: ZfaColumnNode.visibleWhenPointer,
         get: _getVisibleWhen,
         set: _setVisibleWhen,
       );
 
-  static const ZorphyField<LayoutUiNode, UiStyle?> style =
-      ZorphyField<LayoutUiNode, UiStyle?>(
+  static const ZorphyField<ZfaColumnNode, UiStyle?> style =
+      ZorphyField<ZfaColumnNode, UiStyle?>(
         name: 'style',
         jsonKey: 'style',
-        pointer: LayoutUiNode.stylePointer,
+        pointer: ZfaColumnNode.stylePointer,
         get: _getStyle,
         set: _setStyle,
       );
 
-  static final List<ZorphyField<LayoutUiNode, Object?>> all = List.unmodifiable(
+  static final List<ZorphyField<ZfaColumnNode, Object?>> all =
+      List.unmodifiable([
+        mainAxisAlignment.asObject,
+        crossAxisAlignment.asObject,
+        children.asObject,
+        gap.asObject,
+        flex.asObject,
+        padding.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
+
+  static String? _getMainAxisAlignment(ZfaColumnNode root) =>
+      root.mainAxisAlignment;
+
+  static ZfaColumnNode _setMainAxisAlignment(
+    ZfaColumnNode root,
+    String? value,
+  ) => root.copyWith(mainAxisAlignment: value);
+
+  static String? _getCrossAxisAlignment(ZfaColumnNode root) =>
+      root.crossAxisAlignment;
+
+  static ZfaColumnNode _setCrossAxisAlignment(
+    ZfaColumnNode root,
+    String? value,
+  ) => root.copyWith(crossAxisAlignment: value);
+
+  static List<UiNode> _getChildren(ZfaColumnNode root) => root.children;
+
+  static ZfaColumnNode _setChildren(ZfaColumnNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
+
+  static double? _getGap(ZfaColumnNode root) => root.gap;
+
+  static ZfaColumnNode _setGap(ZfaColumnNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  static int? _getFlex(ZfaColumnNode root) => root.flex;
+
+  static ZfaColumnNode _setFlex(ZfaColumnNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  static double? _getPadding(ZfaColumnNode root) => root.padding;
+
+  static ZfaColumnNode _setPadding(ZfaColumnNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  static String _getContractId(ZfaColumnNode root) => root.contractId;
+
+  static ZfaColumnNode _setContractId(ZfaColumnNode root, String value) =>
+      root.copyWith(contractId: value);
+
+  static String? _getVisibleWhen(ZfaColumnNode root) => root.visibleWhen;
+
+  static ZfaColumnNode _setVisibleWhen(ZfaColumnNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
+
+  static UiStyle? _getStyle(ZfaColumnNode root) => root.style;
+
+  static ZfaColumnNode _setStyle(ZfaColumnNode root, UiStyle? value) =>
+      root.copyWith(style: value);
+}
+
+/// Typed field descriptors over [ZfaRowNode] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `ZfaRowNodeFields.all`.
+abstract final class ZfaRowNodeFields {
+  static const ZorphyField<ZfaRowNode, String?> mainAxisAlignment =
+      ZorphyField<ZfaRowNode, String?>(
+        name: 'mainAxisAlignment',
+        jsonKey: 'mainAxisAlignment',
+        pointer: ZfaRowNode.mainAxisAlignmentPointer,
+        get: _getMainAxisAlignment,
+        set: _setMainAxisAlignment,
+      );
+
+  static const ZorphyField<ZfaRowNode, String?> crossAxisAlignment =
+      ZorphyField<ZfaRowNode, String?>(
+        name: 'crossAxisAlignment',
+        jsonKey: 'crossAxisAlignment',
+        pointer: ZfaRowNode.crossAxisAlignmentPointer,
+        get: _getCrossAxisAlignment,
+        set: _setCrossAxisAlignment,
+      );
+
+  static const ZorphyField<ZfaRowNode, List<UiNode>> children =
+      ZorphyField<ZfaRowNode, List<UiNode>>(
+        name: 'children',
+        jsonKey: 'children',
+        pointer: ZfaRowNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static const ZorphyField<ZfaRowNode, double?> gap =
+      ZorphyField<ZfaRowNode, double?>(
+        name: 'gap',
+        jsonKey: 'gap',
+        pointer: ZfaRowNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static const ZorphyField<ZfaRowNode, int?> flex =
+      ZorphyField<ZfaRowNode, int?>(
+        name: 'flex',
+        jsonKey: 'flex',
+        pointer: ZfaRowNode.flexPointer,
+        get: _getFlex,
+        set: _setFlex,
+      );
+
+  static const ZorphyField<ZfaRowNode, double?> padding =
+      ZorphyField<ZfaRowNode, double?>(
+        name: 'padding',
+        jsonKey: 'padding',
+        pointer: ZfaRowNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static const ZorphyField<ZfaRowNode, String> contractId =
+      ZorphyField<ZfaRowNode, String>(
+        name: 'contractId',
+        jsonKey: 'contractId',
+        pointer: ZfaRowNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static const ZorphyField<ZfaRowNode, String?> visibleWhen =
+      ZorphyField<ZfaRowNode, String?>(
+        name: 'visibleWhen',
+        jsonKey: 'visibleWhen',
+        pointer: ZfaRowNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static const ZorphyField<ZfaRowNode, UiStyle?> style =
+      ZorphyField<ZfaRowNode, UiStyle?>(
+        name: 'style',
+        jsonKey: 'style',
+        pointer: ZfaRowNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static final List<ZorphyField<ZfaRowNode, Object?>> all = List.unmodifiable([
+    mainAxisAlignment.asObject,
+    crossAxisAlignment.asObject,
+    children.asObject,
+    gap.asObject,
+    flex.asObject,
+    padding.asObject,
+    contractId.asObject,
+    visibleWhen.asObject,
+    style.asObject,
+  ]);
+
+  static String? _getMainAxisAlignment(ZfaRowNode root) =>
+      root.mainAxisAlignment;
+
+  static ZfaRowNode _setMainAxisAlignment(ZfaRowNode root, String? value) =>
+      root.copyWith(mainAxisAlignment: value);
+
+  static String? _getCrossAxisAlignment(ZfaRowNode root) =>
+      root.crossAxisAlignment;
+
+  static ZfaRowNode _setCrossAxisAlignment(ZfaRowNode root, String? value) =>
+      root.copyWith(crossAxisAlignment: value);
+
+  static List<UiNode> _getChildren(ZfaRowNode root) => root.children;
+
+  static ZfaRowNode _setChildren(ZfaRowNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
+
+  static double? _getGap(ZfaRowNode root) => root.gap;
+
+  static ZfaRowNode _setGap(ZfaRowNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  static int? _getFlex(ZfaRowNode root) => root.flex;
+
+  static ZfaRowNode _setFlex(ZfaRowNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  static double? _getPadding(ZfaRowNode root) => root.padding;
+
+  static ZfaRowNode _setPadding(ZfaRowNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  static String _getContractId(ZfaRowNode root) => root.contractId;
+
+  static ZfaRowNode _setContractId(ZfaRowNode root, String value) =>
+      root.copyWith(contractId: value);
+
+  static String? _getVisibleWhen(ZfaRowNode root) => root.visibleWhen;
+
+  static ZfaRowNode _setVisibleWhen(ZfaRowNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
+
+  static UiStyle? _getStyle(ZfaRowNode root) => root.style;
+
+  static ZfaRowNode _setStyle(ZfaRowNode root, UiStyle? value) =>
+      root.copyWith(style: value);
+}
+
+/// Typed field descriptors over [ZfaStackNode] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `ZfaStackNodeFields.all`.
+abstract final class ZfaStackNodeFields {
+  static const ZorphyField<ZfaStackNode, String?> alignment =
+      ZorphyField<ZfaStackNode, String?>(
+        name: 'alignment',
+        jsonKey: 'alignment',
+        pointer: ZfaStackNode.alignmentPointer,
+        get: _getAlignment,
+        set: _setAlignment,
+      );
+
+  static const ZorphyField<ZfaStackNode, String?> fit =
+      ZorphyField<ZfaStackNode, String?>(
+        name: 'fit',
+        jsonKey: 'fit',
+        pointer: ZfaStackNode.fitPointer,
+        get: _getFit,
+        set: _setFit,
+      );
+
+  static const ZorphyField<ZfaStackNode, List<UiNode>> children =
+      ZorphyField<ZfaStackNode, List<UiNode>>(
+        name: 'children',
+        jsonKey: 'children',
+        pointer: ZfaStackNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static const ZorphyField<ZfaStackNode, double?> gap =
+      ZorphyField<ZfaStackNode, double?>(
+        name: 'gap',
+        jsonKey: 'gap',
+        pointer: ZfaStackNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static const ZorphyField<ZfaStackNode, int?> flex =
+      ZorphyField<ZfaStackNode, int?>(
+        name: 'flex',
+        jsonKey: 'flex',
+        pointer: ZfaStackNode.flexPointer,
+        get: _getFlex,
+        set: _setFlex,
+      );
+
+  static const ZorphyField<ZfaStackNode, double?> padding =
+      ZorphyField<ZfaStackNode, double?>(
+        name: 'padding',
+        jsonKey: 'padding',
+        pointer: ZfaStackNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static const ZorphyField<ZfaStackNode, String> contractId =
+      ZorphyField<ZfaStackNode, String>(
+        name: 'contractId',
+        jsonKey: 'contractId',
+        pointer: ZfaStackNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static const ZorphyField<ZfaStackNode, String?> visibleWhen =
+      ZorphyField<ZfaStackNode, String?>(
+        name: 'visibleWhen',
+        jsonKey: 'visibleWhen',
+        pointer: ZfaStackNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static const ZorphyField<ZfaStackNode, UiStyle?> style =
+      ZorphyField<ZfaStackNode, UiStyle?>(
+        name: 'style',
+        jsonKey: 'style',
+        pointer: ZfaStackNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static final List<ZorphyField<ZfaStackNode, Object?>> all = List.unmodifiable(
     [
+      alignment.asObject,
+      fit.asObject,
       children.asObject,
+      gap.asObject,
+      flex.asObject,
+      padding.asObject,
       contractId.asObject,
       visibleWhen.asObject,
       style.asObject,
     ],
   );
 
-  static List<UiNode> _getChildren(LayoutUiNode root) => root.children;
+  static String? _getAlignment(ZfaStackNode root) => root.alignment;
 
-  static LayoutUiNode _setChildren(LayoutUiNode root, List<UiNode> value) =>
+  static ZfaStackNode _setAlignment(ZfaStackNode root, String? value) =>
+      root.copyWith(alignment: value);
+
+  static String? _getFit(ZfaStackNode root) => root.fit;
+
+  static ZfaStackNode _setFit(ZfaStackNode root, String? value) =>
+      root.copyWith(fit: value);
+
+  static List<UiNode> _getChildren(ZfaStackNode root) => root.children;
+
+  static ZfaStackNode _setChildren(ZfaStackNode root, List<UiNode> value) =>
       root.copyWith(children: value);
 
-  static String _getContractId(LayoutUiNode root) => root.contractId;
+  static double? _getGap(ZfaStackNode root) => root.gap;
 
-  static LayoutUiNode _setContractId(LayoutUiNode root, String value) =>
+  static ZfaStackNode _setGap(ZfaStackNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  static int? _getFlex(ZfaStackNode root) => root.flex;
+
+  static ZfaStackNode _setFlex(ZfaStackNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  static double? _getPadding(ZfaStackNode root) => root.padding;
+
+  static ZfaStackNode _setPadding(ZfaStackNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  static String _getContractId(ZfaStackNode root) => root.contractId;
+
+  static ZfaStackNode _setContractId(ZfaStackNode root, String value) =>
       root.copyWith(contractId: value);
 
-  static String? _getVisibleWhen(LayoutUiNode root) => root.visibleWhen;
+  static String? _getVisibleWhen(ZfaStackNode root) => root.visibleWhen;
 
-  static LayoutUiNode _setVisibleWhen(LayoutUiNode root, String? value) =>
+  static ZfaStackNode _setVisibleWhen(ZfaStackNode root, String? value) =>
       root.copyWith(visibleWhen: value);
 
-  static UiStyle? _getStyle(LayoutUiNode root) => root.style;
+  static UiStyle? _getStyle(ZfaStackNode root) => root.style;
 
-  static LayoutUiNode _setStyle(LayoutUiNode root, UiStyle? value) =>
+  static ZfaStackNode _setStyle(ZfaStackNode root, UiStyle? value) =>
       root.copyWith(style: value);
+}
+
+/// Typed field descriptors over [ZfaGridNode] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `ZfaGridNodeFields.all`.
+abstract final class ZfaGridNodeFields {
+  static const ZorphyField<ZfaGridNode, int?> crossAxisCount =
+      ZorphyField<ZfaGridNode, int?>(
+        name: 'crossAxisCount',
+        jsonKey: 'crossAxisCount',
+        pointer: ZfaGridNode.crossAxisCountPointer,
+        get: _getCrossAxisCount,
+        set: _setCrossAxisCount,
+      );
+
+  static const ZorphyField<ZfaGridNode, double?> mainAxisSpacing =
+      ZorphyField<ZfaGridNode, double?>(
+        name: 'mainAxisSpacing',
+        jsonKey: 'mainAxisSpacing',
+        pointer: ZfaGridNode.mainAxisSpacingPointer,
+        get: _getMainAxisSpacing,
+        set: _setMainAxisSpacing,
+      );
+
+  static const ZorphyField<ZfaGridNode, double?> crossAxisSpacing =
+      ZorphyField<ZfaGridNode, double?>(
+        name: 'crossAxisSpacing',
+        jsonKey: 'crossAxisSpacing',
+        pointer: ZfaGridNode.crossAxisSpacingPointer,
+        get: _getCrossAxisSpacing,
+        set: _setCrossAxisSpacing,
+      );
+
+  static const ZorphyField<ZfaGridNode, double?> childAspectRatio =
+      ZorphyField<ZfaGridNode, double?>(
+        name: 'childAspectRatio',
+        jsonKey: 'childAspectRatio',
+        pointer: ZfaGridNode.childAspectRatioPointer,
+        get: _getChildAspectRatio,
+        set: _setChildAspectRatio,
+      );
+
+  static const ZorphyField<ZfaGridNode, List<UiNode>> children =
+      ZorphyField<ZfaGridNode, List<UiNode>>(
+        name: 'children',
+        jsonKey: 'children',
+        pointer: ZfaGridNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static const ZorphyField<ZfaGridNode, double?> gap =
+      ZorphyField<ZfaGridNode, double?>(
+        name: 'gap',
+        jsonKey: 'gap',
+        pointer: ZfaGridNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static const ZorphyField<ZfaGridNode, int?> flex =
+      ZorphyField<ZfaGridNode, int?>(
+        name: 'flex',
+        jsonKey: 'flex',
+        pointer: ZfaGridNode.flexPointer,
+        get: _getFlex,
+        set: _setFlex,
+      );
+
+  static const ZorphyField<ZfaGridNode, double?> padding =
+      ZorphyField<ZfaGridNode, double?>(
+        name: 'padding',
+        jsonKey: 'padding',
+        pointer: ZfaGridNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static const ZorphyField<ZfaGridNode, String> contractId =
+      ZorphyField<ZfaGridNode, String>(
+        name: 'contractId',
+        jsonKey: 'contractId',
+        pointer: ZfaGridNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static const ZorphyField<ZfaGridNode, String?> visibleWhen =
+      ZorphyField<ZfaGridNode, String?>(
+        name: 'visibleWhen',
+        jsonKey: 'visibleWhen',
+        pointer: ZfaGridNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static const ZorphyField<ZfaGridNode, UiStyle?> style =
+      ZorphyField<ZfaGridNode, UiStyle?>(
+        name: 'style',
+        jsonKey: 'style',
+        pointer: ZfaGridNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static final List<ZorphyField<ZfaGridNode, Object?>> all = List.unmodifiable([
+    crossAxisCount.asObject,
+    mainAxisSpacing.asObject,
+    crossAxisSpacing.asObject,
+    childAspectRatio.asObject,
+    children.asObject,
+    gap.asObject,
+    flex.asObject,
+    padding.asObject,
+    contractId.asObject,
+    visibleWhen.asObject,
+    style.asObject,
+  ]);
+
+  static int? _getCrossAxisCount(ZfaGridNode root) => root.crossAxisCount;
+
+  static ZfaGridNode _setCrossAxisCount(ZfaGridNode root, int? value) =>
+      root.copyWith(crossAxisCount: value);
+
+  static double? _getMainAxisSpacing(ZfaGridNode root) => root.mainAxisSpacing;
+
+  static ZfaGridNode _setMainAxisSpacing(ZfaGridNode root, double? value) =>
+      root.copyWith(mainAxisSpacing: value);
+
+  static double? _getCrossAxisSpacing(ZfaGridNode root) =>
+      root.crossAxisSpacing;
+
+  static ZfaGridNode _setCrossAxisSpacing(ZfaGridNode root, double? value) =>
+      root.copyWith(crossAxisSpacing: value);
+
+  static double? _getChildAspectRatio(ZfaGridNode root) =>
+      root.childAspectRatio;
+
+  static ZfaGridNode _setChildAspectRatio(ZfaGridNode root, double? value) =>
+      root.copyWith(childAspectRatio: value);
+
+  static List<UiNode> _getChildren(ZfaGridNode root) => root.children;
+
+  static ZfaGridNode _setChildren(ZfaGridNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
+
+  static double? _getGap(ZfaGridNode root) => root.gap;
+
+  static ZfaGridNode _setGap(ZfaGridNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  static int? _getFlex(ZfaGridNode root) => root.flex;
+
+  static ZfaGridNode _setFlex(ZfaGridNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  static double? _getPadding(ZfaGridNode root) => root.padding;
+
+  static ZfaGridNode _setPadding(ZfaGridNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  static String _getContractId(ZfaGridNode root) => root.contractId;
+
+  static ZfaGridNode _setContractId(ZfaGridNode root, String value) =>
+      root.copyWith(contractId: value);
+
+  static String? _getVisibleWhen(ZfaGridNode root) => root.visibleWhen;
+
+  static ZfaGridNode _setVisibleWhen(ZfaGridNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
+
+  static UiStyle? _getStyle(ZfaGridNode root) => root.style;
+
+  static ZfaGridNode _setStyle(ZfaGridNode root, UiStyle? value) =>
+      root.copyWith(style: value);
+}
+
+/// Typed field descriptors over [ZfaCardNode] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `ZfaCardNodeFields.all`.
+abstract final class ZfaCardNodeFields {
+  static const ZorphyField<ZfaCardNode, double?> elevation =
+      ZorphyField<ZfaCardNode, double?>(
+        name: 'elevation',
+        jsonKey: 'elevation',
+        pointer: ZfaCardNode.elevationPointer,
+        get: _getElevation,
+        set: _setElevation,
+      );
+
+  static const ZorphyField<ZfaCardNode, List<UiNode>> children =
+      ZorphyField<ZfaCardNode, List<UiNode>>(
+        name: 'children',
+        jsonKey: 'children',
+        pointer: ZfaCardNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static const ZorphyField<ZfaCardNode, double?> gap =
+      ZorphyField<ZfaCardNode, double?>(
+        name: 'gap',
+        jsonKey: 'gap',
+        pointer: ZfaCardNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static const ZorphyField<ZfaCardNode, int?> flex =
+      ZorphyField<ZfaCardNode, int?>(
+        name: 'flex',
+        jsonKey: 'flex',
+        pointer: ZfaCardNode.flexPointer,
+        get: _getFlex,
+        set: _setFlex,
+      );
+
+  static const ZorphyField<ZfaCardNode, double?> padding =
+      ZorphyField<ZfaCardNode, double?>(
+        name: 'padding',
+        jsonKey: 'padding',
+        pointer: ZfaCardNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static const ZorphyField<ZfaCardNode, String> contractId =
+      ZorphyField<ZfaCardNode, String>(
+        name: 'contractId',
+        jsonKey: 'contractId',
+        pointer: ZfaCardNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static const ZorphyField<ZfaCardNode, String?> visibleWhen =
+      ZorphyField<ZfaCardNode, String?>(
+        name: 'visibleWhen',
+        jsonKey: 'visibleWhen',
+        pointer: ZfaCardNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static const ZorphyField<ZfaCardNode, UiStyle?> style =
+      ZorphyField<ZfaCardNode, UiStyle?>(
+        name: 'style',
+        jsonKey: 'style',
+        pointer: ZfaCardNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static final List<ZorphyField<ZfaCardNode, Object?>> all = List.unmodifiable([
+    elevation.asObject,
+    children.asObject,
+    gap.asObject,
+    flex.asObject,
+    padding.asObject,
+    contractId.asObject,
+    visibleWhen.asObject,
+    style.asObject,
+  ]);
+
+  static double? _getElevation(ZfaCardNode root) => root.elevation;
+
+  static ZfaCardNode _setElevation(ZfaCardNode root, double? value) =>
+      root.copyWith(elevation: value);
+
+  static List<UiNode> _getChildren(ZfaCardNode root) => root.children;
+
+  static ZfaCardNode _setChildren(ZfaCardNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
+
+  static double? _getGap(ZfaCardNode root) => root.gap;
+
+  static ZfaCardNode _setGap(ZfaCardNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  static int? _getFlex(ZfaCardNode root) => root.flex;
+
+  static ZfaCardNode _setFlex(ZfaCardNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  static double? _getPadding(ZfaCardNode root) => root.padding;
+
+  static ZfaCardNode _setPadding(ZfaCardNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  static String _getContractId(ZfaCardNode root) => root.contractId;
+
+  static ZfaCardNode _setContractId(ZfaCardNode root, String value) =>
+      root.copyWith(contractId: value);
+
+  static String? _getVisibleWhen(ZfaCardNode root) => root.visibleWhen;
+
+  static ZfaCardNode _setVisibleWhen(ZfaCardNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
+
+  static UiStyle? _getStyle(ZfaCardNode root) => root.style;
+
+  static ZfaCardNode _setStyle(ZfaCardNode root, UiStyle? value) =>
+      root.copyWith(style: value);
+}
+
+/// Typed field descriptors over [ZfaScrollNode] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `ZfaScrollNodeFields.all`.
+abstract final class ZfaScrollNodeFields {
+  static const ZorphyField<ZfaScrollNode, String?> axis =
+      ZorphyField<ZfaScrollNode, String?>(
+        name: 'axis',
+        jsonKey: 'axis',
+        pointer: ZfaScrollNode.axisPointer,
+        get: _getAxis,
+        set: _setAxis,
+      );
+
+  static const ZorphyField<ZfaScrollNode, List<UiNode>> children =
+      ZorphyField<ZfaScrollNode, List<UiNode>>(
+        name: 'children',
+        jsonKey: 'children',
+        pointer: ZfaScrollNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static const ZorphyField<ZfaScrollNode, double?> gap =
+      ZorphyField<ZfaScrollNode, double?>(
+        name: 'gap',
+        jsonKey: 'gap',
+        pointer: ZfaScrollNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static const ZorphyField<ZfaScrollNode, int?> flex =
+      ZorphyField<ZfaScrollNode, int?>(
+        name: 'flex',
+        jsonKey: 'flex',
+        pointer: ZfaScrollNode.flexPointer,
+        get: _getFlex,
+        set: _setFlex,
+      );
+
+  static const ZorphyField<ZfaScrollNode, double?> padding =
+      ZorphyField<ZfaScrollNode, double?>(
+        name: 'padding',
+        jsonKey: 'padding',
+        pointer: ZfaScrollNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static const ZorphyField<ZfaScrollNode, String> contractId =
+      ZorphyField<ZfaScrollNode, String>(
+        name: 'contractId',
+        jsonKey: 'contractId',
+        pointer: ZfaScrollNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static const ZorphyField<ZfaScrollNode, String?> visibleWhen =
+      ZorphyField<ZfaScrollNode, String?>(
+        name: 'visibleWhen',
+        jsonKey: 'visibleWhen',
+        pointer: ZfaScrollNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static const ZorphyField<ZfaScrollNode, UiStyle?> style =
+      ZorphyField<ZfaScrollNode, UiStyle?>(
+        name: 'style',
+        jsonKey: 'style',
+        pointer: ZfaScrollNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static final List<ZorphyField<ZfaScrollNode, Object?>> all =
+      List.unmodifiable([
+        axis.asObject,
+        children.asObject,
+        gap.asObject,
+        flex.asObject,
+        padding.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
+
+  static String? _getAxis(ZfaScrollNode root) => root.axis;
+
+  static ZfaScrollNode _setAxis(ZfaScrollNode root, String? value) =>
+      root.copyWith(axis: value);
+
+  static List<UiNode> _getChildren(ZfaScrollNode root) => root.children;
+
+  static ZfaScrollNode _setChildren(ZfaScrollNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
+
+  static double? _getGap(ZfaScrollNode root) => root.gap;
+
+  static ZfaScrollNode _setGap(ZfaScrollNode root, double? value) =>
+      root.copyWith(gap: value);
+
+  static int? _getFlex(ZfaScrollNode root) => root.flex;
+
+  static ZfaScrollNode _setFlex(ZfaScrollNode root, int? value) =>
+      root.copyWith(flex: value);
+
+  static double? _getPadding(ZfaScrollNode root) => root.padding;
+
+  static ZfaScrollNode _setPadding(ZfaScrollNode root, double? value) =>
+      root.copyWith(padding: value);
+
+  static String _getContractId(ZfaScrollNode root) => root.contractId;
+
+  static ZfaScrollNode _setContractId(ZfaScrollNode root, String value) =>
+      root.copyWith(contractId: value);
+
+  static String? _getVisibleWhen(ZfaScrollNode root) => root.visibleWhen;
+
+  static ZfaScrollNode _setVisibleWhen(ZfaScrollNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
+
+  static UiStyle? _getStyle(ZfaScrollNode root) => root.style;
+
+  static ZfaScrollNode _setStyle(ZfaScrollNode root, UiStyle? value) =>
+      root.copyWith(style: value);
+}
+
+/// Typed field descriptors over [ZfaResponsiveScaffoldNode] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `ZfaResponsiveScaffoldNodeFields.all`.
+abstract final class ZfaResponsiveScaffoldNodeFields {
+  static const ZorphyField<ZfaResponsiveScaffoldNode, UiNode?> appBar =
+      ZorphyField<ZfaResponsiveScaffoldNode, UiNode?>(
+        name: 'appBar',
+        jsonKey: 'appBar',
+        pointer: ZfaResponsiveScaffoldNode.appBarPointer,
+        get: _getAppBar,
+        set: _setAppBar,
+      );
+
+  static const ZorphyField<ZfaResponsiveScaffoldNode, UiNode?> body =
+      ZorphyField<ZfaResponsiveScaffoldNode, UiNode?>(
+        name: 'body',
+        jsonKey: 'body',
+        pointer: ZfaResponsiveScaffoldNode.bodyPointer,
+        get: _getBody,
+        set: _setBody,
+      );
+
+  static const ZorphyField<ZfaResponsiveScaffoldNode, UiNode?> bottomBar =
+      ZorphyField<ZfaResponsiveScaffoldNode, UiNode?>(
+        name: 'bottomBar',
+        jsonKey: 'bottomBar',
+        pointer: ZfaResponsiveScaffoldNode.bottomBarPointer,
+        get: _getBottomBar,
+        set: _setBottomBar,
+      );
+
+  static const ZorphyField<ZfaResponsiveScaffoldNode, UiNode?> drawer =
+      ZorphyField<ZfaResponsiveScaffoldNode, UiNode?>(
+        name: 'drawer',
+        jsonKey: 'drawer',
+        pointer: ZfaResponsiveScaffoldNode.drawerPointer,
+        get: _getDrawer,
+        set: _setDrawer,
+      );
+
+  static const ZorphyField<ZfaResponsiveScaffoldNode, UiNode?> rail =
+      ZorphyField<ZfaResponsiveScaffoldNode, UiNode?>(
+        name: 'rail',
+        jsonKey: 'rail',
+        pointer: ZfaResponsiveScaffoldNode.railPointer,
+        get: _getRail,
+        set: _setRail,
+      );
+
+  static const ZorphyField<ZfaResponsiveScaffoldNode, List<UiNode>> children =
+      ZorphyField<ZfaResponsiveScaffoldNode, List<UiNode>>(
+        name: 'children',
+        jsonKey: 'children',
+        pointer: ZfaResponsiveScaffoldNode.childrenPointer,
+        get: _getChildren,
+        set: _setChildren,
+      );
+
+  static const ZorphyField<ZfaResponsiveScaffoldNode, double?> gap =
+      ZorphyField<ZfaResponsiveScaffoldNode, double?>(
+        name: 'gap',
+        jsonKey: 'gap',
+        pointer: ZfaResponsiveScaffoldNode.gapPointer,
+        get: _getGap,
+        set: _setGap,
+      );
+
+  static const ZorphyField<ZfaResponsiveScaffoldNode, int?> flex =
+      ZorphyField<ZfaResponsiveScaffoldNode, int?>(
+        name: 'flex',
+        jsonKey: 'flex',
+        pointer: ZfaResponsiveScaffoldNode.flexPointer,
+        get: _getFlex,
+        set: _setFlex,
+      );
+
+  static const ZorphyField<ZfaResponsiveScaffoldNode, double?> padding =
+      ZorphyField<ZfaResponsiveScaffoldNode, double?>(
+        name: 'padding',
+        jsonKey: 'padding',
+        pointer: ZfaResponsiveScaffoldNode.paddingPointer,
+        get: _getPadding,
+        set: _setPadding,
+      );
+
+  static const ZorphyField<ZfaResponsiveScaffoldNode, String> contractId =
+      ZorphyField<ZfaResponsiveScaffoldNode, String>(
+        name: 'contractId',
+        jsonKey: 'contractId',
+        pointer: ZfaResponsiveScaffoldNode.contractIdPointer,
+        get: _getContractId,
+        set: _setContractId,
+      );
+
+  static const ZorphyField<ZfaResponsiveScaffoldNode, String?> visibleWhen =
+      ZorphyField<ZfaResponsiveScaffoldNode, String?>(
+        name: 'visibleWhen',
+        jsonKey: 'visibleWhen',
+        pointer: ZfaResponsiveScaffoldNode.visibleWhenPointer,
+        get: _getVisibleWhen,
+        set: _setVisibleWhen,
+      );
+
+  static const ZorphyField<ZfaResponsiveScaffoldNode, UiStyle?> style =
+      ZorphyField<ZfaResponsiveScaffoldNode, UiStyle?>(
+        name: 'style',
+        jsonKey: 'style',
+        pointer: ZfaResponsiveScaffoldNode.stylePointer,
+        get: _getStyle,
+        set: _setStyle,
+      );
+
+  static final List<ZorphyField<ZfaResponsiveScaffoldNode, Object?>> all =
+      List.unmodifiable([
+        appBar.asObject,
+        body.asObject,
+        bottomBar.asObject,
+        drawer.asObject,
+        rail.asObject,
+        children.asObject,
+        gap.asObject,
+        flex.asObject,
+        padding.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
+
+  static UiNode? _getAppBar(ZfaResponsiveScaffoldNode root) => root.appBar;
+
+  static ZfaResponsiveScaffoldNode _setAppBar(
+    ZfaResponsiveScaffoldNode root,
+    UiNode? value,
+  ) => root.copyWith(appBar: value);
+
+  static UiNode? _getBody(ZfaResponsiveScaffoldNode root) => root.body;
+
+  static ZfaResponsiveScaffoldNode _setBody(
+    ZfaResponsiveScaffoldNode root,
+    UiNode? value,
+  ) => root.copyWith(body: value);
+
+  static UiNode? _getBottomBar(ZfaResponsiveScaffoldNode root) =>
+      root.bottomBar;
+
+  static ZfaResponsiveScaffoldNode _setBottomBar(
+    ZfaResponsiveScaffoldNode root,
+    UiNode? value,
+  ) => root.copyWith(bottomBar: value);
+
+  static UiNode? _getDrawer(ZfaResponsiveScaffoldNode root) => root.drawer;
+
+  static ZfaResponsiveScaffoldNode _setDrawer(
+    ZfaResponsiveScaffoldNode root,
+    UiNode? value,
+  ) => root.copyWith(drawer: value);
+
+  static UiNode? _getRail(ZfaResponsiveScaffoldNode root) => root.rail;
+
+  static ZfaResponsiveScaffoldNode _setRail(
+    ZfaResponsiveScaffoldNode root,
+    UiNode? value,
+  ) => root.copyWith(rail: value);
+
+  static List<UiNode> _getChildren(ZfaResponsiveScaffoldNode root) =>
+      root.children;
+
+  static ZfaResponsiveScaffoldNode _setChildren(
+    ZfaResponsiveScaffoldNode root,
+    List<UiNode> value,
+  ) => root.copyWith(children: value);
+
+  static double? _getGap(ZfaResponsiveScaffoldNode root) => root.gap;
+
+  static ZfaResponsiveScaffoldNode _setGap(
+    ZfaResponsiveScaffoldNode root,
+    double? value,
+  ) => root.copyWith(gap: value);
+
+  static int? _getFlex(ZfaResponsiveScaffoldNode root) => root.flex;
+
+  static ZfaResponsiveScaffoldNode _setFlex(
+    ZfaResponsiveScaffoldNode root,
+    int? value,
+  ) => root.copyWith(flex: value);
+
+  static double? _getPadding(ZfaResponsiveScaffoldNode root) => root.padding;
+
+  static ZfaResponsiveScaffoldNode _setPadding(
+    ZfaResponsiveScaffoldNode root,
+    double? value,
+  ) => root.copyWith(padding: value);
+
+  static String _getContractId(ZfaResponsiveScaffoldNode root) =>
+      root.contractId;
+
+  static ZfaResponsiveScaffoldNode _setContractId(
+    ZfaResponsiveScaffoldNode root,
+    String value,
+  ) => root.copyWith(contractId: value);
+
+  static String? _getVisibleWhen(ZfaResponsiveScaffoldNode root) =>
+      root.visibleWhen;
+
+  static ZfaResponsiveScaffoldNode _setVisibleWhen(
+    ZfaResponsiveScaffoldNode root,
+    String? value,
+  ) => root.copyWith(visibleWhen: value);
+
+  static UiStyle? _getStyle(ZfaResponsiveScaffoldNode root) => root.style;
+
+  static ZfaResponsiveScaffoldNode _setStyle(
+    ZfaResponsiveScaffoldNode root,
+    UiStyle? value,
+  ) => root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [DisplayUiNode] — one
@@ -3873,7 +9952,1507 @@ abstract final class SlotUiNodeFields {
       root.copyWith(style: value);
 }
 
-extension LayoutUiNodeMorphing on LayoutUiNode {
+extension ZfaColumnNodeMorphing on ZfaColumnNode {
+  ZfaRowNode changeToZfaRowNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment ?? this.mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment ?? this.crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaStackNode changeToZfaStackNode({
+    String? alignment,
+    String? fit,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaStackNode.fromTrusted(
+      alignment: alignment,
+      fit: fit,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaGridNode changeToZfaGridNode({
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      childAspectRatio: childAspectRatio,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaCardNode changeToZfaCardNode({
+    double? elevation,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaCardNode.fromTrusted(
+      elevation: elevation,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaScrollNode changeToZfaScrollNode({
+    String? axis,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaScrollNode.fromTrusted(
+      axis: axis,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaResponsiveScaffoldNode changeToZfaResponsiveScaffoldNode({
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: appBar,
+      body: body,
+      bottomBar: bottomBar,
+      drawer: drawer,
+      rail: rail,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  DisplayUiNode changeToDisplayUiNode({
+    String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return DisplayUiNode.fromTrusted(
+      text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  InteractiveUiNode changeToInteractiveUiNode({
+    required bool enabled,
+    String? enabledWhen,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return InteractiveUiNode.fromTrusted(
+      enabled: enabled,
+      enabledWhen: enabledWhen,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  CollectionUiNode changeToCollectionUiNode({
+    required List<UiNode> items,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return CollectionUiNode.fromTrusted(
+      items: items,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  SlotUiNode changeToSlotUiNode({
+    required String slotName,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return SlotUiNode.fromTrusted(
+      slotName: slotName,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+}
+
+extension ZfaRowNodeMorphing on ZfaRowNode {
+  ZfaColumnNode changeToZfaColumnNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment ?? this.mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment ?? this.crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaStackNode changeToZfaStackNode({
+    String? alignment,
+    String? fit,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaStackNode.fromTrusted(
+      alignment: alignment,
+      fit: fit,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaGridNode changeToZfaGridNode({
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      childAspectRatio: childAspectRatio,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaCardNode changeToZfaCardNode({
+    double? elevation,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaCardNode.fromTrusted(
+      elevation: elevation,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaScrollNode changeToZfaScrollNode({
+    String? axis,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaScrollNode.fromTrusted(
+      axis: axis,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaResponsiveScaffoldNode changeToZfaResponsiveScaffoldNode({
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: appBar,
+      body: body,
+      bottomBar: bottomBar,
+      drawer: drawer,
+      rail: rail,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  DisplayUiNode changeToDisplayUiNode({
+    String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return DisplayUiNode.fromTrusted(
+      text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  InteractiveUiNode changeToInteractiveUiNode({
+    required bool enabled,
+    String? enabledWhen,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return InteractiveUiNode.fromTrusted(
+      enabled: enabled,
+      enabledWhen: enabledWhen,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  CollectionUiNode changeToCollectionUiNode({
+    required List<UiNode> items,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return CollectionUiNode.fromTrusted(
+      items: items,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  SlotUiNode changeToSlotUiNode({
+    required String slotName,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return SlotUiNode.fromTrusted(
+      slotName: slotName,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+}
+
+extension ZfaStackNodeMorphing on ZfaStackNode {
+  ZfaColumnNode changeToZfaColumnNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaRowNode changeToZfaRowNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaGridNode changeToZfaGridNode({
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      childAspectRatio: childAspectRatio,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaCardNode changeToZfaCardNode({
+    double? elevation,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaCardNode.fromTrusted(
+      elevation: elevation,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaScrollNode changeToZfaScrollNode({
+    String? axis,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaScrollNode.fromTrusted(
+      axis: axis,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaResponsiveScaffoldNode changeToZfaResponsiveScaffoldNode({
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: appBar,
+      body: body,
+      bottomBar: bottomBar,
+      drawer: drawer,
+      rail: rail,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  DisplayUiNode changeToDisplayUiNode({
+    String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return DisplayUiNode.fromTrusted(
+      text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit ?? this.fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  InteractiveUiNode changeToInteractiveUiNode({
+    required bool enabled,
+    String? enabledWhen,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return InteractiveUiNode.fromTrusted(
+      enabled: enabled,
+      enabledWhen: enabledWhen,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  CollectionUiNode changeToCollectionUiNode({
+    required List<UiNode> items,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return CollectionUiNode.fromTrusted(
+      items: items,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  SlotUiNode changeToSlotUiNode({
+    required String slotName,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return SlotUiNode.fromTrusted(
+      slotName: slotName,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+}
+
+extension ZfaGridNodeMorphing on ZfaGridNode {
+  ZfaColumnNode changeToZfaColumnNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaRowNode changeToZfaRowNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaStackNode changeToZfaStackNode({
+    String? alignment,
+    String? fit,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaStackNode.fromTrusted(
+      alignment: alignment,
+      fit: fit,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaCardNode changeToZfaCardNode({
+    double? elevation,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaCardNode.fromTrusted(
+      elevation: elevation,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaScrollNode changeToZfaScrollNode({
+    String? axis,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaScrollNode.fromTrusted(
+      axis: axis,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaResponsiveScaffoldNode changeToZfaResponsiveScaffoldNode({
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: appBar,
+      body: body,
+      bottomBar: bottomBar,
+      drawer: drawer,
+      rail: rail,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  DisplayUiNode changeToDisplayUiNode({
+    String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return DisplayUiNode.fromTrusted(
+      text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  InteractiveUiNode changeToInteractiveUiNode({
+    required bool enabled,
+    String? enabledWhen,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return InteractiveUiNode.fromTrusted(
+      enabled: enabled,
+      enabledWhen: enabledWhen,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  CollectionUiNode changeToCollectionUiNode({
+    required List<UiNode> items,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return CollectionUiNode.fromTrusted(
+      items: items,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  SlotUiNode changeToSlotUiNode({
+    required String slotName,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return SlotUiNode.fromTrusted(
+      slotName: slotName,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+}
+
+extension ZfaCardNodeMorphing on ZfaCardNode {
+  ZfaColumnNode changeToZfaColumnNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaRowNode changeToZfaRowNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaStackNode changeToZfaStackNode({
+    String? alignment,
+    String? fit,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaStackNode.fromTrusted(
+      alignment: alignment,
+      fit: fit,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaGridNode changeToZfaGridNode({
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      childAspectRatio: childAspectRatio,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaScrollNode changeToZfaScrollNode({
+    String? axis,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaScrollNode.fromTrusted(
+      axis: axis,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaResponsiveScaffoldNode changeToZfaResponsiveScaffoldNode({
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: appBar,
+      body: body,
+      bottomBar: bottomBar,
+      drawer: drawer,
+      rail: rail,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  DisplayUiNode changeToDisplayUiNode({
+    String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return DisplayUiNode.fromTrusted(
+      text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  InteractiveUiNode changeToInteractiveUiNode({
+    required bool enabled,
+    String? enabledWhen,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return InteractiveUiNode.fromTrusted(
+      enabled: enabled,
+      enabledWhen: enabledWhen,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  CollectionUiNode changeToCollectionUiNode({
+    required List<UiNode> items,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return CollectionUiNode.fromTrusted(
+      items: items,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  SlotUiNode changeToSlotUiNode({
+    required String slotName,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return SlotUiNode.fromTrusted(
+      slotName: slotName,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+}
+
+extension ZfaScrollNodeMorphing on ZfaScrollNode {
+  ZfaColumnNode changeToZfaColumnNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaRowNode changeToZfaRowNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaStackNode changeToZfaStackNode({
+    String? alignment,
+    String? fit,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaStackNode.fromTrusted(
+      alignment: alignment,
+      fit: fit,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaGridNode changeToZfaGridNode({
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      childAspectRatio: childAspectRatio,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaCardNode changeToZfaCardNode({
+    double? elevation,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaCardNode.fromTrusted(
+      elevation: elevation,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaResponsiveScaffoldNode changeToZfaResponsiveScaffoldNode({
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: appBar,
+      body: body,
+      bottomBar: bottomBar,
+      drawer: drawer,
+      rail: rail,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  DisplayUiNode changeToDisplayUiNode({
+    String? text,
+    String? displayType,
+    String? bind,
+    String? template,
+    String? variant,
+    String? src,
+    String? alt,
+    String? fit,
+    double? width,
+    double? height,
+    String? icon,
+    double? size,
+    double? value,
+    bool? indeterminate,
+    double? price,
+    double? compareAtPrice,
+    String? currency,
+    String? compareAtBind,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return DisplayUiNode.fromTrusted(
+      text: text,
+      displayType: displayType,
+      bind: bind,
+      template: template,
+      variant: variant,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      icon: icon,
+      size: size,
+      value: value,
+      indeterminate: indeterminate,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  InteractiveUiNode changeToInteractiveUiNode({
+    required bool enabled,
+    String? enabledWhen,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return InteractiveUiNode.fromTrusted(
+      enabled: enabled,
+      enabledWhen: enabledWhen,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  CollectionUiNode changeToCollectionUiNode({
+    required List<UiNode> items,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return CollectionUiNode.fromTrusted(
+      items: items,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  SlotUiNode changeToSlotUiNode({
+    required String slotName,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return SlotUiNode.fromTrusted(
+      slotName: slotName,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+}
+
+extension ZfaResponsiveScaffoldNodeMorphing on ZfaResponsiveScaffoldNode {
+  ZfaColumnNode changeToZfaColumnNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaRowNode changeToZfaRowNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaStackNode changeToZfaStackNode({
+    String? alignment,
+    String? fit,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaStackNode.fromTrusted(
+      alignment: alignment,
+      fit: fit,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaGridNode changeToZfaGridNode({
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      childAspectRatio: childAspectRatio,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaCardNode changeToZfaCardNode({
+    double? elevation,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaCardNode.fromTrusted(
+      elevation: elevation,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaScrollNode changeToZfaScrollNode({
+    String? axis,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaScrollNode.fromTrusted(
+      axis: axis,
+      children: children,
+      gap: gap ?? this.gap,
+      flex: flex ?? this.flex,
+      padding: padding ?? this.padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
   DisplayUiNode changeToDisplayUiNode({
     String? text,
     String? displayType,
@@ -3964,13 +11543,167 @@ extension LayoutUiNodeMorphing on LayoutUiNode {
 }
 
 extension DisplayUiNodeMorphing on DisplayUiNode {
-  LayoutUiNode changeToLayoutUiNode({
+  ZfaColumnNode changeToZfaColumnNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
     required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
     String? visibleWhen,
     UiStyle? style,
   }) {
-    return LayoutUiNode.fromTrusted(
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
       children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaRowNode changeToZfaRowNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaStackNode changeToZfaStackNode({
+    String? alignment,
+    String? fit,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaStackNode.fromTrusted(
+      alignment: alignment,
+      fit: fit ?? this.fit,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaGridNode changeToZfaGridNode({
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      childAspectRatio: childAspectRatio,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaCardNode changeToZfaCardNode({
+    double? elevation,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaCardNode.fromTrusted(
+      elevation: elevation,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaScrollNode changeToZfaScrollNode({
+    String? axis,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaScrollNode.fromTrusted(
+      axis: axis,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaResponsiveScaffoldNode changeToZfaResponsiveScaffoldNode({
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: appBar,
+      body: body,
+      bottomBar: bottomBar,
+      drawer: drawer,
+      rail: rail,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -4020,13 +11753,167 @@ extension DisplayUiNodeMorphing on DisplayUiNode {
 }
 
 extension InteractiveUiNodeMorphing on InteractiveUiNode {
-  LayoutUiNode changeToLayoutUiNode({
+  ZfaColumnNode changeToZfaColumnNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
     required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
     String? visibleWhen,
     UiStyle? style,
   }) {
-    return LayoutUiNode.fromTrusted(
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
       children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaRowNode changeToZfaRowNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaStackNode changeToZfaStackNode({
+    String? alignment,
+    String? fit,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaStackNode.fromTrusted(
+      alignment: alignment,
+      fit: fit,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaGridNode changeToZfaGridNode({
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      childAspectRatio: childAspectRatio,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaCardNode changeToZfaCardNode({
+    double? elevation,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaCardNode.fromTrusted(
+      elevation: elevation,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaScrollNode changeToZfaScrollNode({
+    String? axis,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaScrollNode.fromTrusted(
+      axis: axis,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaResponsiveScaffoldNode changeToZfaResponsiveScaffoldNode({
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: appBar,
+      body: body,
+      bottomBar: bottomBar,
+      drawer: drawer,
+      rail: rail,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -4108,13 +11995,167 @@ extension InteractiveUiNodeMorphing on InteractiveUiNode {
 }
 
 extension CollectionUiNodeMorphing on CollectionUiNode {
-  LayoutUiNode changeToLayoutUiNode({
+  ZfaColumnNode changeToZfaColumnNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
     required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
     String? visibleWhen,
     UiStyle? style,
   }) {
-    return LayoutUiNode.fromTrusted(
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
       children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaRowNode changeToZfaRowNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaStackNode changeToZfaStackNode({
+    String? alignment,
+    String? fit,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaStackNode.fromTrusted(
+      alignment: alignment,
+      fit: fit,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaGridNode changeToZfaGridNode({
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      childAspectRatio: childAspectRatio,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaCardNode changeToZfaCardNode({
+    double? elevation,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaCardNode.fromTrusted(
+      elevation: elevation,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaScrollNode changeToZfaScrollNode({
+    String? axis,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaScrollNode.fromTrusted(
+      axis: axis,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaResponsiveScaffoldNode changeToZfaResponsiveScaffoldNode({
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: appBar,
+      body: body,
+      bottomBar: bottomBar,
+      drawer: drawer,
+      rail: rail,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -4198,13 +12239,167 @@ extension CollectionUiNodeMorphing on CollectionUiNode {
 }
 
 extension SlotUiNodeMorphing on SlotUiNode {
-  LayoutUiNode changeToLayoutUiNode({
+  ZfaColumnNode changeToZfaColumnNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
     required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
     String? visibleWhen,
     UiStyle? style,
   }) {
-    return LayoutUiNode.fromTrusted(
+    return ZfaColumnNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
       children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaRowNode changeToZfaRowNode({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaRowNode.fromTrusted(
+      mainAxisAlignment: mainAxisAlignment,
+      crossAxisAlignment: crossAxisAlignment,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaStackNode changeToZfaStackNode({
+    String? alignment,
+    String? fit,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaStackNode.fromTrusted(
+      alignment: alignment,
+      fit: fit,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaGridNode changeToZfaGridNode({
+    int? crossAxisCount,
+    double? mainAxisSpacing,
+    double? crossAxisSpacing,
+    double? childAspectRatio,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaGridNode.fromTrusted(
+      crossAxisCount: crossAxisCount,
+      mainAxisSpacing: mainAxisSpacing,
+      crossAxisSpacing: crossAxisSpacing,
+      childAspectRatio: childAspectRatio,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaCardNode changeToZfaCardNode({
+    double? elevation,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaCardNode.fromTrusted(
+      elevation: elevation,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaScrollNode changeToZfaScrollNode({
+    String? axis,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaScrollNode.fromTrusted(
+      axis: axis,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
+      contractId: contractId,
+      visibleWhen: visibleWhen ?? this.visibleWhen,
+      style: style ?? this.style,
+    );
+  }
+
+  ZfaResponsiveScaffoldNode changeToZfaResponsiveScaffoldNode({
+    UiNode? appBar,
+    UiNode? body,
+    UiNode? bottomBar,
+    UiNode? drawer,
+    UiNode? rail,
+    required List<UiNode> children,
+    double? gap,
+    int? flex,
+    double? padding,
+    String? visibleWhen,
+    UiStyle? style,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromTrusted(
+      appBar: appBar,
+      body: body,
+      bottomBar: bottomBar,
+      drawer: drawer,
+      rail: rail,
+      children: children,
+      gap: gap,
+      flex: flex,
+      padding: padding,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
