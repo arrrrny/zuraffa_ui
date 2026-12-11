@@ -1,0 +1,439 @@
+// ZUI-014: live ZorphyPatch<UiScreenDocument> streaming.
+//
+// Every assertion runs on the rendered surface: a streamed patch morphs the
+// widget tree in one frame, a focused input keeps its focus and text, a scroll
+// view keeps its offset, and a rejected frame (protocol mismatch, duplicate,
+// gap, corrupt, boundary violation) never replaces the current screen.
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_core/durable.dart';
+import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/components/input.dart';
+import 'package:zuraffa_ui/src/theme/data.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart';
+import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
+
+/// The smallest real [ZfaController]: the live renderer never dispatches.
+final class _TestController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _TestController() : _state = ZfaSignal<Object>(Object(), Object());
+
+  final ZfaSignal<Object> _state;
+
+  @override
+  ZfaSignal<Object> get state => _state;
+
+  @override
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async => throw UnimplementedError();
+
+  @override
+  void dispose() {}
+}
+
+/// A controllable [ZfaLink]: the test pushes patches (or transport errors)
+/// exactly when it wants them.
+final class _TestLink implements ZfaLink<UiScreenDocument> {
+  final StreamController<ZorphyPatch<UiScreenDocument>> _controller =
+      StreamController<ZorphyPatch<UiScreenDocument>>();
+
+  @override
+  Stream<ZorphyPatch<UiScreenDocument>> get patches => _controller.stream;
+
+  @override
+  Future<void> send(ZorphyPatch<UiScreenDocument> patch) async =>
+      _controller.add(patch);
+
+  void addError(Object error) => _controller.addError(error);
+
+  @override
+  Future<void> close() async {
+    // A single-subscription controller with no listener never completes its
+    // close future, so the close is not awaited.
+    unawaited(_controller.close());
+  }
+}
+
+ZfaStore _store() => ZfaStore(
+  registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
+    UiScreenDocument.descriptor,
+  ]),
+);
+
+UiNode _input() => InteractiveUiNode.fromTrusted(
+  contractId: 'interactive.name',
+  interactiveType: 'input',
+  label: 'Name',
+  enabled: true,
+);
+
+UiNode _column({required List<UiNode> children}) =>
+    ZfaColumnNode.fromTrusted(contractId: 'layout.page', children: children);
+
+UiScreenDocument _document(UiNode root) => UiScreenDocument.fromTrusted(
+  screenId: 'catalog.home',
+  title: 'Catalog',
+  schemaVersion: 1,
+  root: root,
+  initialLocalParams: const <String, Object?>{},
+);
+
+Widget _harness(Widget child) => ShadTheme(
+  data: ShadThemeData(),
+  child: Directionality(
+    textDirection: TextDirection.ltr,
+    child: MediaQuery(
+      data: const MediaQueryData(size: Size(400, 600)),
+      child: Overlay(
+        initialEntries: <OverlayEntry>[
+          OverlayEntry(
+            builder: (context) => Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(width: 400, height: 400, child: child),
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+
+bool _hasFocus(WidgetTester tester) =>
+    tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus;
+
+String _fieldText(WidgetTester tester) =>
+    tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+
+void main() {
+  late ZfaStore store;
+  late _TestLink link;
+  late List<UiScreenLiveIssue> issues;
+
+  setUp(() {
+    store = _store();
+    link = _TestLink();
+    issues = <UiScreenLiveIssue>[];
+    store.upsert(
+      UiScreenDocument.descriptor,
+      _document(
+        _column(
+          children: <UiNode>[
+            const DisplayUiNode.fromTrusted(
+              contractId: 'display.title',
+              text: 'Hello',
+            ),
+            _input(),
+          ],
+        ),
+      ),
+    );
+  });
+
+  tearDown(() => link.close());
+
+  Future<void> pumpLive(
+    WidgetTester tester, {
+    Future<UiScreenDocument?> Function()? resync,
+  }) async {
+    await tester.pumpWidget(
+      _harness(
+        UiScreenRenderer.live(
+          screenId: 'catalog.home',
+          controller: _TestController(),
+          store: store,
+          link: link,
+          resync: resync,
+          onIssue: issues.add,
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  group('live patch morphing', () {
+    testWidgets('a patch updates a label in one frame and keeps focus/text', (
+      tester,
+    ) async {
+      await pumpLive(tester);
+      await tester.showKeyboard(find.byType(EditableText));
+      await tester.enterText(find.byType(ShadInput), 'Ada');
+      await tester.pump();
+      expect(_hasFocus(tester), isTrue);
+
+      await link.send(
+        UiScreenPatchFrame(
+          revision: 1,
+          patch: UiScreenDocumentPatch(
+            root: PatchValue.set(
+              _column(
+                children: <UiNode>[
+                  const DisplayUiNode.fromTrusted(
+                    contractId: 'display.title',
+                    text: 'Hello v2',
+                  ),
+                  _input(),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Hello v2'), findsOneWidget);
+      expect(find.text('Hello'), findsNothing);
+      expect(_hasFocus(tester), isTrue, reason: 'focus survives the morph');
+      expect(_fieldText(tester), 'Ada', reason: 'form state is not reset');
+      expect(issues, isEmpty);
+    });
+
+    testWidgets('inserting a banner above the field keeps focus', (
+      tester,
+    ) async {
+      await pumpLive(tester);
+      await tester.showKeyboard(find.byType(EditableText));
+      await tester.enterText(find.byType(ShadInput), 'Grace');
+      await tester.pump();
+
+      await link.send(
+        UiScreenPatchFrame(
+          revision: 1,
+          patch: UiScreenDocumentPatch(
+            root: PatchValue.set(
+              _column(
+                children: <UiNode>[
+                  const DisplayUiNode.fromTrusted(
+                    contractId: 'display.banner',
+                    text: 'Banner',
+                  ),
+                  const DisplayUiNode.fromTrusted(
+                    contractId: 'display.title',
+                    text: 'Hello',
+                  ),
+                  _input(),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Banner'), findsOneWidget);
+      expect(_hasFocus(tester), isTrue);
+      expect(_fieldText(tester), 'Grace');
+    });
+
+    testWidgets('a patch keeps the scroll offset', (tester) async {
+      final children = <UiNode>[
+        for (var index = 0; index < 40; index++)
+          DisplayUiNode.fromTrusted(
+            contractId: 'display.row.$index',
+            text: 'Row $index',
+          ),
+      ];
+      store.upsert(
+        UiScreenDocument.descriptor,
+        _document(
+          ZfaScrollNode.fromTrusted(
+            contractId: 'layout.scroll',
+            children: children,
+          ),
+        ),
+      );
+      await pumpLive(tester);
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -200),
+      );
+      await tester.pump();
+      final before = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position
+          .pixels;
+      expect(before, greaterThan(0));
+
+      await link.send(
+        UiScreenPatchFrame(
+          revision: 1,
+          patch: UiScreenDocumentPatch(
+            root: PatchValue.set(
+              ZfaScrollNode.fromTrusted(
+                contractId: 'layout.scroll',
+                children: <UiNode>[
+                  const DisplayUiNode.fromTrusted(
+                    contractId: 'display.banner',
+                    text: 'Banner',
+                  ),
+                  ...children,
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final after = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position
+          .pixels;
+      expect(after, before, reason: 'the scroll position is preserved');
+    });
+  });
+
+  group('live protocol compatibility', () {
+    UiScreenDocumentPatch titlePatch(String title) => UiScreenDocumentPatch(
+      root: PatchValue.set(
+        _column(
+          children: <UiNode>[
+            DisplayUiNode.fromTrusted(
+              contractId: 'display.title',
+              text: title,
+            ),
+            _input(),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('an incompatible protocol version is rejected', (
+      tester,
+    ) async {
+      await pumpLive(tester);
+      await link.send(
+        UiScreenPatchFrame(
+          revision: 1,
+          protocolVersion: 999,
+          patch: titlePatch('Rejected'),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Hello'), findsOneWidget);
+      expect(find.text('Rejected'), findsNothing);
+      expect(issues.single.kind, UiScreenLiveIssueKind.incompatibleProtocol);
+    });
+
+    testWidgets('a duplicate revision is ignored', (tester) async {
+      await pumpLive(tester);
+      final frame = UiScreenPatchFrame(revision: 1, patch: titlePatch('Once'));
+      await link.send(frame);
+      await tester.pump();
+      expect(find.text('Once'), findsOneWidget);
+
+      await link.send(frame);
+      await tester.pump();
+      expect(issues.single.kind, UiScreenLiveIssueKind.duplicatePatch);
+      expect(find.text('Once'), findsOneWidget);
+    });
+
+    testWidgets('a revision gap triggers a snapshot resync', (tester) async {
+      final snapshot = _document(
+        _column(
+          children: <UiNode>[
+            const DisplayUiNode.fromTrusted(
+              contractId: 'display.title',
+              text: 'Resynced',
+            ),
+            _input(),
+          ],
+        ),
+      );
+      await pumpLive(tester, resync: () async => snapshot);
+
+      await link.send(
+        UiScreenPatchFrame(revision: 5, patch: titlePatch('Skipped')),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        store
+            .document<UiScreenDocument>(
+              UiScreenDocument.descriptor,
+              'catalog.home',
+            )
+            .value
+            ?.root,
+        snapshot.root,
+      );
+      expect(find.text('Resynced'), findsOneWidget);
+      expect(find.text('Skipped'), findsNothing);
+    });
+
+    testWidgets('a gap without a snapshot is reported and the screen kept', (
+      tester,
+    ) async {
+      await pumpLive(tester);
+      await link.send(
+        UiScreenPatchFrame(revision: 5, patch: titlePatch('Skipped')),
+      );
+      await tester.pump();
+
+      expect(issues.single.kind, UiScreenLiveIssueKind.revisionGap);
+      expect(find.text('Hello'), findsOneWidget);
+    });
+
+    testWidgets('a patch creating a duplicate contract id is rejected', (
+      tester,
+    ) async {
+      await pumpLive(tester);
+      await link.send(
+        UiScreenPatchFrame(
+          revision: 1,
+          patch: UiScreenDocumentPatch(
+            root: PatchValue.set(
+              _column(
+                children: <UiNode>[
+                  const DisplayUiNode.fromTrusted(
+                    contractId: 'display.title',
+                    text: 'First',
+                  ),
+                  const DisplayUiNode.fromTrusted(
+                    contractId: 'display.title',
+                    text: 'Second',
+                  ),
+                  _input(),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(issues.single.kind, UiScreenLiveIssueKind.invalidDocument);
+      expect(find.text('Hello'), findsOneWidget);
+    });
+
+    testWidgets('a corrupt frame is reported and the screen kept', (
+      tester,
+    ) async {
+      await pumpLive(tester);
+      link.addError(const FormatException('bad frame'));
+      await tester.pump();
+
+      expect(issues.single.kind, UiScreenLiveIssueKind.corruptFrame);
+      expect(find.text('Hello'), findsOneWidget);
+    });
+
+    test('a frame round-trips revision and protocol on the wire', () {
+      final frame = UiScreenPatchFrame(revision: 7, patch: titlePatch('Wire'));
+      final decoded = UiScreenPatchFrame.decode(frame.toWire());
+      expect(decoded, isA<UiScreenPatchFrame>());
+      final again = decoded as UiScreenPatchFrame;
+      expect(again.revision, 7);
+      expect(again.protocolVersion, UiScreenPatchFrame.currentProtocolVersion);
+      expect(again.patch.toWire(), frame.patch.toWire());
+    });
+  });
+}

@@ -134,7 +134,14 @@ final class ZfaWidgetRegistry {
             availableTypes: registeredNodeTypes,
           )
         : builder(context, node);
-    return ZfaContractMarker(contractId: node.contractId, child: rendered);
+    return ZfaContractMarker(
+      // The contract id is the node's stable identity across a live morph:
+      // Flutter matches keyed elements even when a sibling is inserted above
+      // them, so focus, text and scroll offsets survive the patch.
+      key: ValueKey<String>(node.contractId),
+      contractId: node.contractId,
+      child: rendered,
+    );
   }
 
   Widget Function(UiRenderContext, UiNode)? _resolve(UiNode node) {
