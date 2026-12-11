@@ -5,8 +5,10 @@ import 'package:zuraffa_core/runtime.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/boundary/ui_boundary_error_card.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
+import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 
@@ -46,6 +48,8 @@ class UiScreenRenderer extends StatelessWidget {
     required this.store,
     ZfaWidgetRegistry? registry,
     this.resolver,
+    this.uiState,
+    this.actions,
   }) : assert(
          (document == null) != (boundaryError == null),
          'exactly one of document or boundaryError must be provided',
@@ -66,6 +70,8 @@ class UiScreenRenderer extends StatelessWidget {
     required ZfaStore store,
     ZfaWidgetRegistry? registry,
     ZfaBindingResolver? resolver,
+    ZfaUiStateBinder? uiState,
+    UiActionDispatcher? actions,
     Key? key,
   }) {
     return UiScreenRenderer._(
@@ -75,6 +81,8 @@ class UiScreenRenderer extends StatelessWidget {
       store: store,
       registry: registry,
       resolver: resolver,
+      uiState: uiState,
+      actions: actions,
     );
   }
 
@@ -90,6 +98,8 @@ class UiScreenRenderer extends StatelessWidget {
     required ZfaStore store,
     ZfaWidgetRegistry? registry,
     ZfaBindingResolver? resolver,
+    ZfaUiStateBinder? uiState,
+    UiActionDispatcher? actions,
     UiScreenBoundaryParser parser = const UiScreenBoundaryParser(),
     Key? key,
   }) {
@@ -101,6 +111,8 @@ class UiScreenRenderer extends StatelessWidget {
           store: store,
           registry: registry,
           resolver: resolver,
+          uiState: uiState,
+          actions: actions,
           key: key,
         ),
       final BoundaryErr<UiScreenDocument> error => UiScreenRenderer._(
@@ -110,6 +122,8 @@ class UiScreenRenderer extends StatelessWidget {
         store: store,
         registry: registry,
         resolver: resolver,
+        uiState: uiState,
+        actions: actions,
       ),
     };
   }
@@ -132,6 +146,13 @@ class UiScreenRenderer extends StatelessWidget {
   /// The reactive binding resolver bound nodes read through, when supplied.
   final ZfaBindingResolver? resolver;
 
+  /// The two-way `ui:` lenses form nodes read and write, when supplied.
+  final ZfaUiStateBinder? uiState;
+
+  /// The declarative intent dispatcher interactive nodes submit through,
+  /// when supplied.
+  final UiActionDispatcher? actions;
+
   @override
   Widget build(BuildContext context) {
     final error = boundaryError;
@@ -144,6 +165,8 @@ class UiScreenRenderer extends StatelessWidget {
       store: store,
       registry: registry,
       resolver: resolver,
+      uiState: uiState,
+      actions: actions,
       document: document,
     ).render(document.root);
   }

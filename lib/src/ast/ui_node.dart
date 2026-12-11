@@ -101,12 +101,60 @@ sealed class $DisplayUiNode implements $UiNode {
 }
 
 /// Nodes the user can act on.
+///
+/// One branch carries the whole interactive vocabulary (ZUI-011):
+/// [interactiveType] selects the renderer and every kind-specific prop is an
+/// optional, typed field. No prop is a raw widget, closure or color: an action
+/// is a wire intent template, dispatched through the host's
+/// `UiActionDispatcher`, and a value is addressed by its `ui:` pointer.
 @ZorphyValue()
 sealed class $InteractiveUiNode implements $UiNode {
   bool get enabled;
 
   /// Optional expression governing [enabled].
   String? get enabledWhen;
+
+  /// Which interactive renderer renders this node: `button`, `input`,
+  /// `toggle`, `select` or `slider`. Absent renders the plain placeholder.
+  String? get interactiveType;
+
+  /// The visible label: button text, field label, or toggle/slider label.
+  String? get label;
+
+  /// The `ui:<jsonPointer>` two-way binding URI for the node's value, e.g.
+  /// `ui:/editDraft/price`.
+  String? get bind;
+
+  /// The value type an input coerces its text to: `string`, `double`, `int`,
+  /// `bool` or `dateTime`.
+  String? get valueType;
+
+  /// The button variant: `primary`, `secondary` or `destructive`.
+  String? get variant;
+
+  /// The input's placeholder text.
+  String? get placeholder;
+
+  /// The helper text shown under an input when it has no validation error.
+  String? get helperText;
+
+  /// The select's options; each entry is both the label and the value.
+  List<String>? get options;
+
+  /// The slider's minimum value.
+  double? get min;
+
+  /// The slider's maximum value.
+  double? get max;
+
+  /// The slider's step; a positive step divides `[min], [max]` into stops.
+  double? get step;
+
+  /// The raw intent template dispatched when the node is tapped.
+  Map<String, Object?>? get onTapIntent;
+
+  /// The raw intent template dispatched when an input is submitted.
+  Map<String, Object?>? get onSubmittedIntent;
 }
 
 /// Nodes that render a collection of child nodes.

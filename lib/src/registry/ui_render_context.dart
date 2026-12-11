@@ -6,6 +6,8 @@ import 'package:zuraffa_core/runtime.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
+import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 
 /// The render-time context shared by every [UiNode] builder.
@@ -23,6 +25,8 @@ final class UiRenderContext {
     required this.store,
     required this.registry,
     this.resolver,
+    this.uiState,
+    this.actions,
     this.document,
   });
 
@@ -46,6 +50,20 @@ final class UiRenderContext {
   /// binding is an optimization of a leaf, never a requirement for rendering
   /// the tree.
   final ZfaBindingResolver? resolver;
+
+  /// The two-way `ui:<jsonPointer>` lenses a form node reads and writes,
+  /// when the host supplied them.
+  ///
+  /// A builder that finds it absent (or the pointer unregistered) renders the
+  /// node read-only from its static props instead of failing.
+  final ZfaUiStateBinder? uiState;
+
+  /// The declarative intent dispatcher interactive nodes submit through,
+  /// when the host supplied one.
+  ///
+  /// It carries the intent codec registry and the controller surface, so a
+  /// button neither decodes wire payloads itself nor reaches for a controller.
+  final UiActionDispatcher? actions;
 
   /// The document being rendered, when the entry point received one.
   ///

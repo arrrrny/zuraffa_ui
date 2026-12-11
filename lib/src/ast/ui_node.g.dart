@@ -63,6 +63,28 @@ sealed class UiNode implements ZorphyValueBase {
 
   static const String enabledWhenPointer = '/enabledWhen';
 
+  static const String interactiveTypePointer = '/interactiveType';
+
+  static const String labelPointer = '/label';
+
+  static const String valueTypePointer = '/valueType';
+
+  static const String placeholderPointer = '/placeholder';
+
+  static const String helperTextPointer = '/helperText';
+
+  static const String optionsPointer = '/options';
+
+  static const String minPointer = '/min';
+
+  static const String maxPointer = '/max';
+
+  static const String stepPointer = '/step';
+
+  static const String onTapIntentPointer = '/onTapIntent';
+
+  static const String onSubmittedIntentPointer = '/onSubmittedIntent';
+
   static const String itemsPointer = '/items';
 
   static const String slotNamePointer = '/slotName';
@@ -151,7 +173,8 @@ sealed class UiNode implements ZorphyValueBase {
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected: 'String (one of: layout_ui_node, display_ui_node, interactive_ui_node, collection_ui_node, slot_ui_node)',
+          expected:
+              'String (one of: layout_ui_node, display_ui_node, interactive_ui_node, collection_ui_node, slot_ui_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -265,10 +288,12 @@ sealed class UiNode implements ZorphyValueBase {
         path: bindPointer,
         get: (root) => switch (root) {
           DisplayUiNode _node => _node.bind,
+          InteractiveUiNode _node => _node.bind,
           _ => null,
         },
         set: (root, value) => switch (root) {
           DisplayUiNode _node => _node.copyWith(bind: value as String?),
+          InteractiveUiNode _node => _node.copyWith(bind: value as String?),
           _ => root,
         },
       ),
@@ -287,10 +312,12 @@ sealed class UiNode implements ZorphyValueBase {
         path: variantPointer,
         get: (root) => switch (root) {
           DisplayUiNode _node => _node.variant,
+          InteractiveUiNode _node => _node.variant,
           _ => null,
         },
         set: (root, value) => switch (root) {
           DisplayUiNode _node => _node.copyWith(variant: value as String?),
+          InteractiveUiNode _node => _node.copyWith(variant: value as String?),
           _ => root,
         },
       ),
@@ -461,6 +488,141 @@ sealed class UiNode implements ZorphyValueBase {
         set: (root, value) => switch (root) {
           InteractiveUiNode _node => _node.copyWith(
             enabledWhen: value as String?,
+          ),
+          _ => root,
+        },
+      ),
+      interactiveTypePointer => ZorphyLens<UiNode, Object?>(
+        path: interactiveTypePointer,
+        get: (root) => switch (root) {
+          InteractiveUiNode _node => _node.interactiveType,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          InteractiveUiNode _node => _node.copyWith(
+            interactiveType: value as String?,
+          ),
+          _ => root,
+        },
+      ),
+      labelPointer => ZorphyLens<UiNode, Object?>(
+        path: labelPointer,
+        get: (root) => switch (root) {
+          InteractiveUiNode _node => _node.label,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          InteractiveUiNode _node => _node.copyWith(label: value as String?),
+          _ => root,
+        },
+      ),
+      valueTypePointer => ZorphyLens<UiNode, Object?>(
+        path: valueTypePointer,
+        get: (root) => switch (root) {
+          InteractiveUiNode _node => _node.valueType,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          InteractiveUiNode _node => _node.copyWith(
+            valueType: value as String?,
+          ),
+          _ => root,
+        },
+      ),
+      placeholderPointer => ZorphyLens<UiNode, Object?>(
+        path: placeholderPointer,
+        get: (root) => switch (root) {
+          InteractiveUiNode _node => _node.placeholder,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          InteractiveUiNode _node => _node.copyWith(
+            placeholder: value as String?,
+          ),
+          _ => root,
+        },
+      ),
+      helperTextPointer => ZorphyLens<UiNode, Object?>(
+        path: helperTextPointer,
+        get: (root) => switch (root) {
+          InteractiveUiNode _node => _node.helperText,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          InteractiveUiNode _node => _node.copyWith(
+            helperText: value as String?,
+          ),
+          _ => root,
+        },
+      ),
+      optionsPointer => ZorphyLens<UiNode, Object?>(
+        path: optionsPointer,
+        get: (root) => switch (root) {
+          InteractiveUiNode _node => _node.options,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          InteractiveUiNode _node => _node.copyWith(
+            options: value as List<String>?,
+          ),
+          _ => root,
+        },
+      ),
+      minPointer => ZorphyLens<UiNode, Object?>(
+        path: minPointer,
+        get: (root) => switch (root) {
+          InteractiveUiNode _node => _node.min,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          InteractiveUiNode _node => _node.copyWith(min: value as double?),
+          _ => root,
+        },
+      ),
+      maxPointer => ZorphyLens<UiNode, Object?>(
+        path: maxPointer,
+        get: (root) => switch (root) {
+          InteractiveUiNode _node => _node.max,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          InteractiveUiNode _node => _node.copyWith(max: value as double?),
+          _ => root,
+        },
+      ),
+      stepPointer => ZorphyLens<UiNode, Object?>(
+        path: stepPointer,
+        get: (root) => switch (root) {
+          InteractiveUiNode _node => _node.step,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          InteractiveUiNode _node => _node.copyWith(step: value as double?),
+          _ => root,
+        },
+      ),
+      onTapIntentPointer => ZorphyLens<UiNode, Object?>(
+        path: onTapIntentPointer,
+        get: (root) => switch (root) {
+          InteractiveUiNode _node => _node.onTapIntent,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          InteractiveUiNode _node => _node.copyWith(
+            onTapIntent: value as Map<String, Object?>?,
+          ),
+          _ => root,
+        },
+      ),
+      onSubmittedIntentPointer => ZorphyLens<UiNode, Object?>(
+        path: onSubmittedIntentPointer,
+        get: (root) => switch (root) {
+          InteractiveUiNode _node => _node.onSubmittedIntent,
+          _ => null,
+        },
+        set: (root, value) => switch (root) {
+          InteractiveUiNode _node => _node.copyWith(
+            onSubmittedIntent: value as Map<String, Object?>?,
           ),
           _ => root,
         },
@@ -1571,13 +1733,32 @@ final class _DisplayUiNodeCopyWith implements DisplayUiNodeCopyWith {
 }
 
 final class InteractiveUiNode extends UiNode implements ZorphyValueBase {
-  const InteractiveUiNode.fromTrusted({
+  InteractiveUiNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
     this.style,
     required this.enabled,
     this.enabledWhen,
-  });
+    this.interactiveType,
+    this.label,
+    this.bind,
+    this.valueType,
+    this.variant,
+    this.placeholder,
+    this.helperText,
+    List<String>? options,
+    this.min,
+    this.max,
+    this.step,
+    Map<String, Object?>? onTapIntent,
+    Map<String, Object?>? onSubmittedIntent,
+  }) : options = options == null ? null : List<String>.of(options),
+       onTapIntent = onTapIntent == null
+           ? null
+           : Map<String, Object?>.of(onTapIntent),
+       onSubmittedIntent = onSubmittedIntent == null
+           ? null
+           : Map<String, Object?>.of(onSubmittedIntent);
 
   @override
   final String contractId;
@@ -1592,11 +1773,63 @@ final class InteractiveUiNode extends UiNode implements ZorphyValueBase {
 
   final String? enabledWhen;
 
+  final String? interactiveType;
+
+  final String? label;
+
+  final String? bind;
+
+  final String? valueType;
+
+  final String? variant;
+
+  final String? placeholder;
+
+  final String? helperText;
+
+  final List<String>? options;
+
+  final double? min;
+
+  final double? max;
+
+  final double? step;
+
+  final Map<String, Object?>? onTapIntent;
+
+  final Map<String, Object?>? onSubmittedIntent;
+
   static const InteractiveUiNodeLenses lenses = InteractiveUiNodeLenses();
 
   static const String enabledPointer = '/enabled';
 
   static const String enabledWhenPointer = '/enabledWhen';
+
+  static const String interactiveTypePointer = '/interactiveType';
+
+  static const String labelPointer = '/label';
+
+  static const String bindPointer = '/bind';
+
+  static const String valueTypePointer = '/valueType';
+
+  static const String variantPointer = '/variant';
+
+  static const String placeholderPointer = '/placeholder';
+
+  static const String helperTextPointer = '/helperText';
+
+  static const String optionsPointer = '/options';
+
+  static const String minPointer = '/min';
+
+  static const String maxPointer = '/max';
+
+  static const String stepPointer = '/step';
+
+  static const String onTapIntentPointer = '/onTapIntent';
+
+  static const String onSubmittedIntentPointer = '/onSubmittedIntent';
 
   static const String contractIdPointer = '/contractId';
 
@@ -1614,16 +1847,50 @@ final class InteractiveUiNode extends UiNode implements ZorphyValueBase {
         this.visibleWhen == other.visibleWhen &&
         this.style == other.style &&
         this.enabled == other.enabled &&
-        this.enabledWhen == other.enabledWhen;
+        this.enabledWhen == other.enabledWhen &&
+        this.interactiveType == other.interactiveType &&
+        this.label == other.label &&
+        this.bind == other.bind &&
+        this.valueType == other.valueType &&
+        this.variant == other.variant &&
+        this.placeholder == other.placeholder &&
+        this.helperText == other.helperText &&
+        ZorphyCollections.equals(this.options, other.options) &&
+        this.min == other.min &&
+        this.max == other.max &&
+        this.step == other.step &&
+        ZorphyCollections.equals(this.onTapIntent, other.onTapIntent) &&
+        ZorphyCollections.equals(
+          this.onSubmittedIntent,
+          other.onSubmittedIntent,
+        );
   }
 
   @override
-  int get hashCode =>
-      Object.hashAll([contractId, visibleWhen, style, enabled, enabledWhen]);
+  int get hashCode => Object.hashAll([
+    contractId,
+    visibleWhen,
+    style,
+    enabled,
+    enabledWhen,
+    interactiveType,
+    label,
+    bind,
+    valueType,
+    variant,
+    placeholder,
+    helperText,
+    ZorphyCollections.hash(options),
+    min,
+    max,
+    step,
+    ZorphyCollections.hash(onTapIntent),
+    ZorphyCollections.hash(onSubmittedIntent),
+  ]);
 
   @override
   String toString() =>
-      'InteractiveUiNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, enabled: ${enabled}, enabledWhen: ${enabledWhen})';
+      'InteractiveUiNode(contractId: ${contractId}, visibleWhen: ${visibleWhen}, style: ${style}, enabled: ${enabled}, enabledWhen: ${enabledWhen}, interactiveType: ${interactiveType}, label: ${label}, bind: ${bind}, valueType: ${valueType}, variant: ${variant}, placeholder: ${placeholder}, helperText: ${helperText}, options: ${options}, min: ${min}, max: ${max}, step: ${step}, onTapIntent: ${onTapIntent}, onSubmittedIntent: ${onSubmittedIntent})';
 
   static ZorphyBoundaryResult<InteractiveUiNode> fromWire(
     Map<String, Object?> raw, {
@@ -1674,6 +1941,19 @@ final class InteractiveUiNode extends UiNode implements ZorphyValueBase {
         if (!<String>{
           'enabled',
           'enabledWhen',
+          'interactiveType',
+          'label',
+          'bind',
+          'valueType',
+          'variant',
+          'placeholder',
+          'helperText',
+          'options',
+          'min',
+          'max',
+          'step',
+          'onTapIntent',
+          'onSubmittedIntent',
           'contractId',
           'visibleWhen',
           'style',
@@ -1704,6 +1984,158 @@ final class InteractiveUiNode extends UiNode implements ZorphyValueBase {
         enabledWhenPointer,
         violations,
       );
+    }
+    final Object? raw_interactiveType = rawMap['interactiveType'];
+    String? _interactiveType;
+    if (raw_interactiveType != null) {
+      _interactiveType = _boundaryAs<String>(
+        raw_interactiveType,
+        interactiveTypePointer,
+        violations,
+      );
+    }
+    final Object? raw_label = rawMap['label'];
+    String? _label;
+    if (raw_label != null) {
+      _label = _boundaryAs<String>(raw_label, labelPointer, violations);
+    }
+    final Object? raw_bind = rawMap['bind'];
+    String? _bind;
+    if (raw_bind != null) {
+      _bind = _boundaryAs<String>(raw_bind, bindPointer, violations);
+    }
+    final Object? raw_valueType = rawMap['valueType'];
+    String? _valueType;
+    if (raw_valueType != null) {
+      _valueType = _boundaryAs<String>(
+        raw_valueType,
+        valueTypePointer,
+        violations,
+      );
+    }
+    final Object? raw_variant = rawMap['variant'];
+    String? _variant;
+    if (raw_variant != null) {
+      _variant = _boundaryAs<String>(raw_variant, variantPointer, violations);
+    }
+    final Object? raw_placeholder = rawMap['placeholder'];
+    String? _placeholder;
+    if (raw_placeholder != null) {
+      _placeholder = _boundaryAs<String>(
+        raw_placeholder,
+        placeholderPointer,
+        violations,
+      );
+    }
+    final Object? raw_helperText = rawMap['helperText'];
+    String? _helperText;
+    if (raw_helperText != null) {
+      _helperText = _boundaryAs<String>(
+        raw_helperText,
+        helperTextPointer,
+        violations,
+      );
+    }
+    final Object? raw_options = rawMap['options'];
+    List<String>? _options;
+    if (raw_options != null) {
+      final list_options = _boundaryList(
+        raw_options,
+        optionsPointer,
+        violations,
+      );
+      if (list_options != null) {
+        final decoded_options = <String>[];
+        for (var i = 0; i < list_options.length; i++) {
+          final path_options = optionsPointer + '[$i]';
+          final element_options = _boundaryAs<String>(
+            list_options[i],
+            path_options,
+            violations,
+          );
+          if (element_options != null) {
+            decoded_options.add(element_options);
+          }
+        }
+        _options = decoded_options;
+      }
+    }
+    final Object? raw_min = rawMap['min'];
+    double? _min;
+    if (raw_min != null) {
+      _min = _boundaryDouble(raw_min, minPointer, violations);
+    }
+    final Object? raw_max = rawMap['max'];
+    double? _max;
+    if (raw_max != null) {
+      _max = _boundaryDouble(raw_max, maxPointer, violations);
+    }
+    final Object? raw_step = rawMap['step'];
+    double? _step;
+    if (raw_step != null) {
+      _step = _boundaryDouble(raw_step, stepPointer, violations);
+    }
+    final Object? raw_onTapIntent = rawMap['onTapIntent'];
+    Map<String, Object?>? _onTapIntent;
+    if (raw_onTapIntent != null) {
+      final map_onTapIntent = _boundaryObject(
+        raw_onTapIntent,
+        onTapIntentPointer,
+        violations,
+      );
+      if (map_onTapIntent != null) {
+        final decoded_onTapIntent = <String, Object?>{};
+        for (final entry in map_onTapIntent.entries) {
+          final path_onTapIntent =
+              onTapIntentPointer +
+              '/' +
+              ZorphyPatchWire.pointerToken(entry.key);
+          if (map_onTapIntent[entry.key] == null) {
+            decoded_onTapIntent[entry.key] = null;
+          } else {
+            final element_onTapIntent = _boundaryAs<Object?>(
+              map_onTapIntent[entry.key],
+              path_onTapIntent,
+              violations,
+            );
+            if (element_onTapIntent != null) {
+              decoded_onTapIntent[entry.key] = element_onTapIntent;
+            }
+          }
+        }
+        _onTapIntent = decoded_onTapIntent;
+      }
+    }
+    final Object? raw_onSubmittedIntent = rawMap['onSubmittedIntent'];
+    Map<String, Object?>? _onSubmittedIntent;
+    if (raw_onSubmittedIntent != null) {
+      final map_onSubmittedIntent = _boundaryObject(
+        raw_onSubmittedIntent,
+        onSubmittedIntentPointer,
+        violations,
+      );
+      if (map_onSubmittedIntent != null) {
+        final decoded_onSubmittedIntent = <String, Object?>{};
+        for (final entry in map_onSubmittedIntent.entries) {
+          final path_onSubmittedIntent =
+              onSubmittedIntentPointer +
+              '/' +
+              ZorphyPatchWire.pointerToken(entry.key);
+          if (map_onSubmittedIntent[entry.key] == null) {
+            decoded_onSubmittedIntent[entry.key] = null;
+          } else {
+            final element_onSubmittedIntent = _boundaryAs<Object?>(
+              map_onSubmittedIntent[entry.key],
+              path_onSubmittedIntent,
+              violations,
+            );
+            if (element_onSubmittedIntent != null) {
+              decoded_onSubmittedIntent[entry.key] = element_onSubmittedIntent;
+            }
+          }
+        }
+        _onSubmittedIntent = decoded_onSubmittedIntent;
+      }
     }
     final Object? raw_contractId = rawMap['contractId'];
     final String? _contractId = _boundaryAs<String>(
@@ -1750,6 +2182,19 @@ final class InteractiveUiNode extends UiNode implements ZorphyValueBase {
       InteractiveUiNode.fromTrusted(
         enabled: _enabled!,
         enabledWhen: _enabledWhen,
+        interactiveType: _interactiveType,
+        label: _label,
+        bind: _bind,
+        valueType: _valueType,
+        variant: _variant,
+        placeholder: _placeholder,
+        helperText: _helperText,
+        options: _options,
+        min: _min,
+        max: _max,
+        step: _step,
+        onTapIntent: _onTapIntent,
+        onSubmittedIntent: _onSubmittedIntent,
         contractId: _contractId!,
         visibleWhen: _visibleWhen,
         style: _style,
@@ -1768,6 +2213,58 @@ final class InteractiveUiNode extends UiNode implements ZorphyValueBase {
     final _enabledWhen = this.enabledWhen;
     if (_enabledWhen != null) {
       map['enabledWhen'] = _enabledWhen;
+    }
+    final _interactiveType = this.interactiveType;
+    if (_interactiveType != null) {
+      map['interactiveType'] = _interactiveType;
+    }
+    final _label = this.label;
+    if (_label != null) {
+      map['label'] = _label;
+    }
+    final _bind = this.bind;
+    if (_bind != null) {
+      map['bind'] = _bind;
+    }
+    final _valueType = this.valueType;
+    if (_valueType != null) {
+      map['valueType'] = _valueType;
+    }
+    final _variant = this.variant;
+    if (_variant != null) {
+      map['variant'] = _variant;
+    }
+    final _placeholder = this.placeholder;
+    if (_placeholder != null) {
+      map['placeholder'] = _placeholder;
+    }
+    final _helperText = this.helperText;
+    if (_helperText != null) {
+      map['helperText'] = _helperText;
+    }
+    final _options = this.options;
+    if (_options != null) {
+      map['options'] = _options;
+    }
+    final _min = this.min;
+    if (_min != null) {
+      map['min'] = _min;
+    }
+    final _max = this.max;
+    if (_max != null) {
+      map['max'] = _max;
+    }
+    final _step = this.step;
+    if (_step != null) {
+      map['step'] = _step;
+    }
+    final _onTapIntent = this.onTapIntent;
+    if (_onTapIntent != null) {
+      map['onTapIntent'] = _onTapIntent;
+    }
+    final _onSubmittedIntent = this.onSubmittedIntent;
+    if (_onSubmittedIntent != null) {
+      map['onSubmittedIntent'] = _onSubmittedIntent;
     }
     map['contractId'] = this.contractId;
     final _visibleWhen = this.visibleWhen;
@@ -1809,6 +2306,73 @@ final class InteractiveUiNode extends UiNode implements ZorphyValueBase {
         get: (root) => root.enabledWhen,
         set: (root, value) => root.copyWith(enabledWhen: value as String?),
       ),
+      interactiveTypePointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: interactiveTypePointer,
+        get: (root) => root.interactiveType,
+        set: (root, value) => root.copyWith(interactiveType: value as String?),
+      ),
+      labelPointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: labelPointer,
+        get: (root) => root.label,
+        set: (root, value) => root.copyWith(label: value as String?),
+      ),
+      bindPointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: bindPointer,
+        get: (root) => root.bind,
+        set: (root, value) => root.copyWith(bind: value as String?),
+      ),
+      valueTypePointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: valueTypePointer,
+        get: (root) => root.valueType,
+        set: (root, value) => root.copyWith(valueType: value as String?),
+      ),
+      variantPointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: variantPointer,
+        get: (root) => root.variant,
+        set: (root, value) => root.copyWith(variant: value as String?),
+      ),
+      placeholderPointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: placeholderPointer,
+        get: (root) => root.placeholder,
+        set: (root, value) => root.copyWith(placeholder: value as String?),
+      ),
+      helperTextPointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: helperTextPointer,
+        get: (root) => root.helperText,
+        set: (root, value) => root.copyWith(helperText: value as String?),
+      ),
+      optionsPointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: optionsPointer,
+        get: (root) => root.options,
+        set: (root, value) => root.copyWith(options: value as List<String>?),
+      ),
+      minPointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: minPointer,
+        get: (root) => root.min,
+        set: (root, value) => root.copyWith(min: value as double?),
+      ),
+      maxPointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: maxPointer,
+        get: (root) => root.max,
+        set: (root, value) => root.copyWith(max: value as double?),
+      ),
+      stepPointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: stepPointer,
+        get: (root) => root.step,
+        set: (root, value) => root.copyWith(step: value as double?),
+      ),
+      onTapIntentPointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: onTapIntentPointer,
+        get: (root) => root.onTapIntent,
+        set: (root, value) =>
+            root.copyWith(onTapIntent: value as Map<String, Object?>?),
+      ),
+      onSubmittedIntentPointer => ZorphyLens<InteractiveUiNode, Object?>(
+        path: onSubmittedIntentPointer,
+        get: (root) => root.onSubmittedIntent,
+        set: (root, value) =>
+            root.copyWith(onSubmittedIntent: value as Map<String, Object?>?),
+      ),
       contractIdPointer => ZorphyLens<InteractiveUiNode, Object?>(
         path: contractIdPointer,
         get: (root) => root.contractId,
@@ -1836,6 +2400,19 @@ abstract interface class InteractiveUiNodeCopyWith {
     UiStyle? style,
     bool? enabled,
     String? enabledWhen,
+    String? interactiveType,
+    String? label,
+    String? bind,
+    String? valueType,
+    String? variant,
+    String? placeholder,
+    String? helperText,
+    List<String>? options,
+    double? min,
+    double? max,
+    double? step,
+    Map<String, Object?>? onTapIntent,
+    Map<String, Object?>? onSubmittedIntent,
   });
 }
 
@@ -1851,6 +2428,19 @@ final class _InteractiveUiNodeCopyWith implements InteractiveUiNodeCopyWith {
     Object? style = _sentinel,
     Object? enabled,
     Object? enabledWhen = _sentinel,
+    Object? interactiveType = _sentinel,
+    Object? label = _sentinel,
+    Object? bind = _sentinel,
+    Object? valueType = _sentinel,
+    Object? variant = _sentinel,
+    Object? placeholder = _sentinel,
+    Object? helperText = _sentinel,
+    Object? options = _sentinel,
+    Object? min = _sentinel,
+    Object? max = _sentinel,
+    Object? step = _sentinel,
+    Object? onTapIntent = _sentinel,
+    Object? onSubmittedIntent = _sentinel,
   }) {
     _value;
     return InteractiveUiNode.fromTrusted(
@@ -1865,6 +2455,45 @@ final class _InteractiveUiNodeCopyWith implements InteractiveUiNodeCopyWith {
       enabledWhen: _zorphyCopyWithIdentical(enabledWhen, _sentinel)
           ? _value.enabledWhen
           : enabledWhen as String?,
+      interactiveType: _zorphyCopyWithIdentical(interactiveType, _sentinel)
+          ? _value.interactiveType
+          : interactiveType as String?,
+      label: _zorphyCopyWithIdentical(label, _sentinel)
+          ? _value.label
+          : label as String?,
+      bind: _zorphyCopyWithIdentical(bind, _sentinel)
+          ? _value.bind
+          : bind as String?,
+      valueType: _zorphyCopyWithIdentical(valueType, _sentinel)
+          ? _value.valueType
+          : valueType as String?,
+      variant: _zorphyCopyWithIdentical(variant, _sentinel)
+          ? _value.variant
+          : variant as String?,
+      placeholder: _zorphyCopyWithIdentical(placeholder, _sentinel)
+          ? _value.placeholder
+          : placeholder as String?,
+      helperText: _zorphyCopyWithIdentical(helperText, _sentinel)
+          ? _value.helperText
+          : helperText as String?,
+      options: _zorphyCopyWithIdentical(options, _sentinel)
+          ? _value.options
+          : options as List<String>?,
+      min: _zorphyCopyWithIdentical(min, _sentinel)
+          ? _value.min
+          : min as double?,
+      max: _zorphyCopyWithIdentical(max, _sentinel)
+          ? _value.max
+          : max as double?,
+      step: _zorphyCopyWithIdentical(step, _sentinel)
+          ? _value.step
+          : step as double?,
+      onTapIntent: _zorphyCopyWithIdentical(onTapIntent, _sentinel)
+          ? _value.onTapIntent
+          : onTapIntent as Map<String, Object?>?,
+      onSubmittedIntent: _zorphyCopyWithIdentical(onSubmittedIntent, _sentinel)
+          ? _value.onSubmittedIntent
+          : onSubmittedIntent as Map<String, Object?>?,
     );
   }
 }
@@ -2552,6 +3181,19 @@ class InteractiveUiNodeMockData {
     return InteractiveUiNode.fromTrusted(
       enabled: (seed + 465) % 2 == 0,
       enabledWhen: 'enabledwhen-${seed}',
+      interactiveType: 'interactivetype-${seed}',
+      label: 'label-${seed}',
+      bind: 'bind-${seed}',
+      valueType: 'valuetype-${seed}',
+      variant: 'variant-${seed}',
+      placeholder: 'placeholder-${seed}',
+      helperText: 'helpertext-${seed}',
+      options: ['options-${seed}'],
+      min: (seed % 97 + 114).toDouble() + 0.5,
+      max: (seed % 97 + 876).toDouble() + 0.5,
+      step: (seed % 97 + 684).toDouble() + 0.5,
+      onTapIntent: {},
+      onSubmittedIntent: {},
       contractId: 'contractid-${seed}',
       visibleWhen: 'visiblewhen-${seed}',
       style: UiStyleMockData.maybeSingle(seed: seed, depth: depth + 1),
@@ -3070,6 +3712,179 @@ final class InteractiveUiNodeLenses {
     InteractiveUiNode root,
     String? value,
   ) => root.copyWith(enabledWhen: value);
+
+  ZorphyLens<InteractiveUiNode, String?> get interactiveType =>
+      const ZorphyLens<InteractiveUiNode, String?>(
+        path: InteractiveUiNode.interactiveTypePointer,
+        get: _getInteractiveType,
+        set: _setInteractiveType,
+      );
+
+  static String? _getInteractiveType(InteractiveUiNode root) =>
+      root.interactiveType;
+
+  static InteractiveUiNode _setInteractiveType(
+    InteractiveUiNode root,
+    String? value,
+  ) => root.copyWith(interactiveType: value);
+
+  ZorphyLens<InteractiveUiNode, String?> get label =>
+      const ZorphyLens<InteractiveUiNode, String?>(
+        path: InteractiveUiNode.labelPointer,
+        get: _getLabel,
+        set: _setLabel,
+      );
+
+  static String? _getLabel(InteractiveUiNode root) => root.label;
+
+  static InteractiveUiNode _setLabel(InteractiveUiNode root, String? value) =>
+      root.copyWith(label: value);
+
+  ZorphyLens<InteractiveUiNode, String?> get bind =>
+      const ZorphyLens<InteractiveUiNode, String?>(
+        path: InteractiveUiNode.bindPointer,
+        get: _getBind,
+        set: _setBind,
+      );
+
+  static String? _getBind(InteractiveUiNode root) => root.bind;
+
+  static InteractiveUiNode _setBind(InteractiveUiNode root, String? value) =>
+      root.copyWith(bind: value);
+
+  ZorphyLens<InteractiveUiNode, String?> get valueType =>
+      const ZorphyLens<InteractiveUiNode, String?>(
+        path: InteractiveUiNode.valueTypePointer,
+        get: _getValueType,
+        set: _setValueType,
+      );
+
+  static String? _getValueType(InteractiveUiNode root) => root.valueType;
+
+  static InteractiveUiNode _setValueType(
+    InteractiveUiNode root,
+    String? value,
+  ) => root.copyWith(valueType: value);
+
+  ZorphyLens<InteractiveUiNode, String?> get variant =>
+      const ZorphyLens<InteractiveUiNode, String?>(
+        path: InteractiveUiNode.variantPointer,
+        get: _getVariant,
+        set: _setVariant,
+      );
+
+  static String? _getVariant(InteractiveUiNode root) => root.variant;
+
+  static InteractiveUiNode _setVariant(InteractiveUiNode root, String? value) =>
+      root.copyWith(variant: value);
+
+  ZorphyLens<InteractiveUiNode, String?> get placeholder =>
+      const ZorphyLens<InteractiveUiNode, String?>(
+        path: InteractiveUiNode.placeholderPointer,
+        get: _getPlaceholder,
+        set: _setPlaceholder,
+      );
+
+  static String? _getPlaceholder(InteractiveUiNode root) => root.placeholder;
+
+  static InteractiveUiNode _setPlaceholder(
+    InteractiveUiNode root,
+    String? value,
+  ) => root.copyWith(placeholder: value);
+
+  ZorphyLens<InteractiveUiNode, String?> get helperText =>
+      const ZorphyLens<InteractiveUiNode, String?>(
+        path: InteractiveUiNode.helperTextPointer,
+        get: _getHelperText,
+        set: _setHelperText,
+      );
+
+  static String? _getHelperText(InteractiveUiNode root) => root.helperText;
+
+  static InteractiveUiNode _setHelperText(
+    InteractiveUiNode root,
+    String? value,
+  ) => root.copyWith(helperText: value);
+
+  ZorphyLens<InteractiveUiNode, List<String>?> get options =>
+      const ZorphyLens<InteractiveUiNode, List<String>?>(
+        path: InteractiveUiNode.optionsPointer,
+        get: _getOptions,
+        set: _setOptions,
+      );
+
+  static List<String>? _getOptions(InteractiveUiNode root) => root.options;
+
+  static InteractiveUiNode _setOptions(
+    InteractiveUiNode root,
+    List<String>? value,
+  ) => root.copyWith(options: value);
+
+  ZorphyLens<InteractiveUiNode, double?> get min =>
+      const ZorphyLens<InteractiveUiNode, double?>(
+        path: InteractiveUiNode.minPointer,
+        get: _getMin,
+        set: _setMin,
+      );
+
+  static double? _getMin(InteractiveUiNode root) => root.min;
+
+  static InteractiveUiNode _setMin(InteractiveUiNode root, double? value) =>
+      root.copyWith(min: value);
+
+  ZorphyLens<InteractiveUiNode, double?> get max =>
+      const ZorphyLens<InteractiveUiNode, double?>(
+        path: InteractiveUiNode.maxPointer,
+        get: _getMax,
+        set: _setMax,
+      );
+
+  static double? _getMax(InteractiveUiNode root) => root.max;
+
+  static InteractiveUiNode _setMax(InteractiveUiNode root, double? value) =>
+      root.copyWith(max: value);
+
+  ZorphyLens<InteractiveUiNode, double?> get step =>
+      const ZorphyLens<InteractiveUiNode, double?>(
+        path: InteractiveUiNode.stepPointer,
+        get: _getStep,
+        set: _setStep,
+      );
+
+  static double? _getStep(InteractiveUiNode root) => root.step;
+
+  static InteractiveUiNode _setStep(InteractiveUiNode root, double? value) =>
+      root.copyWith(step: value);
+
+  ZorphyLens<InteractiveUiNode, Map<String, Object?>?> get onTapIntent =>
+      const ZorphyLens<InteractiveUiNode, Map<String, Object?>?>(
+        path: InteractiveUiNode.onTapIntentPointer,
+        get: _getOnTapIntent,
+        set: _setOnTapIntent,
+      );
+
+  static Map<String, Object?>? _getOnTapIntent(InteractiveUiNode root) =>
+      root.onTapIntent;
+
+  static InteractiveUiNode _setOnTapIntent(
+    InteractiveUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(onTapIntent: value);
+
+  ZorphyLens<InteractiveUiNode, Map<String, Object?>?> get onSubmittedIntent =>
+      const ZorphyLens<InteractiveUiNode, Map<String, Object?>?>(
+        path: InteractiveUiNode.onSubmittedIntentPointer,
+        get: _getOnSubmittedIntent,
+        set: _setOnSubmittedIntent,
+      );
+
+  static Map<String, Object?>? _getOnSubmittedIntent(InteractiveUiNode root) =>
+      root.onSubmittedIntent;
+
+  static InteractiveUiNode _setOnSubmittedIntent(
+    InteractiveUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(onSubmittedIntent: value);
 
   ZorphyLens<InteractiveUiNode, String> get contractId =>
       const ZorphyLens<InteractiveUiNode, String>(
@@ -3656,6 +4471,123 @@ abstract final class InteractiveUiNodeFields {
         set: _setEnabledWhen,
       );
 
+  static const ZorphyField<InteractiveUiNode, String?> interactiveType =
+      ZorphyField<InteractiveUiNode, String?>(
+        name: 'interactiveType',
+        jsonKey: 'interactiveType',
+        pointer: InteractiveUiNode.interactiveTypePointer,
+        get: _getInteractiveType,
+        set: _setInteractiveType,
+      );
+
+  static const ZorphyField<InteractiveUiNode, String?> label =
+      ZorphyField<InteractiveUiNode, String?>(
+        name: 'label',
+        jsonKey: 'label',
+        pointer: InteractiveUiNode.labelPointer,
+        get: _getLabel,
+        set: _setLabel,
+      );
+
+  static const ZorphyField<InteractiveUiNode, String?> bind =
+      ZorphyField<InteractiveUiNode, String?>(
+        name: 'bind',
+        jsonKey: 'bind',
+        pointer: InteractiveUiNode.bindPointer,
+        get: _getBind,
+        set: _setBind,
+      );
+
+  static const ZorphyField<InteractiveUiNode, String?> valueType =
+      ZorphyField<InteractiveUiNode, String?>(
+        name: 'valueType',
+        jsonKey: 'valueType',
+        pointer: InteractiveUiNode.valueTypePointer,
+        get: _getValueType,
+        set: _setValueType,
+      );
+
+  static const ZorphyField<InteractiveUiNode, String?> variant =
+      ZorphyField<InteractiveUiNode, String?>(
+        name: 'variant',
+        jsonKey: 'variant',
+        pointer: InteractiveUiNode.variantPointer,
+        get: _getVariant,
+        set: _setVariant,
+      );
+
+  static const ZorphyField<InteractiveUiNode, String?> placeholder =
+      ZorphyField<InteractiveUiNode, String?>(
+        name: 'placeholder',
+        jsonKey: 'placeholder',
+        pointer: InteractiveUiNode.placeholderPointer,
+        get: _getPlaceholder,
+        set: _setPlaceholder,
+      );
+
+  static const ZorphyField<InteractiveUiNode, String?> helperText =
+      ZorphyField<InteractiveUiNode, String?>(
+        name: 'helperText',
+        jsonKey: 'helperText',
+        pointer: InteractiveUiNode.helperTextPointer,
+        get: _getHelperText,
+        set: _setHelperText,
+      );
+
+  static const ZorphyField<InteractiveUiNode, List<String>?> options =
+      ZorphyField<InteractiveUiNode, List<String>?>(
+        name: 'options',
+        jsonKey: 'options',
+        pointer: InteractiveUiNode.optionsPointer,
+        get: _getOptions,
+        set: _setOptions,
+      );
+
+  static const ZorphyField<InteractiveUiNode, double?> min =
+      ZorphyField<InteractiveUiNode, double?>(
+        name: 'min',
+        jsonKey: 'min',
+        pointer: InteractiveUiNode.minPointer,
+        get: _getMin,
+        set: _setMin,
+      );
+
+  static const ZorphyField<InteractiveUiNode, double?> max =
+      ZorphyField<InteractiveUiNode, double?>(
+        name: 'max',
+        jsonKey: 'max',
+        pointer: InteractiveUiNode.maxPointer,
+        get: _getMax,
+        set: _setMax,
+      );
+
+  static const ZorphyField<InteractiveUiNode, double?> step =
+      ZorphyField<InteractiveUiNode, double?>(
+        name: 'step',
+        jsonKey: 'step',
+        pointer: InteractiveUiNode.stepPointer,
+        get: _getStep,
+        set: _setStep,
+      );
+
+  static const ZorphyField<InteractiveUiNode, Map<String, Object?>?>
+  onTapIntent = ZorphyField<InteractiveUiNode, Map<String, Object?>?>(
+    name: 'onTapIntent',
+    jsonKey: 'onTapIntent',
+    pointer: InteractiveUiNode.onTapIntentPointer,
+    get: _getOnTapIntent,
+    set: _setOnTapIntent,
+  );
+
+  static const ZorphyField<InteractiveUiNode, Map<String, Object?>?>
+  onSubmittedIntent = ZorphyField<InteractiveUiNode, Map<String, Object?>?>(
+    name: 'onSubmittedIntent',
+    jsonKey: 'onSubmittedIntent',
+    pointer: InteractiveUiNode.onSubmittedIntentPointer,
+    get: _getOnSubmittedIntent,
+    set: _setOnSubmittedIntent,
+  );
+
   static const ZorphyField<InteractiveUiNode, String> contractId =
       ZorphyField<InteractiveUiNode, String>(
         name: 'contractId',
@@ -3687,6 +4619,19 @@ abstract final class InteractiveUiNodeFields {
       List.unmodifiable([
         enabled.asObject,
         enabledWhen.asObject,
+        interactiveType.asObject,
+        label.asObject,
+        bind.asObject,
+        valueType.asObject,
+        variant.asObject,
+        placeholder.asObject,
+        helperText.asObject,
+        options.asObject,
+        min.asObject,
+        max.asObject,
+        step.asObject,
+        onTapIntent.asObject,
+        onSubmittedIntent.asObject,
         contractId.asObject,
         visibleWhen.asObject,
         style.asObject,
@@ -3703,6 +4648,88 @@ abstract final class InteractiveUiNodeFields {
     InteractiveUiNode root,
     String? value,
   ) => root.copyWith(enabledWhen: value);
+
+  static String? _getInteractiveType(InteractiveUiNode root) =>
+      root.interactiveType;
+
+  static InteractiveUiNode _setInteractiveType(
+    InteractiveUiNode root,
+    String? value,
+  ) => root.copyWith(interactiveType: value);
+
+  static String? _getLabel(InteractiveUiNode root) => root.label;
+
+  static InteractiveUiNode _setLabel(InteractiveUiNode root, String? value) =>
+      root.copyWith(label: value);
+
+  static String? _getBind(InteractiveUiNode root) => root.bind;
+
+  static InteractiveUiNode _setBind(InteractiveUiNode root, String? value) =>
+      root.copyWith(bind: value);
+
+  static String? _getValueType(InteractiveUiNode root) => root.valueType;
+
+  static InteractiveUiNode _setValueType(
+    InteractiveUiNode root,
+    String? value,
+  ) => root.copyWith(valueType: value);
+
+  static String? _getVariant(InteractiveUiNode root) => root.variant;
+
+  static InteractiveUiNode _setVariant(InteractiveUiNode root, String? value) =>
+      root.copyWith(variant: value);
+
+  static String? _getPlaceholder(InteractiveUiNode root) => root.placeholder;
+
+  static InteractiveUiNode _setPlaceholder(
+    InteractiveUiNode root,
+    String? value,
+  ) => root.copyWith(placeholder: value);
+
+  static String? _getHelperText(InteractiveUiNode root) => root.helperText;
+
+  static InteractiveUiNode _setHelperText(
+    InteractiveUiNode root,
+    String? value,
+  ) => root.copyWith(helperText: value);
+
+  static List<String>? _getOptions(InteractiveUiNode root) => root.options;
+
+  static InteractiveUiNode _setOptions(
+    InteractiveUiNode root,
+    List<String>? value,
+  ) => root.copyWith(options: value);
+
+  static double? _getMin(InteractiveUiNode root) => root.min;
+
+  static InteractiveUiNode _setMin(InteractiveUiNode root, double? value) =>
+      root.copyWith(min: value);
+
+  static double? _getMax(InteractiveUiNode root) => root.max;
+
+  static InteractiveUiNode _setMax(InteractiveUiNode root, double? value) =>
+      root.copyWith(max: value);
+
+  static double? _getStep(InteractiveUiNode root) => root.step;
+
+  static InteractiveUiNode _setStep(InteractiveUiNode root, double? value) =>
+      root.copyWith(step: value);
+
+  static Map<String, Object?>? _getOnTapIntent(InteractiveUiNode root) =>
+      root.onTapIntent;
+
+  static InteractiveUiNode _setOnTapIntent(
+    InteractiveUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(onTapIntent: value);
+
+  static Map<String, Object?>? _getOnSubmittedIntent(InteractiveUiNode root) =>
+      root.onSubmittedIntent;
+
+  static InteractiveUiNode _setOnSubmittedIntent(
+    InteractiveUiNode root,
+    Map<String, Object?>? value,
+  ) => root.copyWith(onSubmittedIntent: value);
 
   static String _getContractId(InteractiveUiNode root) => root.contractId;
 
@@ -3924,12 +4951,38 @@ extension LayoutUiNodeMorphing on LayoutUiNode {
   InteractiveUiNode changeToInteractiveUiNode({
     required bool enabled,
     String? enabledWhen,
+    String? interactiveType,
+    String? label,
+    String? bind,
+    String? valueType,
+    String? variant,
+    String? placeholder,
+    String? helperText,
+    List<String>? options,
+    double? min,
+    double? max,
+    double? step,
+    Map<String, Object?>? onTapIntent,
+    Map<String, Object?>? onSubmittedIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return InteractiveUiNode.fromTrusted(
       enabled: enabled,
       enabledWhen: enabledWhen,
+      interactiveType: interactiveType,
+      label: label,
+      bind: bind,
+      valueType: valueType,
+      variant: variant,
+      placeholder: placeholder,
+      helperText: helperText,
+      options: options,
+      min: min,
+      max: max,
+      step: step,
+      onTapIntent: onTapIntent,
+      onSubmittedIntent: onSubmittedIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -3980,12 +5033,38 @@ extension DisplayUiNodeMorphing on DisplayUiNode {
   InteractiveUiNode changeToInteractiveUiNode({
     required bool enabled,
     String? enabledWhen,
+    String? interactiveType,
+    String? label,
+    String? bind,
+    String? valueType,
+    String? variant,
+    String? placeholder,
+    String? helperText,
+    List<String>? options,
+    double? min,
+    double? max,
+    double? step,
+    Map<String, Object?>? onTapIntent,
+    Map<String, Object?>? onSubmittedIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return InteractiveUiNode.fromTrusted(
       enabled: enabled,
       enabledWhen: enabledWhen,
+      interactiveType: interactiveType,
+      label: label,
+      bind: bind ?? this.bind,
+      valueType: valueType,
+      variant: variant ?? this.variant,
+      placeholder: placeholder,
+      helperText: helperText,
+      options: options,
+      min: min,
+      max: max,
+      step: step,
+      onTapIntent: onTapIntent,
+      onSubmittedIntent: onSubmittedIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -4058,9 +5137,9 @@ extension InteractiveUiNodeMorphing on InteractiveUiNode {
     return DisplayUiNode.fromTrusted(
       text: text,
       displayType: displayType,
-      bind: bind,
+      bind: bind ?? this.bind,
       template: template,
-      variant: variant,
+      variant: variant ?? this.variant,
       src: src,
       alt: alt,
       fit: fit,
@@ -4171,12 +5250,38 @@ extension CollectionUiNodeMorphing on CollectionUiNode {
   InteractiveUiNode changeToInteractiveUiNode({
     required bool enabled,
     String? enabledWhen,
+    String? interactiveType,
+    String? label,
+    String? bind,
+    String? valueType,
+    String? variant,
+    String? placeholder,
+    String? helperText,
+    List<String>? options,
+    double? min,
+    double? max,
+    double? step,
+    Map<String, Object?>? onTapIntent,
+    Map<String, Object?>? onSubmittedIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return InteractiveUiNode.fromTrusted(
       enabled: enabled,
       enabledWhen: enabledWhen,
+      interactiveType: interactiveType,
+      label: label,
+      bind: bind,
+      valueType: valueType,
+      variant: variant,
+      placeholder: placeholder,
+      helperText: helperText,
+      options: options,
+      min: min,
+      max: max,
+      step: step,
+      onTapIntent: onTapIntent,
+      onSubmittedIntent: onSubmittedIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,
@@ -4261,12 +5366,38 @@ extension SlotUiNodeMorphing on SlotUiNode {
   InteractiveUiNode changeToInteractiveUiNode({
     required bool enabled,
     String? enabledWhen,
+    String? interactiveType,
+    String? label,
+    String? bind,
+    String? valueType,
+    String? variant,
+    String? placeholder,
+    String? helperText,
+    List<String>? options,
+    double? min,
+    double? max,
+    double? step,
+    Map<String, Object?>? onTapIntent,
+    Map<String, Object?>? onSubmittedIntent,
     String? visibleWhen,
     UiStyle? style,
   }) {
     return InteractiveUiNode.fromTrusted(
       enabled: enabled,
       enabledWhen: enabledWhen,
+      interactiveType: interactiveType,
+      label: label,
+      bind: bind,
+      valueType: valueType,
+      variant: variant,
+      placeholder: placeholder,
+      helperText: helperText,
+      options: options,
+      min: min,
+      max: max,
+      step: step,
+      onTapIntent: onTapIntent,
+      onSubmittedIntent: onSubmittedIntent,
       contractId: contractId,
       visibleWhen: visibleWhen ?? this.visibleWhen,
       style: style ?? this.style,

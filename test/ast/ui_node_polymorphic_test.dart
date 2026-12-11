@@ -31,7 +31,7 @@ void main() {
     contractId: 'display.text',
     text: 'hello',
   );
-  const interactive = InteractiveUiNode.fromTrusted(
+  final interactive = InteractiveUiNode.fromTrusted(
     contractId: 'interactive.button',
     enabled: true,
     enabledWhen: 'form.valid',
@@ -203,9 +203,9 @@ void main() {
       final decoded = UiNode.fromWire(wire);
       expect(decoded, isA<BoundaryErr<UiNode>>());
       expect(
-        (decoded as BoundaryErr<UiNode>)
-            .violations
-            .map((violation) => violation.code),
+        (decoded as BoundaryErr<UiNode>).violations.map(
+          (violation) => violation.code,
+        ),
         contains('max_depth_exceeded'),
       );
     });

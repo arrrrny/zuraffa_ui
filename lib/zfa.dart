@@ -50,6 +50,7 @@ export 'src/binding/zfa_binding_resolver.dart';
 export 'src/binding/zfa_binding_uri.dart';
 export 'src/binding/zfa_bound_builder.dart';
 export 'src/binding/zfa_two_way_binding.dart';
+export 'src/binding/zfa_ui_state_binder.dart';
 // Components
 export 'src/components/accordion.dart';
 export 'src/components/alert.dart';

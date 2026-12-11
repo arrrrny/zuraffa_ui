@@ -44,6 +44,17 @@ zorphy's default `kind`).
   (progress), `price`, `compareAtPrice`, `compareAtBind`, `currency` (price
   tag). All are typed scalars or token names — never a widget, closure or raw
   color.
+- Interactive props (ZUI-011): `interactiveType` selects the renderer
+  (`button`, `input`, `toggle`, `select`, `slider`; absent keeps the
+  foundation placeholder). A value is addressed by a `ui:<jsonPointer>` `bind`
+  and edited through the host's `ZfaUiStateBinder` (a typed `ZorphyLens` plus
+  the root signal's patch), so a form edits `UiState.editDraft` with no
+  reflection. Kind-specific optional props: `label`, `valueType` (input
+  coercion), `variant` (button), `placeholder`, `helperText`, `options`
+  (select), `min`, `max`, `step` (slider), and the raw intent templates
+  `onTapIntent` / `onSubmittedIntent`, dispatched through
+  `UiActionDispatcher`. An in-flight intent digest disables its button and
+  shows a spinner.
 - Decoding is a trust boundary: `UiNode.fromWire` returns a
   `ZorphyBoundaryResult`; an unknown `nodeType` or a mistyped field is a
   structured `BoundaryErr` naming the JSON pointer, never a thrown `TypeError`.
@@ -98,9 +109,11 @@ owns its shape, or to a ZUI-020 migration diagnostic.
 Field-level outcomes:
 
 - **Actions.** v7 nodes carry `ActionId` resolved by `UiActionRegistry`.
-  `InteractiveUiNode` in the v8 foundation carries `enabled`/`enabledWhen` but
-  no action binding: action routing stays on the v7 contract and is a ZUI-020
-  migration item. No consumer contract is dropped silently.
+  `InteractiveUiNode` now carries wire intent templates (`onTapIntent`,
+  `onSubmittedIntent`) that the v8 `UiActionDispatcher` decodes and submits;
+  the v7 registry remains the authority for existing v7 documents, and the
+  remaining `ActionId` vocabulary is a ZUI-020 migration item. No consumer
+  contract is dropped silently.
 - **Theme tokens.** v7 style strings map to `UiStyle` token fields; the token
   vocabulary itself is the v7 renderer's and is unchanged.
 

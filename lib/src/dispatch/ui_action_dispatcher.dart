@@ -175,6 +175,21 @@ class UiActionDispatcher {
         controller.inFlightIntentDigests.contains(digest);
   }
 
+  /// The intent [rawIntent] decodes to under [context], or `null` when the
+  /// template or payload is rejected at the boundary.
+  ///
+  /// A renderer uses it to ask [isInFlight] about the exact intent it would
+  /// dispatch (the spinner state) without duplicating the boundary decoding.
+  /// Like [isEnabled], the last preparation is cached by the identity of
+  /// [rawIntent] and [context].
+  ZfaIntent? intentFor(
+    Map<String, Object?> rawIntent,
+    UiActionContext context,
+  ) {
+    final prepared = _prepareCached(rawIntent, context);
+    return prepared is _PreparedIntent ? prepared.intent : null;
+  }
+
   /// Whether a tap on [rawIntent] would dispatch right now.
   ///
   /// False while the resolved intent is in flight and false for a rejected
