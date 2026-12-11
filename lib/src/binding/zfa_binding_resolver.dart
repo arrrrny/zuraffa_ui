@@ -8,6 +8,10 @@ enum ZfaBindingFault {
   /// The URI's scheme is not one of `store:`, `store-query:` or `domain:`.
   unknownScheme,
 
+  /// The URI is well-formed but this resolver does not resolve its scheme
+  /// (`ui:` bindings resolve through `ZfaUiStateBinder`).
+  unsupportedScheme,
+
   /// The URI is structurally malformed.
   malformedUri,
 
@@ -431,6 +435,14 @@ final class ZfaBindingResolver {
   ZfaBoundSignal bindUri(ZfaBindingUri uri) => switch (uri) {
     ZfaStoreBindingUri() => _bindStore(uri),
     ZfaStoreQueryBindingUri() => _bindStoreQuery(uri),
+    ZfaUiBindingUri() => _mint(
+      uri,
+      () => ZfaBindingDiagnostic(
+        fault: ZfaBindingFault.unsupportedScheme,
+        binding: uri.raw,
+        message: 'ui: bindings resolve through ZfaUiStateBinder',
+      ),
+    ),
     ZfaDomainBindingUri() => _bindDomain(uri),
     ZfaInvalidBindingUri() => _mint(
       uri,

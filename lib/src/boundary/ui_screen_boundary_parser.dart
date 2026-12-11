@@ -4,6 +4,7 @@ import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
 import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 
 /// Validates untrusted `UiScreenDocument` wire JSON at the v8 trust boundary.
@@ -18,8 +19,9 @@ import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 /// * `schemaVersion` is checked before any node is constructed;
 /// * every decoded node's `contractId` is non-empty and unique across the
 ///   whole document;
-/// * binding URIs (`store:`, `ui:`, `domain:`) carried by expression fields
-///   parse cleanly.
+/// * binding URIs (`store:`, `store-query:`, `ui:`, `domain:`) carried by
+///   expression, bind and template fields parse cleanly through
+///   [ZfaBindingUri], the single strict parser for the binding grammar.
 ///
 /// Every failure is a [BoundaryErr] carrying [FieldViolation]s with
 /// machine-readable JSON-pointer paths and `code`s; the parser never throws
@@ -65,7 +67,10 @@ class UiScreenBoundaryParser {
   final ZorphyWireMode mode;
 
   /// The binding schemes a binding URI may use.
-  static const Set<String> bindingSchemes = <String>{'store', 'ui', 'domain'};
+  ///
+  /// Mirrors [ZfaBindingUri.schemes]; kept as a parser-level alias so callers
+  /// of the boundary surface do not need the binding package.
+  static const Set<String> bindingSchemes = ZfaBindingUri.schemes;
 
   /// Parses and validates [raw] into a [UiScreenDocument].
   ///
@@ -277,6 +282,13 @@ class UiScreenBoundaryParser {
       }
 
       _checkBinding(node.visibleWhen, '$path/visibleWhen', violations);
+      if (node is DisplayUiNode) {
+        // A display leaf carries reactive bindings in dedicated fields, not
+        // only in the expression strings.
+        _checkBinding(node.bind, '$path/bind', violations);
+        _checkTemplate(node.template, '$path/template', violations);
+        _checkBinding(node.compareAtBind, '$path/compareAtBind', violations);
+      }
       if (node is LayoutUiNode) {
         for (var i = node.children.length - 1; i >= 0; i--) {
           stack.add(_NodeFrame(node.children[i], '$path/children[$i]'));
@@ -304,17 +316,22 @@ class UiScreenBoundaryParser {
         }
       } else if (node is InteractiveUiNode) {
         _checkBinding(node.enabledWhen, '$path/enabledWhen', violations);
+        _checkBinding(node.bind, '$path/bind', violations);
       }
     }
     return violations;
   }
 
-  /// Validates [expression] as a binding URI when it carries a binding scheme.
+  /// `scheme:` prefix of a binding URI; a plain expression has none.
+  static final RegExp _schemePrefix = RegExp(r'^([A-Za-z][A-Za-z0-9+.\-]*):');
+
+  /// Validates [expression] as a binding URI when it carries a URI scheme.
   ///
-  /// The v8 AST has no dedicated binding field yet: bindings travel in the
-  /// expression strings (`visibleWhen`, `enabledWhen`), so a value that does
-  /// not start with a [bindingSchemes] prefix is left to the expression
-  /// engine. The offending value itself is never echoed into the violation.
+  /// A value with no scheme prefix (`user.signedIn`, `a ? b : c`) is a plain
+  /// expression and is left to the expression engine. A value with a scheme
+  /// prefix is parsed by [ZfaBindingUri], the same strict parser the runtime
+  /// uses: an unknown scheme or a malformed URI is a violation naming the
+  /// field (the path) and the scheme, never silently accepted.
   void _checkBinding(
     String? expression,
     String path,
@@ -323,33 +340,100 @@ class UiScreenBoundaryParser {
     if (expression == null) {
       return;
     }
-    final colon = expression.indexOf(':');
-    if (colon <= 0) {
+    _checkBindingValue(expression, path, violations);
+  }
+
+  void _checkBindingValue(
+    String value,
+    String path,
+    List<FieldViolation> violations,
+  ) {
+    final match = _schemePrefix.firstMatch(value);
+    if (match == null) {
       return;
     }
-    final scheme = expression.substring(0, colon);
-    if (!bindingSchemes.contains(scheme)) {
+    final scheme = match.group(1)!;
+    final uri = ZfaBindingUri.parse(value);
+    if (uri is! ZfaInvalidBindingUri) {
       return;
     }
-    final target = expression.substring(colon + 1);
-    final uri = Uri.tryParse(expression);
-    final valid =
-        uri != null &&
-        uri.scheme == scheme &&
-        target.isNotEmpty &&
-        target.trim() == target &&
-        !target.contains(RegExp(r'[\s"<>\\^`{|}]'));
-    if (!valid) {
-      final schemes = bindingSchemes.map((s) => '$s:<path>').join(', ');
-      violations.add(
-        FieldViolation(
-          path: path,
-          expected: 'binding URI ($schemes)',
-          actual: 'malformed binding URI',
-          code: 'invalid_binding_uri',
-        ),
-      );
+    final known = bindingSchemes.contains(scheme);
+    violations.add(
+      FieldViolation(
+        path: path,
+        expected: known
+            ? 'well-formed $scheme binding URI'
+            : 'binding URI scheme (${bindingSchemes.join(', ')})',
+        actual: known
+            ? 'malformed $scheme binding URI: ${uri.reason}'
+            : 'unknown binding scheme "$scheme"',
+        code: known ? 'invalid_binding_uri' : 'unknown_binding_scheme',
+      ),
+    );
+  }
+
+  /// Validates every `${…}` span of [template] as a binding or expression.
+  ///
+  /// An unterminated or empty span is rejected, and a span carrying a binding
+  /// scheme is validated exactly like a dedicated binding field.
+  void _checkTemplate(
+    String? template,
+    String path,
+    List<FieldViolation> violations,
+  ) {
+    if (template == null) {
+      return;
     }
+    var cursor = 0;
+    while (true) {
+      final start = template.indexOf(r'${', cursor);
+      if (start < 0) {
+        return;
+      }
+      final end = _spanEnd(template, start + 2);
+      if (end < 0) {
+        violations.add(
+          FieldViolation(
+            path: path,
+            expected: r'closed ${…} template span',
+            actual: 'unterminated template span',
+            code: 'invalid_template_span',
+          ),
+        );
+        return;
+      }
+      final span = template.substring(start + 2, end).trim();
+      if (span.isEmpty) {
+        violations.add(
+          FieldViolation(
+            path: path,
+            expected: 'non-empty template span',
+            actual: 'empty template span',
+            code: 'invalid_template_span',
+          ),
+        );
+      } else {
+        _checkBindingValue(span, path, violations);
+      }
+      cursor = end + 1;
+    }
+  }
+
+  /// Index of the `}` closing a span that opened at [from], or `-1`.
+  static int _spanEnd(String template, int from) {
+    var depth = 1;
+    for (var i = from; i < template.length; i++) {
+      final char = template[i];
+      if (char == '{') {
+        depth++;
+      } else if (char == '}') {
+        depth--;
+        if (depth == 0) {
+          return i;
+        }
+      }
+    }
+    return -1;
   }
 }
 
