@@ -62,17 +62,25 @@ class ZfaTextNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final style = _resolveStyle(context, node.style);
+    final binding = node.bind;
+    if (binding != null) {
+      return _bound(
+        binding: binding,
+        resolver: resolver,
+        fallback: _styledText(node.text ?? '', style),
+        builder: (value) => _styledText('${value ?? ''}', style),
+      );
+    }
     final template = node.template;
     if (template != null) {
-      return ZfaTemplateText(template: template, resolver: resolver);
+      return ZfaTemplateText(
+        template: template,
+        resolver: resolver,
+        style: style,
+      );
     }
-    final style = _resolveStyle(context, node.style);
-    return _bound(
-      binding: node.bind,
-      resolver: resolver,
-      fallback: _styledText(node.text ?? '', style),
-      builder: (value) => _styledText('${value ?? ''}', style),
-    );
+    return _styledText(node.text ?? '', style);
   }
 }
 
@@ -137,14 +145,17 @@ class ZfaImageNode extends StatelessWidget {
       height: height,
       fit: _boxFit(node.fit),
       semanticLabel: node.alt,
-      errorBuilder: (context, error, stackTrace) => Semantics(
-        label: node.alt ?? 'image unavailable',
-        child: SizedBox(
-          width: width ?? 100,
-          height: height ?? 100,
-          child: const ColoredBox(color: Color(0x11000000)),
-        ),
-      ),
+      errorBuilder: (context, error, stackTrace) {
+        final color = ShadTheme.maybeOf(context)?.colorScheme.muted;
+        return Semantics(
+          label: node.alt ?? 'image unavailable',
+          child: SizedBox(
+            width: width ?? 100,
+            height: height ?? 100,
+            child: color == null ? null : ColoredBox(color: color),
+          ),
+        );
+      },
     );
   }
 }
@@ -170,20 +181,28 @@ class ZfaPriceTagNode extends StatelessWidget {
       name: node.currency ?? 'USD',
     );
     final style = _resolveStyle(context, node.style);
-    Widget amount(double? value) => Text(
-      formatter.format(value ?? 0),
-      style: (style?.typography ?? const TextStyle()).copyWith(
-        fontWeight: FontWeight.w600,
-        color: style?.foreground,
-      ),
-    );
-    Widget compareAt(double? value) => Text(
-      formatter.format(value ?? 0),
-      style: (style?.typography ?? const TextStyle()).copyWith(
-        decoration: TextDecoration.lineThrough,
-        color: const Color(0x99000000),
-      ),
-    );
+    final muted = ShadTheme.maybeOf(context)?.colorScheme.mutedForeground;
+    Widget amount(double? value) => value == null
+        ? const SizedBox.shrink()
+        : Text(
+            formatter.format(value),
+            style: (style?.typography ?? const TextStyle()).copyWith(
+              fontWeight: FontWeight.w600,
+              color: style?.foreground,
+            ),
+          );
+    Widget compareAt(double? value) => value == null
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: Text(
+              formatter.format(value),
+              style: (style?.typography ?? const TextStyle()).copyWith(
+                decoration: TextDecoration.lineThrough,
+                color: muted,
+              ),
+            ),
+          );
 
     final price = _bound(
       binding: node.bind,
@@ -200,8 +219,6 @@ class ZfaPriceTagNode extends StatelessWidget {
             fallback: compareAt(compareValue),
             builder: (value) => compareAt(_asDouble(value)),
           )
-        : compareValue == null
-        ? const SizedBox.shrink()
         : compareAt(compareValue);
 
     return Semantics(
@@ -210,12 +227,7 @@ class ZfaPriceTagNode extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
-        children: <Widget>[
-          price,
-          if (compareValue != null || compareBinding != null)
-            const SizedBox(width: 8),
-          compare,
-        ],
+        children: <Widget>[price, compare],
       ),
     );
   }
@@ -288,6 +300,7 @@ class ZfaTemplateText extends StatefulWidget {
     super.key,
     required this.template,
     this.resolver,
+    this.style,
   });
 
   /// The template, e.g. `Total: ${store:Cart/main/total}`.
@@ -295,6 +308,9 @@ class ZfaTemplateText extends StatefulWidget {
 
   /// The resolver that owns bound signals, when the host supplied one.
   final ZfaBindingResolver? resolver;
+
+  /// The resolved style of the owning text node, when the theme supplied one.
+  final ZfaResolvedStyle? style;
 
   @override
   State<ZfaTemplateText> createState() => _ZfaTemplateTextState();
@@ -360,7 +376,11 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
     for (final match in _placeholder.allMatches(widget.template)) {
       buffer.write(widget.template.substring(cursor, match.start));
       final value = index < _bounds.length ? _bounds[index].value : null;
-      buffer.write(value == null ? match.group(0) : '$value');
+      buffer.write(switch (value) {
+        null => match.group(0),
+        final ZfaBindingDiagnostic diagnostic => '⚠ ${diagnostic.message}',
+        _ => '$value',
+      });
       cursor = match.end;
       index++;
     }
@@ -369,7 +389,8 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
   }
 
   @override
-  Widget build(BuildContext context) => Text(_render());
+  Widget build(BuildContext context) =>
+      Text(_render(), style: _mergedStyle(widget.style));
 }
 
 // ── shared plumbing ──────────────────────────────────────────────────────────
@@ -397,9 +418,15 @@ Widget _bound({
   );
 }
 
-Text _styledText(String text, ZfaResolvedStyle? style) {
-  final foreground = style?.foreground;
-  return Text(text, style: style?.typography?.copyWith(color: foreground));
+Text _styledText(String text, ZfaResolvedStyle? style) =>
+    Text(text, style: _mergedStyle(style));
+
+TextStyle? _mergedStyle(ZfaResolvedStyle? style) {
+  if (style == null) return null;
+  final typography = style.typography;
+  final foreground = style.foreground;
+  if (typography == null && foreground == null) return null;
+  return (typography ?? const TextStyle()).copyWith(color: foreground);
 }
 
 /// Resolves [style] against the ambient token scope, when one is in scope.

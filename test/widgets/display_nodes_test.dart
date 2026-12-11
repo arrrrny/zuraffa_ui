@@ -108,7 +108,11 @@ void main() {
     store.upsert(UiScreenDocument.descriptor, _document());
   });
 
-  Future<void> pump(WidgetTester tester, UiNode root) async {
+  Future<void> pump(
+    WidgetTester tester,
+    UiNode root, {
+    bool withResolver = true,
+  }) async {
     await tester.pumpWidget(
       ShadTheme(
         data: ShadThemeData(),
@@ -126,7 +130,7 @@ void main() {
               ),
               controller: _TestController(),
               store: store,
-              resolver: resolver,
+              resolver: withResolver ? resolver : null,
             ),
           ),
         ),
@@ -210,6 +214,11 @@ void main() {
       expect(find.text(r'$1,234.50'), findsOneWidget);
       final compare = tester.widget<Text>(find.text(r'$1,500.00'));
       expect(compare.style?.decoration, TextDecoration.lineThrough);
+    });
+
+    testWidgets('a null price renders no zero amount', (tester) async {
+      await pump(tester, _display(displayType: 'priceTag', currency: 'USD'));
+      expect(find.text(r'$0.00'), findsNothing);
     });
 
     testWidgets('an unknown display type falls back to text', (tester) async {
@@ -308,6 +317,41 @@ void main() {
       expect(find.text('Total: Cart / 1'), findsOneWidget);
     });
 
+    testWidgets('a template without a resolver stays verbatim', (tester) async {
+      await pump(
+        tester,
+        _display(template: r'Total: ${store:UiScreenDocument/home/title}'),
+        withResolver: false,
+      );
+      expect(
+        find.text(r'Total: ${store:UiScreenDocument/home/title}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a broken template placeholder renders a diagnostic', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _display(template: r'Total: ${store:NotRegistered/k/title}'),
+      );
+      expect(find.textContaining('⚠'), findsOneWidget);
+      expect(find.textContaining('ZfaBindingDiagnostic'), findsNothing);
+    });
+
+    testWidgets('bind wins over template', (tester) async {
+      await pump(
+        tester,
+        _display(
+          bind: 'store:UiScreenDocument/home/title',
+          template: r'Template: ${store:UiScreenDocument/home/title}',
+        ),
+      );
+      expect(find.text('Hello'), findsOneWidget);
+      expect(find.textContaining('Template:'), findsNothing);
+    });
+
     testWidgets('a broken binding renders an accessible diagnostic', (
       tester,
     ) async {
@@ -334,6 +378,21 @@ void main() {
       );
       await tester.pump();
       expect(find.text(r'$20.00'), findsNWidgets(2));
+    });
+
+    testWidgets('a compare-at binding with no number renders no struck zero', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _display(
+          displayType: 'priceTag',
+          price: 10,
+          compareAtBind: 'store:UiScreenDocument/home/title',
+          currency: 'USD',
+        ),
+      );
+      expect(find.text(r'$0.00'), findsNothing);
     });
   });
 }
