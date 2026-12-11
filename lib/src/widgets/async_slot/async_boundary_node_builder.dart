@@ -5,8 +5,6 @@
 // resolver (`domain:/listIds`), never as a raw property map, and the switch
 // over the sealed `AsyncSlice` is exhaustive: idle/loading, ready and failed
 // all have a named arm.
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:zuraffa_core/runtime.dart';
 
@@ -15,6 +13,7 @@ import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
 import 'package:zuraffa_ui/src/components/button.dart';
 import 'package:zuraffa_ui/src/components/progress.dart';
+import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
@@ -202,7 +201,13 @@ class _ZfaAsyncErrorCard extends StatelessWidget {
 }
 
 /// The retry affordance shared by the default and templated error surfaces.
-class _RetryButton extends StatelessWidget {
+///
+/// It dispatches like the interactive button does: the outcome is awaited,
+/// a rejected intent surfaces its violations instead of disappearing, a
+/// throwing controller is reported rather than escaping as an unhandled
+/// async error, and the template resolves against the same `ui`/`param`
+/// namespaces the rest of the tree uses.
+class _RetryButton extends StatefulWidget {
   const _RetryButton({
     required this.context,
     required this.retryIntent,
@@ -216,26 +221,85 @@ class _RetryButton extends StatelessWidget {
   final String contractId;
 
   @override
+  State<_RetryButton> createState() => _RetryButtonState();
+}
+
+class _RetryButtonState extends State<_RetryButton> {
+  bool _pending = false;
+  List<String> _violations = const <String>[];
+
+  UiActionContext _actionContext() => UiActionContext(
+    item: <String, Object?>{'message': widget.failure.message},
+    ui: widget.context.uiState?.snapshot() ?? const <String, Object?>{},
+    param: widget.context.localParams,
+  );
+
+  Future<void> _dispatch() async {
+    final actions = widget.context.actions;
+    if (actions == null) return;
+    setState(() {
+      _pending = true;
+      _violations = const <String>[];
+    });
+    try {
+      final outcome = await actions.dispatch(
+        widget.retryIntent,
+        context: _actionContext(),
+        sourceContractId: widget.contractId,
+      );
+      if (!mounted) return;
+      if (outcome is UiActionRejected) {
+        setState(() {
+          _violations = outcome.violations
+              .map((violation) {
+                final path = violation.path;
+                final expected = violation.expected;
+                final actual = violation.actual;
+                return '$path: expected $expected, got $actual';
+              })
+              .toList(growable: false);
+        });
+      }
+    } on Object catch (error) {
+      if (mounted) {
+        setState(() => _violations = <String>['retry failed: $error']);
+      }
+    } finally {
+      if (mounted) setState(() => _pending = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext buildContext) {
-    final actions = context.actions;
-    return ConstrainedBox(
+    final enabled = widget.context.actions != null && !_pending;
+    final button = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
       child: ShadButton(
-        onPressed: actions == null
-            ? null
-            : () {
-                unawaited(
-                  actions.dispatch(
-                    retryIntent,
-                    context: UiActionContext(
-                      item: <String, Object?>{'message': failure.message},
-                    ),
-                    sourceContractId: contractId,
-                  ),
-                );
-              },
-        child: const Text('Retry'),
+        onPressed: enabled ? _dispatch : null,
+        enabled: enabled,
+        child: _pending
+            ? const SizedBox.square(
+                dimension: 16,
+                child: ShadProgress(minHeight: 16),
+              )
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (_violations.isNotEmpty) const Text('⚠ '),
+                  const Text('Retry'),
+                ],
+              ),
       ),
+    );
+    if (_violations.isEmpty) return button;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        button,
+        for (final violation in _violations)
+          Text(violation, maxLines: 2, overflow: TextOverflow.ellipsis),
+      ],
     );
   }
 }

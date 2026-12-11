@@ -195,7 +195,14 @@ void main() {
 
       final result = const UiScreenBoundaryParser().parse(document.toWire());
 
-      expect(result.isOk, isFalse);
+      // Pin the walk being tested: the failure must be the duplicate the
+      // template traversal found (loadingNode is visited first, so the
+      // duplicate is reported on contentNode), not any parse failure.
+      expect(result, isA<BoundaryErr<UiScreenDocument>>());
+      final violations = (result as BoundaryErr<UiScreenDocument>).violations;
+      expect(violations, hasLength(1));
+      expect(violations.single.code, 'duplicate_contract_id');
+      expect(violations.single.path, '/root/contentNode/contractId');
     });
 
     test('the boundary parser accepts a well-formed async document', () {
@@ -308,6 +315,33 @@ void main() {
 
       expect(controller.dispatched, hasLength(1));
       expect(controller.dispatched.single, isA<_ReloadIntent>());
+    });
+
+    testWidgets('the retry affordance surfaces a rejected dispatch', (
+      tester,
+    ) async {
+      final controller = _RecordingIntentController();
+      final dispatcher = UiActionDispatcher(
+        // No decoder for `reload`: the retry intent is rejected at the
+        // boundary and its violations must be shown, not dropped.
+        codecs: ZfaIntentCodecRegistry(),
+        controller: controller,
+      );
+      listIds.value = AsyncSlice<Object?>.failed(
+        failure: AppFailure.network(message: 'offline'),
+      );
+
+      await pump(
+        tester,
+        _asyncBoundary(retryIntent: const <String, Object?>{'kind': 'reload'}),
+        actions: dispatcher,
+      );
+
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(controller.dispatched, isEmpty);
+      expect(find.textContaining('/kind'), findsOneWidget);
     });
   });
 
