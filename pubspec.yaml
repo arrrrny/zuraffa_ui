@@ -51,6 +51,7 @@ dev_dependencies:
   slang_build_runner: ^4.13.0
   theme_extensions_builder: ^7.1.0
   very_good_analysis: ^11.0.0
+  yaml: ^3.1.4
   zorphy: 3.3.5
 
 # platform 3.0.0 references io.Platform.packageRoot, removed from the Dart

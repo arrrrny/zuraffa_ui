@@ -3,7 +3,7 @@
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
-part 'ui_screen_document.g.dart';
+part 'ui_screen_document.zorphy.dart';
 
 /// UiScreenDocument entity
 @ZorphyEntity(principalKey: #screenId)

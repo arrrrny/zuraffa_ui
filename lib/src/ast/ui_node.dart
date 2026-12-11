@@ -8,7 +8,7 @@
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_style.dart';
-part 'ui_node.g.dart';
+part 'ui_node.zorphy.dart';
 
 /// The polymorphic node root: every rendered element is a [UiNode].
 @ZorphyValue(discriminator: 'nodeType')
