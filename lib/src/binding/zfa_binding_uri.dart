@@ -50,6 +50,11 @@ sealed class ZfaBindingUri {
       'store' => _parseStore(raw, rest),
       'store-query' => _parseStoreQuery(raw, rest),
       'ui' => _parseUi(raw, rest),
+      // The domain registry is keyed by the JSON Pointer text itself, not by
+      // a URI: `ZfaDomainState.register/select` store `normalizeJsonPointer`
+      // output verbatim. Percent-decoding here would retarget a registered
+      // `'/a%20b'` to `'/a b'` (and turn a stray `%` into a parse error), so
+      // the pointer travels untouched and the registry stays authoritative.
       'domain' => _parseDomain(raw, rest),
       _ => ZfaInvalidBindingUri(
         raw: raw,
@@ -93,8 +98,8 @@ sealed class ZfaBindingUri {
       );
     }
     final entityType = _decode(segments[0]);
-    final principalKey = _decode(segments[1]);
-    if (entityType == null || principalKey == null) {
+    final principalKeyText = _decode(segments[1]);
+    if (entityType == null || principalKeyText == null) {
       return ZfaInvalidBindingUri(
         raw: raw,
         scheme: 'store',
@@ -103,16 +108,30 @@ sealed class ZfaBindingUri {
             'percent-encoded text',
       );
     }
-    if (entityType.isEmpty || principalKey.isEmpty) {
+    if (entityType.isEmpty || principalKeyText.isEmpty) {
       return ZfaInvalidBindingUri(
         raw: raw,
         scheme: 'store',
         reason: 'the entity type and principal key must not be empty',
       );
     }
-    final pointer = segments.length <= 2
+    final pointerSegments = <String>[];
+    for (final segment in segments.skip(2)) {
+      final decoded = _decode(segment);
+      if (decoded == null) {
+        return ZfaInvalidBindingUri(
+          raw: raw,
+          scheme: 'store',
+          reason:
+              'every JSON pointer segment must be valid '
+              'percent-encoded text',
+        );
+      }
+      pointerSegments.add(decoded);
+    }
+    final pointer = pointerSegments.isEmpty
         ? ''
-        : '/${segments.skip(2).join('/')}';
+        : '/${pointerSegments.join('/')}';
     if (!isValidJsonPointer(pointer)) {
       return ZfaInvalidBindingUri(
         raw: raw,
@@ -125,9 +144,35 @@ sealed class ZfaBindingUri {
     return ZfaStoreBindingUri(
       raw: raw,
       entityType: entityType,
-      principalKey: principalKey,
+      principalKey: principalKeyText,
+      principalKeyValue: _decodeKey(principalKeyText),
       jsonPointer: pointer,
     );
+  }
+
+  /// Decodes a principal-key segment into the typed value it names.
+  ///
+  /// A URI carries text, while a store keys by a typed principal key
+  /// (`1` is not `'1'`). The segment is therefore read as JSON when it is
+  /// one: `1` is an `int`, `true` a `bool`, `"1"` the `String` `1`, and a
+  /// `{...}` object the components map of a composite key. Text that is not
+  /// JSON stays a `String`, so `Product/sku-1` keeps addressing the string
+  /// key `sku-1`.
+  static Object _decodeKey(String text) {
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is Map<String, dynamic> ||
+          decoded is List ||
+          decoded is String ||
+          decoded is num ||
+          decoded is bool) {
+        return decoded as Object;
+      }
+      // `null` has no key form: the text is the key.
+    } on FormatException {
+      // Not JSON: the raw text is the key.
+    }
+    return text;
   }
 
   static ZfaBindingUri _parseStoreQuery(String raw, String rest) {
@@ -229,6 +274,25 @@ String normalizeJsonPointer(String pointer) {
   return '/$pointer';
 }
 
+/// Encodes [pointer] for a binding URI: every segment is percent-encoded, so
+/// [ZfaBindingUri.parse] decodes it back to the same pointer.
+///
+/// The RFC 6901 escapes `~0` (a literal `~`) and `~1` (a literal `/`) are
+/// part of the pointer text and stay as they are; only the URI transport
+/// layer (`%`, a raw `/` inside a segment, …) is percent-encoded. This is the
+/// exact inverse of the parse-side segment decoding:
+///
+/// ```dart
+/// final pointer = '/a%2Fb/root~1title';
+/// ZfaBindingUri.parse('store:T/k${encodeJsonPointer(pointer)}')
+///     .jsonPointer; // '/a%2Fb/root~1title'
+/// ```
+String encodeJsonPointer(String pointer) {
+  final normalized = normalizeJsonPointer(pointer);
+  if (normalized.isEmpty) return '';
+  return '/${normalized.substring(1).split('/').map(Uri.encodeComponent).join('/')}';
+}
+
 /// `~` must be followed by `0` or `1`; anything else is not a JSON Pointer.
 final RegExp _invalidPointerEscape = RegExp('~(?![01])');
 
@@ -246,20 +310,28 @@ final class ZfaStoreBindingUri extends ZfaBindingUri {
     required super.raw,
     required this.entityType,
     required this.principalKey,
+    required this.principalKeyValue,
     required this.jsonPointer,
   });
 
   /// The registered entity type name, e.g. `Product`.
   final String entityType;
 
-  /// The entity's principal key, e.g. `sku-1`.
+  /// The principal-key segment as decoded text, e.g. `sku-1`.
   ///
-  /// A URI can only carry the key as text, so a `store:` binding addresses a
-  /// `String` principal key. The store digests keys type-tagged (`i1` is not
-  /// `s"1"`), and a non-String key (an int, a composite map) has no text form
-  /// this URI could decode back into the key the store knows: such an entity
-  /// needs a host-side binding API rather than a `store:` URI.
+  /// This is the historical key form and stays a [String] for every reader
+  /// written against it. A store addresses typed keys, so the resolver uses
+  /// [principalKeyValue] instead.
   final String principalKey;
+
+  /// The entity's principal key, in the typed form the segment named.
+  ///
+  /// The segment is JSON when it is one, so `1` is an `int`, `true` a `bool`,
+  /// `"1"` the `String` `1`, and `{"sellerId":"a","sku":"b"}` the components
+  /// of a composite key; text that is not JSON stays a `String`. The resolver
+  /// folds the value through `zfaDecodePrincipalKey`, so the key the store
+  /// digests is the one this URI names.
+  final Object principalKeyValue;
 
   /// The RFC 6901 pointer to the bound field; empty addresses the entity.
   final String jsonPointer;
