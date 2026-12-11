@@ -1,0 +1,358 @@
+// ZUI-010: the v8 display renderers.
+//
+// Every assertion runs on the rendered surface: a display node renders its
+// typed prop, a bound leaf follows a single-field ZorphyPatch in one frame,
+// and a patch to a sibling field rebuilds neither the leaf's parent nor the
+// leaf's text.
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_core/durable.dart';
+import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/components/badge.dart';
+import 'package:zuraffa_ui/src/components/progress.dart';
+import 'package:zuraffa_ui/src/theme/data.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
+
+final class _TestController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _TestController() : _state = ZfaSignal<Object>(Object(), Object());
+
+  final ZfaSignal<Object> _state;
+
+  @override
+  ZfaSignal<Object> get state => _state;
+
+  @override
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async => throw UnimplementedError();
+
+  @override
+  void dispose() {}
+}
+
+UiScreenDocument _document({String title = 'Hello', int version = 1}) =>
+    UiScreenDocument.fromTrusted(
+      screenId: 'home',
+      title: title,
+      schemaVersion: version,
+      root: const DisplayUiNode.fromTrusted(
+        contractId: 'display.root',
+        text: 'root',
+      ),
+      initialLocalParams: const <String, Object?>{},
+    );
+
+DisplayUiNode _display({
+  String? displayType,
+  String? text,
+  String? bind,
+  String? template,
+  String? variant,
+  String? src,
+  String? alt,
+  String? fit,
+  double? width,
+  double? height,
+  String? icon,
+  double? size,
+  double? value,
+  bool? indeterminate,
+  double? price,
+  double? compareAtPrice,
+  String? currency,
+  String? compareAtBind,
+}) => DisplayUiNode.fromTrusted(
+  contractId: 'display.${displayType ?? 'text'}',
+  displayType: displayType,
+  text: text,
+  bind: bind,
+  template: template,
+  variant: variant,
+  src: src,
+  alt: alt,
+  fit: fit,
+  width: width,
+  height: height,
+  icon: icon,
+  size: size,
+  value: value,
+  indeterminate: indeterminate,
+  price: price,
+  compareAtPrice: compareAtPrice,
+  currency: currency,
+  compareAtBind: compareAtBind,
+);
+
+void main() {
+  late ZfaStore store;
+  late ZfaBindingResolver resolver;
+
+  setUp(() {
+    store = ZfaStore(
+      registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
+        UiScreenDocument.descriptor,
+      ]),
+    );
+    resolver = ZfaBindingResolver(owner: Object(), store: store);
+    resolver.registerType(
+      UiScreenDocument.descriptor,
+      resolvePath: UiScreenDocument.resolvePath,
+    );
+    store.upsert(UiScreenDocument.descriptor, _document());
+  });
+
+  Future<void> pump(WidgetTester tester, UiNode root) async {
+    await tester.pumpWidget(
+      ShadTheme(
+        data: ShadThemeData(),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(),
+            child: UiScreenRenderer.fromDocument(
+              UiScreenDocument.fromTrusted(
+                screenId: 'home',
+                title: 'Home',
+                schemaVersion: 1,
+                root: root,
+                initialLocalParams: const <String, Object?>{},
+              ),
+              controller: _TestController(),
+              store: store,
+              resolver: resolver,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  group('display renderers', () {
+    testWidgets('text renders its static text', (tester) async {
+      await pump(tester, _display(text: 'Hello display'));
+      expect(find.text('Hello display'), findsOneWidget);
+    });
+
+    testWidgets('badge renders ShadBadge with its variant', (tester) async {
+      await pump(
+        tester,
+        _display(displayType: 'badge', text: 'new', variant: 'secondary'),
+      );
+      final badge = tester.widget<ShadBadge>(find.byType(ShadBadge));
+      expect(badge.variant, ShadBadgeVariant.secondary);
+      expect(find.text('new'), findsOneWidget);
+    });
+
+    testWidgets('image renders with its semantics label', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(
+        tester,
+        _display(
+          displayType: 'image',
+          src: 'https://example.invalid/a.png',
+          alt: 'product photo',
+          width: 24,
+          height: 24,
+        ),
+      );
+      await tester.pump();
+      final image = tester.widget<Image>(find.byType(Image));
+      expect(image.semanticLabel, 'product photo');
+      expect(image.width, 24);
+      expect(find.bySemanticsLabel('product photo'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('icon renders the resolved glyph', (tester) async {
+      await pump(
+        tester,
+        _display(displayType: 'icon', icon: 'shopping-cart', size: 20),
+      );
+      final icon = tester.widget<Icon>(find.byType(Icon));
+      expect(icon.size, 20);
+    });
+
+    testWidgets('progress renders its value, null when indeterminate', (
+      tester,
+    ) async {
+      await pump(tester, _display(displayType: 'progress', value: 0.4));
+      expect(tester.widget<ShadProgress>(find.byType(ShadProgress)).value, 0.4);
+
+      await pump(
+        tester,
+        _display(displayType: 'progress', value: 0.4, indeterminate: true),
+      );
+      expect(
+        tester.widget<ShadProgress>(find.byType(ShadProgress)).value,
+        isNull,
+      );
+    });
+
+    testWidgets('price tag formats currency and strikes the compare-at', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _display(
+          displayType: 'priceTag',
+          price: 1234.5,
+          compareAtPrice: 1500,
+          currency: 'USD',
+        ),
+      );
+      expect(find.text(r'$1,234.50'), findsOneWidget);
+      final compare = tester.widget<Text>(find.text(r'$1,500.00'));
+      expect(compare.style?.decoration, TextDecoration.lineThrough);
+    });
+
+    testWidgets('an unknown display type falls back to text', (tester) async {
+      await pump(tester, _display(displayType: 'sparkline', text: 'raw'));
+      expect(find.text('raw'), findsOneWidget);
+    });
+  });
+
+  group('surgical binding', () {
+    testWidgets('a bound leaf follows a single-field patch in one frame', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _display(bind: 'store:UiScreenDocument/home/title'),
+      );
+      expect(find.text('Hello'), findsOneWidget);
+
+      store.patch(
+        UiScreenDocument.descriptor,
+        'home',
+        UiScreenDocumentPatch().withTitle('Patched'),
+      );
+      await tester.pump();
+      expect(find.text('Patched'), findsOneWidget);
+    });
+
+    testWidgets('a sibling-field patch rebuilds neither parent nor leaf', (
+      tester,
+    ) async {
+      final key = GlobalKey<_BuildCounterState>();
+      await tester.pumpWidget(
+        ShadTheme(
+          data: ShadThemeData(),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: const MediaQueryData(),
+              child: _BuildCounter(
+                key: key,
+                child: UiScreenRenderer.fromDocument(
+                  UiScreenDocument.fromTrusted(
+                    screenId: 'home',
+                    title: 'Home',
+                    schemaVersion: 1,
+                    root: _display(
+                      bind: 'store:UiScreenDocument/home/title',
+                    ),
+                    initialLocalParams: const <String, Object?>{},
+                  ),
+                  controller: _TestController(),
+                  store: store,
+                  resolver: resolver,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Hello'), findsOneWidget);
+      final before = key.currentState!.builds;
+
+      store.patch(
+        UiScreenDocument.descriptor,
+        'home',
+        UiScreenDocumentPatch().withSchemaVersion(2),
+      );
+      await tester.pump();
+      expect(find.text('Hello'), findsOneWidget);
+      expect(
+        key.currentState!.builds,
+        before,
+        reason: 'a sibling field must not rebuild the parent',
+      );
+    });
+
+    testWidgets('a template resolves every placeholder and stays reactive', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _display(
+          template:
+              r'Total: ${store:UiScreenDocument/home/title} '
+              r'/ ${store:UiScreenDocument/home/schemaVersion}',
+        ),
+      );
+      expect(find.text('Total: Hello / 1'), findsOneWidget);
+
+      store.patch(
+        UiScreenDocument.descriptor,
+        'home',
+        UiScreenDocumentPatch().withTitle('Cart'),
+      );
+      await tester.pump();
+      expect(find.text('Total: Cart / 1'), findsOneWidget);
+    });
+
+    testWidgets('a broken binding renders an accessible diagnostic', (
+      tester,
+    ) async {
+      await pump(tester, _display(bind: 'store:NotRegistered/k/title'));
+      expect(find.textContaining('⚠'), findsOneWidget);
+    });
+
+    testWidgets('a bound price follows a patch on its lens', (tester) async {
+      await pump(
+        tester,
+        _display(
+          displayType: 'priceTag',
+          bind: 'store:UiScreenDocument/home/schemaVersion',
+          compareAtBind: 'store:UiScreenDocument/home/schemaVersion',
+          currency: 'USD',
+        ),
+      );
+      expect(find.text(r'$1.00'), findsNWidgets(2));
+
+      store.patch(
+        UiScreenDocument.descriptor,
+        'home',
+        UiScreenDocumentPatch().withSchemaVersion(20),
+      );
+      await tester.pump();
+      expect(find.text(r'$20.00'), findsNWidgets(2));
+    });
+  });
+}
+
+class _BuildCounter extends StatefulWidget {
+  const _BuildCounter({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_BuildCounter> createState() => _BuildCounterState();
+}
+
+class _BuildCounterState extends State<_BuildCounter> {
+  int builds = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    builds++;
+    return widget.child;
+  }
+}

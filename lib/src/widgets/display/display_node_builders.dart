@@ -1,0 +1,440 @@
+// The v8 display renderers (ZUI-010).
+//
+// Every renderer reads a typed [DisplayUiNode] field through its generated
+// getter: there is no property map and no reflection at render time. A leaf
+// whose node carries a binding URI is wrapped in a [ZfaBoundBuilder], so a
+// store patch rebuilds only that leaf and never its parent.
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
+import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/ast/ui_style.dart';
+import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
+import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
+import 'package:zuraffa_ui/src/components/badge.dart';
+import 'package:zuraffa_ui/src/components/progress.dart';
+import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
+import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/uinode/render/node_mappers.dart'
+    show resolveLucideIcon;
+
+/// Registers the six display renderers, replacing the plain [DisplayUiNode]
+/// branch default.
+///
+/// The registry is keyed by static type, so one registration on the branch
+/// class covers every display node; [buildDisplayNode] dispatches on
+/// [DisplayUiNode.displayType].
+void registerDisplayNodeBuilders(ZfaWidgetRegistry registry) {
+  registry.register<DisplayUiNode>(buildDisplayNode);
+}
+
+/// Renders [node] with the renderer named by its `displayType`.
+///
+/// An absent or unknown type is a text node, so a minimal document needs no
+/// display metadata at all.
+Widget buildDisplayNode(UiRenderContext context, DisplayUiNode node) {
+  final resolver = context.resolver;
+  return switch (node.displayType) {
+    'badge' => ZfaBadgeNode(node: node, resolver: resolver),
+    'image' => ZfaImageNode(node: node, resolver: resolver),
+    'priceTag' => ZfaPriceTagNode(node: node, resolver: resolver),
+    'icon' => ZfaIconNode(node: node, resolver: resolver),
+    'progress' => ZfaProgressNode(node: node, resolver: resolver),
+    _ => ZfaTextNode(node: node, resolver: resolver),
+  };
+}
+
+/// A display leaf that renders static text, a bound value or a template.
+///
+/// `bind` wins over `template`, which wins over `text`; a binding with no
+/// resolver in scope renders the static fallback instead of failing.
+class ZfaTextNode extends StatelessWidget {
+  /// Creates a text renderer for [node].
+  const ZfaTextNode({super.key, required this.node, this.resolver});
+
+  /// The node being rendered.
+  final DisplayUiNode node;
+
+  /// The resolver that owns bound signals, when the host supplied one.
+  final ZfaBindingResolver? resolver;
+
+  @override
+  Widget build(BuildContext context) {
+    final template = node.template;
+    if (template != null) {
+      return ZfaTemplateText(template: template, resolver: resolver);
+    }
+    final style = _resolveStyle(context, node.style);
+    return _bound(
+      binding: node.bind,
+      resolver: resolver,
+      fallback: _styledText(node.text ?? '', style),
+      builder: (value) => _styledText('${value ?? ''}', style),
+    );
+  }
+}
+
+/// A badge renderer over the engine's [ShadBadge].
+class ZfaBadgeNode extends StatelessWidget {
+  /// Creates a badge renderer for [node].
+  const ZfaBadgeNode({super.key, required this.node, this.resolver});
+
+  /// The node being rendered.
+  final DisplayUiNode node;
+
+  /// The resolver that owns bound signals, when the host supplied one.
+  final ZfaBindingResolver? resolver;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = _bound(
+      binding: node.bind,
+      resolver: resolver,
+      fallback: Text(node.text ?? ''),
+      builder: (value) => Text('${value ?? ''}'),
+    );
+    return switch (node.variant) {
+      'secondary' => ShadBadge.secondary(child: label),
+      'outline' => ShadBadge.outline(child: label),
+      'destructive' => ShadBadge.destructive(child: label),
+      _ => ShadBadge(child: label),
+    };
+  }
+}
+
+/// An image renderer with a bounded placeholder on a load failure.
+class ZfaImageNode extends StatelessWidget {
+  /// Creates an image renderer for [node].
+  const ZfaImageNode({super.key, required this.node, this.resolver});
+
+  /// The node being rendered.
+  final DisplayUiNode node;
+
+  /// The resolver that owns bound signals, when the host supplied one.
+  final ZfaBindingResolver? resolver;
+
+  @override
+  Widget build(BuildContext context) {
+    final src = node.src;
+    final fallback = src == null ? const SizedBox.shrink() : _image(src);
+    return _bound(
+      binding: node.bind,
+      resolver: resolver,
+      fallback: fallback,
+      builder: (value) => value is String ? _image(value) : fallback,
+    );
+  }
+
+  Widget _image(String src) {
+    final size = node.size;
+    final width = node.width ?? size;
+    final height = node.height ?? size;
+    return Image.network(
+      src,
+      width: width,
+      height: height,
+      fit: _boxFit(node.fit),
+      semanticLabel: node.alt,
+      errorBuilder: (context, error, stackTrace) => Semantics(
+        label: node.alt ?? 'image unavailable',
+        child: SizedBox(
+          width: width ?? 100,
+          height: height ?? 100,
+          child: const ColoredBox(color: Color(0x11000000)),
+        ),
+      ),
+    );
+  }
+}
+
+/// A price renderer: the amount, plus an optional struck-through compare-at.
+///
+/// Both amounts may be bound independently (`bind` for the price,
+/// `compareAtBind` for the compare-at), so a store patch on one updates only
+/// that half.
+class ZfaPriceTagNode extends StatelessWidget {
+  /// Creates a price-tag renderer for [node].
+  const ZfaPriceTagNode({super.key, required this.node, this.resolver});
+
+  /// The node being rendered.
+  final DisplayUiNode node;
+
+  /// The resolver that owns bound signals, when the host supplied one.
+  final ZfaBindingResolver? resolver;
+
+  @override
+  Widget build(BuildContext context) {
+    final formatter = NumberFormat.simpleCurrency(
+      name: node.currency ?? 'USD',
+    );
+    final style = _resolveStyle(context, node.style);
+    Widget amount(double? value) => Text(
+      formatter.format(value ?? 0),
+      style: (style?.typography ?? const TextStyle()).copyWith(
+        fontWeight: FontWeight.w600,
+        color: style?.foreground,
+      ),
+    );
+    Widget compareAt(double? value) => Text(
+      formatter.format(value ?? 0),
+      style: (style?.typography ?? const TextStyle()).copyWith(
+        decoration: TextDecoration.lineThrough,
+        color: const Color(0x99000000),
+      ),
+    );
+
+    final price = _bound(
+      binding: node.bind,
+      resolver: resolver,
+      fallback: amount(node.price),
+      builder: (value) => amount(_asDouble(value)),
+    );
+    final compareValue = node.compareAtPrice;
+    final compareBinding = node.compareAtBind;
+    final compare = compareBinding != null
+        ? _bound(
+            binding: compareBinding,
+            resolver: resolver,
+            fallback: compareAt(compareValue),
+            builder: (value) => compareAt(_asDouble(value)),
+          )
+        : compareValue == null
+        ? const SizedBox.shrink()
+        : compareAt(compareValue);
+
+    return Semantics(
+      label: 'price',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: <Widget>[
+          price,
+          if (compareValue != null || compareBinding != null)
+            const SizedBox(width: 8),
+          compare,
+        ],
+      ),
+    );
+  }
+}
+
+/// An icon renderer over the curated Lucide vocabulary.
+class ZfaIconNode extends StatelessWidget {
+  /// Creates an icon renderer for [node].
+  const ZfaIconNode({super.key, required this.node, this.resolver});
+
+  /// The node being rendered.
+  final DisplayUiNode node;
+
+  /// The resolver that owns bound signals, when the host supplied one.
+  final ZfaBindingResolver? resolver;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = node.icon ?? node.text ?? '';
+    final color = _tokenColor(context, node.variant);
+    Widget icon(String name) => Icon(
+      resolveLucideIcon(name),
+      size: node.size,
+      color: color,
+      semanticLabel: node.alt ?? name,
+    );
+    return _bound(
+      binding: node.bind,
+      resolver: resolver,
+      fallback: icon(name),
+      builder: (value) => icon('${value ?? name}'),
+    );
+  }
+}
+
+/// A progress renderer; a null value with `indeterminate` animates.
+class ZfaProgressNode extends StatelessWidget {
+  /// Creates a progress renderer for [node].
+  const ZfaProgressNode({super.key, required this.node, this.resolver});
+
+  /// The node being rendered.
+  final DisplayUiNode node;
+
+  /// The resolver that owns bound signals, when the host supplied one.
+  final ZfaBindingResolver? resolver;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget progress(double? value) => ShadProgress(
+      value: (node.indeterminate ?? false) ? null : value,
+      semanticsLabel: node.alt ?? 'progress',
+    );
+    return _bound(
+      binding: node.bind,
+      resolver: resolver,
+      fallback: progress(node.value),
+      builder: (value) => progress(_asDouble(value)),
+    );
+  }
+}
+
+/// Renders a template string with every `${<binding uri>}` segment reactive.
+///
+/// Each placeholder is one bound signal observed by this element, so a patch
+/// on one placeholder rebuilds this text only. Without a resolver the
+/// placeholders stay verbatim, exactly like an unbound text node.
+class ZfaTemplateText extends StatefulWidget {
+  /// Creates a template text renderer.
+  const ZfaTemplateText({
+    super.key,
+    required this.template,
+    this.resolver,
+  });
+
+  /// The template, e.g. `Total: ${store:Cart/main/total}`.
+  final String template;
+
+  /// The resolver that owns bound signals, when the host supplied one.
+  final ZfaBindingResolver? resolver;
+
+  @override
+  State<ZfaTemplateText> createState() => _ZfaTemplateTextState();
+}
+
+class _ZfaTemplateTextState extends State<ZfaTemplateText> {
+  static final RegExp _placeholder = RegExp(r'\$\{([^}]+)\}');
+
+  final List<ZfaBoundSignal> _bounds = <ZfaBoundSignal>[];
+  final List<void Function()> _detachers = <void Function()>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _attach();
+  }
+
+  @override
+  void didUpdateWidget(covariant ZfaTemplateText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.template != widget.template ||
+        oldWidget.resolver != widget.resolver) {
+      _detach();
+      _attach();
+    }
+  }
+
+  @override
+  void dispose() {
+    _detach();
+    super.dispose();
+  }
+
+  void _attach() {
+    final resolver = widget.resolver;
+    if (resolver == null) return;
+    for (final match in _placeholder.allMatches(widget.template)) {
+      final bound = resolver.bind(match.group(1)!);
+      _bounds.add(bound);
+      _detachers.add(bound.observe(this, _onChanged));
+    }
+  }
+
+  void _detach() {
+    for (final detach in _detachers) {
+      detach();
+    }
+    _detachers.clear();
+    for (final bound in _bounds) {
+      bound.dispose();
+    }
+    _bounds.clear();
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() {});
+  }
+
+  String _render() {
+    final buffer = StringBuffer();
+    var cursor = 0;
+    var index = 0;
+    for (final match in _placeholder.allMatches(widget.template)) {
+      buffer.write(widget.template.substring(cursor, match.start));
+      final value = index < _bounds.length ? _bounds[index].value : null;
+      buffer.write(value == null ? match.group(0) : '$value');
+      cursor = match.end;
+      index++;
+    }
+    buffer.write(widget.template.substring(cursor));
+    return buffer.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) => Text(_render());
+}
+
+// ── shared plumbing ──────────────────────────────────────────────────────────
+
+/// Wraps [fallback] in a reactive builder when [binding] has a [resolver].
+Widget _bound({
+  required String? binding,
+  required ZfaBindingResolver? resolver,
+  required Widget fallback,
+  required Widget Function(Object? value) builder,
+}) {
+  if (binding == null || resolver == null) return fallback;
+  return ZfaBoundBuilder(
+    binding: binding,
+    resolver: resolver,
+    builder: (context, value) => builder(value),
+    diagnosticBuilder: (context, diagnostic) => Semantics(
+      label: diagnostic.message,
+      child: Text(
+        '⚠ ${diagnostic.message}',
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
+  );
+}
+
+Text _styledText(String text, ZfaResolvedStyle? style) {
+  final foreground = style?.foreground;
+  return Text(text, style: style?.typography?.copyWith(color: foreground));
+}
+
+/// Resolves [style] against the ambient token scope, when one is in scope.
+ZfaResolvedStyle? _resolveStyle(BuildContext context, UiStyle? style) {
+  if (style == null) return null;
+  final scope = ZfaThemeScope.maybeOf(context);
+  if (scope == null || MediaQuery.maybeOf(context) == null) return null;
+  return ZfaThemeScope.resolve(context, style);
+}
+
+Color? _tokenColor(BuildContext context, String? token) {
+  final scheme = ShadTheme.maybeOf(context)?.colorScheme;
+  if (scheme == null) return null;
+  return switch (token) {
+    'primary' => scheme.primary,
+    'secondary' => scheme.secondary,
+    'destructive' => scheme.destructive,
+    'muted' => scheme.mutedForeground,
+    'accent' => scheme.accentForeground,
+    _ => scheme.foreground,
+  };
+}
+
+BoxFit _boxFit(String? fit) => switch (fit) {
+  'contain' => BoxFit.contain,
+  'fill' => BoxFit.fill,
+  'fitWidth' => BoxFit.fitWidth,
+  'fitHeight' => BoxFit.fitHeight,
+  'none' => BoxFit.none,
+  'scaleDown' => BoxFit.scaleDown,
+  _ => BoxFit.cover,
+};
+
+double? _asDouble(Object? value) => switch (value) {
+  final num number => number.toDouble(),
+  final String text => double.tryParse(text),
+  _ => null,
+};

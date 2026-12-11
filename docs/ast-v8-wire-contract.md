@@ -35,6 +35,15 @@ zorphy's default `kind`).
   (optional), `style` (optional `UiStyle`).
 - Branch fields: `children` (layout), `text` (display), `enabled` +
   `enabledWhen` (interactive), `items` (collection), `slotName` (slot).
+- Display props (ZUI-010): `displayType` selects the renderer (`text`,
+  `badge`, `image`, `priceTag`, `icon`, `progress`; absent means `text`).
+  A leaf may carry a reactive `bind` URI, or a `template` whose
+  `${<binding uri>}` segments resolve reactively, in place of `text`.
+  Kind-specific optional props: `variant` (badge/icon), `src`, `alt`, `fit`,
+  `width`, `height` (image), `icon`, `size` (icon), `value`, `indeterminate`
+  (progress), `price`, `compareAtPrice`, `compareAtBind`, `currency` (price
+  tag). All are typed scalars or token names — never a widget, closure or raw
+  color.
 - Decoding is a trust boundary: `UiNode.fromWire` returns a
   `ZorphyBoundaryResult`; an unknown `nodeType` or a mistyped field is a
   structured `BoundaryErr` naming the JSON pointer, never a thrown `TypeError`.
