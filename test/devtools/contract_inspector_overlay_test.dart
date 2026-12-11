@@ -4,6 +4,7 @@
 // tree, a details panel that exposes metadata (type, path, revision, digest)
 // instead of payloads, opt-in payload exposure that still redacts secrets, and
 // a release-shaped path that renders nothing but the child.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -12,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_two_way_binding.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_contract_inspector_overlay.dart';
@@ -218,5 +221,107 @@ void main() {
     // The overlay subtree is built inside an assert, which release builds
     // strip together with every payload snapshot it would create.
     expect(source.contains('assert(() {'), isTrue);
+  });
+
+  group('resolver-backed bindings', () {
+    late UiScreenDocument document;
+    late ZfaBindingResolver resolver;
+
+    setUp(() {
+      final owner = Object();
+      document = UiScreenDocumentMockData.single();
+      final store = ZfaStore(
+        registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
+          UiScreenDocument.descriptor,
+        ]),
+      )..upsert(UiScreenDocument.descriptor, document);
+      final domainState = ZfaDomainState()
+        ..register(
+          '/listIds',
+          ZfaSignal<Object?>(owner, <String>['a', 'b']),
+        );
+      resolver =
+          ZfaBindingResolver(
+            owner: owner,
+            store: store,
+            domainState: domainState,
+          )..registerType(
+            UiScreenDocument.descriptor,
+            resolvePath: UiScreenDocument.resolvePath,
+          );
+    });
+
+    ZfaContractInspection inspect(String bind) => ZfaContractInspection.inspect(
+      DisplayUiNode.fromTrusted(
+        contractId: 'bound',
+        bind: bind,
+        text: 'x',
+      ),
+      resolver: resolver,
+    );
+
+    test('a store binding pins path, valueType and digest', () {
+      final binding = inspect(
+        'store:UiScreenDocument/${document.screenId}/title',
+      ).binding!;
+
+      expect(
+        binding.path,
+        'UiScreenDocument/${document.screenId}/title',
+      );
+      expect(binding.valueType, 'String');
+      expect(binding.digest, startsWith('fnv1a32:'));
+      expect(binding.note, isNull);
+    });
+
+    test('a domain binding reads the registered slice', () {
+      final binding = inspect('domain:/listIds').binding!;
+
+      expect(binding.path, '/listIds');
+      expect(binding.valueType, 'List<String>');
+      expect(binding.digest, startsWith('fnv1a32:'));
+      expect(binding.note, isNull);
+    });
+
+    test('a broken store pointer surfaces the diagnostic note', () {
+      final binding = inspect(
+        'store:UiScreenDocument/${document.screenId}/nope',
+      ).binding!;
+
+      expect(binding.valueType, 'ZfaBindingDiagnostic');
+      expect(
+        binding.note,
+        '"/nope" addresses no field of the bound entity',
+      );
+    });
+
+    test('an unregistered domain slice surfaces the diagnostic note', () {
+      final binding = inspect('domain:/missing').binding!;
+
+      expect(binding.valueType, 'ZfaBindingDiagnostic');
+      expect(
+        binding.note,
+        'no domain slice registered under "/missing"',
+      );
+    });
+
+    test('a store-query path carries the filter text', () {
+      final where = Uri.encodeQueryComponent(
+        jsonEncode(<String, Object?>{
+          'field': '/title',
+          'op': 'eq',
+          'value': 'x',
+        }),
+      );
+      final binding = inspect(
+        'store-query:UiScreenDocument?where=$where',
+      ).binding!;
+
+      expect(
+        binding.path,
+        'UiScreenDocument?where={"field":"/title","op":"eq","value":"x"}',
+      );
+      expect(binding.note, isNull);
+    });
   });
 }

@@ -85,21 +85,43 @@ String _canonicalText(Object? value) {
 ///
 /// Without [expose] every leaf is replaced by its type name; with it, leaves
 /// survive unchanged except under a secret key.
-Object? _redacted(Object? value, {required bool expose}) {
+///
+/// [ancestors] holds the containers on the current path, so a cyclic payload
+/// is cut at the first back-edge instead of overflowing the stack. Only
+/// ancestors are tracked (not every visited container): a shared, acyclic
+/// sub-payload still renders in full at each of its positions.
+Object? _redacted(
+  Object? value, {
+  required bool expose,
+  Set<Object>? ancestors,
+}) {
   if (value is Map) {
-    final out = <String, Object?>{};
-    for (final entry in value.entries) {
-      final key = '${entry.key}';
-      out[key] = _isSensitiveKey(key)
-          ? '[redacted]'
-          : _redacted(entry.value, expose: expose);
+    final seen = ancestors ?? Set<Object>.identity();
+    if (!seen.add(value)) return '[cyclic]';
+    try {
+      final out = <String, Object?>{};
+      for (final entry in value.entries) {
+        final key = '${entry.key}';
+        out[key] = _isSensitiveKey(key)
+            ? '[redacted]'
+            : _redacted(entry.value, expose: expose, ancestors: seen);
+      }
+      return out;
+    } finally {
+      seen.remove(value);
     }
-    return out;
   }
   if (value is List) {
-    return <Object?>[
-      for (final item in value) _redacted(item, expose: expose),
-    ];
+    final seen = ancestors ?? Set<Object>.identity();
+    if (!seen.add(value)) return '[cyclic]';
+    try {
+      return <Object?>[
+        for (final item in value)
+          _redacted(item, expose: expose, ancestors: seen),
+      ];
+    } finally {
+      seen.remove(value);
+    }
   }
   return expose ? value : _typeName(value);
 }
@@ -370,9 +392,27 @@ final class ZfaContractInspection {
       :final jsonPointer,
     ) =>
       '$entityType/$principalKey$jsonPointer',
-    ZfaStoreQueryBindingUri(:final entityType) => entityType,
+    ZfaStoreQueryBindingUri(:final entityType, :final where, :final sorts) =>
+      _queryPath(entityType, where, sorts),
     ZfaInvalidBindingUri(:final raw) => raw,
   };
+
+  /// The path line of a `store-query:` binding: the entity type plus the
+  /// filter and sort text, so two queries over one entity are distinguishable.
+  ///
+  /// Rendered from the parsed wire maps rather than the raw URI, so the same
+  /// query spelled with different percent-encoding reads the same.
+  static String _queryPath(
+    String entityType,
+    Map<String, Object?>? where,
+    List<Map<String, Object?>> sorts,
+  ) {
+    final parts = <String>[
+      if (where != null) 'where=${jsonEncode(where)}',
+      for (final sort in sorts) 'sort=${jsonEncode(sort)}',
+    ];
+    return parts.isEmpty ? entityType : '$entityType?${parts.join('&')}';
+  }
 }
 
 /// A debug-only overlay that annotates a rendered [UiNode] tree with
