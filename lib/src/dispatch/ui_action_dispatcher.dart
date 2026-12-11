@@ -15,6 +15,8 @@
 /// is in flight dispatches nothing.
 library;
 
+import 'dart:collection';
+
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/runtime.dart';
 
@@ -29,15 +31,26 @@ import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 /// marker declaring no members of its own, so that generated member is reached
 /// dynamically; a value that is not an intent keeps its own `toString` (the
 /// contract only holds for value types, which is what a controller intent is).
+/// A marker implementation without the generated member has no stable digest,
+/// so the dynamic call is guarded and falls back to `toString` instead of
+/// crashing a build from [UiActionDispatcher.isEnabled].
 /// `hashCode` is never part of the digest: it is identity-unstable across runs
 /// and instances, so it cannot guard a double tap or an idempotent replay.
 String intentDigestOf(Object? intent) {
   if (intent == null) return 'null';
   if (intent is ZorphyIntentBase) {
     final dynamic generated = intent;
-    // ignore: avoid_dynamic_calls
-    final digest = generated.intentDigest();
-    if (digest is String && digest.isNotEmpty) return digest;
+    try {
+      // ignore: avoid_dynamic_calls
+      final digest = generated.intentDigest();
+      if (digest is String && digest.isNotEmpty) return digest;
+      // A missing generated member is a `NoSuchMethodError` (an Error, not an
+      // Exception) from the dynamic call above; the identity fallback below
+      // keeps this total instead of crashing a build.
+      // ignore: avoid_catching_errors
+    } on NoSuchMethodError {
+      // No generated digest: fall through to the identity fallback.
+    }
   }
   return '$intent';
 }
@@ -103,6 +116,19 @@ final class UiActionDispatched extends UiActionOutcome {
   final ZorphyIntentBase intent;
 }
 
+/// The controller rejected the intent; [failure] is the typed reason.
+@immutable
+final class UiActionFailed extends UiActionOutcome {
+  /// Creates a failed outcome.
+  const UiActionFailed(this.intent, this.failure);
+
+  /// The intent whose transition failed.
+  final ZorphyIntentBase intent;
+
+  /// The typed failure the controller returned.
+  final AppFailure failure;
+}
+
 /// The same intent digest was already in flight, so nothing dispatched.
 @immutable
 final class UiActionBlockedInFlight extends UiActionOutcome {
@@ -131,7 +157,16 @@ final class UiActionRejected extends UiActionOutcome {
 /// transition itself.
 class UiActionDispatcher {
   /// Creates a dispatcher over [codecs] and [controller].
-  UiActionDispatcher({required this.codecs, required this.controller});
+  ///
+  /// [context] links every dispatch to the trace, deadline, cancellation and
+  /// budget of the widget that initiated it. When absent one root context is
+  /// minted and shared, so every tap from this dispatcher lands in the same
+  /// trace with its own child span instead of an unrelated trace per tap.
+  UiActionDispatcher({
+    required this.codecs,
+    required this.controller,
+    ZfaContext? context,
+  }) : _context = context;
 
   /// The intent boundary decoders.
   final ZfaIntentCodecRegistry codecs;
@@ -142,7 +177,30 @@ class UiActionDispatcher {
   /// one controller surface instead of a parallel one.
   final ZfaController<Object, ZorphyIntentBase, Object> controller;
 
+  ZfaContext? _context;
+
+  /// The context every dispatch derives from.
+  ZfaContext get _rootContext => _context ??= ZfaContext.root();
+
   final Set<String> _pending = <String>{};
+
+  late final Set<String> _pendingView = UnmodifiableSetView<String>(_pending);
+
+  late final ZfaSignal<int> _inFlightRevision = ZfaSignal<int>(this, 0);
+
+  /// The most preparations one render pass may retain when a host never
+  /// calls [beginFrame].
+  ///
+  /// The cache is normally bounded by a render pass (the renderers call
+  /// [beginFrame] per build). A host that drives the dispatcher without ever
+  /// starting a frame would otherwise retain every raw intent/context pair,
+  /// and their references, for the dispatcher's lifetime, so the cache is
+  /// cleared once it holds this many preparations. Clearing is always safe:
+  /// a preparation is pure for immutable inputs, so the worst case is one
+  /// re-evaluation.
+  static const int _maxFrameCacheEntries = 512;
+
+  int _frameCacheEntries = 0;
 
   /// The preparations of the current render pass.
   ///
@@ -157,14 +215,29 @@ class UiActionDispatcher {
       Map<Object, Map<Object, _Prepared>>.identity();
 
   /// Digests of the intents this dispatcher is executing right now.
-  Set<String> get inFlightIntentDigests => Set<String>.unmodifiable(_pending);
+  ///
+  /// The view is live and read-only: it reflects each start and finish
+  /// without allocating a copy per call.
+  Set<String> get inFlightIntentDigests => _pendingView;
+
+  /// A revision that changes whenever [inFlightIntentDigests] does.
+  ///
+  /// The dispatcher has no change stream of its own, so a widget effect that
+  /// must refresh its spinner when a digest starts or finishes elsewhere reads
+  /// this signal inside its tracked scope: the kernel signal graph re-runs the
+  /// effect on every in-flight change, not only on a controller state publish
+  /// (the controller publishes `state` at the end of a dispatch).
+  ZfaSignal<int> get inFlightRevision => _inFlightRevision;
 
   /// Starts a new render pass, dropping the previous pass's preparations.
   ///
   /// The renderers call it when they build their root; a host that drives the
   /// dispatcher itself may call it per frame. Calling it more often than
   /// necessary only costs a re-evaluation, never correctness.
-  void beginFrame() => _frameCache.clear();
+  void beginFrame() {
+    _frameCache.clear();
+    _frameCacheEntries = 0;
+  }
 
   /// Whether [intent] is currently in flight and must not be dispatched again.
   bool isInFlight(ZorphyIntentBase intent) =>
@@ -213,11 +286,25 @@ class UiActionDispatcher {
     Map<String, Object?> rawIntent,
     UiActionContext context,
   ) {
+    if (_frameCacheEntries >= _maxFrameCacheEntries) {
+      _frameCache.clear();
+      _frameCacheEntries = 0;
+    }
     final byContext = _frameCache.putIfAbsent(
       rawIntent,
       Map<Object, _Prepared>.identity,
     );
-    return byContext.putIfAbsent(context, () => _prepare(rawIntent, context));
+    final cached = byContext[context];
+    if (cached != null) return cached;
+    final prepared = _prepare(rawIntent, context);
+    byContext[context] = prepared;
+    _frameCacheEntries++;
+    return prepared;
+  }
+
+  void _setPending(String digest, {required bool inFlight}) {
+    final changed = inFlight ? _pending.add(digest) : _pending.remove(digest);
+    if (changed) _inFlightRevision.value = _inFlightRevision.value + 1;
   }
 
   /// Interpolates [rawIntent], decodes it through the registered `fromWire`,
@@ -242,18 +329,20 @@ class UiActionDispatcher {
         if (_pending.contains(digest)) {
           return UiActionBlockedInFlight(intent);
         }
-        _pending.add(digest);
+        _setPending(digest, inFlight: true);
         try {
-          await controller.dispatch(
+          final result = await controller.dispatch(
             intent,
-            ZfaContext.root(
+            _rootContext.child(
               metadata: <String, Object>{
                 'sourceContractId': sourceContractId,
               },
             ),
           );
+          final failure = result.errorOrNull;
+          if (failure != null) return UiActionFailed(intent, failure);
         } finally {
-          _pending.remove(digest);
+          _setPending(digest, inFlight: false);
         }
         return UiActionDispatched(intent);
     }

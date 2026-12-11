@@ -64,6 +64,9 @@ final class _IdentityIntent implements ZorphyIntentBase {
   String intentDigest() => ZorphyIntentDigest.compute(intentName, fields);
 }
 
+/// An intent that implements the marker but carries no generated digest.
+final class _BareIntent implements ZorphyIntentBase {}
+
 /// The registered `DeleteProductIntent.fromWire` boundary decoder.
 ZorphyBoundaryResult<ZorphyIntentBase> _deleteProductFromWire(
   Map<String, Object?> payload,
@@ -87,9 +90,11 @@ ZorphyBoundaryResult<ZorphyIntentBase> _deleteProductFromWire(
 /// Records dispatches through the kernel controller contract.
 final class _RecordingController
     extends ZfaController<Object, ZorphyIntentBase, Object> {
-  _RecordingController({this.gate}) : _state = ZfaSignal<Object>(Object(), 0);
+  _RecordingController({this.gate, this.failure})
+    : _state = ZfaSignal<Object>(Object(), 0);
 
   final Completer<void>? gate;
+  final AppFailure? failure;
   final ZfaSignal<Object> _state;
   final List<({ZorphyIntentBase intent, String? sourceContractId})> dispatches =
       [];
@@ -110,6 +115,8 @@ final class _RecordingController
     if (waiting != null) {
       await waiting.future;
     }
+    final rejected = failure;
+    if (rejected != null) return Result<Object?, AppFailure>.err(rejected);
     return const Result<Object?, AppFailure>.ok(null);
   }
 
@@ -449,6 +456,46 @@ void main() {
       gate.complete();
       await first;
       expect(dispatcher.inFlightIntentDigests, isEmpty);
+    });
+
+    test('the in-flight revision changes on every start and finish', () async {
+      final gate = Completer<void>();
+      final controller = _RecordingController(gate: gate);
+      final dispatcher = _dispatcher(controller);
+
+      expect(dispatcher.inFlightRevision.value, 0);
+
+      final first = dispatcher.dispatch(
+        {'kind': 'delete_product', 'productId': 'p-1'},
+        context: _context(),
+        sourceContractId: _contractId,
+      );
+      expect(dispatcher.inFlightRevision.value, 1);
+
+      gate.complete();
+      await first;
+      expect(dispatcher.inFlightRevision.value, 2);
+    });
+
+    test('a typed controller failure is surfaced, not discarded', () async {
+      final failure = AppFailure.network(message: 'offline');
+      final controller = _RecordingController(failure: failure);
+      final dispatcher = _dispatcher(controller);
+
+      final outcome = await dispatcher.dispatch(
+        {'kind': 'delete_product', 'productId': 'p-1'},
+        context: _context(),
+        sourceContractId: _contractId,
+      );
+
+      expect(outcome, isA<UiActionFailed>());
+      expect((outcome as UiActionFailed).failure, same(failure));
+    });
+
+    test('a marker without the generated digest does not throw', () {
+      final bare = _BareIntent();
+
+      expect(intentDigestOf(bare), '$bare');
     });
   });
 
