@@ -42,7 +42,7 @@ UiScreenDocument _document({String title = 'Hello', int version = 1}) =>
       screenId: 'home',
       title: title,
       schemaVersion: version,
-      root: const DisplayUiNode.fromTrusted(
+      root: const ZfaTextNode.fromTrusted(
         contractId: 'display.root',
         text: 'root',
       ),
@@ -68,27 +68,56 @@ DisplayUiNode _display({
   double? compareAtPrice,
   String? currency,
   String? compareAtBind,
-}) => DisplayUiNode.fromTrusted(
-  contractId: 'display.${displayType ?? 'text'}',
-  displayType: displayType,
-  text: text,
-  bind: bind,
-  template: template,
-  variant: variant,
-  src: src,
-  alt: alt,
-  fit: fit,
-  width: width,
-  height: height,
-  icon: icon,
-  size: size,
-  value: value,
-  indeterminate: indeterminate,
-  price: price,
-  compareAtPrice: compareAtPrice,
-  currency: currency,
-  compareAtBind: compareAtBind,
-);
+}) {
+  final contractId = 'display.${displayType ?? 'text'}';
+  return switch (displayType) {
+    'badge' => ZfaBadgeNode.fromTrusted(
+      contractId: contractId,
+      text: text,
+      variant: variant,
+    ),
+    'image' => ZfaImageNode.fromTrusted(
+      contractId: contractId,
+      bind: bind,
+      src: src,
+      alt: alt,
+      fit: fit,
+      width: width,
+      height: height,
+      size: size,
+    ),
+    'priceTag' => ZfaPriceTagNode.fromTrusted(
+      contractId: contractId,
+      bind: bind,
+      price: price,
+      compareAtPrice: compareAtPrice,
+      currency: currency,
+      compareAtBind: compareAtBind,
+    ),
+    'icon' => ZfaIconNode.fromTrusted(
+      contractId: contractId,
+      bind: bind,
+      icon: icon,
+      text: text,
+      variant: variant,
+      size: size,
+      alt: alt,
+    ),
+    'progress' => ZfaProgressNode.fromTrusted(
+      contractId: contractId,
+      bind: bind,
+      value: value,
+      indeterminate: indeterminate,
+      alt: alt,
+    ),
+    _ => ZfaTextNode.fromTrusted(
+      contractId: contractId,
+      bind: bind,
+      text: text,
+      template: template,
+    ),
+  };
+}
 
 void main() {
   late ZfaStore store;
@@ -221,9 +250,11 @@ void main() {
       expect(find.text(r'$0.00'), findsNothing);
     });
 
-    testWidgets('an unknown display type falls back to text', (tester) async {
-      await pump(tester, _display(displayType: 'sparkline', text: 'raw'));
-      expect(find.text('raw'), findsOneWidget);
+    testWidgets('dispatch is type-based, not a displayType string', (
+      tester,
+    ) async {
+      await pump(tester, _display(displayType: 'badge', text: 'typed'));
+      expect(find.byType(ShadBadge), findsOneWidget);
     });
   });
 

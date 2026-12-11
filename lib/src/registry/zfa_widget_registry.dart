@@ -161,9 +161,14 @@ final class ZfaWidgetRegistry {
   }
 
   static Widget _display(UiRenderContext context, DisplayUiNode node) {
-    return Text(node.text ?? '');
+    final text = switch (node) {
+      ZfaTextNode(:final text) => text,
+      ZfaBadgeNode(:final text) => text,
+      ZfaIconNode(:final text) => text,
+      ZfaImageNode() || ZfaPriceTagNode() || ZfaProgressNode() => null,
+    };
+    return Text(text ?? '');
   }
-
 }
 
 /// The structured diagnostic of an unresolved native slot.

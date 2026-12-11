@@ -26,25 +26,25 @@ import 'package:zuraffa_ui/src/utils/template_span.dart';
 /// branch default.
 ///
 /// The registry is keyed by static type, so one registration on the branch
-/// class covers every display node; [buildDisplayNode] dispatches on
-/// [DisplayUiNode.displayType].
+/// class covers every display node; [buildDisplayNode] dispatches on the
+/// node's variant type.
 void registerDisplayNodeBuilders(ZfaWidgetRegistry registry) {
   registry.register<DisplayUiNode>(buildDisplayNode);
 }
 
-/// Renders [node] with the renderer named by its `displayType`.
+/// Renders [node] with the renderer for its variant.
 ///
-/// An absent or unknown type is a text node, so a minimal document needs no
-/// display metadata at all.
+/// Every display kind is its own type, so the switch is exhaustive without a
+/// default: a new variant cannot silently fall back to text.
 Widget buildDisplayNode(UiRenderContext context, DisplayUiNode node) {
   final resolver = context.resolver;
-  return switch (node.displayType) {
-    'badge' => ZfaBadgeNode(node: node, resolver: resolver),
-    'image' => ZfaImageNode(node: node, resolver: resolver),
-    'priceTag' => ZfaPriceTagNode(node: node, resolver: resolver),
-    'icon' => ZfaIconNode(node: node, resolver: resolver),
-    'progress' => ZfaProgressNode(node: node, resolver: resolver),
-    _ => ZfaTextNode(node: node, resolver: resolver),
+  return switch (node) {
+    ZfaTextNode() => ZfaTextDisplay(node: node, resolver: resolver),
+    ZfaBadgeNode() => ZfaBadgeDisplay(node: node, resolver: resolver),
+    ZfaImageNode() => ZfaImageDisplay(node: node, resolver: resolver),
+    ZfaPriceTagNode() => ZfaPriceTagDisplay(node: node, resolver: resolver),
+    ZfaIconNode() => ZfaIconDisplay(node: node, resolver: resolver),
+    ZfaProgressNode() => ZfaProgressDisplay(node: node, resolver: resolver),
   };
 }
 
@@ -52,12 +52,12 @@ Widget buildDisplayNode(UiRenderContext context, DisplayUiNode node) {
 ///
 /// `bind` wins over `template`, which wins over `text`; a binding with no
 /// resolver in scope renders the static fallback instead of failing.
-class ZfaTextNode extends StatelessWidget {
+class ZfaTextDisplay extends StatelessWidget {
   /// Creates a text renderer for [node].
-  const ZfaTextNode({super.key, required this.node, this.resolver});
+  const ZfaTextDisplay({super.key, required this.node, this.resolver});
 
   /// The node being rendered.
-  final DisplayUiNode node;
+  final ZfaTextNode node;
 
   /// The resolver that owns bound signals, when the host supplied one.
   final ZfaBindingResolver? resolver;
@@ -88,12 +88,12 @@ class ZfaTextNode extends StatelessWidget {
 }
 
 /// A badge renderer over the engine's [ShadBadge].
-class ZfaBadgeNode extends StatelessWidget {
+class ZfaBadgeDisplay extends StatelessWidget {
   /// Creates a badge renderer for [node].
-  const ZfaBadgeNode({super.key, required this.node, this.resolver});
+  const ZfaBadgeDisplay({super.key, required this.node, this.resolver});
 
   /// The node being rendered.
-  final DisplayUiNode node;
+  final ZfaBadgeNode node;
 
   /// The resolver that owns bound signals, when the host supplied one.
   final ZfaBindingResolver? resolver;
@@ -116,12 +116,12 @@ class ZfaBadgeNode extends StatelessWidget {
 }
 
 /// An image renderer with a bounded placeholder on a load failure.
-class ZfaImageNode extends StatelessWidget {
+class ZfaImageDisplay extends StatelessWidget {
   /// Creates an image renderer for [node].
-  const ZfaImageNode({super.key, required this.node, this.resolver});
+  const ZfaImageDisplay({super.key, required this.node, this.resolver});
 
   /// The node being rendered.
-  final DisplayUiNode node;
+  final ZfaImageNode node;
 
   /// The resolver that owns bound signals, when the host supplied one.
   final ZfaBindingResolver? resolver;
@@ -168,12 +168,12 @@ class ZfaImageNode extends StatelessWidget {
 /// Both amounts may be bound independently (`bind` for the price,
 /// `compareAtBind` for the compare-at), so a store patch on one updates only
 /// that half.
-class ZfaPriceTagNode extends StatelessWidget {
+class ZfaPriceTagDisplay extends StatelessWidget {
   /// Creates a price-tag renderer for [node].
-  const ZfaPriceTagNode({super.key, required this.node, this.resolver});
+  const ZfaPriceTagDisplay({super.key, required this.node, this.resolver});
 
   /// The node being rendered.
-  final DisplayUiNode node;
+  final ZfaPriceTagNode node;
 
   /// The resolver that owns bound signals, when the host supplied one.
   final ZfaBindingResolver? resolver;
@@ -237,12 +237,12 @@ class ZfaPriceTagNode extends StatelessWidget {
 }
 
 /// An icon renderer over the curated Lucide vocabulary.
-class ZfaIconNode extends StatelessWidget {
+class ZfaIconDisplay extends StatelessWidget {
   /// Creates an icon renderer for [node].
-  const ZfaIconNode({super.key, required this.node, this.resolver});
+  const ZfaIconDisplay({super.key, required this.node, this.resolver});
 
   /// The node being rendered.
-  final DisplayUiNode node;
+  final ZfaIconNode node;
 
   /// The resolver that owns bound signals, when the host supplied one.
   final ZfaBindingResolver? resolver;
@@ -267,12 +267,12 @@ class ZfaIconNode extends StatelessWidget {
 }
 
 /// A progress renderer; a null value with `indeterminate` animates.
-class ZfaProgressNode extends StatelessWidget {
+class ZfaProgressDisplay extends StatelessWidget {
   /// Creates a progress renderer for [node].
-  const ZfaProgressNode({super.key, required this.node, this.resolver});
+  const ZfaProgressDisplay({super.key, required this.node, this.resolver});
 
   /// The node being rendered.
-  final DisplayUiNode node;
+  final ZfaProgressNode node;
 
   /// The resolver that owns bound signals, when the host supplied one.
   final ZfaBindingResolver? resolver;

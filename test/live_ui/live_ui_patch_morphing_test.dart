@@ -146,7 +146,7 @@ void main() {
       _document(
         _column(
           children: <UiNode>[
-            const DisplayUiNode.fromTrusted(
+            const ZfaTextNode.fromTrusted(
               contractId: 'display.title',
               text: 'Hello',
             ),
@@ -194,7 +194,7 @@ void main() {
             root: PatchValue.set(
               _column(
                 children: <UiNode>[
-                  const DisplayUiNode.fromTrusted(
+                  const ZfaTextNode.fromTrusted(
                     contractId: 'display.title',
                     text: 'Hello v2',
                   ),
@@ -229,11 +229,11 @@ void main() {
             root: PatchValue.set(
               _column(
                 children: <UiNode>[
-                  const DisplayUiNode.fromTrusted(
+                  const ZfaTextNode.fromTrusted(
                     contractId: 'display.banner',
                     text: 'Banner',
                   ),
-                  const DisplayUiNode.fromTrusted(
+                  const ZfaTextNode.fromTrusted(
                     contractId: 'display.title',
                     text: 'Hello',
                   ),
@@ -254,7 +254,7 @@ void main() {
     testWidgets('a patch keeps the scroll offset', (tester) async {
       final children = <UiNode>[
         for (var index = 0; index < 40; index++)
-          DisplayUiNode.fromTrusted(
+          ZfaTextNode.fromTrusted(
             contractId: 'display.row.$index',
             text: 'Row $index',
           ),
@@ -288,7 +288,7 @@ void main() {
               ZfaScrollNode.fromTrusted(
                 contractId: 'layout.scroll',
                 children: <UiNode>[
-                  const DisplayUiNode.fromTrusted(
+                  const ZfaTextNode.fromTrusted(
                     contractId: 'display.banner',
                     text: 'Banner',
                   ),
@@ -314,7 +314,7 @@ void main() {
       root: PatchValue.set(
         _column(
           children: <UiNode>[
-            DisplayUiNode.fromTrusted(
+            ZfaTextNode.fromTrusted(
               contractId: 'display.title',
               text: title,
             ),
@@ -359,7 +359,7 @@ void main() {
       final snapshot = _document(
         _column(
           children: <UiNode>[
-            const DisplayUiNode.fromTrusted(
+            const ZfaTextNode.fromTrusted(
               contractId: 'display.title',
               text: 'Resynced',
             ),
@@ -413,11 +413,11 @@ void main() {
             root: PatchValue.set(
               _column(
                 children: <UiNode>[
-                  const DisplayUiNode.fromTrusted(
+                  const ZfaTextNode.fromTrusted(
                     contractId: 'display.title',
                     text: 'First',
                   ),
-                  const DisplayUiNode.fromTrusted(
+                  const ZfaTextNode.fromTrusted(
                     contractId: 'display.title',
                     text: 'Second',
                   ),
@@ -461,7 +461,7 @@ void main() {
       root: PatchValue.set(
         _column(
           children: <UiNode>[
-            DisplayUiNode.fromTrusted(
+            ZfaTextNode.fromTrusted(
               contractId: 'display.title',
               text: title,
             ),
