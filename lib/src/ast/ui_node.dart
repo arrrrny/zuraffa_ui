@@ -252,9 +252,48 @@ sealed class $InteractiveUiNode implements $UiNode {
 }
 
 /// Nodes that render a collection of child nodes.
+///
+/// One branch carries the whole collection vocabulary (ZUI-012):
+/// [collectionType] selects the renderer (`listView` or `dataTable`), and the
+/// remaining fields describe the row source, the row template and the table's
+/// columns. A node with no type keeps the plain column of [items].
 @ZorphyValue()
 sealed class $CollectionUiNode implements $UiNode {
   List<$UiNode> get items;
+
+  /// Which collection renderer renders this node: `listView` or `dataTable`.
+  /// Absent renders [items] as a plain column.
+  String? get collectionType;
+
+  /// The row-source binding URI: a `store-query:` over an entity type, or a
+  /// `domain:` pointer to a slice of principal keys.
+  String? get bind;
+
+  /// The entity type rows are read as, e.g. `Product`.
+  ///
+  /// A `store-query:` binding carries its own type; this field is what a
+  /// `domain:` slice of principal keys needs to resolve each key in the store.
+  String? get entityType;
+
+  /// The template instantiated once per row.
+  ///
+  /// Inside it, `${item.<field>}` references the row's entity fields and
+  /// `${item}` the whole row map.
+  $UiNode? get itemTemplate;
+
+  /// Data-table column field paths, RFC 6901 pointers such as `/title` or
+  /// `/address/city`, each resolved through the entity's `resolvePath`.
+  List<String>? get columns;
+
+  /// The intent template a sortable table header dispatches.
+  ///
+  /// `${sort.field}` carries the column's field path and `${sort.direction}`
+  /// the `asc` / `desc` direction of the SortSpec.
+  Map<String, Object?>? get sortIntent;
+
+  /// The intent template a table row dispatches when selected; the row is
+  /// available as the `${item.<field>}` reference.
+  Map<String, Object?>? get onRowTapIntent;
 }
 
 /// Nodes that fill a named host slot.
