@@ -17,7 +17,7 @@ void main() {
     radius: 8,
   );
 
-  final layout = LayoutUiNode.fromTrusted(
+  final layout = ZfaColumnNode.fromTrusted(
     contractId: 'layout.row',
     style: style,
     children: [
@@ -60,7 +60,7 @@ void main() {
     });
 
     test('the discriminator is nodeType and names the concrete branch', () {
-      expect(layout.toWire()['nodeType'], 'layout_ui_node');
+      expect(layout.toWire()['nodeType'], 'zfa_column_node');
       expect(interactive.toWire()['nodeType'], 'interactive_ui_node');
 
       // The zorphy default discriminator must not leak into the v8 wire.
@@ -168,7 +168,7 @@ void main() {
   group('trust-boundary guarantees', () {
     test('a mistyped field is a violation naming its JSON pointer', () {
       final decoded = UiNode.fromWire({
-        'nodeType': 'layout_ui_node',
+        'nodeType': 'zfa_column_node',
         'contractId': 'layout.row',
         'children': 'not-a-list',
       });
@@ -191,7 +191,7 @@ void main() {
     test('encode and decode both enforce the depth cap', () {
       UiNode chain(int levels) => levels == 0
           ? display
-          : LayoutUiNode.fromTrusted(
+          : ZfaColumnNode.fromTrusted(
               contractId: 'layout.$levels',
               children: [chain(levels - 1)],
             );
