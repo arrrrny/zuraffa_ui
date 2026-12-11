@@ -43,6 +43,8 @@ export 'package:lucide_icons_flutter/lucide_icons.dart';
 export 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 export 'package:universal_image/universal_image.dart';
 
+// The v8 dynamic-UI engine (AST, boundary, dispatch, registry, widgets).
+export 'dynamic_ui.dart';
 export 'src/app.dart';
 // Binding
 export 'src/binding/ui_expression_evaluator.dart';
@@ -105,7 +107,9 @@ export 'src/components/tooltip.dart';
 export 'src/i18n/localizations_delegate.dart';
 export 'src/i18n/strings.g.dart';
 // The Zfa brand map: one Zfa* alias per public Shad* engine name.
-export 'src/identified/mapping/zfa_engine_aliases.dart';
+// `ZfaBreakpoint` is hidden so the v8 AST's own `ZfaBreakpoint` enum
+// (src/ast) wins the name in this barrel.
+export 'src/identified/mapping/zfa_engine_aliases.dart' hide ZfaBreakpoint;
 // Raw Components
 export 'src/raw_components/focusable.dart';
 export 'src/raw_components/keyboard_toolbar.dart';
@@ -197,7 +201,8 @@ export 'src/utils/provider_index.dart';
 export 'src/utils/responsive.dart';
 export 'src/utils/states_controller.dart';
 export 'src/utils/text_editing_controller.dart';
-// The UINode layer (generative-UI substrate) under its contract names.
+// The v7 UINode layer (generative-UI substrate) under its contract names,
+// kept only until `lib/src/uinode/` is deleted (#106).
 export 'uinode.dart';
 // The certified surface, so a single import reaches engine and certified
 // vocabulary both.
