@@ -91,11 +91,15 @@ extension ContractIdWidgetTester on WidgetTester {
   }
 
   /// Taps the node marked with [contractId].
+  ///
+  /// The finder is [Finder.hitTestable], so a node that is off-screen, covered
+  /// or zero-sized resolves to nothing and the tap throws: a `passed` receipt
+  /// is only emitted for a tap that actually reached the widget.
   Future<void> tapContract(
     String contractId, {
     bool warnIfMissed = true,
   }) async {
-    final finder = find.byContractId(contractId);
+    final finder = find.byContractId(contractId).hitTestable();
     try {
       await tap(finder, warnIfMissed: warnIfMissed);
       _emit(contractId, ContractReceipt.roleTap);
@@ -194,19 +198,38 @@ extension ContractIdWidgetTester on WidgetTester {
   }
 
   List<String> _textsUnder(Finder marker) {
+    final owner = marker.evaluate().single;
+
+    // The nearest marker ancestor decides ownership: a text inside a nested
+    // child contract belongs to that child, never to [owner], so a parent
+    // contract cannot be satisfied by text a descendant rendered.
+    bool ownedByMarker(Element element) {
+      var owned = false;
+      element.visitAncestorElements((ancestor) {
+        if (ancestor == owner) {
+          owned = true;
+          return false;
+        }
+        return ancestor.widget is! ZfaContractMarker;
+      });
+      return owned;
+    }
+
     final texts = <String>[
       for (final element
           in find
               .descendant(of: marker, matching: find.byType(Text))
               .evaluate())
-        if (element.widget case final Text text)
-          text.data ?? text.textSpan?.toPlainText() ?? '',
+        if (ownedByMarker(element))
+          if (element.widget case final Text text)
+            text.data ?? text.textSpan?.toPlainText() ?? '',
       for (final element
           in find
               .descendant(of: marker, matching: find.byType(EditableText))
               .evaluate())
-        if (element.widget case final EditableText editable)
-          editable.controller.text,
+        if (ownedByMarker(element))
+          if (element.widget case final EditableText editable)
+            editable.controller.text,
     ];
     return texts;
   }

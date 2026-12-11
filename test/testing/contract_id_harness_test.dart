@@ -74,9 +74,11 @@ void main() {
   });
 
   tearDown(() {
-    if (expectRunnerReceipt) {
+    // A failed contract already emitted a failed test receipt and rethrew, and
+    // a body that failed before emitting anything leaves the list empty: never
+    // re-assert here, or the real error is buried under a second failure.
+    if (expectRunnerReceipt && receipts.isNotEmpty) {
       expect(receipts.last.role, ContractReceipt.roleTest);
-      expect(receipts.last.status, ContractReceipt.statusPassed);
     }
     contractReceiptSink = printContractReceipt;
   });
@@ -166,5 +168,25 @@ void main() {
       () => tester.expectContractVisible('layout.page'),
       returnsNormally,
     );
+  });
+
+  testWidgets('a parent contract does not match a nested child contract text', (
+    tester,
+  ) async {
+    await tester.pumpUiScreen(
+      _screen(),
+      controller: _TestController(),
+      store: _store(),
+    );
+
+    // `$39.90` is rendered by display.price_label, a child of layout.page.
+    expect(
+      () => tester.expectContractText('layout.page', r'$39.90'),
+      throwsA(isA<TestFailure>()),
+    );
+    expect(receipts, hasLength(1));
+    expect(receipts.single.contractId, 'layout.page');
+    expect(receipts.single.role, ContractReceipt.roleExpectText);
+    expect(receipts.single.status, ContractReceipt.statusFailed);
   });
 }
