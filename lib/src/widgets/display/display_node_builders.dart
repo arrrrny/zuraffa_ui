@@ -11,6 +11,7 @@ import 'package:zuraffa_ui/src/ast/ui_style.dart';
 import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
+import 'package:zuraffa_ui/src/binding/zfa_item_scope.dart';
 import 'package:zuraffa_ui/src/components/badge.dart';
 import 'package:zuraffa_ui/src/components/progress.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
@@ -78,6 +79,7 @@ class ZfaTextNode extends StatelessWidget {
       return ZfaTemplateText(
         template: template,
         resolver: resolver,
+        item: ZfaItemScope.itemOf(context),
         style: style,
       );
     }
@@ -293,7 +295,9 @@ class ZfaProgressNode extends StatelessWidget {
 /// Renders a template string with every `${<binding uri>}` segment reactive.
 ///
 /// Each placeholder is one bound signal observed by this element, so a patch
-/// on one placeholder rebuilds this text only. Without a resolver the
+/// on one placeholder rebuilds this text only. `${item.<field>}` placeholders
+/// resolve against the enclosing [ZfaItemScope] instead of a signal, keeping
+/// an item template's row fields addressable. Without a resolver the binding
 /// placeholders stay verbatim, exactly like an unbound text node.
 class ZfaTemplateText extends StatefulWidget {
   /// Creates a template text renderer.
@@ -301,6 +305,7 @@ class ZfaTemplateText extends StatefulWidget {
     super.key,
     required this.template,
     this.resolver,
+    this.item = const <String, Object?>{},
     this.style,
   });
 
@@ -309,6 +314,9 @@ class ZfaTemplateText extends StatefulWidget {
 
   /// The resolver that owns bound signals, when the host supplied one.
   final ZfaBindingResolver? resolver;
+
+  /// The enclosing row, addressed by `${item.<field>}` placeholders.
+  final Map<String, Object?> item;
 
   /// The resolved style of the owning text node, when the theme supplied one.
   final ZfaResolvedStyle? style;
@@ -321,6 +329,12 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
   final List<ZfaBoundSignal> _bounds = <ZfaBoundSignal>[];
   final List<void Function()> _detachers = <void Function()>[];
 
+  /// Whether [source] addresses the enclosing row instead of a binding.
+  static bool _isItemReference(String source) {
+    final trimmed = source.trim();
+    return trimmed == 'item' || trimmed.startsWith('item.');
+  }
+
   @override
   void initState() {
     super.initState();
@@ -331,7 +345,8 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
   void didUpdateWidget(covariant ZfaTemplateText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.template != widget.template ||
-        oldWidget.resolver != widget.resolver) {
+        oldWidget.resolver != widget.resolver ||
+        !identical(oldWidget.item, widget.item)) {
       _detach();
       _attach();
     }
@@ -347,7 +362,9 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
     final resolver = widget.resolver;
     if (resolver == null) return;
     for (final match in templatePlaceholder.allMatches(widget.template)) {
-      final bound = resolver.bind(match.group(1)!);
+      final source = match.group(1)!;
+      if (_isItemReference(source)) continue;
+      final bound = resolver.bind(source);
       _bounds.add(bound);
       _detachers.add(bound.observe(this, _onChanged));
     }
@@ -371,17 +388,24 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
   String _render() {
     final buffer = StringBuffer();
     var cursor = 0;
-    var index = 0;
+    var boundIndex = 0;
     for (final match in templatePlaceholder.allMatches(widget.template)) {
       buffer.write(widget.template.substring(cursor, match.start));
-      final value = index < _bounds.length ? _bounds[index].value : null;
+      final source = match.group(1)!.trim();
+      final Object? value;
+      if (_isItemReference(source)) {
+        final path = source.length <= 4 ? '' : source.substring(5);
+        value = readItemPath(widget.item, path);
+      } else {
+        value = boundIndex < _bounds.length ? _bounds[boundIndex].value : null;
+        boundIndex++;
+      }
       buffer.write(switch (value) {
-        null => match.group(0),
+        null => _isItemReference(source) ? '' : match.group(0),
         final ZfaBindingDiagnostic diagnostic => '⚠ ${diagnostic.message}',
         _ => '$value',
       });
       cursor = match.end;
-      index++;
     }
     buffer.write(widget.template.substring(cursor));
     return buffer.toString();

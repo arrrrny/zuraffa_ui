@@ -13,6 +13,7 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/binding/ui_expression_evaluator.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/binding/zfa_item_scope.dart';
 import 'package:zuraffa_ui/src/binding/zfa_two_way_binding.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/components/button.dart';
@@ -110,6 +111,7 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
   Set<String>? _lastInFlight;
   Map<String, Object?>? _cachedSnapshot;
   Map<String, Object?>? _cachedParams;
+  Map<String, Object?>? _cachedItem;
   UiActionContext? _cachedContext;
 
   @override
@@ -167,22 +169,28 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
   /// values are unchanged, so the dispatcher's identity-keyed preparation
   /// cache survives a rebuild instead of re-interpolating and re-decoding the
   /// intent template every time.
-  UiActionContext _actionContext() {
+  UiActionContext _actionContext(Map<String, Object?> item) {
     final snapshot =
         widget.context.uiState?.snapshot() ?? const <String, Object?>{};
     final params = widget.context.localParams;
     final cached = _cachedContext;
     if (cached != null &&
         identical(snapshot, _cachedSnapshot) &&
-        identical(params, _cachedParams)) {
+        identical(params, _cachedParams) &&
+        identical(item, _cachedItem)) {
       return cached;
     }
     _cachedSnapshot = snapshot;
     _cachedParams = params;
-    return _cachedContext = UiActionContext(ui: snapshot, param: params);
+    _cachedItem = item;
+    return _cachedContext = UiActionContext(
+      ui: snapshot,
+      param: params,
+      item: item,
+    );
   }
 
-  Future<void> _dispatch() async {
+  Future<void> _dispatch(Map<String, Object?> item) async {
     final actions = widget.context.actions;
     final raw = widget.node.onTapIntent;
     if (actions == null || raw == null) return;
@@ -190,7 +198,7 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
     try {
       await actions.dispatch(
         raw,
-        context: _actionContext(),
+        context: _actionContext(item),
         sourceContractId: widget.node.contractId,
       );
     } finally {
@@ -202,13 +210,16 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
   Widget build(BuildContext context) {
     final actions = widget.context.actions;
     final raw = widget.node.onTapIntent;
-    final actionContext = _actionContext();
+    final item = ZfaItemScope.itemOf(context);
+    final actionContext = _actionContext(item);
     final intent = raw == null ? null : actions?.intentFor(raw, actionContext);
     final inFlight = intent != null && (actions?.isInFlight(intent) ?? false);
     final canDispatch =
         raw != null && actions != null && actions.isEnabled(raw, actionContext);
     final busy = inFlight || _pending;
-    final onPressed = widget.enabled && canDispatch && !busy ? _dispatch : null;
+    final onPressed = widget.enabled && canDispatch && !busy
+        ? () => _dispatch(item)
+        : null;
     final label = widget.node.label ?? '';
     // A template that cannot resolve is disabled, so say why instead of
     // leaving a silently dead button.
@@ -417,13 +428,14 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
     setState(() {});
   }
 
-  void _submit() {
+  void _submit(Map<String, Object?> item) {
     final actions = widget.actions;
     final raw = widget.node.onSubmittedIntent;
     if (actions == null || raw == null || _error != null) return;
     final context = UiActionContext(
       ui: widget.uiState?.snapshot() ?? const <String, Object?>{},
       param: widget.params,
+      item: item,
     );
     final violations = actions.violationsFor(raw, context);
     if (violations.isNotEmpty) {
@@ -469,7 +481,7 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
                     ? null
                     : Text(widget.node.placeholder!),
                 onChanged: _onChanged,
-                onSubmitted: (_) => _submit(),
+                onSubmitted: (_) => _submit(ZfaItemScope.itemOf(context)),
               ),
             ),
             if (helper != null)
