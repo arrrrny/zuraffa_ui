@@ -1,0 +1,440 @@
+{
+  "screenId": "products.catalog",
+  "title": "Product Catalog",
+  "schemaVersion": 1,
+  "root": {
+    "nodeType": "zfa_responsive_scaffold_node",
+    "appBar": {
+      "nodeType": "zfa_row_node",
+      "mainAxisAlignment": "spaceBetween",
+      "children": [
+        {
+          "nodeType": "display_ui_node",
+          "text": "Product Catalog",
+          "contractId": "catalog.appbar.title"
+        },
+        {
+          "nodeType": "display_ui_node",
+          "text": "live",
+          "displayType": "badge",
+          "contractId": "catalog.appbar.badge"
+        },
+        {
+          "nodeType": "display_ui_node",
+          "displayType": "icon",
+          "icon": "shopping-cart",
+          "contractId": "catalog.appbar.icon"
+        }
+      ],
+      "contractId": "catalog.appbar"
+    },
+    "body": {
+      "nodeType": "zfa_scroll_node",
+      "children": [
+        {
+          "nodeType": "zfa_card_node",
+          "elevation": 2.0,
+          "children": [
+            {
+              "nodeType": "display_ui_node",
+              "text": "Dynamic JSON Product Catalog",
+              "contractId": "catalog.hero.title"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "text": "UiScreenDocument.fromWire → ZfaStore → ZfaController → live morphing",
+              "contractId": "catalog.hero.subtitle"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "displayType": "priceTag",
+              "price": 39.9,
+              "currency": "USD",
+              "contractId": "catalog.hero.price"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "text": "60 nodes",
+              "displayType": "badge",
+              "contractId": "catalog.hero.badge"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "displayType": "image",
+              "src": "https://example.com/catalog/hero.png",
+              "alt": "Catalog hero",
+              "width": 160.0,
+              "height": 90.0,
+              "contractId": "catalog.hero.image"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "text": "Every row is a real Zorphy entity.",
+              "contractId": "catalog.hero.footnote"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "text": "Autosaved",
+              "contractId": "catalog.hero.autosave"
+            }
+          ],
+          "contractId": "catalog.hero"
+        },
+        {
+          "nodeType": "async_boundary_ui_node",
+          "bind": "domain:/products",
+          "loadingNode": {
+            "nodeType": "zfa_column_node",
+            "children": [
+              {
+                "nodeType": "display_ui_node",
+                "displayType": "progress",
+                "value": 0.0,
+                "contractId": "catalog.products.loading.progress"
+              },
+              {
+                "nodeType": "display_ui_node",
+                "text": "Loading products…",
+                "contractId": "catalog.products.loading.text"
+              }
+            ],
+            "contractId": "catalog.products.loading"
+          },
+          "errorNode": {
+            "nodeType": "zfa_column_node",
+            "children": [
+              {
+                "nodeType": "display_ui_node",
+                "text": "The catalog could not load.",
+                "contractId": "catalog.products.error.text"
+              },
+              {
+                "nodeType": "interactive_ui_node",
+                "enabled": true,
+                "interactiveType": "button",
+                "label": "Retry",
+                "onTapIntent": {
+                  "kind": "reload_products"
+                },
+                "contractId": "catalog.products.error.retry"
+              }
+            ],
+            "contractId": "catalog.products.error"
+          },
+          "contentNode": {
+            "nodeType": "zfa_column_node",
+            "children": [
+              {
+                "nodeType": "display_ui_node",
+                "text": "Products",
+                "contractId": "catalog.products.heading"
+              },
+              {
+                "nodeType": "collection_ui_node",
+                "items": [],
+                "collectionType": "dataTable",
+                "bind": "store-query:Product?where=%7B%22field%22%3A%22%2FinStock%22%2C%22op%22%3A%22eq%22%2C%22value%22%3Atrue%7D",
+                "columns": [
+                  "/sku",
+                  "/name",
+                  "/price"
+                ],
+                "sortIntent": {
+                  "kind": "sort_products",
+                  "field": "${sort.field}",
+                  "direction": "${sort.direction}"
+                },
+                "onRowTapIntent": {
+                  "kind": "select_product",
+                  "sku": "${item.sku}"
+                },
+                "contractId": "catalog.products.table"
+              },
+              {
+                "nodeType": "collection_ui_node",
+                "items": [],
+                "collectionType": "listView",
+                "bind": "store-query:Product?where=%7B%22field%22%3A%22%2FinStock%22%2C%22op%22%3A%22eq%22%2C%22value%22%3Atrue%7D",
+                "itemTemplate": {
+                  "nodeType": "zfa_card_node",
+                  "children": [
+                    {
+                      "nodeType": "display_ui_node",
+                      "template": "${item.name}",
+                      "contractId": "catalog.products.card.name"
+                    },
+                    {
+                      "nodeType": "display_ui_node",
+                      "displayType": "priceTag",
+                      "price": 19.9,
+                      "currency": "USD",
+                      "contractId": "catalog.products.card.price"
+                    },
+                    {
+                      "nodeType": "display_ui_node",
+                      "template": "${item.inStock}",
+                      "contractId": "catalog.products.card.stock"
+                    }
+                  ],
+                  "contractId": "catalog.products.card"
+                },
+                "contractId": "catalog.products.list"
+              },
+              {
+                "nodeType": "display_ui_node",
+                "text": "3 products",
+                "contractId": "catalog.products.count"
+              },
+              {
+                "nodeType": "display_ui_node",
+                "text": "—",
+                "contractId": "catalog.products.separator"
+              }
+            ],
+            "gap": 12.0,
+            "contractId": "catalog.products.content"
+          },
+          "retryIntent": {
+            "kind": "reload_products"
+          },
+          "contractId": "catalog.products.async"
+        },
+        {
+          "nodeType": "zfa_grid_node",
+          "crossAxisCount": 3,
+          "mainAxisSpacing": 8.0,
+          "crossAxisSpacing": 8.0,
+          "childAspectRatio": 2.5,
+          "children": [
+            {
+              "nodeType": "display_ui_node",
+              "text": "SKU",
+              "contractId": "catalog.stats.sku"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "text": "Name",
+              "contractId": "catalog.stats.name"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "text": "Price",
+              "contractId": "catalog.stats.price"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "text": "Stock",
+              "contractId": "catalog.stats.stock"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "text": "Avg price",
+              "contractId": "catalog.stats.avg"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "text": "Total",
+              "contractId": "catalog.stats.total"
+            }
+          ],
+          "contractId": "catalog.stats"
+        },
+        {
+          "nodeType": "zfa_card_node",
+          "elevation": 1.0,
+          "children": [
+            {
+              "nodeType": "display_ui_node",
+              "text": "Live draft editor",
+              "contractId": "catalog.draft.heading"
+            },
+            {
+              "nodeType": "interactive_ui_node",
+              "enabled": true,
+              "interactiveType": "input",
+              "label": "Name",
+              "bind": "ui:/draft/name",
+              "valueType": "string",
+              "helperText": "Two-way bound to ui:/draft/name",
+              "contractId": "catalog.draft.name"
+            },
+            {
+              "nodeType": "interactive_ui_node",
+              "enabled": true,
+              "interactiveType": "input",
+              "label": "Price",
+              "bind": "ui:/draft/price",
+              "valueType": "double",
+              "helperText": "Accepts 39.90",
+              "contractId": "catalog.draft.price"
+            },
+            {
+              "nodeType": "interactive_ui_node",
+              "enabled": true,
+              "interactiveType": "input",
+              "label": "In stock",
+              "bind": "ui:/draft/inStock",
+              "valueType": "bool",
+              "contractId": "catalog.draft.stock"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "displayType": "priceTag",
+              "bind": "store:Product/draft-1/price",
+              "currency": "USD",
+              "contractId": "catalog.draft.price_label"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "displayType": "progress",
+              "value": 0.5,
+              "contractId": "catalog.draft.progress"
+            },
+            {
+              "nodeType": "interactive_ui_node",
+              "enabled": true,
+              "interactiveType": "button",
+              "label": "Save draft",
+              "onTapIntent": {
+                "kind": "save_draft"
+              },
+              "contractId": "catalog.draft.save"
+            },
+            {
+              "nodeType": "interactive_ui_node",
+              "enabled": true,
+              "interactiveType": "button",
+              "label": "Reset",
+              "variant": "secondary",
+              "contractId": "catalog.draft.reset"
+            }
+          ],
+          "contractId": "catalog.draft"
+        },
+        {
+          "nodeType": "zfa_column_node",
+          "children": [
+            {
+              "nodeType": "interactive_ui_node",
+              "enabled": true,
+              "interactiveType": "select",
+              "label": "Category",
+              "bind": "ui:/draft/category",
+              "options": [
+                "All",
+                "Peripherals",
+                "Displays"
+              ],
+              "contractId": "catalog.filters.category"
+            },
+            {
+              "nodeType": "interactive_ui_node",
+              "enabled": true,
+              "interactiveType": "toggle",
+              "label": "In stock only",
+              "bind": "ui:/draft/inStock",
+              "contractId": "catalog.filters.in_stock"
+            },
+            {
+              "nodeType": "interactive_ui_node",
+              "enabled": true,
+              "interactiveType": "slider",
+              "label": "Min rating",
+              "bind": "ui:/draft/rating",
+              "min": 0.0,
+              "max": 5.0,
+              "step": 0.5,
+              "contractId": "catalog.filters.rating"
+            },
+            {
+              "nodeType": "interactive_ui_node",
+              "enabled": true,
+              "interactiveType": "input",
+              "label": "Search",
+              "bind": "ui:/draft/search",
+              "valueType": "string",
+              "contractId": "catalog.filters.search"
+            },
+            {
+              "nodeType": "interactive_ui_node",
+              "enabled": true,
+              "interactiveType": "button",
+              "label": "Apply",
+              "onTapIntent": {
+                "kind": "apply_filters"
+              },
+              "contractId": "catalog.filters.apply"
+            },
+            {
+              "nodeType": "interactive_ui_node",
+              "enabled": true,
+              "interactiveType": "button",
+              "label": "Clear",
+              "variant": "secondary",
+              "contractId": "catalog.filters.clear"
+            },
+            {
+              "nodeType": "display_ui_node",
+              "text": "Filters write the draft document.",
+              "contractId": "catalog.filters.hint"
+            }
+          ],
+          "gap": 8.0,
+          "contractId": "catalog.filters"
+        }
+      ],
+      "gap": 16.0,
+      "padding": 16.0,
+      "contractId": "catalog.body"
+    },
+    "bottomBar": {
+      "nodeType": "zfa_row_node",
+      "mainAxisAlignment": "spaceBetween",
+      "children": [
+        {
+          "nodeType": "interactive_ui_node",
+          "enabled": true,
+          "interactiveType": "button",
+          "label": "Save",
+          "onTapIntent": {
+            "kind": "save_draft"
+          },
+          "contractId": "catalog.bottom_bar.save"
+        },
+        {
+          "nodeType": "interactive_ui_node",
+          "enabled": true,
+          "interactiveType": "button",
+          "label": "Reset",
+          "variant": "secondary",
+          "contractId": "catalog.bottom_bar.reset"
+        },
+        {
+          "nodeType": "display_ui_node",
+          "text": "3",
+          "displayType": "badge",
+          "contractId": "catalog.bottom_bar.count"
+        },
+        {
+          "nodeType": "display_ui_node",
+          "text": "Draft dirty",
+          "bind": "domain:/catalogStatus",
+          "contractId": "catalog.bottom_bar.status"
+        }
+      ],
+      "contractId": "catalog.bottom_bar"
+    },
+    "children": [],
+    "contractId": "catalog.page"
+  },
+  "initialLocalParams": {
+    "draft": {
+      "name": "Wireless Mouse",
+      "price": "39.90",
+      "inStock": true,
+      "category": "Peripherals",
+      "rating": 4.5,
+      "search": ""
+    }
+  }
+}
