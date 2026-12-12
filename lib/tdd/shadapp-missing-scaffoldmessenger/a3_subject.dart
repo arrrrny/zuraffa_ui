@@ -4,7 +4,7 @@
 // Hand-implemented scenario runner for behavior A3 (AC-3): pushes a route
 // onto the shell's navigator and resolves its ScaffoldMessenger from the
 // pushed route — the condition reported in arrrrny/zuraffa_browser#168.
-// ignore_for_file: depend_on_referenced_packages, non_constant_identifier_names
+// ignore_for_file: non_constant_identifier_names
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

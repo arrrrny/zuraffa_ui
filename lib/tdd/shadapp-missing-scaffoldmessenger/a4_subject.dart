@@ -5,7 +5,7 @@
 // with a user builder and a user navigator observer, pushes an unnamed route,
 // and collects the wiring evidence the test asserts on — every piece must
 // remain mounted above the navigator.
-// ignore_for_file: depend_on_referenced_packages, non_constant_identifier_names
+// ignore_for_file: non_constant_identifier_names
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
