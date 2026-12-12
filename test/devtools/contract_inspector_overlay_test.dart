@@ -40,7 +40,7 @@ final _titleLens = ZorphyLens<_Draft, String>(
 UiNode _tree() => ZfaColumnNode.fromTrusted(
   contractId: 'screen-root',
   children: [
-    const DisplayUiNode.fromTrusted(
+    const ZfaTextNode.fromTrusted(
       contractId: 'title-text',
       bind: 'ui:/title',
       text: 'fallback',
@@ -186,7 +186,7 @@ void main() {
     final root = ZfaColumnNode.fromTrusted(
       contractId: 'store-root',
       children: const [
-        DisplayUiNode.fromTrusted(
+        ZfaTextNode.fromTrusted(
           contractId: 'price-text',
           bind: 'store:Product/sku-1/price',
           text: '0',
@@ -252,7 +252,7 @@ void main() {
     });
 
     ZfaContractInspection inspect(String bind) => ZfaContractInspection.inspect(
-      DisplayUiNode.fromTrusted(
+      ZfaTextNode.fromTrusted(
         contractId: 'bound',
         bind: bind,
         text: 'x',
