@@ -20,8 +20,8 @@
 /// ```
 ///
 /// The contract-id verifier (`SlicePreviewVerifier`) lives in
-/// `package:zuraffa_ui/testing.dart`, next to the ZUI-016 harness it drives,
-/// because it runs inside `flutter_test`.
+/// `package:zuraffa_ui_testing/zuraffa_ui_testing.dart`, next to the ZUI-016
+/// harness it drives, because it runs inside `flutter_test`.
 library;
 
 export 'src/slice_preview/slice_preview_diagnostic.dart';

@@ -25,8 +25,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_svg: ">=2.0.0 <3.0.0"
-  flutter_test:
-    sdk: flutter
   intl: ">=0.19.0 <1.0.0"
   lucide_icons_flutter: ">=3.1.17 <5.0.0"
   material_ui: ^1.11.1
@@ -47,6 +45,8 @@ dependencies:
 
 dev_dependencies:
   build_runner: ^2.12.2
+  flutter_test:
+    sdk: flutter
   mocktail: ^1.0.4
   mutation_test: ^1.8.1
   slang_build_runner: ^4.13.0
@@ -54,6 +54,8 @@ dev_dependencies:
   very_good_analysis: ^11.0.0
   yaml: ^3.1.4
   zorphy: 3.6.0
+  zuraffa_ui_testing:
+    path: packages/zuraffa_ui_testing
 
 # platform 3.0.0 references io.Platform.packageRoot, removed from the Dart
 # SDK: every test whose import graph reaches package:platform fails to load.

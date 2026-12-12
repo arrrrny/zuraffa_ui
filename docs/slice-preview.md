@@ -25,7 +25,7 @@ process orchestration and aggregate receipt.
 | `SlicePreviewScenarioState` | Seeds a real `AsyncSlice` into an isolated `ZfaDomainState` for one deterministic scenario. |
 | `SlicePreviewHost` | The real Flutter host: mounts `UiScreenRenderer` for exactly one declared route. |
 | `SlicePreviewReceipt` | The versioned (`slice_preview.v1`) verdict envelope with hashes, coverage and diagnostics. |
-| `SlicePreviewVerifier` (in `package:zuraffa_ui/testing.dart`) | Drives contract-ID interactions in a widget test and produces the receipt. |
+| `SlicePreviewVerifier` (in `package:zuraffa_ui_testing/zuraffa_ui_testing.dart`) | Drives contract-ID interactions in a widget test and produces the receipt. |
 
 ## Scenarios
 

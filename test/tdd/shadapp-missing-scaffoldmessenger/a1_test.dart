@@ -7,8 +7,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zuraffa_ui/tdd/shadapp-missing-scaffoldmessenger/a1_subject.dart'
-    as subject;
+import 'a1_subject.dart' as subject;
 
 void main() {
   group('A1 (AC-1)', () {

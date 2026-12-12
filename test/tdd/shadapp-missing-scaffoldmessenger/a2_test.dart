@@ -6,8 +6,7 @@
 // through ScaffoldMessenger and its content renders in the tree.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_ui/tdd/shadapp-missing-scaffoldmessenger/a2_subject.dart'
-    as subject;
+import 'a2_subject.dart' as subject;
 
 void main() {
   group('A2 (AC-2)', () {

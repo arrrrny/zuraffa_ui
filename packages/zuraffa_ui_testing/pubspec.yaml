@@ -1,0 +1,33 @@
+name: zuraffa_ui_testing
+description: >-
+  Test-only contract-id harness and slice-preview verifier for zuraffa_ui
+  widgets. Consumer apps and `zfa verify` import it from dev_dependencies.
+version: 8.0.0-dev.27
+repository: https://github.com/arrrrny/zuraffa_ui
+homepage: https://zuraffa.com
+issue_tracker: https://github.com/arrrrny/zuraffa_ui/issues
+topics:
+  - testing
+  - zuraffa-ui
+
+environment:
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  # Keep `zorphy_annotation` in lockstep with the root package: the harness
+  # consumes the same generated AST types the renderer exposes.
+  zorphy_annotation: 3.6.0
+  zuraffa_core: ^8.0.0-dev.27
+  # Sibling package of this repo: `packages/zuraffa_ui_testing` is resolved
+  # against the checkout root so the harness always tracks the working copy.
+  zuraffa_ui:
+    path: ../..
+
+dev_dependencies:
+  # The package shares the repo's analysis options.
+  very_good_analysis: ^11.0.0
