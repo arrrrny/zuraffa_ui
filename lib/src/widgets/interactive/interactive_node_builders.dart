@@ -781,22 +781,24 @@ class _ZfaSliderFieldState extends State<_ZfaSliderField> {
   Widget build(BuildContext context) {
     final label = widget.node.label;
     final binding = widget.binding;
-    return Semantics(
-      label: label,
-      value: binding?.text ?? '',
-      enabled: widget.enabled,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: ShadSlider(
-          controller: _controller,
-          enabled: widget.enabled && binding != null,
-          min: widget.node.min,
-          max: widget.node.max,
-          divisions: _divisions(),
-          label: label,
-          onChanged: binding == null
-              ? null
-              : (value) => binding.writeText('$value'),
+    return MergeSemantics(
+      child: Semantics(
+        label: label,
+        value: binding?.text ?? '',
+        enabled: widget.enabled,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: ShadSlider(
+            controller: _controller,
+            enabled: widget.enabled && binding != null,
+            min: widget.node.min,
+            max: widget.node.max,
+            divisions: _divisions(),
+            label: label,
+            onChanged: binding == null
+                ? null
+                : (value) => binding.writeText('$value'),
+          ),
         ),
       ),
     );

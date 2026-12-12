@@ -210,7 +210,10 @@ UiScreenDocument _dispatchDocument() => UiScreenDocument.fromTrusted(
 String? _packageVersion(Map<String, Object?> package) {
   final root = package['rootUri'];
   if (root is! String) return null;
-  final pubspec = Uri.parse(root).resolve('pubspec.yaml');
+  // A package_config rootUri has no trailing slash, and `resolve` would then
+  // replace the versioned directory name instead of descending into it.
+  final base = root.endsWith('/') ? root : '$root/';
+  final pubspec = Uri.parse(base).resolve('pubspec.yaml');
   final file = File.fromUri(pubspec);
   if (!file.existsSync()) return null;
   final yaml = loadYaml(file.readAsStringSync());

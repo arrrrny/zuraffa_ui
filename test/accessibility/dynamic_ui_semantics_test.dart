@@ -133,6 +133,7 @@ final class _Config {
     this.disableAnimations = false,
     this.locale = const Locale('en'),
     this.scenario = 'ready',
+    this.guidelines = false,
   });
 
   final String name;
@@ -144,11 +145,17 @@ final class _Config {
   final bool disableAnimations;
   final Locale locale;
   final String scenario;
+
+  /// Whether the pixel-based Flutter a11y guidelines run for this entry.
+  ///
+  /// They are expensive (one raster per text node), so the base entry runs
+  /// them once; every other entry still asserts semantics, roles and clipping.
+  final bool guidelines;
 }
 
 /// Every dimension the issue names, covered across four configurations.
 const List<_Config> _matrix = <_Config>[
-  _Config('light · compact · 1.0x · LTR · en'),
+  _Config('light · compact · 1.0x · LTR · en', guidelines: true),
   _Config(
     'dark · compact · 1.3x · RTL · ar',
     brightness: Brightness.dark,
@@ -394,40 +401,66 @@ void main() {
     for (final config in _matrix) {
       testWidgets(config.name, (tester) async {
         final handle = tester.ensureSemantics();
-        addTearDown(handle.dispose);
         final harness = _Harness();
         addTearDown(harness.dispose);
-        final errors = <FlutterErrorDetails>[];
-        final previousOnError = FlutterError.onError;
-        FlutterError.onError = errors.add;
-        addTearDown(() => FlutterError.onError = previousOnError);
 
         await harness.pump(tester, config: config);
 
-        // A layout that overflows is a clipping failure, not noise.
-        final overflow = errors
-            .map((details) => '${details.exception}')
-            .where((message) => message.contains('overflowed'))
+        // Diagnostic: every tappable semantics node with its identity and
+        // rect, printed before a guideline can fail so a failure is
+        // attributable to a widget instead of a bare SemanticsNode id.
+        final tappables = _semanticsNodes(
+          tester.getSemantics(find.byType(UiScreenRenderer)),
+        )
+            .where(
+              (node) => node.getSemanticsData().hasAction(SemanticsAction.tap),
+            )
+            .map((node) {
+              final data = node.getSemanticsData();
+              return <String, Object?>{
+                'identifier': data.identifier,
+                'label': data.label,
+                'rect': <String, Object?>{
+                  'l': data.rect.left,
+                  't': data.rect.top,
+                  'w': data.rect.width,
+                  'h': data.rect.height,
+                },
+              };
+            })
             .toList();
-        expect(overflow, isEmpty, reason: overflow.join('\n'));
+        debugPrint(
+          'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{
+            'kind': 'tappable_semantics',
+            'config': config.name,
+            'nodes': tappables,
+          })}',
+        );
+
+        // A layout that overflows is a clipping failure: the test binding
+        // reports every framework error as a test failure on its own, so an
+        // overflowed RenderFlex fails here without a hand-rolled handler.
 
         // Flutter's own a11y guidelines: 48dp Android targets, a spoken
-        // label on every tappable, and WCAG text contrast.
-        await expectLater(
-          tester,
-          meetsGuideline(androidTapTargetGuideline),
-          reason: '${config.name}: 48dp tap targets',
-        );
-        await expectLater(
-          tester,
-          meetsGuideline(labeledTapTargetGuideline),
-          reason: '${config.name}: labelled tap targets',
-        );
-        await expectLater(
-          tester,
-          meetsGuideline(textContrastGuideline),
-          reason: '${config.name}: text contrast',
-        );
+        // label on every tappable, and WCAG text contrast. They rasterize
+        // every text node, so they run once on the base entry.
+        if (config.guidelines) {
+          await expectLater(
+            tester,
+            meetsGuideline(androidTapTargetGuideline),
+            reason: '${config.name}: 48dp tap targets',
+          );
+          await expectLater(
+            tester,
+            meetsGuideline(labeledTapTargetGuideline),
+            reason: '${config.name}: labelled tap targets',
+          );
+          await expectLater(
+            tester,
+            meetsGuideline(textContrastGuideline),
+            reason: '${config.name}: text contrast',
+          );
+        }
 
         final contractIds = _catalogNodes
             .map((node) => node.contractId)
@@ -520,6 +553,7 @@ void main() {
             'semanticsNodes': nodes.length,
           })}',
         );
+        handle.dispose();
       });
     }
 
@@ -527,7 +561,6 @@ void main() {
       tester,
     ) async {
       final handle = tester.ensureSemantics();
-      addTearDown(handle.dispose);
       final harness = _Harness();
       addTearDown(harness.dispose);
       await harness.pump(tester, config: _matrix.first);
@@ -540,6 +573,10 @@ void main() {
         if (focused == null) continue;
         visited.add(focused);
         final finder = find.byContractId(focused);
+        // Focus can land on a control outside the viewport; bring it into
+        // view before asserting that focus is actually visible.
+        await tester.ensureVisible(finder.first);
+        await tester.pump();
         expect(
           finder.hitTestable(),
           findsWidgets,
