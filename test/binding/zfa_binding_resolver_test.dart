@@ -27,9 +27,14 @@ final class _KeyedEntity implements ZorphyEntityBase<Object?> {
 /// The descriptor for [_KeyedEntity], keyed by [keyNames] in declaration
 /// order. Only the members the binding path reads are implemented.
 final class _KeyedDescriptor implements ZorphyEntityDescriptor<_KeyedEntity> {
-  _KeyedDescriptor(this.keyNames);
+  _KeyedDescriptor(this.keyNames, {this.nullKey = false});
 
   final List<String> keyNames;
+
+  /// When true, [decodeKey] answers a null key for an otherwise valid
+  /// identity: the nullable principal key zorphy legalizes and the resolver
+  /// must fault on.
+  final bool nullKey;
 
   @override
   String get typeName => 'Keyed';
@@ -79,6 +84,7 @@ final class _KeyedDescriptor implements ZorphyEntityDescriptor<_KeyedEntity> {
     if (violations.isNotEmpty) {
       return BoundaryErr<Object?>(targetType: typeName, violations: violations);
     }
+    if (nullKey) return const BoundaryOk<Object?>(null);
     return BoundaryOk<Object?>(
       keyNames.length == 1 ? components[keyNames.single] : components,
     );
@@ -330,6 +336,60 @@ void main() {
       );
       final bound = keyed.bind('store:Keyed/$key/stock');
       expect(bound.value, 9);
+      bound.dispose();
+    });
+
+    test('a pre-arity @key envelope rewraps a single-key map value', () {
+      // Before the wire was shaped by arity, ANY Map key was enveloped under
+      // `@key`: on a single-key descriptor that envelope wraps the key VALUE,
+      // so it is rewrapped under the key field's name before decodeKey reads
+      // it. (A non-map envelope is a boundary fault, as in the core helper.)
+      final descriptor = _KeyedDescriptor(<String>['id']);
+      final (keyed, keyedStore) = keyedResolver(descriptor);
+      keyedStore.upsert(
+        descriptor,
+        _KeyedEntity(<String, Object?>{
+          'id': <String, Object?>{'sku': 'A1'},
+        }, 5),
+      );
+      final key = Uri.encodeComponent(
+        jsonEncode(<String, Object?>{
+          '@key': <String, Object?>{'sku': 'A1'},
+        }),
+      );
+      final bound = keyed.bind('store:Keyed/$key/stock');
+      expect(bound.value, 5);
+      bound.dispose();
+    });
+
+    test('a composite @key envelope answers the components map', () {
+      final descriptor = _KeyedDescriptor(<String>['sellerId', 'sku']);
+      final (keyed, keyedStore) = keyedResolver(descriptor);
+      keyedStore.upsert(
+        descriptor,
+        _KeyedEntity(<String, Object?>{
+          'sellerId': 'acme',
+          'sku': 'A1',
+        }, 11),
+      );
+      final key = Uri.encodeComponent(
+        jsonEncode(<String, Object?>{
+          '@key': <String, Object?>{'sellerId': 'acme', 'sku': 'A1'},
+        }),
+      );
+      final bound = keyed.bind('store:Keyed/$key/stock');
+      expect(bound.value, 11);
+      bound.dispose();
+    });
+
+    test('a null decoded key is an explicit invalidKey', () {
+      final descriptor = _KeyedDescriptor(<String>['id'], nullKey: true);
+      final (keyed, _) = keyedResolver(descriptor);
+      final bound = keyed.bind('store:Keyed/7/stock');
+      expect(
+        (bound.value! as ZfaBindingDiagnostic).fault,
+        ZfaBindingFault.invalidKey,
+      );
       bound.dispose();
     });
 

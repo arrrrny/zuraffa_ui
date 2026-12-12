@@ -304,7 +304,8 @@ abstract interface class ZfaKeyDecoding {
 /// `ZorphyCompositeKeyDescriptor`) — arrrrny/zuraffa_core#285. The wire
 /// handling below mirrors the core helper exactly; only its final `is K`
 /// narrowing is replaced by a non-null check, because this layer returns the
-/// decoded key as [Object].
+/// decoded key as [Object]. Delete this mirror once arrrrny/zuraffa_core#285
+/// lands and `zfaDecodePrincipalKey` accepts `K extends Object?`.
 ZorphyBoundaryResult<Object>
 _decodePrincipalKey<T extends ZorphyEntityBase<Object?>>(
   ZorphyEntityDescriptor<T> descriptor,
