@@ -5,6 +5,7 @@ import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
+import 'package:zuraffa_ui/src/migration/ui_schema_version.dart';
 import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 import 'package:zuraffa_ui/src/utils/template_span.dart';
 
@@ -36,7 +37,8 @@ class UiScreenBoundaryParser {
     this.maxDepth = 32,
     this.maxNodes = 500,
     this.maxCollectionSize = 200,
-    this.currentSchemaVersion = 1,
+    this.currentSchemaVersion = UiScreenSchemaVersion.current,
+    this.minimumSchemaVersion = UiScreenSchemaVersion.minimum,
     this.mode = ZorphyWireMode.tolerant,
   });
 
@@ -63,6 +65,12 @@ class UiScreenBoundaryParser {
 
   /// The newest `schemaVersion` this runtime understands.
   final int currentSchemaVersion;
+
+  /// The oldest `schemaVersion` this runtime still reads.
+  ///
+  /// Documents stamped with an older version are read through the same
+  /// additive node vocabulary; see [UiScreenSchemaVersion] for the policy.
+  final int minimumSchemaVersion;
 
   /// The zorphy wire mode forwarded to the codec.
   final ZorphyWireMode mode;
@@ -122,11 +130,15 @@ class UiScreenBoundaryParser {
   List<FieldViolation> validate(UiScreenDocument document) {
     final violations = <FieldViolation>[];
     final schemaVersion = document.schemaVersion;
-    if (schemaVersion < 1 || schemaVersion > currentSchemaVersion) {
+    if (schemaVersion < minimumSchemaVersion ||
+        schemaVersion > currentSchemaVersion) {
       violations.add(
         FieldViolation(
           path: UiScreenDocument.schemaVersionPointer,
-          expected: 'schemaVersion between 1 and $currentSchemaVersion',
+          expected: UiScreenSchemaVersion.rangeDescription(
+            minimumSchemaVersion,
+            currentSchemaVersion,
+          ),
           actual: '$schemaVersion',
           code: 'unsupported_schema_version',
         ),
@@ -157,11 +169,15 @@ class UiScreenBoundaryParser {
         ),
       );
     } else if (schemaVersion is int &&
-        (schemaVersion < 1 || schemaVersion > currentSchemaVersion)) {
+        (schemaVersion < minimumSchemaVersion ||
+            schemaVersion > currentSchemaVersion)) {
       violations.add(
         FieldViolation(
           path: UiScreenDocument.schemaVersionPointer,
-          expected: 'schemaVersion between 1 and $currentSchemaVersion',
+          expected: UiScreenSchemaVersion.rangeDescription(
+            minimumSchemaVersion,
+            currentSchemaVersion,
+          ),
           actual: '$schemaVersion',
           code: 'unsupported_schema_version',
         ),

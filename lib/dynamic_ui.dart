@@ -21,6 +21,9 @@ export 'src/boundary/ui_screen_boundary_parser.dart';
 // Dispatch
 export 'src/dispatch/ui_action_dispatcher.dart';
 export 'src/dispatch/ui_action_template.dart';
+// Migration (v7 -> v8) and document schema versioning
+export 'src/migration/ui_schema_version.dart';
+export 'src/migration/ui_v8_codemod.dart';
 // Registry
 export 'src/registry/ui_render_context.dart';
 export 'src/registry/zfa_theme_scope.dart';

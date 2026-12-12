@@ -113,10 +113,13 @@ the codec envelope.
 
 The v8 AST is still unreleased, so its tag vocabulary may change without a
 version bump: the layout branch's tags moved from the single `layout_ui_node`
-to the seven variant tags above before any v8 payload shipped, and
-`schemaVersion` stays `1` with no migration. Once v8 ships, a breaking wire
-change bumps it, and the boundary parser rejects a document newer than its
-`currentSchemaVersion`.
+to the seven variant tags above before any v8 payload shipped.
+
+Since ZUI-020 the document schema is versioned and negotiated
+(`UiScreenSchemaVersion`, `docs/migration-v8.md`): `schemaVersion` is the
+document protocol version, writers emit `8`, and the boundary parser reads
+`1..8`, refusing a newer document. A breaking wire change bumps the current
+version; the v7 → v8 AST migration is `bin/migrate_ui_v8.dart`.
 
 ## v7 → v8 inventory
 

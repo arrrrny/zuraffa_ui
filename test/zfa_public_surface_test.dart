@@ -65,6 +65,15 @@ void main() {
       ZfaIntentCodecRegistry,
     ];
 
+    // Migration (src/migration).
+    final migrationTypes = <Type>[
+      UiScreenSchemaVersion,
+      UiV8Codemod,
+      UiMigrationResult,
+      UiMigrationDiagnostic,
+      UiMigrationDiagnosticKind,
+    ];
+
     // Registry (src/registry).
     final registryTypes = <Type>[
       ZfaWidgetRegistry,
@@ -106,6 +115,7 @@ void main() {
       ...astTypes,
       ...boundaryTypes,
       ...dispatchTypes,
+      ...migrationTypes,
       ...registryTypes,
       ...widgetTypes,
     ];

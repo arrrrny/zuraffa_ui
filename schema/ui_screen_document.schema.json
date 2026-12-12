@@ -1,0 +1,934 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zuraffa.com/schema/ui_screen_document.schema.json",
+  "title": "UiScreenDocument",
+  "description": "The v8 dynamic-UI document: a screen envelope around a polymorphic UiNode tree. Exported from the AST so an LLM/MCP producer can generate a valid document on the first try. Readers negotiate schemaVersion 1..8 (UiScreenSchemaVersion); writers emit 8. Unknown optional fields are IGNORED by the tolerant reader and REJECTED by strict mode and by this schema, which describes canonical v8 output.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "screenId",
+    "title",
+    "schemaVersion",
+    "root",
+    "initialLocalParams"
+  ],
+  "properties": {
+    "screenId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Principal key of the document."
+    },
+    "title": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "description": "Document protocol version. Writers emit 8; readers accept 1..8 and reject newer ones."
+    },
+    "root": {
+      "$ref": "#/$defs/uiNode"
+    },
+    "initialLocalParams": {
+      "type": "object",
+      "description": "Initial local UI state handed to binding resolvers."
+    }
+  },
+  "x-resource-limits": {
+    "maxDepth": 32,
+    "maxRawDepth": "maxDepth * 2 + 8",
+    "maxNodes": 500,
+    "maxCollectionSize": 200,
+    "maxWireDepth": 64
+  },
+  "$defs": {
+    "uiStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Presentation overrides. Values are theme-token names, never raw colors.",
+      "properties": {
+        "background": {
+          "type": "string"
+        },
+        "foreground": {
+          "type": "string"
+        },
+        "border": {
+          "type": "string"
+        },
+        "radius": {
+          "type": "number"
+        }
+      }
+    },
+    "uiNode": {
+      "description": "The polymorphic v8 node. Exactly one nodeType variant matches.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/zfa_column_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_row_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_stack_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_grid_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_card_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_scroll_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_responsive_scaffold_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_text_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_badge_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_image_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_price_tag_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_icon_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_progress_node"
+        },
+        {
+          "$ref": "#/$defs/interactive_ui_node"
+        },
+        {
+          "$ref": "#/$defs/collection_ui_node"
+        },
+        {
+          "$ref": "#/$defs/slot_ui_node"
+        },
+        {
+          "$ref": "#/$defs/async_boundary_ui_node"
+        }
+      ]
+    },
+    "zfa_column_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_column_node"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uiNode"
+          }
+        },
+        "gap": {
+          "type": "number"
+        },
+        "flex": {
+          "type": "integer"
+        },
+        "padding": {
+          "type": "number"
+        },
+        "mainAxisAlignment": {
+          "type": "string"
+        },
+        "crossAxisAlignment": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contractId",
+        "children"
+      ]
+    },
+    "zfa_row_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_row_node"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uiNode"
+          }
+        },
+        "gap": {
+          "type": "number"
+        },
+        "flex": {
+          "type": "integer"
+        },
+        "padding": {
+          "type": "number"
+        },
+        "mainAxisAlignment": {
+          "type": "string"
+        },
+        "crossAxisAlignment": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contractId",
+        "children"
+      ]
+    },
+    "zfa_stack_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_stack_node"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uiNode"
+          }
+        },
+        "gap": {
+          "type": "number"
+        },
+        "flex": {
+          "type": "integer"
+        },
+        "padding": {
+          "type": "number"
+        },
+        "alignment": {
+          "type": "string"
+        },
+        "fit": {
+          "type": "string",
+          "enum": [
+            "contain",
+            "cover",
+            "fill",
+            "fitWidth",
+            "fitHeight",
+            "none",
+            "scaleDown"
+          ]
+        }
+      },
+      "required": [
+        "contractId",
+        "children"
+      ]
+    },
+    "zfa_grid_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_grid_node"
+        },
+        "crossAxisCount": {
+          "type": "integer"
+        },
+        "mainAxisSpacing": {
+          "type": "number"
+        },
+        "crossAxisSpacing": {
+          "type": "number"
+        },
+        "childAspectRatio": {
+          "type": "number"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uiNode"
+          }
+        },
+        "gap": {
+          "type": "number"
+        },
+        "flex": {
+          "type": "integer"
+        },
+        "padding": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "contractId",
+        "children"
+      ]
+    },
+    "zfa_card_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_card_node"
+        },
+        "elevation": {
+          "type": "number"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uiNode"
+          }
+        },
+        "gap": {
+          "type": "number"
+        },
+        "flex": {
+          "type": "integer"
+        },
+        "padding": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "contractId",
+        "children"
+      ]
+    },
+    "zfa_scroll_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_scroll_node"
+        },
+        "axis": {
+          "type": "string"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uiNode"
+          }
+        },
+        "gap": {
+          "type": "number"
+        },
+        "flex": {
+          "type": "integer"
+        },
+        "padding": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "contractId",
+        "children"
+      ]
+    },
+    "zfa_responsive_scaffold_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_responsive_scaffold_node"
+        },
+        "appBar": {
+          "$ref": "#/$defs/uiNode"
+        },
+        "body": {
+          "$ref": "#/$defs/uiNode"
+        },
+        "bottomBar": {
+          "$ref": "#/$defs/uiNode"
+        },
+        "drawer": {
+          "$ref": "#/$defs/uiNode"
+        },
+        "rail": {
+          "$ref": "#/$defs/uiNode"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uiNode"
+          }
+        },
+        "gap": {
+          "type": "number"
+        },
+        "flex": {
+          "type": "integer"
+        },
+        "padding": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "contractId",
+        "children"
+      ]
+    },
+    "zfa_text_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_text_node"
+        },
+        "text": {
+          "type": "string"
+        },
+        "bind": {
+          "type": "string"
+        },
+        "template": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contractId"
+      ]
+    },
+    "zfa_badge_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_badge_node"
+        },
+        "text": {
+          "type": "string"
+        },
+        "bind": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contractId"
+      ]
+    },
+    "zfa_image_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_image_node"
+        },
+        "bind": {
+          "type": "string"
+        },
+        "src": {
+          "type": "string"
+        },
+        "alt": {
+          "type": "string"
+        },
+        "fit": {
+          "type": "string",
+          "enum": [
+            "contain",
+            "cover",
+            "fill",
+            "fitWidth",
+            "fitHeight",
+            "none",
+            "scaleDown"
+          ]
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "contractId"
+      ]
+    },
+    "zfa_price_tag_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_price_tag_node"
+        },
+        "bind": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number"
+        },
+        "compareAtPrice": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "compareAtBind": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contractId"
+      ]
+    },
+    "zfa_icon_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_icon_node"
+        },
+        "bind": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        },
+        "alt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contractId"
+      ]
+    },
+    "zfa_progress_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_progress_node"
+        },
+        "bind": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "indeterminate": {
+          "type": "boolean"
+        },
+        "alt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contractId"
+      ]
+    },
+    "interactive_ui_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "interactive_ui_node"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "enabledWhen": {
+          "type": "string"
+        },
+        "interactiveType": {
+          "type": "string",
+          "enum": [
+            "button",
+            "input",
+            "toggle",
+            "select",
+            "slider"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "bind": {
+          "type": "string"
+        },
+        "valueType": {
+          "type": "string",
+          "enum": [
+            "string",
+            "double",
+            "int",
+            "bool",
+            "dateTime"
+          ]
+        },
+        "variant": {
+          "type": "string"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "helperText": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number"
+        },
+        "onTapIntent": {
+          "type": "object"
+        },
+        "onSubmittedIntent": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "contractId",
+        "enabled"
+      ]
+    },
+    "collection_ui_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "collection_ui_node"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uiNode"
+          }
+        },
+        "collectionType": {
+          "type": "string",
+          "enum": [
+            "listView",
+            "dataTable"
+          ]
+        },
+        "bind": {
+          "type": "string"
+        },
+        "entityType": {
+          "type": "string"
+        },
+        "itemTemplate": {
+          "$ref": "#/$defs/uiNode"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sortIntent": {
+          "type": "object"
+        },
+        "onRowTapIntent": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "contractId",
+        "items"
+      ]
+    },
+    "slot_ui_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "slot_ui_node"
+        },
+        "slotName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slotParams": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "contractId",
+        "slotName"
+      ]
+    },
+    "async_boundary_ui_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "async_boundary_ui_node"
+        },
+        "bind": {
+          "type": "string"
+        },
+        "loadingNode": {
+          "$ref": "#/$defs/uiNode"
+        },
+        "errorNode": {
+          "$ref": "#/$defs/uiNode"
+        },
+        "contentNode": {
+          "$ref": "#/$defs/uiNode"
+        },
+        "retryIntent": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "contractId",
+        "bind"
+      ]
+    }
+  }
+}
