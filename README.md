@@ -23,7 +23,7 @@
 
 ```yaml
 dependencies:
-  zuraffa_ui: ^7.3.8
+  zuraffa_ui: ^8.0.0-dev.27
 ```
 
 ```dart
