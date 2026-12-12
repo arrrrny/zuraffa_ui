@@ -409,26 +409,28 @@ void main() {
         // Diagnostic: every tappable semantics node with its identity and
         // rect, printed before a guideline can fail so a failure is
         // attributable to a widget instead of a bare SemanticsNode id.
-        final tappables = _semanticsNodes(
-          tester.getSemantics(find.byType(UiScreenRenderer)),
-        )
-            .where(
-              (node) => node.getSemanticsData().hasAction(SemanticsAction.tap),
-            )
-            .map((node) {
-              final data = node.getSemanticsData();
-              return <String, Object?>{
-                'identifier': data.identifier,
-                'label': data.label,
-                'rect': <String, Object?>{
-                  'l': data.rect.left,
-                  't': data.rect.top,
-                  'w': data.rect.width,
-                  'h': data.rect.height,
-                },
-              };
-            })
-            .toList();
+        final tappables =
+            _semanticsNodes(
+                  tester.getSemantics(find.byType(UiScreenRenderer)),
+                )
+                .where(
+                  (node) =>
+                      node.getSemanticsData().hasAction(SemanticsAction.tap),
+                )
+                .map((node) {
+                  final data = node.getSemanticsData();
+                  return <String, Object?>{
+                    'identifier': data.identifier,
+                    'label': data.label,
+                    'rect': <String, Object?>{
+                      'l': data.rect.left,
+                      't': data.rect.top,
+                      'w': data.rect.width,
+                      'h': data.rect.height,
+                    },
+                  };
+                })
+                .toList();
         debugPrint(
           'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{
             'kind': 'tappable_semantics',
@@ -684,10 +686,7 @@ void main() {
       final scrollable = find.byType(Scrollable).first;
       tester.state<ScrollableState>(scrollable).position.jumpTo(240);
       await tester.pump();
-      final offset = tester
-          .state<ScrollableState>(scrollable)
-          .position
-          .pixels;
+      final offset = tester.state<ScrollableState>(scrollable).position.pixels;
       expect(offset, greaterThan(0));
 
       final patched = _catalogWithText(

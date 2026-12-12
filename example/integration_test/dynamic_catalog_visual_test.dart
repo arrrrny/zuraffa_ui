@@ -260,9 +260,9 @@ void main() {
     final semanticsFile = File(
       '${artifactDirectory.path}/${_target}_semantics_initial.json',
     )..writeAsStringSync(const JsonEncoder.withIndent('  ').convert(semantics));
-    final contractIds = _walk(catalog.root)
-        .map((node) => node.contractId)
-        .toSet();
+    final contractIds = _walk(
+      catalog.root,
+    ).map((node) => node.contractId).toSet();
     for (final record in semantics) {
       expect(
         contractIds.contains(record['label']),
@@ -470,13 +470,16 @@ void main() {
     expect(tester.state<ScrollableState>(scrollable).position.pixels, offset);
     expect(issues, isEmpty);
 
-    final artifact = File(
-      '${artifactDirectory.path}/${_target}_semantics_after_patch.json',
-    )..writeAsStringSync(
-      const JsonEncoder.withIndent('  ').convert(
-        _semanticsTree(tester.getSemantics(find.byType(LiveUiScreenRenderer))),
-      ),
-    );
+    final artifact =
+        File(
+          '${artifactDirectory.path}/${_target}_semantics_after_patch.json',
+        )..writeAsStringSync(
+          const JsonEncoder.withIndent('  ').convert(
+            _semanticsTree(
+              tester.getSemantics(find.byType(LiveUiScreenRenderer)),
+            ),
+          ),
+        );
     _emit(<String, Object?>{
       'kind': 'live_patch_preservation',
       'target': _target,
@@ -507,14 +510,15 @@ void main() {
     domainState.register('/products', products);
     final status = ZfaSignal<String>(owner, 'Draft dirty');
     domainState.register('/catalogStatus', status);
-    final resolver = ZfaBindingResolver(
-      owner: owner,
-      store: store,
-      domainState: domainState,
-    )..registerType(
-      UiScreenDocument.descriptor,
-      resolvePath: UiScreenDocument.resolvePath,
-    );
+    final resolver =
+        ZfaBindingResolver(
+          owner: owner,
+          store: store,
+          domainState: domainState,
+        )..registerType(
+          UiScreenDocument.descriptor,
+          resolvePath: UiScreenDocument.resolvePath,
+        );
     final draft = DraftBinding(owner: owner, draft: const <String, Object?>{});
     final actions = catalogActionDispatcher(
       onIntent: (intent, _) {

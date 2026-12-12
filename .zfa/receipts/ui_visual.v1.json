@@ -1,0 +1,1019 @@
+{
+  "schema": "ui_visual.v1",
+  "generatedAt": "2026-12-12T23:00:35.814599Z",
+  "repo": {
+    "name": "arrrrny/zuraffa_ui",
+    "branch": "feat/issue-105",
+    "commit": "af02940ac9e8533c7afc1a58a86f1be76cf65c42"
+  },
+  "toolchain": {
+    "dart": "3.14.0",
+    "hostOs": "macos Version 26.7.3 (Build 25G342)"
+  },
+  "packages": {
+    "zorphy": {
+      "version": "3.6.0",
+      "source": "hosted",
+      "rootUri": "file:///Users/arrrrny/.pub-cache/hosted/pub.dev/zorphy-3.6.0/",
+      "sha256": "7b198971d0c09b2ab45a1c25f1b9feb8175c8c6f85b2f00f8b574e342d434bf0"
+    },
+    "zorphy_annotation": {
+      "version": "3.6.0",
+      "source": "hosted",
+      "rootUri": "file:///Users/arrrrny/.pub-cache/hosted/pub.dev/zorphy_annotation-3.6.0/",
+      "sha256": "6b4fa79f3283194bceefb2a1806c66b87a369ac9dee12f05b81754895cf0181b"
+    },
+    "zuraffa_core": {
+      "version": "8.0.0-dev.33",
+      "source": "hosted",
+      "rootUri": "file:///Users/arrrrny/.pub-cache/hosted/pub.dev/zuraffa_core-8.0.0-dev.33/",
+      "sha256": "0e25cccd7f1cfef222ee8790ec688f7c2f5fbcc201d1060a974ee71de652ed66"
+    },
+    "zuraffa_ui": {
+      "version": "8.0.0-dev.27",
+      "source": "local",
+      "rootUri": "file:///private/tmp/issue-105-29b87f04-e617-40a5-bb71-771c4b565aaa/"
+    }
+  },
+  "targets": {
+    "macos": {
+      "status": "passed",
+      "device": {
+        "kind": "device",
+        "target": "macos",
+        "platform": "macOS",
+        "os": "macos",
+        "osVersion": "Version 26.7.3 (Build 25G342)",
+        "hostname": "MacbookBro-i9.local"
+      },
+      "records": [
+        "semantics",
+        "screenshot",
+        "screenshot",
+        "interaction",
+        "validation",
+        "live_patch_preservation",
+        "error_recovery"
+      ],
+      "screenshots": [
+        "catalog_initial",
+        "catalog_after_interactions"
+      ],
+      "semantics": [
+        "/Users/arrrrny/Library/Containers/com.example.example/Data/tmp/zfa_visual_105/macos_semantics_initial.json"
+      ]
+    },
+    "ios-simulator": {
+      "status": "passed",
+      "device": {
+        "kind": "device",
+        "target": "ios-simulator",
+        "platform": "iOS",
+        "os": "ios",
+        "osVersion": "Version 26.5 (Build 23F77)",
+        "hostname": "MacbookBro-i9.local"
+      },
+      "records": [
+        "semantics",
+        "screenshot",
+        "screenshot",
+        "interaction",
+        "validation",
+        "live_patch_preservation",
+        "error_recovery"
+      ],
+      "screenshots": [
+        "catalog_initial",
+        "catalog_after_interactions"
+      ],
+      "semantics": [
+        "/Users/arrrrny/Library/Developer/CoreSimulator/Devices/3EE6EE21-4530-44F0-85C3-63FDE14C36C6/data/Containers/Data/Application/8C5DE470-A5FD-4E62-BF48-E4D116C1D588/tmp/zfa_visual_105/ios-simulator_semantics_initial.json"
+      ]
+    },
+    "android-emulator": {
+      "status": "not_run",
+      "reason": "Android emulator (AVD zuraffa_test, Android 16 x86_64) never completed a test run on this host: the APK built (773.8s) and installed and the app launched, but the guest's system_server/package service died under host memory pressure (adb: Can't find service: package), and before that emulator launches died with SIGPIPE at gfxstream init in 4 flag configurations until a detached nohup launch with -gpu guest booted; macOS and the iOS simulator provide the real-target evidence"
+    }
+  },
+  "consumerContract": {
+    "status": "passed",
+    "checks": [
+      {
+        "kind": "consumer_artifacts",
+        "status": "passed",
+        "packages": {
+          "zuraffa_core": "8.0.0-dev.33",
+          "zorphy_annotation": "3.6.0",
+          "zorphy": "3.6.0"
+        },
+        "zuraffa_core_sha256": "0e25cccd7f1cfef222ee8790ec688f7c2f5fbcc201d1060a974ee71de652ed66"
+      },
+      {
+        "kind": "resolve_path",
+        "status": "passed",
+        "nodes": 60,
+        "variants": 15
+      },
+      {
+        "kind": "intent_dispatch",
+        "status": "passed",
+        "dispatched": [
+          "ping@interactive.ping"
+        ]
+      },
+      {
+        "kind": "store_patch",
+        "status": "passed",
+        "revision": 2
+      },
+      {
+        "kind": "malformed_ui_json",
+        "status": "passed",
+        "case": "unknown node type",
+        "paths": [
+          "/root/nodeType"
+        ]
+      }
+    ]
+  },
+  "accessibility": {
+    "configurations": [
+      {
+        "kind": "accessibility_matrix",
+        "status": "passed",
+        "config": "light · compact · 1.0x · LTR · en",
+        "textScale": 1.0,
+        "textDirection": "ltr",
+        "brightness": "light",
+        "highContrast": false,
+        "disableAnimations": false,
+        "locale": "en",
+        "size": "480.0x2000.0",
+        "interactiveChecked": 13,
+        "semanticsNodes": 133
+      },
+      {
+        "kind": "accessibility_matrix",
+        "status": "passed",
+        "config": "dark · compact · 1.3x · RTL · ar",
+        "textScale": 1.3,
+        "textDirection": "rtl",
+        "brightness": "dark",
+        "highContrast": false,
+        "disableAnimations": false,
+        "locale": "ar",
+        "size": "480.0x2000.0",
+        "interactiveChecked": 13,
+        "semanticsNodes": 133
+      },
+      {
+        "kind": "accessibility_matrix",
+        "status": "passed",
+        "config": "high-contrast · expanded · 2.0x · LTR · tr",
+        "textScale": 2.0,
+        "textDirection": "ltr",
+        "brightness": "light",
+        "highContrast": true,
+        "disableAnimations": false,
+        "locale": "tr",
+        "size": "1280.0x900.0",
+        "interactiveChecked": 13,
+        "semanticsNodes": 133
+      },
+      {
+        "kind": "accessibility_matrix",
+        "status": "passed",
+        "config": "medium · reduced motion · failed async boundary",
+        "textScale": 1.0,
+        "textDirection": "ltr",
+        "brightness": "light",
+        "highContrast": false,
+        "disableAnimations": true,
+        "locale": "en",
+        "size": "800.0x1100.0",
+        "interactiveChecked": 14,
+        "semanticsNodes": 119
+      }
+    ],
+    "keyboardTraversal": [
+      {
+        "kind": "keyboard_traversal",
+        "status": "passed",
+        "focused": [
+          "catalog.bottom_bar.save",
+          "catalog.draft.name",
+          "catalog.draft.price",
+          "catalog.draft.save",
+          "catalog.draft.stock",
+          "catalog.filters.apply",
+          "catalog.filters.category",
+          "catalog.filters.in_stock",
+          "catalog.filters.rating",
+          "catalog.filters.search",
+          "catalog.products.table"
+        ]
+      }
+    ],
+    "localizedCurrency": [
+      {
+        "kind": "localized_currency",
+        "status": "passed",
+        "en": "$39.90",
+        "ar": "‏39.90 $"
+      }
+    ],
+    "livePatchPreservation": [
+      {
+        "kind": "live_patch_preservation",
+        "status": "passed",
+        "selection": 12,
+        "scrollOffset": 240.0
+      },
+      {
+        "kind": "live_patch_preservation",
+        "target": "macos",
+        "status": "passed",
+        "selection": 12,
+        "scrollOffset": 240.0,
+        "artifact": "/Users/arrrrny/Library/Containers/com.example.example/Data/tmp/zfa_visual_105/macos_semantics_after_patch.json"
+      },
+      {
+        "kind": "live_patch_preservation",
+        "target": "ios-simulator",
+        "status": "passed",
+        "selection": 12,
+        "scrollOffset": 240.0,
+        "artifact": "/Users/arrrrny/Library/Developer/CoreSimulator/Devices/3EE6EE21-4530-44F0-85C3-63FDE14C36C6/data/Containers/Data/Application/8C5DE470-A5FD-4E62-BF48-E4D116C1D588/tmp/zfa_visual_105/ios-simulator_semantics_after_patch.json"
+      }
+    ]
+  },
+  "artifacts": {
+    "files": [
+      {
+        "path": "/Users/arrrrny/Developer/forklift/data/issue-105-evidence/artifacts/macos/macos_semantics_after_patch.json",
+        "bytes": 27257,
+        "digest": "fnv1a32:31af9b6f"
+      },
+      {
+        "path": "/Users/arrrrny/Developer/forklift/data/issue-105-evidence/artifacts/macos/macos_semantics_initial.json",
+        "bytes": 38213,
+        "digest": "fnv1a32:af2179e3"
+      }
+    ]
+  },
+  "records": [
+    {
+      "kind": "consumer_artifacts",
+      "status": "passed",
+      "packages": {
+        "zuraffa_core": "8.0.0-dev.33",
+        "zorphy_annotation": "3.6.0",
+        "zorphy": "3.6.0"
+      },
+      "zuraffa_core_sha256": "0e25cccd7f1cfef222ee8790ec688f7c2f5fbcc201d1060a974ee71de652ed66"
+    },
+    {
+      "kind": "resolve_path",
+      "status": "passed",
+      "nodes": 60,
+      "variants": 15
+    },
+    {
+      "kind": "intent_dispatch",
+      "status": "passed",
+      "dispatched": [
+        "ping@interactive.ping"
+      ]
+    },
+    {
+      "kind": "store_patch",
+      "status": "passed",
+      "revision": 2
+    },
+    {
+      "kind": "malformed_ui_json",
+      "status": "passed",
+      "case": "unknown node type",
+      "paths": [
+        "/root/nodeType"
+      ]
+    },
+    {
+      "kind": "tappable_semantics",
+      "config": "light · compact · 1.0x · LTR · en",
+      "nodes": [
+        {
+          "identifier": "",
+          "label": "sku column, sortable\nsku",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 149.33333333333334,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "name column, sortable\nname",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 149.33333333333334,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "price column, sortable\nprice",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 149.33333333333334,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "row sku-1\nsku-1\nWireless Mouse\n39.9",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 448.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Save draft",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 172.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Category\nPeripherals",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 196.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "In stock only",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 234.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Min rating",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 448.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 448.0,
+            "h": 8.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 20.0,
+            "h": 20.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Apply",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 102.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Save",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 88.0,
+            "h": 48.0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "accessibility_matrix",
+      "status": "passed",
+      "config": "light · compact · 1.0x · LTR · en",
+      "textScale": 1.0,
+      "textDirection": "ltr",
+      "brightness": "light",
+      "highContrast": false,
+      "disableAnimations": false,
+      "locale": "en",
+      "size": "480.0x2000.0",
+      "interactiveChecked": 13,
+      "semanticsNodes": 133
+    },
+    {
+      "kind": "tappable_semantics",
+      "config": "dark · compact · 1.3x · RTL · ar",
+      "nodes": [
+        {
+          "identifier": "",
+          "label": "sku column, sortable\nsku",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 149.33333333333334,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "name column, sortable\nname",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 149.33333333333334,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "price column, sortable\nprice",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 149.33333333333334,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "row sku-1\nsku-1\nWireless Mouse\n39.9",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 448.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Save draft",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 213.99996948242188,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Category\nPeripherals",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 242.19996643066406,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "In stock only",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 288.59996032714844,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Min rating",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 448.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 448.0,
+            "h": 8.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 20.0,
+            "h": 20.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Apply",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 122.99998474121094,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Save",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 104.79998779296875,
+            "h": 48.0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "accessibility_matrix",
+      "status": "passed",
+      "config": "dark · compact · 1.3x · RTL · ar",
+      "textScale": 1.3,
+      "textDirection": "rtl",
+      "brightness": "dark",
+      "highContrast": false,
+      "disableAnimations": false,
+      "locale": "ar",
+      "size": "480.0x2000.0",
+      "interactiveChecked": 13,
+      "semanticsNodes": 133
+    },
+    {
+      "kind": "tappable_semantics",
+      "config": "high-contrast · expanded · 2.0x · LTR · tr",
+      "nodes": [
+        {
+          "identifier": "",
+          "label": "sku column, sortable\nsku",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 416.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "name column, sortable\nname",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 416.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "price column, sortable\nprice",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 416.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "row sku-1\nsku-1\nWireless Mouse\n39.9",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 1248.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Save draft",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 312.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Category\nPeripherals",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 350.0,
+            "h": 58.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "In stock only",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 416.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Min rating",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 1248.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 1248.0,
+            "h": 8.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 20.0,
+            "h": 20.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Apply",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 172.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Save",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 144.0,
+            "h": 48.0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "accessibility_matrix",
+      "status": "passed",
+      "config": "high-contrast · expanded · 2.0x · LTR · tr",
+      "textScale": 2.0,
+      "textDirection": "ltr",
+      "brightness": "light",
+      "highContrast": true,
+      "disableAnimations": false,
+      "locale": "tr",
+      "size": "1280.0x900.0",
+      "interactiveChecked": 13,
+      "semanticsNodes": 133
+    },
+    {
+      "kind": "tappable_semantics",
+      "config": "medium · reduced motion · failed async boundary",
+      "nodes": [
+        {
+          "identifier": "",
+          "label": "Retry",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 102.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Retry",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 768.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Save draft",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 172.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Category\nPeripherals",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 196.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "In stock only",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 234.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Min rating",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 768.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 768.0,
+            "h": 8.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 20.0,
+            "h": 20.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Apply",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 102.0,
+            "h": 48.0
+          }
+        },
+        {
+          "identifier": "",
+          "label": "Save",
+          "rect": {
+            "l": 0.0,
+            "t": 0.0,
+            "w": 88.0,
+            "h": 48.0
+          }
+        }
+      ]
+    },
+    {
+      "kind": "accessibility_matrix",
+      "status": "passed",
+      "config": "medium · reduced motion · failed async boundary",
+      "textScale": 1.0,
+      "textDirection": "ltr",
+      "brightness": "light",
+      "highContrast": false,
+      "disableAnimations": true,
+      "locale": "en",
+      "size": "800.0x1100.0",
+      "interactiveChecked": 14,
+      "semanticsNodes": 119
+    },
+    {
+      "kind": "keyboard_traversal",
+      "status": "passed",
+      "focused": [
+        "catalog.bottom_bar.save",
+        "catalog.draft.name",
+        "catalog.draft.price",
+        "catalog.draft.save",
+        "catalog.draft.stock",
+        "catalog.filters.apply",
+        "catalog.filters.category",
+        "catalog.filters.in_stock",
+        "catalog.filters.rating",
+        "catalog.filters.search",
+        "catalog.products.table"
+      ]
+    },
+    {
+      "kind": "localized_currency",
+      "status": "passed",
+      "en": "$39.90",
+      "ar": "‏39.90 $"
+    },
+    {
+      "kind": "live_patch_preservation",
+      "status": "passed",
+      "selection": 12,
+      "scrollOffset": 240.0
+    },
+    {
+      "kind": "device",
+      "target": "macos",
+      "platform": "macOS",
+      "os": "macos",
+      "osVersion": "Version 26.7.3 (Build 25G342)",
+      "hostname": "MacbookBro-i9.local"
+    },
+    {
+      "kind": "semantics",
+      "target": "macos",
+      "stage": "initial",
+      "nodes": 153,
+      "artifact": "/Users/arrrrny/Library/Containers/com.example.example/Data/tmp/zfa_visual_105/macos_semantics_initial.json"
+    },
+    {
+      "kind": "screenshot",
+      "target": "macos",
+      "name": "catalog_initial",
+      "status": "unsupported",
+      "error": "MissingPluginException(No implementation found for method captureScreenshot on channel plugins.flutter.io/integration_test)"
+    },
+    {
+      "kind": "screenshot",
+      "target": "macos",
+      "name": "catalog_after_interactions",
+      "status": "unsupported",
+      "error": "MissingPluginException(No implementation found for method captureScreenshot on channel plugins.flutter.io/integration_test)"
+    },
+    {
+      "kind": "interaction",
+      "target": "macos",
+      "status": "passed",
+      "interacted": [
+        "catalog.draft.name",
+        "catalog.draft.price",
+        "catalog.draft.stock",
+        "catalog.draft.save",
+        "catalog.draft.reset",
+        "catalog.filters.category",
+        "catalog.filters.in_stock",
+        "catalog.filters.rating",
+        "catalog.filters.search",
+        "catalog.filters.apply",
+        "catalog.filters.clear",
+        "catalog.bottom_bar.save",
+        "catalog.bottom_bar.reset"
+      ],
+      "notRendered": [
+        "catalog.products.error.retry"
+      ],
+      "sorted": true
+    },
+    {
+      "kind": "validation",
+      "target": "macos",
+      "status": "passed",
+      "case": "rejected coercion followed by a valid value"
+    },
+    {
+      "kind": "live_patch_preservation",
+      "target": "macos",
+      "status": "passed",
+      "selection": 12,
+      "scrollOffset": 240.0,
+      "artifact": "/Users/arrrrny/Library/Containers/com.example.example/Data/tmp/zfa_visual_105/macos_semantics_after_patch.json"
+    },
+    {
+      "kind": "error_recovery",
+      "target": "macos",
+      "status": "passed",
+      "contractId": "catalog.products.error.retry"
+    },
+    {
+      "kind": "device",
+      "target": "ios-simulator",
+      "platform": "iOS",
+      "os": "ios",
+      "osVersion": "Version 26.5 (Build 23F77)",
+      "hostname": "MacbookBro-i9.local"
+    },
+    {
+      "kind": "semantics",
+      "target": "ios-simulator",
+      "stage": "initial",
+      "nodes": 153,
+      "artifact": "/Users/arrrrny/Library/Developer/CoreSimulator/Devices/3EE6EE21-4530-44F0-85C3-63FDE14C36C6/data/Containers/Data/Application/8C5DE470-A5FD-4E62-BF48-E4D116C1D588/tmp/zfa_visual_105/ios-simulator_semantics_initial.json"
+    },
+    {
+      "kind": "screenshot",
+      "target": "ios-simulator",
+      "name": "catalog_initial",
+      "status": "captured",
+      "artifact": "/Users/arrrrny/Library/Developer/CoreSimulator/Devices/3EE6EE21-4530-44F0-85C3-63FDE14C36C6/data/Containers/Data/Application/8C5DE470-A5FD-4E62-BF48-E4D116C1D588/tmp/zfa_visual_105/ios-simulator_catalog_initial.png",
+      "bytes": 369235
+    },
+    {
+      "kind": "screenshot",
+      "target": "ios-simulator",
+      "name": "catalog_after_interactions",
+      "status": "captured",
+      "artifact": "/Users/arrrrny/Library/Developer/CoreSimulator/Devices/3EE6EE21-4530-44F0-85C3-63FDE14C36C6/data/Containers/Data/Application/8C5DE470-A5FD-4E62-BF48-E4D116C1D588/tmp/zfa_visual_105/ios-simulator_catalog_after_interactions.png",
+      "bytes": 306008
+    },
+    {
+      "kind": "interaction",
+      "target": "ios-simulator",
+      "status": "passed",
+      "interacted": [
+        "catalog.draft.name",
+        "catalog.draft.price",
+        "catalog.draft.stock",
+        "catalog.draft.save",
+        "catalog.draft.reset",
+        "catalog.filters.category",
+        "catalog.filters.in_stock",
+        "catalog.filters.rating",
+        "catalog.filters.search",
+        "catalog.filters.apply",
+        "catalog.filters.clear",
+        "catalog.bottom_bar.save",
+        "catalog.bottom_bar.reset"
+      ],
+      "notRendered": [
+        "catalog.products.error.retry"
+      ],
+      "sorted": true
+    },
+    {
+      "kind": "validation",
+      "target": "ios-simulator",
+      "status": "passed",
+      "case": "rejected coercion followed by a valid value"
+    },
+    {
+      "kind": "live_patch_preservation",
+      "target": "ios-simulator",
+      "status": "passed",
+      "selection": 12,
+      "scrollOffset": 240.0,
+      "artifact": "/Users/arrrrny/Library/Developer/CoreSimulator/Devices/3EE6EE21-4530-44F0-85C3-63FDE14C36C6/data/Containers/Data/Application/8C5DE470-A5FD-4E62-BF48-E4D116C1D588/tmp/zfa_visual_105/ios-simulator_semantics_after_patch.json"
+    },
+    {
+      "kind": "error_recovery",
+      "target": "ios-simulator",
+      "status": "passed",
+      "contractId": "catalog.products.error.retry"
+    }
+  ]
+}

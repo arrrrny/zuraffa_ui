@@ -82,8 +82,7 @@ void main(List<String> arguments) {
   stdout.writeln('wrote ${out.path}');
   stdout.writeln(
     'targets: ${(receipt['targets']! as Map<String, Object?>).entries.map(
-      (entry) =>
-          '${entry.key}=${(entry.value! as Map<String, Object?>)['status']}',
+      (entry) => '${entry.key}=${(entry.value! as Map<String, Object?>)['status']}',
     ).join(' ')}',
   );
 }
@@ -217,8 +216,8 @@ Map<String, Object?> _packageFacts(String repoRoot, List<String> problems) {
       : YamlMap();
 
   final facts = <String, Object?>{};
-  for (final entry in (config['packages']! as List<Object?>)
-      .cast<Map<String, Object?>>()) {
+  for (final entry
+      in (config['packages']! as List<Object?>).cast<Map<String, Object?>>()) {
     final name = entry['name']! as String;
     if (!const <String>{
       'zuraffa_core',
@@ -444,7 +443,8 @@ Map<String, Object?> _buildReceipt({
     },
     'toolchain': <String, Object?>{
       'dart': Platform.version.split(' ').first,
-      'hostOs': '${Platform.operatingSystem} '
+      'hostOs':
+          '${Platform.operatingSystem} '
           '${Platform.operatingSystemVersion}',
     },
     'packages': packages,

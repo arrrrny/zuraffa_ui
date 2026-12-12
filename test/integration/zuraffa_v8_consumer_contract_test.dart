@@ -38,7 +38,9 @@ void emitVisual(Map<String, Object?> record) {
 
 /// The committed showcase document, read as the JSON asset the example ships.
 Map<String, Object?> get _catalogWire =>
-    jsonDecode(File('example/lib/dynamic_catalog_screen.json').readAsStringSync())
+    jsonDecode(
+          File('example/lib/dynamic_catalog_screen.json').readAsStringSync(),
+        )
         as Map<String, Object?>;
 
 /// Decodes the showcase JSON through the generated wire codec.
@@ -234,10 +236,10 @@ void main() {
       lock = loadYaml(File('pubspec.lock').readAsStringSync()) as YamlMap;
     });
 
-    Map<String, Object?> packageOf(String name) => (packageConfig['packages']!
-            as List<Object?>)
-        .cast<Map<String, Object?>>()
-        .firstWhere((package) => package['name'] == name);
+    Map<String, Object?> packageOf(String name) =>
+        (packageConfig['packages']! as List<Object?>)
+            .cast<Map<String, Object?>>()
+            .firstWhere((package) => package['name'] == name);
 
     test('the v8 runtime and Zorphy v3 resolve from pub.dev, not a path', () {
       final resolved = <String, String>{};
