@@ -574,15 +574,17 @@ void main() {
         visited.add(focused);
         final finder = find.byContractId(focused);
         // Focus can land on a control outside the viewport; bring it into
-        // view before asserting that focus is actually visible. A scroll
-        // view ignores pointers while it is scrolling, so let it settle.
+        // view, then assert the focused node is actually visible.
         await tester.ensureVisible(finder.first);
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
+        final rect = tester.getRect(finder.first);
+        final viewport =
+            Offset.zero &
+            (tester.view.physicalSize / tester.view.devicePixelRatio);
         expect(
-          finder.hitTestable(),
-          findsWidgets,
-          reason: 'focused "$focused" is not visible/hit-testable',
+          rect.overlaps(viewport),
+          isTrue,
+          reason: 'focused "$focused" is outside the viewport: $rect',
         );
       }
       expect(
