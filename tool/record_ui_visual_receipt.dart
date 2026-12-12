@@ -80,11 +80,13 @@ void main(List<String> arguments) {
     );
   temporary.renameSync(out.path);
   stdout.writeln('wrote ${out.path}');
-  stdout.writeln(
-    'targets: ${(receipt['targets']! as Map<String, Object?>).entries.map(
-      (entry) => '${entry.key}=${(entry.value! as Map<String, Object?>)['status']}',
-    ).join(' ')}',
-  );
+  final targetSummary = (receipt['targets']! as Map<String, Object?>).entries
+      .map((entry) {
+        final target = entry.value! as Map<String, Object?>;
+        return '${entry.key}=${target['status']}';
+      })
+      .join(' ');
+  stdout.writeln('targets: $targetSummary');
 }
 
 const String _usage = r'''
@@ -241,7 +243,7 @@ Map<String, Object?> _packageFacts(String repoRoot, List<String> problems) {
       'version': _packageVersion(rootUri),
       'source': hosted ? 'hosted' : 'local',
       'rootUri': rootUri,
-      if (sha != null) 'sha256': sha,
+      'sha256': ?sha,
     };
   }
   return facts;
