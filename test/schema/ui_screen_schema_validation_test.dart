@@ -154,7 +154,7 @@ Map<String, Object?> _loadSchema() =>
     jsonDecode(File(_schemaPath).readAsStringSync()) as Map<String, Object?>;
 
 List<String> _corpusFiles() =>
-    (Directory('test/uinode/fixtures')
+    (Directory('test/migration/fixtures')
         .listSync()
         .whereType<File>()
         .where((file) => file.path.endsWith('.json'))

@@ -2,6 +2,13 @@
 
 - **CHORE**: `zorphy_annotation`/`zorphy` move to the exact 3.6.0 pin (committed `*.zorphy.dart` regenerated) and `zuraffa_core` to `^8.0.0-dev.27` (#147). The new descriptor/patch surface needs two adaptations: `UiScreenPatchFrame.changedPaths` delegates to the wrapped patch, and the binding resolver decodes principal keys through a local `Object?`-keyed mirror of `zfaDecodePrincipalKey`, whose `K extends Object` bound cannot be satisfied at this layer's erased `ZorphyEntityBase<Object?>` (arrrrny/zuraffa_core#285). `build_runner` stays at the resolvable 2.16.2 and `xml` at the fleet-wide 7.1.0 override.
 
+## 8.0.0-dev.33
+
+- **BREAKING**: The v7 `uinode` stack is retired: `lib/uinode.dart` and `lib/src/uinode/**` are deleted and `lib/zfa.dart` no longer exports them. The v8 renderer (`UiScreenRenderer`, `LiveUiScreenRenderer`, `SlicePreviewHost`) is the UI-node surface; the v7 wire corpus survives as migration fixtures under `test/migration/fixtures`.
+- **FEAT**: `UiRenderContext.navigation` (an optional `ZfaNavigationPort`) is threaded through `UiScreenRenderer.fromDocument`/`fromWire`/`live`, `LiveUiScreenRenderer` and `SlicePreviewHost`. Interactive nodes and the action dispatcher support declarative `navigate` actions (`mode`, `name`, `pathParameters`, `queryParameters`); a navigation action with no port fails deterministically with `BoundaryViolationFailure` instead of throwing.
+- **BREAKING**: `ShadProvider` and the provider index are no longer exported from `lib/zfa.dart`; the provider primitives stay internal to the shadcn components.
+- **CHORE**: Align on the fleet mono-version 8.0.0-dev.33 with `zorphy`/`zorphy_annotation` `^3.6.1` and `zuraffa_core` `^8.0.0-dev.33`.
+
 ## 8.0.0-dev.27
 
 - Mono-version fleet alignment to 8.0.0-dev.27: the whole family ships at one version.
