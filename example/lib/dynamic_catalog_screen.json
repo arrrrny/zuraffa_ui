@@ -9,19 +9,17 @@
       "mainAxisAlignment": "spaceBetween",
       "children": [
         {
-          "nodeType": "display_ui_node",
+          "nodeType": "zfa_text_node",
           "text": "Product Catalog",
           "contractId": "catalog.appbar.title"
         },
         {
-          "nodeType": "display_ui_node",
+          "nodeType": "zfa_badge_node",
           "text": "live",
-          "displayType": "badge",
           "contractId": "catalog.appbar.badge"
         },
         {
-          "nodeType": "display_ui_node",
-          "displayType": "icon",
+          "nodeType": "zfa_icon_node",
           "icon": "shopping-cart",
           "contractId": "catalog.appbar.icon"
         }
@@ -36,31 +34,28 @@
           "elevation": 2.0,
           "children": [
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "Dynamic JSON Product Catalog",
               "contractId": "catalog.hero.title"
             },
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "UiScreenDocument.fromWire → ZfaStore → ZfaController → live morphing",
               "contractId": "catalog.hero.subtitle"
             },
             {
-              "nodeType": "display_ui_node",
-              "displayType": "priceTag",
+              "nodeType": "zfa_price_tag_node",
               "price": 39.9,
               "currency": "USD",
               "contractId": "catalog.hero.price"
             },
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_badge_node",
               "text": "60 nodes",
-              "displayType": "badge",
               "contractId": "catalog.hero.badge"
             },
             {
-              "nodeType": "display_ui_node",
-              "displayType": "image",
+              "nodeType": "zfa_image_node",
               "src": "https://example.com/catalog/hero.png",
               "alt": "Catalog hero",
               "width": 160.0,
@@ -68,12 +63,12 @@
               "contractId": "catalog.hero.image"
             },
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "Every row is a real Zorphy entity.",
               "contractId": "catalog.hero.footnote"
             },
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "Autosaved",
               "contractId": "catalog.hero.autosave"
             }
@@ -87,13 +82,12 @@
             "nodeType": "zfa_column_node",
             "children": [
               {
-                "nodeType": "display_ui_node",
-                "displayType": "progress",
+                "nodeType": "zfa_progress_node",
                 "value": 0.0,
                 "contractId": "catalog.products.loading.progress"
               },
               {
-                "nodeType": "display_ui_node",
+                "nodeType": "zfa_text_node",
                 "text": "Loading products…",
                 "contractId": "catalog.products.loading.text"
               }
@@ -104,7 +98,7 @@
             "nodeType": "zfa_column_node",
             "children": [
               {
-                "nodeType": "display_ui_node",
+                "nodeType": "zfa_text_node",
                 "text": "The catalog could not load.",
                 "contractId": "catalog.products.error.text"
               },
@@ -125,7 +119,7 @@
             "nodeType": "zfa_column_node",
             "children": [
               {
-                "nodeType": "display_ui_node",
+                "nodeType": "zfa_text_node",
                 "text": "Products",
                 "contractId": "catalog.products.heading"
               },
@@ -159,19 +153,18 @@
                   "nodeType": "zfa_card_node",
                   "children": [
                     {
-                      "nodeType": "display_ui_node",
+                      "nodeType": "zfa_text_node",
                       "template": "${item.name}",
                       "contractId": "catalog.products.card.name"
                     },
                     {
-                      "nodeType": "display_ui_node",
-                      "displayType": "priceTag",
+                      "nodeType": "zfa_price_tag_node",
                       "price": 19.9,
                       "currency": "USD",
                       "contractId": "catalog.products.card.price"
                     },
                     {
-                      "nodeType": "display_ui_node",
+                      "nodeType": "zfa_text_node",
                       "template": "${item.inStock}",
                       "contractId": "catalog.products.card.stock"
                     }
@@ -181,12 +174,12 @@
                 "contractId": "catalog.products.list"
               },
               {
-                "nodeType": "display_ui_node",
+                "nodeType": "zfa_text_node",
                 "text": "3 products",
                 "contractId": "catalog.products.count"
               },
               {
-                "nodeType": "display_ui_node",
+                "nodeType": "zfa_text_node",
                 "text": "—",
                 "contractId": "catalog.products.separator"
               }
@@ -207,32 +200,32 @@
           "childAspectRatio": 2.5,
           "children": [
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "SKU",
               "contractId": "catalog.stats.sku"
             },
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "Name",
               "contractId": "catalog.stats.name"
             },
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "Price",
               "contractId": "catalog.stats.price"
             },
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "Stock",
               "contractId": "catalog.stats.stock"
             },
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "Avg price",
               "contractId": "catalog.stats.avg"
             },
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "Total",
               "contractId": "catalog.stats.total"
             }
@@ -244,7 +237,7 @@
           "elevation": 1.0,
           "children": [
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "Live draft editor",
               "contractId": "catalog.draft.heading"
             },
@@ -278,15 +271,13 @@
               "contractId": "catalog.draft.stock"
             },
             {
-              "nodeType": "display_ui_node",
-              "displayType": "priceTag",
+              "nodeType": "zfa_price_tag_node",
               "bind": "store:Product/draft-1/price",
               "currency": "USD",
               "contractId": "catalog.draft.price_label"
             },
             {
-              "nodeType": "display_ui_node",
-              "displayType": "progress",
+              "nodeType": "zfa_progress_node",
               "value": 0.5,
               "contractId": "catalog.draft.progress"
             },
@@ -374,7 +365,7 @@
               "contractId": "catalog.filters.clear"
             },
             {
-              "nodeType": "display_ui_node",
+              "nodeType": "zfa_text_node",
               "text": "Filters write the draft document.",
               "contractId": "catalog.filters.hint"
             }
@@ -410,13 +401,12 @@
           "contractId": "catalog.bottom_bar.reset"
         },
         {
-          "nodeType": "display_ui_node",
+          "nodeType": "zfa_badge_node",
           "text": "3",
-          "displayType": "badge",
           "contractId": "catalog.bottom_bar.count"
         },
         {
-          "nodeType": "display_ui_node",
+          "nodeType": "zfa_text_node",
           "text": "Draft dirty",
           "bind": "domain:/catalogStatus",
           "contractId": "catalog.bottom_bar.status"
