@@ -18,5 +18,9 @@ test/**/failures/
 # ships none of it.
 test/tdd
 # The sibling testing package (`zuraffa_ui_testing`) is its own publishable
-# package; it must never be folded into the zuraffa_ui archive.
-packages
+# package, but the root dev-depends on it by path: pana resolves a published
+# package's dev dependencies, so its manifest and library must stay in the
+# archive or the extracted tree fails `pub get`. Exclude only build debris.
+packages/zuraffa_ui_testing/.dart_tool
+packages/zuraffa_ui_testing/build
+packages/zuraffa_ui_testing/pubspec.lock

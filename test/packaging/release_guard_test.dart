@@ -30,6 +30,25 @@ void main() {
     );
   });
 
+  test('the testing package shares the root package version', () {
+    final root = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+    final testing =
+        loadYaml(
+              File(
+                'packages/zuraffa_ui_testing/pubspec.yaml',
+              ).readAsStringSync(),
+            )
+            as YamlMap;
+
+    expect(
+      testing['version'],
+      root['version'],
+      reason:
+          'the sibling testing package ships with zuraffa_ui: keep both '
+          'pubspec versions in lockstep (the fleet mono-version).',
+    );
+  });
+
   test('no lib/ file imports package:flutter_test', () {
     final import = RegExp(r'''import\s+['"]package:flutter_test/''');
     final offenders = <String>[

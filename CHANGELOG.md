@@ -1,5 +1,9 @@
-## Unreleased
+## 8.0.0-dev.28
 
+- **BREAKING**: `package:zuraffa_ui/testing.dart` moves to the new
+  `zuraffa_ui_testing` package
+  (`package:zuraffa_ui_testing/zuraffa_ui_testing.dart`), and `flutter_test`
+  leaves `dependencies:` (ZUI-33-01, #153).
 - **CHORE**: `zorphy_annotation`/`zorphy` move to the exact 3.6.0 pin (committed `*.zorphy.dart` regenerated) and `zuraffa_core` to `^8.0.0-dev.27` (#147). The new descriptor/patch surface needs two adaptations: `UiScreenPatchFrame.changedPaths` delegates to the wrapped patch, and the binding resolver decodes principal keys through a local `Object?`-keyed mirror of `zfaDecodePrincipalKey`, whose `K extends Object` bound cannot be satisfied at this layer's erased `ZorphyEntityBase<Object?>` (arrrrny/zuraffa_core#285). `build_runner` stays at the resolvable 2.16.2 and `xml` at the fleet-wide 7.1.0 override.
 
 ## 8.0.0-dev.27
