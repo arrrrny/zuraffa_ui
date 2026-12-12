@@ -79,6 +79,17 @@ Iterable<UiNode> _walk(UiNode node) sync* {
     for (final child in node.children) {
       yield* _walk(child);
     }
+    if (node is ZfaResponsiveScaffoldNode) {
+      for (final slot in <UiNode?>[
+        node.appBar,
+        node.body,
+        node.bottomBar,
+        node.drawer,
+        node.rail,
+      ]) {
+        if (slot != null && !node.children.contains(slot)) yield* _walk(slot);
+      }
+    }
   } else if (node is AsyncBoundaryUiNode) {
     for (final template in <UiNode?>[
       node.loadingNode,
@@ -386,6 +397,7 @@ void main() {
       'status': 'passed',
       'case': 'rejected coercion followed by a valid value',
     });
+    semanticsHandle.dispose();
   });
 
   testWidgets('a live patch preserves focus, selection and scroll offset', (
@@ -530,14 +542,20 @@ void main() {
       ),
     );
     await _settle(tester);
-    expect(find.textContaining('catalog offline'), findsWidgets);
+    expect(
+      _byContractId('catalog.products.error.text'),
+      findsOneWidget,
+    );
 
     final retry = _byContractId('catalog.products.error.retry');
     expect(retry, findsOneWidget);
     await tester.ensureVisible(retry);
     await tester.tap(retry);
     await _settle(tester);
-    expect(find.textContaining('catalog offline'), findsNothing);
+    expect(
+      _byContractId('catalog.products.error.text'),
+      findsNothing,
+    );
 
     _emit(<String, Object?>{
       'kind': 'error_recovery',
