@@ -574,9 +574,11 @@ void main() {
         visited.add(focused);
         final finder = find.byContractId(focused);
         // Focus can land on a control outside the viewport; bring it into
-        // view before asserting that focus is actually visible.
+        // view before asserting that focus is actually visible. A scroll
+        // view ignores pointers while it is scrolling, so let it settle.
         await tester.ensureVisible(finder.first);
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
         expect(
           finder.hitTestable(),
           findsWidgets,
