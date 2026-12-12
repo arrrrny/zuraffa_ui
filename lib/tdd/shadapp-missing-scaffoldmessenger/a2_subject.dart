@@ -5,7 +5,7 @@
 // shell, shows a SnackBar through ScaffoldMessenger.of(context) from a widget
 // inside a Scaffold, and reports what the tree rendered — the export-flow
 // scenario reported in arrrrny/zuraffa_browser#168.
-// ignore_for_file: depend_on_referenced_packages, non_constant_identifier_names
+// ignore_for_file: non_constant_identifier_names
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

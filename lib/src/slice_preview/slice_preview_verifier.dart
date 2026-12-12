@@ -9,7 +9,6 @@
 //
 // Like the ZUI-016 harness, this file runs inside a test, where `flutter_test`
 // is on the dependency graph.
-// ignore_for_file: depend_on_referenced_packages
 
 import 'dart:async';
 

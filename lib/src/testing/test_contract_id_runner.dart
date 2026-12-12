@@ -8,7 +8,6 @@
 // parsing prose.
 // The testing surface only runs inside a test, where `flutter_test` is on
 // the dependency graph; it stays a dev dependency of this package.
-// ignore_for_file: depend_on_referenced_packages
 
 import 'dart:convert';
 
