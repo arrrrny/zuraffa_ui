@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Directory-level test configuration.
@@ -37,6 +37,37 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
 const int _maxChannelDelta = 48;
 const double _maxDiffRatio = 0.005;
 
+/// Whether [testPixels] is within the documented drift tolerance of
+/// [masterPixels], both premultiplied RGBA buffers of [width] x [height].
+///
+/// Both images are box-blurred first, then a pixel counts as differing when
+/// any channel moved by more than [maxChannelDelta]; the pair is accepted while
+/// the differing pixels stay within [maxDiffRatio] of the total.
+bool isWithinDrift(
+  Uint8List testPixels,
+  Uint8List masterPixels,
+  int width,
+  int height, {
+  int maxChannelDelta = _maxChannelDelta,
+  double maxDiffRatio = _maxDiffRatio,
+}) {
+  final blurredTest = _blur(testPixels, width, height);
+  final blurredMaster = _blur(masterPixels, width, height);
+  var differing = 0;
+  for (var i = 0; i < width * height; i++) {
+    final offset = i * 4;
+    var delta = 0;
+    for (var channel = 0; channel < 4; channel++) {
+      final diff =
+          (blurredTest[offset + channel] - blurredMaster[offset + channel])
+              .abs();
+      if (diff > delta) delta = diff;
+    }
+    if (delta > maxChannelDelta) differing++;
+  }
+  return differing <= width * height * maxDiffRatio;
+}
+
 final class _DriftTolerantComparator extends GoldenFileComparator {
   _DriftTolerantComparator(this._inner);
 
@@ -55,31 +86,15 @@ final class _DriftTolerantComparator extends GoldenFileComparator {
   Future<bool> _isWithinDrift(Uint8List testBytes, Uri golden) async {
     final goldenFile = File.fromUri(_inner.basedir.resolve(golden.path));
     if (!goldenFile.existsSync()) return false;
+    final goldenBytes = await goldenFile.readAsBytes();
+    if (listEquals(testBytes, goldenBytes)) return true;
     final test = await _decode(testBytes);
-    final master = await _decode(await goldenFile.readAsBytes());
+    final master = await _decode(goldenBytes);
     if (test == null || master == null) return false;
     if (test.width != master.width || test.height != master.height) {
       return false;
     }
-    final blurredTest = _blur(test.pixels, test.width, test.height);
-    final blurredMaster = _blur(
-      master.pixels,
-      master.width,
-      master.height,
-    );
-    var differing = 0;
-    for (var i = 0; i < test.width * test.height; i++) {
-      final offset = i * 4;
-      var delta = 0;
-      for (var channel = 0; channel < 4; channel++) {
-        final diff =
-            (blurredTest[offset + channel] - blurredMaster[offset + channel])
-                .abs();
-        if (diff > delta) delta = diff;
-      }
-      if (delta > _maxChannelDelta) differing++;
-    }
-    return differing <= test.width * test.height * _maxDiffRatio;
+    return isWithinDrift(test.pixels, master.pixels, test.width, test.height);
   }
 }
 
@@ -102,7 +117,11 @@ Future<_Bitmap?> _decode(Uint8List bytes) async {
     image = frame.image;
     final data = await image.toByteData();
     if (data == null) return null;
-    return _Bitmap(image.width, image.height, data.buffer.asUint8List());
+    return _Bitmap(
+      image.width,
+      image.height,
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+    );
   } on Exception {
     return null;
   } finally {
