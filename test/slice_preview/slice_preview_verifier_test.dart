@@ -18,34 +18,33 @@ import 'package:zuraffa_ui/src/slice_preview/slice_preview_verifier.dart';
 
 import 'slice_preview_fixture.dart';
 
-final class _IncrementIntent implements ZfaIntent {
+final class _IncrementIntent implements ZorphyIntentBase {
   const _IncrementIntent(this.by);
 
   final int by;
 
-  @override
   String get kind => 'increment';
 
-  @override
   String intentDigest() => 'increment:$by';
 }
 
-final class _IntentController implements ZfaIntentController {
-  _IntentController(this.store);
+final class _IntentController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _IntentController(this.store)
+    : _state = ZfaSignal<Object>(Object(), Object());
 
   final ZfaStore store;
-  final Set<String> _inFlight = <String>{};
-  final List<ZfaIntent> dispatched = <ZfaIntent>[];
+  final ZfaSignal<Object> _state;
+  final List<ZorphyIntentBase> dispatched = <ZorphyIntentBase>[];
 
   @override
-  Set<String> get inFlightIntentDigests => _inFlight;
+  ZfaSignal<Object> get state => _state;
 
   @override
-  Future<void> dispatch(
-    ZfaIntent intent, {
-    required String sourceContractId,
-  }) async {
-    _inFlight.add(intent.intentDigest());
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async {
     dispatched.add(intent);
     store.upsert(
       UiScreenDocument.descriptor,
@@ -53,15 +52,18 @@ final class _IntentController implements ZfaIntentController {
         screenId: 'counter',
         title: 'Counter',
         schemaVersion: 1,
-        root: DisplayUiNode.fromTrusted(
+        root: ZfaTextNode.fromTrusted(
           contractId: 'counter.value',
           text: '${(intent as _IncrementIntent).by}',
         ),
         initialLocalParams: const <String, Object?>{},
       ),
     );
-    _inFlight.remove(intent.intentDigest());
+    return const Result<Object?, AppFailure>.ok(null);
   }
+
+  @override
+  void dispose() {}
 }
 
 final class _TestController
@@ -111,7 +113,7 @@ ZfaIntentCodecRegistry _codecs() => ZfaIntentCodecRegistry(
   decoders: <String, ZfaIntentDecoder>{
     'increment': (payload) {
       final by = payload['by'];
-      return BoundaryOk<ZfaIntent>(_IncrementIntent(by is int ? by : 1));
+      return BoundaryOk<ZorphyIntentBase>(_IncrementIntent(by is int ? by : 1));
     },
   },
 );

@@ -22,6 +22,7 @@ import 'package:zuraffa_ui/src/components/select.dart';
 import 'package:zuraffa_ui/src/components/slider.dart';
 import 'package:zuraffa_ui/src/components/switch.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
+import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
@@ -130,47 +131,47 @@ final _ratingLens = _lensDouble(
   (draft, value) => draft.copyWith(rating: value),
 );
 
-final class _TestIntent implements ZfaIntent {
+final class _TestIntent implements ZorphyIntentBase {
   const _TestIntent(this.id);
 
   final String id;
 
-  @override
-  String get kind => 'test_intent';
-
-  @override
   String intentDigest() => 'test_intent:$id';
 }
 
-final class _TestIntentController implements ZfaIntentController {
-  final List<ZfaIntent> dispatched = <ZfaIntent>[];
-  final Set<String> _inFlight = <String>{};
+final class _TestIntentController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _TestIntentController() : _state = ZfaSignal<Object>(Object(), 0);
+
+  final ZfaSignal<Object> _state;
+  final List<ZorphyIntentBase> dispatched = <ZorphyIntentBase>[];
+  final List<String?> sourceContractIds = <String?>[];
   Completer<void>? gate;
 
   @override
-  Set<String> get inFlightIntentDigests => Set<String>.unmodifiable(_inFlight);
+  ZfaSignal<Object> get state => _state;
 
-  /// Marks [digest] in flight without dispatching, for the pre-existing case.
-  void seedInFlight(String digest) => _inFlight.add(digest);
-
-  /// Clears a digest seeded with [seedInFlight].
-  void clearInFlight(String digest) => _inFlight.remove(digest);
+  void _bump() => _state.value = (_state.value as int) + 1;
 
   @override
-  Future<void> dispatch(
-    ZfaIntent intent, {
-    required String sourceContractId,
-  }) async {
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async {
     dispatched.add(intent);
-    final digest = intent.intentDigest();
-    _inFlight.add(digest);
+    sourceContractIds.add(ctx.metadata['sourceContractId'] as String?);
+    _bump();
     try {
       final current = gate;
       if (current != null) await current.future;
     } finally {
-      _inFlight.remove(digest);
+      _bump();
     }
+    return const Result<Object?, AppFailure>.ok(null);
   }
+
+  @override
+  void dispose() {}
 }
 
 final class _TestController
@@ -195,8 +196,8 @@ final class _TestController
 ZfaIntentDecoder _testDecoder = (payload) {
   final id = payload['id'];
   if (id is! String) {
-    return BoundaryErr<ZfaIntent>(
-      targetType: 'ZfaIntent',
+    return BoundaryErr<ZorphyIntentBase>(
+      targetType: 'ZorphyIntentBase',
       violations: <FieldViolation>[
         FieldViolation(
           path: '/id',
@@ -206,7 +207,7 @@ ZfaIntentDecoder _testDecoder = (payload) {
       ],
     );
   }
-  return BoundaryOk<ZfaIntent>(_TestIntent(id));
+  return BoundaryOk<ZorphyIntentBase>(_TestIntent(id));
 };
 
 InteractiveUiNode _node({
@@ -451,7 +452,11 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pump();
       expect(controller.dispatched, hasLength(1));
-      expect(controller.dispatched.single.intentDigest(), 'test_intent:submit');
+      expect(
+        intentDigestOf(controller.dispatched.single),
+        'test_intent:submit',
+      );
+      expect(controller.sourceContractIds.single, 'interactive.input');
     });
   });
 
@@ -484,7 +489,8 @@ void main() {
       await tester.tap(find.byType(ShadButton));
       await tester.pump();
       expect(controller.dispatched, hasLength(1));
-      expect(controller.dispatched.single.intentDigest(), 'test_intent:save');
+      expect(intentDigestOf(controller.dispatched.single), 'test_intent:save');
+      expect(controller.sourceContractIds.single, 'interactive.button');
     });
 
     testWidgets('disables and spins while its intent digest is in flight', (
@@ -534,8 +540,7 @@ void main() {
     testWidgets('is disabled for a digest already in flight elsewhere', (
       tester,
     ) async {
-      final controller = _TestIntentController()
-        ..seedInFlight('test_intent:save');
+      final controller = _TestIntentController()..gate = Completer<void>();
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(
           decoders: <String, ZfaIntentDecoder>{
@@ -543,6 +548,12 @@ void main() {
           },
         ),
         controller: controller,
+      );
+      // Another node already dispatched the same intent digest.
+      final inFlight = dispatcher.dispatch(
+        const <String, Object?>{'kind': 'test_intent', 'id': 'save'},
+        context: const UiActionContext(),
+        sourceContractId: 'other.node',
       );
       await pump(
         tester,
@@ -562,7 +573,9 @@ void main() {
         isFalse,
       );
       expect(find.byType(ShadProgress), findsOneWidget);
-      controller.clearInFlight('test_intent:save');
+      controller.gate!.complete();
+      await inFlight;
+      expect(dispatcher.inFlightIntentDigests, isEmpty);
     });
 
     testWidgets('flags an intent referencing an unavailable namespace', (

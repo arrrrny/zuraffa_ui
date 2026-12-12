@@ -33,7 +33,7 @@ Map<String, Object?> simpleDocument(String screenId) => documentWire(
   root: ZfaColumnNode.fromTrusted(
     contractId: '$screenId.page',
     children: <UiNode>[
-      DisplayUiNode.fromTrusted(
+      ZfaTextNode.fromTrusted(
         contractId: '$screenId.title',
         text: 'Hello $screenId',
       ),
@@ -47,22 +47,22 @@ Map<String, Object?> interactiveDocument(String screenId) => documentWire(
   root: ZfaColumnNode.fromTrusted(
     contractId: '$screenId.page',
     children: <UiNode>[
-      DisplayUiNode.fromTrusted(
+      ZfaTextNode.fromTrusted(
         contractId: '$screenId.title',
         text: 'Checkout',
       ),
       AsyncBoundaryUiNode.fromTrusted(
         contractId: '$screenId.items',
         bind: 'domain:/items',
-        loadingNode: DisplayUiNode.fromTrusted(
+        loadingNode: ZfaTextNode.fromTrusted(
           contractId: '$screenId.loading',
           text: 'loading',
         ),
-        errorNode: DisplayUiNode.fromTrusted(
+        errorNode: ZfaTextNode.fromTrusted(
           contractId: '$screenId.error',
           text: 'failed',
         ),
-        contentNode: DisplayUiNode.fromTrusted(
+        contentNode: ZfaTextNode.fromTrusted(
           contractId: '$screenId.content',
           text: 'ready',
         ),

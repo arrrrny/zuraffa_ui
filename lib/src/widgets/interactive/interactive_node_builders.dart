@@ -136,17 +136,19 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
     super.dispose();
   }
 
-  /// Follows the feature controller's reactive state so a digest started
-  /// elsewhere (not by this button's own dispatch) still refreshes the
-  /// spinner: [ZfaIntentController.inFlightIntentDigests] is a plain getter
-  /// with no change stream of its own.
+  /// Follows the feature controller's reactive state and the dispatcher's
+  /// in-flight revision so a digest started elsewhere (not by this button's
+  /// own dispatch) still refreshes the spinner:
+  /// [UiActionDispatcher.inFlightIntentDigests] is a plain getter with no
+  /// change stream of its own, but [UiActionDispatcher.inFlightRevision]
+  /// changes on every start and finish.
   void _attachController() {
     final controller = widget.context.controller;
-    _lastInFlight = widget.context.actions?.controller.inFlightIntentDigests
-        .toSet();
+    _lastInFlight = widget.context.actions?.inFlightIntentDigests.toSet();
     _controllerEffect = ZfaEffect(this, () {
       controller.state.value;
-      final inFlight = widget.context.actions?.controller.inFlightIntentDigests;
+      widget.context.actions?.inFlightRevision.value;
+      final inFlight = widget.context.actions?.inFlightIntentDigests;
       if (_sameDigests(inFlight, _lastInFlight)) return;
       _lastInFlight = inFlight?.toSet();
       if (mounted) setState(() {});

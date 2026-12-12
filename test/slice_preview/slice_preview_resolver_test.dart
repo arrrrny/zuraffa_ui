@@ -52,7 +52,7 @@ void main() {
           confirmation: documentWire(
             screenId: 'confirmation',
             schemaVersion: 99,
-            root: const DisplayUiNode.fromTrusted(
+            root: const ZfaTextNode.fromTrusted(
               contractId: 'confirmation.title',
               text: 'x',
             ),
@@ -175,7 +175,7 @@ void main() {
         root: ZfaColumnNode.fromTrusted(
           contractId: 'same.id',
           children: <UiNode>[
-            const DisplayUiNode.fromTrusted(
+            const ZfaTextNode.fromTrusted(
               contractId: 'same.id',
               text: 'a',
             ),

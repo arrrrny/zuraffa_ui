@@ -15,17 +15,16 @@ const Set<String> catalogIntentKinds = <String>{
 };
 
 /// A decoded catalog command: the wire `kind` plus its interpolated payload.
-final class CatalogIntent implements ZfaIntent {
+final class CatalogIntent implements ZorphyIntentBase {
   /// Creates an intent; [payload] is the resolved wire map (kind included).
   const CatalogIntent({required this.kind, this.payload = const {}});
 
-  @override
+  /// The wire intent kind.
   final String kind;
 
   /// The resolved intent payload, kind included.
   final Map<String, Object?> payload;
 
-  @override
   String intentDigest() {
     final keys = payload.keys.toList()..sort();
     return '$kind|${keys.map((key) => '$key=${payload[key]}').join('&')}';
@@ -36,12 +35,12 @@ final class CatalogIntent implements ZfaIntent {
 }
 
 /// Decodes any catalog intent payload; `kind` is the discriminator.
-ZorphyBoundaryResult<ZfaIntent> catalogIntentDecoder(
+ZorphyBoundaryResult<ZorphyIntentBase> catalogIntentDecoder(
   Map<String, Object?> payload,
 ) {
   final kind = payload['kind'];
   if (kind is! String || kind.isEmpty) {
-    return BoundaryErr<ZfaIntent>(
+    return BoundaryErr<ZorphyIntentBase>(
       targetType: 'CatalogIntent',
       violations: <FieldViolation>[
         FieldViolation(
@@ -52,7 +51,7 @@ ZorphyBoundaryResult<ZfaIntent> catalogIntentDecoder(
       ],
     );
   }
-  return BoundaryOk<ZfaIntent>(
+  return BoundaryOk<ZorphyIntentBase>(
     CatalogIntent(
       kind: kind,
       payload: Map<String, Object?>.unmodifiable(payload),
@@ -64,32 +63,34 @@ ZorphyBoundaryResult<ZfaIntent> catalogIntentDecoder(
 typedef CatalogIntentHandler =
     void Function(CatalogIntent intent, String sourceContractId);
 
-/// The dispatcher-facing controller: executes each intent once at a time.
-final class CatalogIntentController implements ZfaIntentController {
+/// The dispatcher-facing controller: hands each decoded intent to [onIntent].
+final class CatalogIntentController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
   /// Creates a controller that hands every decoded intent to [onIntent].
-  CatalogIntentController({required this.onIntent});
+  CatalogIntentController({required this.onIntent})
+    : _state = ZfaSignal<Object>(Object(), Object());
 
   /// The host's handler for a decoded catalog intent.
   final CatalogIntentHandler onIntent;
 
-  final Set<String> _inFlight = <String>{};
+  final ZfaSignal<Object> _state;
 
   @override
-  Set<String> get inFlightIntentDigests => Set<String>.unmodifiable(_inFlight);
+  ZfaSignal<Object> get state => _state;
 
   @override
-  Future<void> dispatch(
-    ZfaIntent intent, {
-    required String sourceContractId,
-  }) async {
-    final digest = intent.intentDigest();
-    if (!_inFlight.add(digest)) return;
-    try {
-      if (intent is CatalogIntent) onIntent(intent, sourceContractId);
-    } finally {
-      _inFlight.remove(digest);
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async {
+    if (intent is CatalogIntent) {
+      onIntent(intent, '${ctx.metadata['sourceContractId'] ?? ''}');
     }
+    return const Result<Object?, AppFailure>.ok(null);
   }
+
+  @override
+  void dispose() {}
 }
 
 /// The action dispatcher for the catalog document, decoding every wired kind.
