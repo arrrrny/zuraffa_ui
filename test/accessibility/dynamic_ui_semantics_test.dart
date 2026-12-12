@@ -599,6 +599,7 @@ void main() {
           'focused': visited.toList()..sort(),
         })}',
       );
+      handle.dispose();
     });
 
     testWidgets('currency text follows the ambient locale', (tester) async {
