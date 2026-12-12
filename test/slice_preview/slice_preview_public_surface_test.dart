@@ -4,7 +4,7 @@
 // breaks it at compile time.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_ui/slice_preview.dart';
-import 'package:zuraffa_ui/testing.dart';
+import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
 
 void main() {
   test('slice_preview.dart exports the adapter surface', () {

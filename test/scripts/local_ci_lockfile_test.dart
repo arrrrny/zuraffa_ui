@@ -201,6 +201,15 @@ $stepsYaml''',
       final sandbox = await Directory.systemTemp.createTemp('issue34_floor_');
       addTearDown(() => sandbox.delete(recursive: true));
       await File('pubspec.yaml').copy('${sandbox.path}/pubspec.yaml');
+      // The root manifest carries a path dev-dependency on the sibling
+      // packages/zuraffa_ui_testing; mirror its manifest into the sandbox so
+      // pub can resolve that path (its own `zuraffa_ui: path: ../..` then
+      // resolves to the sandbox root, and a dev-edge cycle is legal).
+      final sibling = Directory('${sandbox.path}/packages/zuraffa_ui_testing');
+      await sibling.create(recursive: true);
+      await File('packages/zuraffa_ui_testing/pubspec.yaml').copy(
+        '${sibling.path}/pubspec.yaml',
+      );
 
       final result = await Process.run(
         'flutter',

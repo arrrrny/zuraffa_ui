@@ -28,8 +28,8 @@ import 'package:zuraffa_ui/src/slice_preview/slice_preview_resolver.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_scenario.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_spec.dart';
 import 'package:zuraffa_ui/src/slice_preview/stable_digest.dart';
-import 'package:zuraffa_ui/src/testing/contract_id_finders.dart';
-import 'package:zuraffa_ui/src/testing/test_contract_id_runner.dart';
+import 'package:zuraffa_ui_testing/src/contract_id_finders.dart';
+import 'package:zuraffa_ui_testing/src/test_contract_id_runner.dart';
 
 /// The kind of contract-id interaction to run.
 enum SliceInteractionKind {
@@ -80,9 +80,7 @@ final class SlicePreviewInteraction {
 /// Runs a resolved slice preview and emits its receipt.
 final class SlicePreviewVerifier {
   /// Creates a verifier bounding every interaction by [timeout].
-  const SlicePreviewVerifier({
-    this.timeout = const Duration(seconds: 30),
-  });
+  const SlicePreviewVerifier({this.timeout = const Duration(seconds: 30)});
 
   /// The per-interaction bound.
   ///

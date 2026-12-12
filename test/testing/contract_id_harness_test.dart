@@ -1,7 +1,7 @@
 // ZUI-016 harness: the contract-id testing surface.
 //
 // Every assertion drives a real rendered screen through the public
-// `package:zuraffa_ui/testing.dart` API: nodes are found only by contractId,
+// `package:zuraffa_ui_testing/zuraffa_ui_testing.dart` API: nodes are found only by contractId,
 // interactions go through `WidgetTester` extensions, and each interaction
 // leaves a `verify.v1` receipt.
 import 'dart:convert';
@@ -12,7 +12,7 @@ import 'package:zuraffa_core/durable.dart';
 import 'package:zuraffa_core/runtime.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
-import 'package:zuraffa_ui/testing.dart';
+import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
 
 final class _TestController
     extends ZfaController<Object, ZorphyIntentBase, Object> {

@@ -12,10 +12,11 @@ fonts.zip
 # `.pubignore` replaces `.gitignore` for `dart pub publish` rather than
 # stacking on it, so they have to be excluded here as well.
 test/**/failures/
-# The TDD lane. Its `lib/tdd/**` subjects drive widget tests and so import
-# `flutter_test`, a dev dependency; the acceptance tests in `test/tdd/**`
-# import those subjects back through `package:zuraffa_ui/tdd/...`. Both are
-# local scaffolding, so the published archive ships neither: consumers never
-# resolve test-runner code, and pana sees no test-only import under `lib/`.
-lib/tdd
+# The TDD lane. Its subjects live under `test/tdd/**` and drive widget tests,
+# so they import `flutter_test`, a dev dependency; the acceptance tests import
+# the subjects back relatively. Local scaffolding only: the published archive
+# ships none of it.
 test/tdd
+# The sibling testing package (`zuraffa_ui_testing`) is its own publishable
+# package; it must never be folded into the zuraffa_ui archive.
+packages

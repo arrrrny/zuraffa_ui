@@ -24,7 +24,7 @@ import 'package:zuraffa_ui/src/migration/ui_schema_version.dart';
 import 'package:zuraffa_ui/src/migration/ui_v8_codemod.dart';
 import 'package:zuraffa_ui/src/uinode/tree/shad_node_parser.dart';
 import 'package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart';
-import 'package:zuraffa_ui/testing.dart';
+import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
 
 final class _TestController
     extends ZfaController<Object, ZorphyIntentBase, Object> {

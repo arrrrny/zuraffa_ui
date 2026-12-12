@@ -57,13 +57,18 @@ this package's own 0.x timeline.
   `.pubignore`; still, delete that directory or publish from a clean checkout.
   `0.2.0` stays published as-is (cosmetic only — the fix applies from the next
   release, since a published version cannot be re-uploaded).
-- **The TDD lane stays out of the archive.** `lib/tdd/**` holds the acceptance
-  subjects; they drive widget tests, so they import `flutter_test` (a dev
-  dependency), and `test/tdd/**` imports those subjects back through
-  `package:zuraffa_ui/tdd/...`. Both are listed in `.pubignore` so the published
-  package ships neither — otherwise pana flags a test-only import under `lib/`
-  and consumers resolve test-runner code into their cache. The lane still runs
-  locally, where the mutation audit mutates the subjects in place.
+- **The TDD lane stays out of the archive.** The acceptance subjects live under
+  `test/tdd/**`; they drive widget tests, so they import `flutter_test` (a dev
+  dependency), and the acceptance tests import the subjects back relatively.
+  `test/tdd` is listed in `.pubignore` so the published package ships none of
+  it — otherwise consumers resolve test-runner code into their cache. The lane
+  still runs locally, where the mutation audit mutates the subjects in place.
+- **The testing package is its own archive.** `packages/zuraffa_ui_testing/`
+  (`zuraffa_ui_testing`) is a sibling package that consumer apps and `zfa
+  verify` import from `dev_dependencies`. It is listed in `.pubignore` so
+  `dart pub publish` from the repo root never folds it into the `zuraffa_ui`
+  archive, and `zuraffa_ui/pubspec.yaml` must never declare `flutter_test` (or
+  any test runner) in `dependencies:` — the release guard test enforces both.
 - **Golden tests are Linux artefacts.** `flutter test` reports `+369 -6` on
   macOS x64: the six `ShadSheet` expandable goldens drift by 0.17–0.25% there,
   while the same commit passes all 375 tests on `ubuntu-latest`. Regenerate

@@ -14,7 +14,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:zuraffa_ui/src/testing/contract_receipt_roles.dart';
+import 'package:zuraffa_ui/src/slice_preview/contract_receipt_roles.dart';
 
 /// The stable line prefix of every contract receipt.
 ///

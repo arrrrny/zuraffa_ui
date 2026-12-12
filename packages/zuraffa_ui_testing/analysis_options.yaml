@@ -1,0 +1,12 @@
+include: ../../analysis_options.yaml
+
+analyzer:
+  errors:
+    # The harness drives the renderer by granular path on purpose: zuraffa_ui's
+    # public barrels do not expose the binding/registry/ast surface a contract-id
+    # finder or slice-preview verifier needs. This package is the one sanctioned
+    # consumer of those internals, and it lives in the same repository.
+    implementation_imports: ignore
+    # `zuraffa_ui` resolves by path inside this monorepo until this package is
+    # published and consumers can depend on a hosted version (#154).
+    invalid_dependency: ignore

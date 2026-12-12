@@ -5,8 +5,11 @@
 /// `WidgetTester` extensions, and emits `verify.v1` receipts that prove each
 /// interaction and assertion.
 ///
+/// It is a test-only dependency: consumer apps and `zfa verify` import it in
+/// `dev_dependencies`, never in the production graph.
+///
 /// ```dart
-/// import 'package:zuraffa_ui/testing.dart';
+/// import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
 ///
 /// void main() {
 ///   testContractId('products.catalog.save_btn', (tester) async {
@@ -19,6 +22,10 @@
 /// ```
 library;
 
-export 'src/slice_preview/slice_preview_verifier.dart';
-export 'src/testing/contract_id_finders.dart';
-export 'src/testing/test_contract_id_runner.dart';
+// The receipt role names stay in `zuraffa_ui` (the slice-preview receipt is
+// production code and must not depend on a testing package); this barrel
+// re-exports them so a test importing the harness gets the whole surface.
+export 'package:zuraffa_ui/src/slice_preview/contract_receipt_roles.dart';
+export 'src/contract_id_finders.dart';
+export 'src/slice_preview_verifier.dart';
+export 'src/test_contract_id_runner.dart';
