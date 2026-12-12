@@ -208,6 +208,7 @@ class LiveUiScreenRenderer extends StatefulWidget {
     this.resolver,
     this.uiState,
     this.actions,
+    this.navigation,
     this.onIssue,
   });
 
@@ -250,6 +251,10 @@ class LiveUiScreenRenderer extends StatefulWidget {
 
   /// The declarative intent dispatcher interactive nodes submit through.
   final UiActionDispatcher? actions;
+
+  /// The host's navigation capability, when the screen is rendered under a
+  /// router; a preview or an isolated test leaves it null.
+  final ZfaNavigationPort? navigation;
 
   /// Reports every rejected frame; a rejection never changes the screen.
   final ValueChanged<UiScreenLiveIssue>? onIssue;
@@ -535,6 +540,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       resolver: widget.resolver,
       uiState: widget.uiState,
       actions: widget.actions,
+      navigation: widget.navigation,
       document: document,
     ).render(document.root);
   }

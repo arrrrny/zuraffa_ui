@@ -18,8 +18,7 @@ import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
-import 'package:zuraffa_ui/src/uinode/render/node_mappers.dart'
-    show resolveLucideIcon;
+import 'package:zuraffa_ui/src/utils/lucide_icon.dart';
 import 'package:zuraffa_ui/src/utils/template_span.dart';
 
 /// Registers the six display renderers, replacing the plain [DisplayUiNode]

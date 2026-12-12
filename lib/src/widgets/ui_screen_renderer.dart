@@ -51,6 +51,7 @@ class UiScreenRenderer extends StatelessWidget {
     this.resolver,
     this.uiState,
     this.actions,
+    this.navigation,
   }) : assert(
          (document == null) != (boundaryError == null),
          'exactly one of document or boundaryError must be provided',
@@ -73,6 +74,7 @@ class UiScreenRenderer extends StatelessWidget {
     ZfaBindingResolver? resolver,
     ZfaUiStateBinder? uiState,
     UiActionDispatcher? actions,
+    ZfaNavigationPort? navigation,
     Key? key,
   }) {
     return UiScreenRenderer._(
@@ -84,6 +86,7 @@ class UiScreenRenderer extends StatelessWidget {
       resolver: resolver,
       uiState: uiState,
       actions: actions,
+      navigation: navigation,
     );
   }
 
@@ -101,6 +104,7 @@ class UiScreenRenderer extends StatelessWidget {
     ZfaBindingResolver? resolver,
     ZfaUiStateBinder? uiState,
     UiActionDispatcher? actions,
+    ZfaNavigationPort? navigation,
     UiScreenBoundaryParser parser = const UiScreenBoundaryParser(),
     Key? key,
   }) {
@@ -114,6 +118,7 @@ class UiScreenRenderer extends StatelessWidget {
           resolver: resolver,
           uiState: uiState,
           actions: actions,
+          navigation: navigation,
           key: key,
         ),
       final BoundaryErr<UiScreenDocument> error => UiScreenRenderer._(
@@ -125,6 +130,7 @@ class UiScreenRenderer extends StatelessWidget {
         resolver: resolver,
         uiState: uiState,
         actions: actions,
+        navigation: navigation,
       ),
     };
   }
@@ -148,6 +154,7 @@ class UiScreenRenderer extends StatelessWidget {
     ZfaBindingResolver? resolver,
     ZfaUiStateBinder? uiState,
     UiActionDispatcher? actions,
+    ZfaNavigationPort? navigation,
     ValueChanged<UiScreenLiveIssue>? onIssue,
     Key? key,
   }) {
@@ -162,6 +169,7 @@ class UiScreenRenderer extends StatelessWidget {
       resolver: resolver,
       uiState: uiState,
       actions: actions,
+      navigation: navigation,
       onIssue: onIssue,
     );
   }
@@ -191,6 +199,10 @@ class UiScreenRenderer extends StatelessWidget {
   /// when supplied.
   final UiActionDispatcher? actions;
 
+  /// The host's navigation capability, when the screen is rendered under a
+  /// router; a preview or an isolated test leaves it null.
+  final ZfaNavigationPort? navigation;
+
   @override
   Widget build(BuildContext context) {
     final error = boundaryError;
@@ -206,6 +218,7 @@ class UiScreenRenderer extends StatelessWidget {
       resolver: resolver,
       uiState: uiState,
       actions: actions,
+      navigation: navigation,
       document: document,
     ).render(document.root);
   }

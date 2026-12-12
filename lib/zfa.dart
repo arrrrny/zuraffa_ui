@@ -196,14 +196,10 @@ export 'src/utils/input_formatters.dart';
 export 'src/utils/mouse_area.dart';
 export 'src/utils/mouse_cursor_provider.dart';
 export 'src/utils/position.dart';
-export 'src/utils/provider.dart' hide ProviderReadExt, ProviderWatchExt;
-export 'src/utils/provider_index.dart';
 export 'src/utils/responsive.dart';
 export 'src/utils/states_controller.dart';
 export 'src/utils/text_editing_controller.dart';
 // The v7 UINode layer (generative-UI substrate) under its contract names,
-// kept only until `lib/src/uinode/` is deleted (#106).
-export 'uinode.dart';
 // The certified surface, so a single import reaches engine and certified
 // vocabulary both.
 export 'zuraffa_ui.dart';

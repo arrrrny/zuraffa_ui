@@ -123,10 +123,12 @@ version; the v7 → v8 AST migration is `bin/migrate_ui_v8.dart`.
 
 ## v7 → v8 inventory
 
-`lib/uinode.dart` (spec 1100) is the existing v7 serializer. Its vocabulary is
-`ShadNode` with a `widgetType` discriminator. The v8 foundation AST has six
-structural branches, so the inventory maps each v7 node to the branch that
-owns its shape, or to a ZUI-020 migration diagnostic.
+`lib/uinode.dart` (spec 1100) was the v7 serializer, retired in ZUI-33-02
+(#154). Its vocabulary was `ShadNode` with a `widgetType` discriminator. The
+v8 foundation AST has six structural branches, so the inventory below maps
+each v7 node to the branch that owns its shape, or to a migration diagnostic.
+The table is kept as the historical bridge for v7 documents processed by
+`bin/migrate_ui_v8.dart`.
 
 | v7 `widgetType` | v8 branch | Notes |
 |---|---|---|
@@ -145,39 +147,30 @@ Field-level outcomes:
 - **Actions.** v7 nodes carry `ActionId` resolved by `UiActionRegistry`.
   `InteractiveUiNode` now carries wire intent templates (`onTapIntent`,
   `onSubmittedIntent`) that the v8 `UiActionDispatcher` decodes and submits;
-  the v7 registry remains the authority for existing v7 documents, and the
-  remaining `ActionId` vocabulary is a ZUI-020 migration item. No consumer
+  the retired v7 registry was the authority for existing v7 documents, and
+  the remaining `ActionId` vocabulary is a migration item. No consumer
   contract is dropped silently.
 - **Theme tokens.** v7 style strings map to `UiStyle` token fields; the token
   vocabulary itself is the v7 renderer's and is unchanged.
 
-## Compatibility status of `lib/uinode.dart`
+## Retirement of `lib/uinode.dart`
 
-- **Preserved.** The v7 parser, canonical JSON, renderer and action registry
-  are untouched by this change; their 98-test slice stays green. Valid v7
-  documents keep their exact canonical bytes.
-- **Malformed v7 documents** keep their typed `UiError` diagnostics.
+- **Retired.** ZUI-33-02 (#154) deleted `lib/uinode.dart`, `lib/src/uinode/**`
+  and the v7 test corpus. The v8 AST and its renderer are the only dynamic-UI
+  path in this package.
 - **Not reinterpreted.** A v7 document (`widgetType`) is never silently
   accepted as v8 (`nodeType`) or the reverse: the discriminators differ and
-  each decoder rejects the other's envelope.
-- **Not a competing authority.** The v8 AST has no renderer entrypoint yet
-  (ZUI-002+ builds it); the v7 path remains the only render path until ZUI-020
-  retires it. The v8 contract is authoritative for new AST consumers, the v7
-  contract for existing ones, and the inventory above is the bridge.
-- **Breaking-change record.** v8 is a new protocol, not a v7 extension: node
-  names, discriminator and envelope differ. v7 consumers are unaffected until
-  they opt into the v8 entrypoints.
-- **Internal until the renderer lands.** `lib/src/ast/` and
-  `lib/src/registry/zfa_theme_scope.dart` have no barrel export yet: they are
-  reached through `package:zuraffa_ui/src/...` only, on purpose, until
-  ZUI-002+ ships the renderer that consumes them. Exporting them is a ZUI-002+
-  decision, not an oversight.
+  each decoder rejects the other's envelope. Old v7 documents are migrated
+  with `bin/migrate_ui_v8.dart` (see `docs/migration-v8.md`).
+- **Migration provenance.** The v7 → v8 inventory above records what each v7
+  node mapped to, so a migration decision stays auditable after the v7 code
+  is gone.
 
 ## Generator provenance
 
-- zorphy / zorphy_annotation `3.3.3` (pinned exactly), Dart SDK `3.14.0`.
-  `3.3.4` changed `ZorphyEntityDescriptor.fromWire`; the committed generated
-  code targets `3.3.3`, so both constraints stay exact until it is regenerated.
+- zorphy / zorphy_annotation `^3.6.1` (resolved `3.6.2`), Dart SDK `3.13.x`.
+  The committed generated code is regenerated with `dart run build_runner
+  build` after every zorphy bump, never hand-edited.
 - Declarations were produced with `dart run zorphy:zorphy_cli create` where the
   CLI can express them; two declarative adjustments are documented in place:
   `discriminator: 'nodeType'` (the CLI has no discriminator flag) and

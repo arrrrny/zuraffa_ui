@@ -149,6 +149,53 @@ final class UiActionRejected extends UiActionOutcome {
   final List<FieldViolation> violations;
 }
 
+/// A navigation action was handed to the host's [ZfaNavigationPort] and the
+/// router accepted it.
+@immutable
+final class UiActionNavigated extends UiActionOutcome {
+  /// Creates a navigated outcome.
+  const UiActionNavigated({required this.mode, this.name});
+
+  /// The navigation mode that ran: `go`, `push`, `replace` or `pop`.
+  final String mode;
+
+  /// The named route, absent for a [mode] of `pop`.
+  final String? name;
+}
+
+/// A navigation action could not run; [failure] is the typed reason.
+///
+/// The port being absent is one such reason and is reported as a
+/// [BoundaryViolationFailure] rather than a throw: a navigation is a boundary
+/// hop out of this render tree, and a tree rendered without a router (a
+/// preview, an isolated widget test) must fail that hop deterministically.
+@immutable
+final class UiActionNavigationFailed extends UiActionOutcome {
+  /// Creates a failed navigation outcome.
+  const UiActionNavigationFailed({
+    required this.mode,
+    this.name,
+    required this.failure,
+  });
+
+  /// The navigation mode that was attempted.
+  final String mode;
+
+  /// The named route, absent for a [mode] of `pop`.
+  final String? name;
+
+  /// The typed failure: the missing-port boundary violation, or the router's
+  /// own refusal.
+  final AppFailure failure;
+}
+
+/// The reserved intent kind that drives the host's [ZfaNavigationPort].
+///
+/// It is handled by [UiActionDispatcher] itself, before the codec registry: a
+/// navigation is a host capability, not a domain intent the controller
+/// decodes.
+const String uiNavigationIntentKind = 'navigate';
+
 /// Resolves a node's raw intent template and dispatches the typed intent.
 ///
 /// The dispatcher holds no domain state of its own beyond the digests it is
@@ -266,20 +313,27 @@ class UiActionDispatcher {
     UiActionContext context,
   ) => switch (_prepareCached(rawIntent, context)) {
     _PreparedViolations(:final violations) => violations,
-    _PreparedIntent() => const <FieldViolation>[],
+    _PreparedIntent() || _PreparedNavigation() => const <FieldViolation>[],
   };
 
   /// Whether a tap on [rawIntent] would dispatch right now.
   ///
   /// False while the resolved intent is in flight and false for a rejected
   /// template or payload (a rejected action can never dispatch anything).
+  /// A well-formed navigation action stays enabled even without a port: the
+  /// tap must run so the missing capability is reported, not silently
+  /// swallowed by a disabled button.
   /// A renderer asks this per build, so preparations are cached for the
   /// render pass by the identity of [rawIntent] and [context]: repeated calls
   /// with the same objects do not interpolate and decode again. Mutating
   /// either in place defeats the cache (and the classes' ownership contract).
   bool isEnabled(Map<String, Object?> rawIntent, UiActionContext context) {
     final prepared = _prepareCached(rawIntent, context);
-    return prepared is _PreparedIntent && !isInFlight(prepared.intent);
+    return switch (prepared) {
+      _PreparedIntent(:final intent) => !isInFlight(intent),
+      _PreparedNavigation() => true,
+      _PreparedViolations() => false,
+    };
   }
 
   _Prepared _prepareCached(
@@ -310,6 +364,14 @@ class UiActionDispatcher {
   /// Interpolates [rawIntent], decodes it through the registered `fromWire`,
   /// and dispatches the typed intent through the kernel controller.
   ///
+  /// A [rawIntent] whose kind is [uiNavigationIntentKind] is a navigation
+  /// action instead: it is executed against [navigation] (the port the caller
+  /// read from its render context) and never reaches the codec registry or the
+  /// controller. When [navigation] is null that hop fails deterministically as
+  /// a [UiActionNavigationFailed] carrying a [BoundaryViolationFailure] — a
+  /// tree rendered without a router (a slice preview, an isolated widget
+  /// test) reports the missing capability instead of throwing or dropping it.
+  ///
   /// The node's [sourceContractId] travels on the [ZfaContext] metadata, so
   /// the controller attributes the transition without a second dispatch
   /// signature. Never throws on a malformed template or payload: both end as
@@ -319,11 +381,18 @@ class UiActionDispatcher {
     Map<String, Object?> rawIntent, {
     required UiActionContext context,
     required String sourceContractId,
+    ZfaNavigationPort? navigation,
   }) async {
     final prepared = _prepareCached(rawIntent, context);
     switch (prepared) {
       case _PreparedViolations(:final violations):
         return UiActionRejected(violations);
+      case _PreparedNavigation(:final navigationIntent):
+        return await _navigate(
+          navigationIntent,
+          navigation,
+          sourceContractId,
+        );
       case _PreparedIntent(:final intent):
         final digest = intentDigestOf(intent);
         if (_pending.contains(digest)) {
@@ -348,6 +417,73 @@ class UiActionDispatcher {
     }
   }
 
+  /// Executes one prepared navigation action against [navigation].
+  ///
+  /// The port answers a typed [Result], so a router refusal surfaces as
+  /// [UiActionNavigationFailed] with the router's own [AppFailure], never as
+  /// a thrown exception.
+  Future<UiActionOutcome> _navigate(
+    _NavigationIntent navigationIntent,
+    ZfaNavigationPort? navigation,
+    String sourceContractId,
+  ) async {
+    final mode = navigationIntent.mode;
+    final name = navigationIntent.name;
+    if (navigation == null) {
+      return UiActionNavigationFailed(
+        mode: mode,
+        name: name,
+        failure: BoundaryViolationFailure(
+          message:
+              'navigation action "$mode${name == null ? '' : ' $name'}" '
+              'has no ZfaNavigationPort in its render context',
+          violations: <FieldViolation>[
+            const FieldViolation(
+              path: '/navigation',
+              expected: 'ZfaNavigationPort',
+              actual: 'null',
+              code: 'navigation_unavailable',
+            ),
+          ],
+          code: 'navigation_unavailable',
+        ),
+      );
+    }
+    final zfaContext = _rootContext.child(
+      metadata: <String, Object>{'sourceContractId': sourceContractId},
+    );
+    final result = switch (mode) {
+      'push' => await navigation.pushNamed(
+        name!,
+        pathParameters: navigationIntent.pathParameters,
+        queryParameters: navigationIntent.queryParameters,
+        context: zfaContext,
+      ),
+      'replace' => await navigation.replaceNamed(
+        name!,
+        pathParameters: navigationIntent.pathParameters,
+        queryParameters: navigationIntent.queryParameters,
+        context: zfaContext,
+      ),
+      'pop' => await navigation.pop(zfaContext),
+      _ => await navigation.goNamed(
+        name!,
+        pathParameters: navigationIntent.pathParameters,
+        queryParameters: navigationIntent.queryParameters,
+        context: zfaContext,
+      ),
+    };
+    final failure = result.errorOrNull;
+    if (failure != null) {
+      return UiActionNavigationFailed(
+        mode: mode,
+        name: name,
+        failure: failure,
+      );
+    }
+    return UiActionNavigated(mode: mode, name: name);
+  }
+
   _Prepared _prepare(
     Map<String, Object?> rawIntent,
     UiActionContext context,
@@ -369,6 +505,9 @@ class UiActionDispatcher {
                   : 'invalid_intent_kind',
             ),
           ]);
+        }
+        if (kind == uiNavigationIntentKind) {
+          return _prepareNavigation(payload);
         }
         final decoder = codecs.decoderFor(kind);
         if (decoder == null) {
@@ -402,6 +541,119 @@ class UiActionDispatcher {
         };
     }
   }
+
+  /// Parses a [uiNavigationIntentKind] payload into a navigation action.
+  ///
+  /// The wire shape is deliberately wire-safe (Oracle Guardrail 2/4): a
+  /// String `name` and String-valued path/query maps, so it round-trips
+  /// through any JSON transport. Anything else is a violation, never a cast
+  /// error.
+  _Prepared _prepareNavigation(Map<String, Object?> payload) {
+    final violations = <FieldViolation>[];
+    final rawMode = payload['mode'];
+    final mode = rawMode ?? 'go';
+    if (mode is! String ||
+        !const <String>{'go', 'push', 'replace', 'pop'}.contains(mode)) {
+      violations.add(
+        FieldViolation(
+          path: '/mode',
+          expected: 'one of go, push, replace, pop',
+          actual: rawMode == null ? 'null' : '$rawMode',
+          code: 'invalid_navigation_mode',
+        ),
+      );
+    }
+    final rawName = payload['name'];
+    String? name;
+    if (mode != 'pop') {
+      if (rawName is String && rawName.isNotEmpty) {
+        name = rawName;
+      } else {
+        violations.add(
+          FieldViolation(
+            path: '/name',
+            expected: 'non-empty String route name',
+            actual: rawName == null ? 'null' : '$rawName',
+            code: 'invalid_navigation_name',
+          ),
+        );
+      }
+    }
+    final pathParameters = _navigationParameters(
+      payload['pathParameters'],
+      '/pathParameters',
+      violations,
+    );
+    final queryParameters = _navigationParameters(
+      payload['queryParameters'],
+      '/queryParameters',
+      violations,
+    );
+    if (violations.isNotEmpty) return _PreparedViolations(violations);
+    return _PreparedNavigation(
+      _NavigationIntent(
+        mode: mode as String,
+        name: name,
+        pathParameters: pathParameters,
+        queryParameters: queryParameters,
+      ),
+    );
+  }
+
+  /// Reads an optional String-valued parameter map, collecting a violation per
+  /// non-String entry instead of casting.
+  Map<String, String> _navigationParameters(
+    Object? raw,
+    String path,
+    List<FieldViolation> violations,
+  ) {
+    if (raw == null) return const <String, String>{};
+    if (raw is! Map) {
+      violations.add(
+        FieldViolation(
+          path: path,
+          expected: 'Map of String to String',
+          actual: '${raw.runtimeType}',
+          code: 'invalid_navigation_parameters',
+        ),
+      );
+      return const <String, String>{};
+    }
+    final out = <String, String>{};
+    for (final entry in raw.entries) {
+      final key = entry.key;
+      final value = entry.value;
+      if (key is String && value is String) {
+        out[key] = value;
+      } else {
+        violations.add(
+          FieldViolation(
+            path: '$path/${entry.key}',
+            expected: 'String',
+            actual: value == null ? 'null' : '${value.runtimeType}',
+            code: 'invalid_navigation_parameters',
+          ),
+        );
+      }
+    }
+    return out;
+  }
+}
+
+/// One parsed navigation action: the port call a `navigate` intent describes.
+@immutable
+final class _NavigationIntent {
+  const _NavigationIntent({
+    required this.mode,
+    required this.name,
+    required this.pathParameters,
+    required this.queryParameters,
+  });
+
+  final String mode;
+  final String? name;
+  final Map<String, String> pathParameters;
+  final Map<String, String> queryParameters;
 }
 
 @immutable
@@ -413,6 +665,12 @@ final class _PreparedIntent extends _Prepared {
   const _PreparedIntent(this.intent);
 
   final ZorphyIntentBase intent;
+}
+
+final class _PreparedNavigation extends _Prepared {
+  const _PreparedNavigation(this.navigationIntent);
+
+  final _NavigationIntent navigationIntent;
 }
 
 final class _PreparedViolations extends _Prepared {

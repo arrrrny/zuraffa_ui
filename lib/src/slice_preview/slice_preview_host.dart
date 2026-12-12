@@ -33,6 +33,7 @@ class SlicePreviewHost extends StatelessWidget {
     this.bindingResolver,
     this.uiState,
     this.actions,
+    this.navigation,
     this.theme,
     this.textDirection = TextDirection.ltr,
     super.key,
@@ -61,6 +62,13 @@ class SlicePreviewHost extends StatelessWidget {
 
   /// The typed intent dispatcher.
   final UiActionDispatcher? actions;
+
+  /// The host's navigation capability.
+  ///
+  /// Optional (Oracle Guardrail 4): a slice preview renders without a router,
+  /// and a navigation action fired in a preview then reports a
+  /// [BoundaryViolationFailure] through the dispatcher instead of crashing.
+  final ZfaNavigationPort? navigation;
 
   /// The theme, defaulting to the built-in theme data.
   final ShadThemeData? theme;
@@ -92,6 +100,7 @@ class SlicePreviewHost extends StatelessWidget {
         resolver: bindingResolver,
         uiState: uiState,
         actions: actions,
+        navigation: navigation,
       );
     }
     return Directionality(
