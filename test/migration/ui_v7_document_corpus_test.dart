@@ -217,7 +217,7 @@ void main() {
         'title': 'Home',
         'schemaVersion': 999,
         'root': <String, Object?>{
-          'nodeType': 'display_ui_node',
+          'nodeType': 'zfa_text_node',
           'contractId': 'display.title',
           'text': 'Hello',
         },
@@ -411,7 +411,7 @@ void main() {
       card.children.forEach(collect);
       expect(flattened.whereType<SlotUiNode>(), isEmpty);
       expect(
-        flattened.whereType<DisplayUiNode>().map((node) => node.text),
+        flattened.whereType<ZfaTextNode>().map((node) => node.text),
         containsAll(<String>['Header', 'Subtitle', 'Footer']),
       );
       expect(

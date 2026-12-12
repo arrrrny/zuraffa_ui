@@ -559,7 +559,7 @@ class _Migration {
         'node carries no string widgetType',
         'UiNode.fromWire',
       );
-      return DisplayUiNode.fromTrusted(
+      return ZfaTextNode.fromTrusted(
         contractId: contractId(raw['id'], path),
         text: '[malformed v7 node]',
       );
@@ -608,12 +608,12 @@ class _Migration {
           contractId: id,
           children: <UiNode>[
             if (raw['title'] != null)
-              DisplayUiNode.fromTrusted(
+              ZfaTextNode.fromTrusted(
                 contractId: contractId(null, '$path/title'),
                 text: _string(raw, 'title', path),
               ),
             if (raw['description'] != null)
-              DisplayUiNode.fromTrusted(
+              ZfaTextNode.fromTrusted(
                 contractId: contractId(null, '$path/description'),
                 text: _string(raw, 'description', path),
               ),
@@ -632,9 +632,8 @@ class _Migration {
           children: nodes(raw['content'], '$path/content'),
         );
       case 'progress':
-        return DisplayUiNode.fromTrusted(
+        return ZfaProgressNode.fromTrusted(
           contractId: id,
-          displayType: 'progress',
           value: _double(raw, 'value', path),
           indeterminate: _bool(raw, 'indeterminate', path),
         );
@@ -642,11 +641,7 @@ class _Migration {
         if (raw['orientation'] != null) {
           dropped('$path/orientation', 'orientation', 'ZfaSlotNode');
         }
-        return DisplayUiNode.fromTrusted(
-          contractId: id,
-          displayType: 'text',
-          text: '',
-        );
+        return ZfaTextNode.fromTrusted(contractId: id, text: '');
       case 'text':
         if (raw['style'] != null) {
           dropped('$path/style', 'style', 'UiStyle (theme token)');
@@ -654,22 +649,19 @@ class _Migration {
         if (raw['align'] != null) {
           dropped('$path/align', 'align', 'UiStyle');
         }
-        return DisplayUiNode.fromTrusted(
+        return ZfaTextNode.fromTrusted(
           contractId: id,
-          displayType: 'text',
           text: _string(raw, 'text', path),
         );
       case 'badge':
-        return DisplayUiNode.fromTrusted(
+        return ZfaBadgeNode.fromTrusted(
           contractId: id,
-          displayType: 'badge',
           text: _string(raw, 'label', path),
           variant: _string(raw, 'variant', path),
         );
       case 'image':
-        return DisplayUiNode.fromTrusted(
+        return ZfaImageNode.fromTrusted(
           contractId: id,
-          displayType: 'image',
           src: _string(raw, 'src', path),
           alt: _string(raw, 'alt', path),
           fit: _string(raw, 'fit', path),
@@ -680,9 +672,8 @@ class _Migration {
         if (raw['style'] != null) {
           dropped('$path/style', 'style', 'UiStyle');
         }
-        return DisplayUiNode.fromTrusted(
+        return ZfaIconNode.fromTrusted(
           contractId: id,
-          displayType: 'icon',
           icon: _string(raw, 'name', path),
           size: _double(raw, 'size', path),
         );
@@ -768,9 +759,8 @@ class _Migration {
           'selectOption is only meaningful inside a select options list',
           'InteractiveUiNode.options',
         );
-        return DisplayUiNode.fromTrusted(
+        return ZfaTextNode.fromTrusted(
           contractId: id,
-          displayType: 'text',
           text: _string(raw, 'label', path),
         );
       case 'checkbox':
@@ -807,9 +797,8 @@ class _Migration {
             dropped('$path/$field', field, 'InteractiveUiNode.options');
           }
         }
-        return DisplayUiNode.fromTrusted(
+        return ZfaTextNode.fromTrusted(
           contractId: id,
-          displayType: 'text',
           text: _string(raw, 'label', path),
         );
       case 'formItem':
@@ -819,19 +808,19 @@ class _Migration {
         return ZfaColumnNode.fromTrusted(
           contractId: id,
           children: <UiNode>[
-            DisplayUiNode.fromTrusted(
+            ZfaTextNode.fromTrusted(
               contractId: contractId(null, '$path/label'),
               text: _string(raw, 'label', path),
             ),
             if (raw['field'] is Map)
               node(_objectOrNull(raw['field'])!, '$path/field'),
             if (raw['helper'] != null)
-              DisplayUiNode.fromTrusted(
+              ZfaTextNode.fromTrusted(
                 contractId: contractId(null, '$path/helper'),
                 text: _string(raw, 'helper', path),
               ),
             if (raw['errorText'] != null)
-              DisplayUiNode.fromTrusted(
+              ZfaTextNode.fromTrusted(
                 contractId: contractId(null, '$path/errorText'),
                 text: _string(raw, 'errorText', path),
               ),
@@ -846,9 +835,8 @@ class _Migration {
           'a tab label is not a v8 node; it was rendered as text',
           'ZfaColumnNode children',
         );
-        return DisplayUiNode.fromTrusted(
+        return ZfaTextNode.fromTrusted(
           contractId: id,
-          displayType: 'text',
           text: _string(raw, 'label', path),
         );
       case 'tabPane':
@@ -928,12 +916,12 @@ class _Migration {
         return ZfaColumnNode.fromTrusted(
           contractId: id,
           children: <UiNode>[
-            DisplayUiNode.fromTrusted(
+            ZfaTextNode.fromTrusted(
               contractId: contractId(null, '$path/title'),
               text: _string(raw, 'title', path),
             ),
             if (raw['description'] != null)
-              DisplayUiNode.fromTrusted(
+              ZfaTextNode.fromTrusted(
                 contractId: contractId(null, '$path/description'),
                 text: _string(raw, 'description', path),
               ),
@@ -957,9 +945,8 @@ class _Migration {
           'v7 widgetType "$widgetType" has no v8 node branch',
           'none (v8 has no raw-preserving placeholder)',
         );
-        return DisplayUiNode.fromTrusted(
+        return ZfaTextNode.fromTrusted(
           contractId: id,
-          displayType: 'text',
           text: raw['text'] is String
               ? raw['text']! as String
               : '[unsupported v7 node: $widgetType]',
@@ -1037,7 +1024,7 @@ class _Migration {
     final children = <UiNode>[];
     if (raw['title'] != null) {
       children.add(
-        DisplayUiNode.fromTrusted(
+        ZfaTextNode.fromTrusted(
           contractId: contractId(null, '$path/title'),
           text: _string(raw, 'title', path),
         ),
@@ -1045,7 +1032,7 @@ class _Migration {
     }
     if (raw['description'] != null) {
       children.add(
-        DisplayUiNode.fromTrusted(
+        ZfaTextNode.fromTrusted(
           contractId: contractId(null, '$path/description'),
           text: _string(raw, 'description', path),
         ),

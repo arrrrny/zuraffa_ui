@@ -16,7 +16,7 @@ UiScreenDocument _document({
     screenId: 'home',
     title: 'Home',
     schemaVersion: schemaVersion,
-    root: const DisplayUiNode.fromTrusted(
+    root: const ZfaTextNode.fromTrusted(
       contractId: 'display.title',
       text: 'Hello',
     ),
@@ -29,7 +29,7 @@ Map<String, Object?> _wire({Object? schemaVersion}) => <String, Object?>{
   'title': 'Home',
   'schemaVersion': schemaVersion,
   'root': <String, Object?>{
-    'nodeType': 'display_ui_node',
+    'nodeType': 'zfa_text_node',
     'contractId': 'display.title',
     'text': 'Hello',
   },

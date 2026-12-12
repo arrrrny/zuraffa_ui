@@ -87,7 +87,22 @@
           "$ref": "#/$defs/zfa_responsive_scaffold_node"
         },
         {
-          "$ref": "#/$defs/display_ui_node"
+          "$ref": "#/$defs/zfa_text_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_badge_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_image_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_price_tag_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_icon_node"
+        },
+        {
+          "$ref": "#/$defs/zfa_progress_node"
         },
         {
           "$ref": "#/$defs/interactive_ui_node"
@@ -450,7 +465,7 @@
         "children"
       ]
     },
-    "display_ui_node": {
+    "zfa_text_node": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -468,29 +483,77 @@
           "$ref": "#/$defs/uiStyle"
         },
         "nodeType": {
-          "const": "display_ui_node"
+          "const": "zfa_text_node"
         },
         "text": {
           "type": "string"
-        },
-        "displayType": {
-          "type": "string",
-          "enum": [
-            "text",
-            "badge",
-            "image",
-            "priceTag",
-            "icon",
-            "progress"
-          ]
         },
         "bind": {
           "type": "string"
         },
         "template": {
           "type": "string"
+        }
+      },
+      "required": [
+        "contractId"
+      ]
+    },
+    "zfa_badge_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_badge_node"
+        },
+        "text": {
+          "type": "string"
+        },
+        "bind": {
+          "type": "string"
         },
         "variant": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contractId"
+      ]
+    },
+    "zfa_image_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_image_node"
+        },
+        "bind": {
           "type": "string"
         },
         "src": {
@@ -517,17 +580,36 @@
         "height": {
           "type": "number"
         },
-        "icon": {
-          "type": "string"
-        },
         "size": {
           "type": "number"
+        }
+      },
+      "required": [
+        "contractId"
+      ]
+    },
+    "zfa_price_tag_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
         },
-        "value": {
-          "type": "number"
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
         },
-        "indeterminate": {
-          "type": "boolean"
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_price_tag_node"
+        },
+        "bind": {
+          "type": "string"
         },
         "price": {
           "type": "number"
@@ -539,6 +621,86 @@
           "type": "string"
         },
         "compareAtBind": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contractId"
+      ]
+    },
+    "zfa_icon_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_icon_node"
+        },
+        "bind": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        },
+        "alt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contractId"
+      ]
+    },
+    "zfa_progress_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:.*\\S)?$",
+          "description": "Stable contract identity; non-empty, no surrounding whitespace, unique across the document."
+        },
+        "visibleWhen": {
+          "type": "string",
+          "description": "Expression governing whether the node renders."
+        },
+        "style": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "nodeType": {
+          "const": "zfa_progress_node"
+        },
+        "bind": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "indeterminate": {
+          "type": "boolean"
+        },
+        "alt": {
           "type": "string"
         }
       },
