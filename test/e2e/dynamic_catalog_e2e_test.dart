@@ -230,10 +230,20 @@ int _percentile(List<int> sorted, int percent) =>
     sorted[((sorted.length - 1) * percent / 100).round()];
 
 double? _loadAverage() {
-  if (!Platform.isLinux) return null;
-  final file = File('/proc/loadavg');
-  if (!file.existsSync()) return null;
-  return double.tryParse(file.readAsStringSync().split(' ').first);
+  if (Platform.isLinux) {
+    final file = File('/proc/loadavg');
+    if (!file.existsSync()) return null;
+    return double.tryParse(file.readAsStringSync().split(' ').first);
+  }
+  if (Platform.isMacOS) {
+    final result = Process.runSync('sysctl', <String>['-n', 'vm.loadavg']);
+    if (result.exitCode != 0) return null;
+    return double.tryParse(
+      RegExp(r'[0-9]+(?:\.[0-9]+)?').firstMatch('${result.stdout}')?.group(0) ??
+          '',
+    );
+  }
+  return null;
 }
 
 String _flutterVersion() {
