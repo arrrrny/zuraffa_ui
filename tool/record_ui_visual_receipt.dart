@@ -46,12 +46,24 @@ void main(List<String> arguments) {
   final problems = <String>[];
   final records = <Map<String, Object?>>[];
   for (final evidence in options.evidence) {
-    final file = File(evidence);
-    if (!file.existsSync()) {
+    final type = FileSystemEntity.typeSync(evidence);
+    if (type == FileSystemEntityType.directory) {
+      final files =
+          Directory(
+              evidence,
+            ).listSync(recursive: true).whereType<File>().toList()
+            ..sort((a, b) => a.path.compareTo(b.path));
+      if (files.isEmpty) {
+        problems.add('evidence directory has no files: $evidence');
+      }
+      for (final file in files) {
+        records.addAll(_recordsOf(file));
+      }
+    } else if (type == FileSystemEntityType.file) {
+      records.addAll(_recordsOf(File(evidence)));
+    } else {
       problems.add('evidence not found: $evidence');
-      continue;
     }
-    records.addAll(_recordsOf(file));
   }
   if (records.isEmpty) {
     problems.add('no $visualMarker records in the evidence');

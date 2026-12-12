@@ -10,7 +10,6 @@
 //   flutter test integration_test/dynamic_catalog_visual_test.dart -d macos
 //   flutter test integration_test/dynamic_catalog_visual_test.dart -d <ios-sim>
 //   flutter test integration_test/dynamic_catalog_visual_test.dart -d <android>
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -35,6 +34,7 @@ import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
+import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
 
 const String _marker = 'ZFA_VISUAL_V1:';
 
@@ -71,41 +71,6 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-/// Every node of [node]'s subtree, slots and templates included.
-Iterable<UiNode> _walk(UiNode node) sync* {
-  yield node;
-  if (node is LayoutUiNode) {
-    for (final child in node.children) {
-      yield* _walk(child);
-    }
-    if (node is ZfaResponsiveScaffoldNode) {
-      for (final slot in <UiNode?>[
-        node.appBar,
-        node.body,
-        node.bottomBar,
-        node.drawer,
-        node.rail,
-      ]) {
-        if (slot != null && !node.children.contains(slot)) yield* _walk(slot);
-      }
-    }
-  } else if (node is AsyncBoundaryUiNode) {
-    for (final template in <UiNode?>[
-      node.loadingNode,
-      node.errorNode,
-      node.contentNode,
-    ]) {
-      if (template != null) yield* _walk(template);
-    }
-  } else if (node is CollectionUiNode) {
-    for (final item in node.items) {
-      yield* _walk(item);
-    }
-    final template = node.itemTemplate;
-    if (template != null) yield* _walk(template);
-  }
-}
-
 Map<String, Object?> _rectOf(Rect rect) => <String, Object?>{
   'left': rect.left,
   'top': rect.top,
@@ -135,74 +100,6 @@ List<Map<String, Object?>> _semanticsTree(SemanticsNode root) {
 
   visit(root);
   return records;
-}
-
-/// A live-patch link the test pushes frames through.
-final class _TestLink implements ZfaLink<UiScreenDocument> {
-  final StreamController<ZorphyPatch<UiScreenDocument>> _controller =
-      StreamController<ZorphyPatch<UiScreenDocument>>();
-
-  @override
-  Stream<ZorphyPatch<UiScreenDocument>> get patches => _controller.stream;
-
-  @override
-  Future<void> send(ZorphyPatch<UiScreenDocument> patch) async =>
-      _controller.add(patch);
-
-  @override
-  Future<void> close() async {
-    unawaited(_controller.close());
-  }
-}
-
-/// The smallest real controller: the live renderer never dispatches.
-final class _NoopController
-    extends ZfaController<Object, ZorphyIntentBase, Object> {
-  _NoopController() : _state = ZfaSignal<Object>(Object(), Object());
-
-  final ZfaSignal<Object> _state;
-
-  @override
-  ZfaSignal<Object> get state => _state;
-
-  @override
-  Future<Result<Object?, AppFailure>> dispatch(
-    ZorphyIntentBase intent,
-    ZfaContext ctx,
-  ) async => throw UnimplementedError();
-
-  @override
-  void dispose() {}
-}
-
-/// The same catalog document with one text node's text replaced.
-UiScreenDocument _catalogWithText(
-  UiScreenDocument catalog,
-  String contractId,
-  String text,
-) {
-  final wire = jsonDecode(jsonEncode(catalog.toWire())) as Map<String, Object?>;
-  void walk(Object? node) {
-    if (node is Map<String, Object?>) {
-      if (node['contractId'] == contractId) node['text'] = text;
-      for (final value in node.values) {
-        walk(value);
-      }
-    } else if (node is List<Object?>) {
-      for (final value in node) {
-        walk(value);
-      }
-    }
-  }
-
-  walk(wire);
-  final decoded = UiScreenDocument.fromWire(wire);
-  return switch (decoded) {
-    BoundaryOk<UiScreenDocument>(:final value) => value,
-    BoundaryErr<UiScreenDocument>(:final violations) => throw StateError(
-      'patched catalog rejected: ${violations.first.path}',
-    ),
-  };
 }
 
 /// The committed catalog, loaded from the example's bundled asset.
@@ -240,6 +137,7 @@ void main() {
   ) async {
     final artifactDirectory = _artifactDirectory();
     final semanticsHandle = tester.ensureSemantics();
+    addTearDown(semanticsHandle.dispose);
 
     await tester.pumpWidget(
       ShadApp(
@@ -259,7 +157,7 @@ void main() {
     final semanticsFile = File(
       '${artifactDirectory.path}/${_target}_semantics_initial.json',
     )..writeAsStringSync(const JsonEncoder.withIndent('  ').convert(semantics));
-    final contractIds = _walk(
+    final contractIds = walkUiNodes(
       catalog.root,
     ).map((node) => node.contractId).toSet();
     for (final record in semantics) {
@@ -280,25 +178,23 @@ void main() {
     // --- screenshot burst ------------------------------------------------
     var imageConversionReady = false;
     Future<void> screenshot(String name) async {
+      if (defaultTargetPlatform == TargetPlatform.android &&
+          !imageConversionReady) {
+        await binding.convertFlutterSurfaceToImage();
+        imageConversionReady = true;
+        await _settle(tester);
+      }
+      final List<int> bytes;
       try {
-        if (defaultTargetPlatform == TargetPlatform.android &&
-            !imageConversionReady) {
-          await binding.convertFlutterSurfaceToImage();
-          imageConversionReady = true;
-          await _settle(tester);
-        }
-        final bytes = await binding.takeScreenshot(name);
-        final file = File('${artifactDirectory.path}/${_target}_$name.png')
-          ..writeAsBytesSync(bytes);
-        _emit(<String, Object?>{
-          'kind': 'screenshot',
-          'target': _target,
-          'name': name,
-          'status': 'captured',
-          'artifact': file.path,
-          'bytes': bytes.length,
-        });
+        bytes = await binding.takeScreenshot(name);
       } catch (error) {
+        // macOS does not implement takeScreenshot; every other failure is a
+        // real capture failure and must fail the test instead of passing as
+        // "unsupported".
+        if (error is! UnsupportedError &&
+            defaultTargetPlatform != TargetPlatform.macOS) {
+          rethrow;
+        }
         _emit(<String, Object?>{
           'kind': 'screenshot',
           'target': _target,
@@ -306,7 +202,18 @@ void main() {
           'status': 'unsupported',
           'error': '$error',
         });
+        return;
       }
+      final file = File('${artifactDirectory.path}/${_target}_$name.png')
+        ..writeAsBytesSync(bytes);
+      _emit(<String, Object?>{
+        'kind': 'screenshot',
+        'target': _target,
+        'name': name,
+        'status': 'captured',
+        'artifact': file.path,
+        'bytes': bytes.length,
+      });
     }
 
     await screenshot('catalog_initial');
@@ -314,7 +221,9 @@ void main() {
     // --- drive every interactive contractId -------------------------------
     final interacted = <String>[];
     final notRendered = <String>[];
-    for (final node in _walk(catalog.root).whereType<InteractiveUiNode>()) {
+    for (final node in walkUiNodes(
+      catalog.root,
+    ).whereType<InteractiveUiNode>()) {
       final finder = _byContractId(node.contractId);
       if (finder.evaluate().isEmpty) {
         notRendered.add(node.contractId);
@@ -381,6 +290,32 @@ void main() {
       }
     }
 
+    // Controls that live only in the async boundary's loading/error templates
+    // are not expected to render on a healthy pass.
+    final transientContractIds = <String>{};
+    for (final boundary in walkUiNodes(
+      catalog.root,
+    ).whereType<AsyncBoundaryUiNode>()) {
+      for (final template in <UiNode?>[
+        boundary.loadingNode,
+        boundary.errorNode,
+      ]) {
+        if (template == null) continue;
+        for (final node in walkUiNodes(template)) {
+          transientContractIds.add(node.contractId);
+        }
+      }
+    }
+    final unexpectedNotRendered = notRendered
+        .where((contractId) => !transientContractIds.contains(contractId))
+        .toList();
+    expect(
+      unexpectedNotRendered,
+      isEmpty,
+      reason: 'interactive controls did not render: $unexpectedNotRendered',
+    );
+    expect(sorted, isTrue, reason: 'the products table header was not tapped');
+
     _emit(<String, Object?>{
       'kind': 'interaction',
       'target': _target,
@@ -395,7 +330,6 @@ void main() {
       'status': 'passed',
       'case': 'rejected coercion followed by a valid value',
     });
-    semanticsHandle.dispose();
   });
 
   testWidgets('a live patch preserves focus, selection and scroll offset', (
@@ -410,7 +344,7 @@ void main() {
     );
     addTearDown(store.dispose);
     store.upsert(UiScreenDocument.descriptor, catalog);
-    final link = _TestLink();
+    final link = TestPatchLink();
     addTearDown(link.close);
     final issues = <UiScreenLiveIssue>[];
     await tester.pumpWidget(
@@ -419,7 +353,7 @@ void main() {
         theme: ShadThemeData(),
         home: UiScreenRenderer.live(
           screenId: catalog.screenId,
-          controller: _NoopController(),
+          controller: NoopZfaController(),
           store: store,
           link: link,
           onIssue: issues.add,
@@ -450,7 +384,7 @@ void main() {
         revision: 1,
         patch: UiScreenDocumentPatch(
           root: PatchValue.set(
-            _catalogWithText(
+            catalogWithText(
               catalog,
               'catalog.hero.title',
               'Patched hero title',

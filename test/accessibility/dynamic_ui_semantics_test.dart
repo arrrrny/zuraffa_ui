@@ -10,7 +10,6 @@
 //
 // A final group proves live patches preserve focus, selection and scroll
 // offset, the same preservation the real-device integration test checks.
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -65,57 +64,8 @@ UiScreenDocument _catalog() {
   };
 }
 
-/// Every node of [node]'s subtree, slots and templates included.
-Iterable<UiNode> _walk(UiNode node) sync* {
-  yield node;
-  if (node is LayoutUiNode) {
-    for (final child in node.children) {
-      yield* _walk(child);
-    }
-    final slots = <UiNode?>[
-      switch (node) {
-        ZfaResponsiveScaffoldNode() => node.appBar,
-        _ => null,
-      },
-      switch (node) {
-        ZfaResponsiveScaffoldNode() => node.body,
-        _ => null,
-      },
-      switch (node) {
-        ZfaResponsiveScaffoldNode() => node.bottomBar,
-        _ => null,
-      },
-      switch (node) {
-        ZfaResponsiveScaffoldNode() => node.drawer,
-        _ => null,
-      },
-      switch (node) {
-        ZfaResponsiveScaffoldNode() => node.rail,
-        _ => null,
-      },
-    ];
-    for (final slot in slots) {
-      if (slot != null && !node.children.contains(slot)) yield* _walk(slot);
-    }
-  } else if (node is AsyncBoundaryUiNode) {
-    for (final template in <UiNode?>[
-      node.loadingNode,
-      node.errorNode,
-      node.contentNode,
-    ]) {
-      if (template != null) yield* _walk(template);
-    }
-  } else if (node is CollectionUiNode) {
-    for (final item in node.items) {
-      yield* _walk(item);
-    }
-    final template = node.itemTemplate;
-    if (template != null) yield* _walk(template);
-  }
-}
-
 /// The catalog's 60 nodes, in document order.
-final List<UiNode> _catalogNodes = _walk(_catalog().root).toList();
+final List<UiNode> _catalogNodes = walkUiNodes(_catalog().root).toList();
 
 /// The draft the document itself seeds, shared by page and harness.
 Map<String, Object?> get _initialDraft {
@@ -338,66 +288,6 @@ String? _focusedContractId() {
     return true;
   });
   return id;
-}
-
-/// A live-patch link the test pushes frames through.
-final class _TestLink implements ZfaLink<UiScreenDocument> {
-  final StreamController<ZorphyPatch<UiScreenDocument>> _controller =
-      StreamController<ZorphyPatch<UiScreenDocument>>();
-
-  @override
-  Stream<ZorphyPatch<UiScreenDocument>> get patches => _controller.stream;
-
-  @override
-  Future<void> send(ZorphyPatch<UiScreenDocument> patch) async =>
-      _controller.add(patch);
-
-  @override
-  Future<void> close() async {
-    unawaited(_controller.close());
-  }
-}
-
-/// The smallest real controller: the live renderer never dispatches.
-final class _NoopController
-    extends ZfaController<Object, ZorphyIntentBase, Object> {
-  _NoopController() : _state = ZfaSignal<Object>(Object(), Object());
-
-  final ZfaSignal<Object> _state;
-
-  @override
-  ZfaSignal<Object> get state => _state;
-
-  @override
-  Future<Result<Object?, AppFailure>> dispatch(
-    ZorphyIntentBase intent,
-    ZfaContext ctx,
-  ) async => throw UnimplementedError();
-
-  @override
-  void dispose() {}
-}
-
-/// The same catalog document with one text node's text replaced.
-UiScreenDocument _catalogWithText(String contractId, String text) {
-  final wire = jsonDecode(jsonEncode(_catalogWire)) as Map<String, Object?>;
-  void walk(Object? node) {
-    if (node is Map<String, Object?>) {
-      if (node['contractId'] == contractId) node['text'] = text;
-      node.values.forEach(walk);
-    } else if (node is List<Object?>) {
-      node.forEach(walk);
-    }
-  }
-
-  walk(wire);
-  final decoded = UiScreenDocument.fromWire(wire);
-  return switch (decoded) {
-    BoundaryOk<UiScreenDocument>(:final value) => value,
-    BoundaryErr<UiScreenDocument>(:final violations) => throw StateError(
-      'patched catalog rejected: ${violations.first.path}',
-    ),
-  };
 }
 
 void main() {
@@ -654,7 +544,7 @@ void main() {
       );
       addTearDown(store.dispose);
       store.upsert(UiScreenDocument.descriptor, _catalog());
-      final link = _TestLink();
+      final link = TestPatchLink();
       addTearDown(link.close);
       final issues = <UiScreenLiveIssue>[];
       await tester.pumpWidget(
@@ -663,7 +553,7 @@ void main() {
             data: ShadThemeData(),
             child: UiScreenRenderer.live(
               screenId: 'products.catalog',
-              controller: _NoopController(),
+              controller: NoopZfaController(),
               store: store,
               link: link,
               onIssue: issues.add,
@@ -693,7 +583,8 @@ void main() {
       final offset = tester.state<ScrollableState>(scrollable).position.pixels;
       expect(offset, greaterThan(0));
 
-      final patched = _catalogWithText(
+      final patched = catalogWithText(
+        _catalog(),
         'catalog.hero.title',
         'Patched hero title',
       );
