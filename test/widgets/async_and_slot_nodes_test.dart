@@ -92,7 +92,7 @@ ZfaIntentDecoder _reloadDecoder = (payload) {
 };
 
 DisplayUiNode _text(String contractId, String text) =>
-    DisplayUiNode.fromTrusted(contractId: contractId, text: text);
+    ZfaTextNode.fromTrusted(contractId: contractId, text: text);
 
 AsyncBoundaryUiNode _asyncBoundary({
   String bind = 'domain:/listIds',

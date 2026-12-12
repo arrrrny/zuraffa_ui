@@ -1,4 +1,9 @@
+import 'dart:convert';
+
 import 'package:disco/disco.dart';
+import 'package:example/catalog_intents.dart';
+import 'package:example/draft_binding.dart';
+import 'package:example/product.dart' as catalog;
 import 'package:example/common/app_bar.dart';
 import 'package:example/common/extensions.dart';
 import 'package:example/pages/accordion.dart';
@@ -50,7 +55,11 @@ import 'package:example/pages/toggle.dart';
 import 'package:example/pages/toggle_group.dart';
 import 'package:example/pages/tooltip.dart';
 import 'package:example/pages/typography.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_solidart/flutter_solidart.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_core/durable.dart';
+import 'package:zuraffa_core/runtime.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
@@ -61,6 +70,7 @@ void main() {
 
 // Maps the routes to the specific widget page.
 final routes = <String, WidgetBuilder>{
+  '/dynamic-catalog': (_) => const DynamicCatalogPage(),
   '/accordion': (_) => const AccordionPage(),
   '/alert': (_) => const AlertPage(),
   '/avatar': (_) => const AvatarPage(),
@@ -275,6 +285,189 @@ class _MainPageState extends State<MainPage> {
           );
         },
       ),
+    );
+  }
+}
+
+/// The end-to-end dynamic catalog showcase (ZUI-017).
+///
+/// Loads the committed [UiScreenDocument] JSON, seeds a [ZfaStore] with the
+/// generated product entities, and renders the document through
+/// [UiScreenRenderer] with a two-way [ZfaUiStateBinder] for the draft editor.
+class DynamicCatalogPage extends StatefulWidget {
+  const DynamicCatalogPage({super.key});
+
+  @override
+  State<DynamicCatalogPage> createState() => _DynamicCatalogPageState();
+}
+
+class _DynamicCatalogPageState extends State<DynamicCatalogPage> {
+  final Object _owner = Object();
+  late final ZfaStore _store;
+  late final ZfaDomainState _domainState;
+  late final ZfaSignal<Object?> _products;
+  late final ZfaSignal<String> _status;
+  late final CatalogController _catalogController;
+  late final UiActionDispatcher _actions;
+  late final ZfaBindingResolver _resolver;
+
+  DraftBinding? _draft;
+  UiScreenDocument? _document;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _store = ZfaStore(
+      registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
+        catalog.Product.descriptor,
+        UiScreenDocument.descriptor,
+      ]),
+    );
+    for (final product in catalog.ProductMockData.list(count: 6)) {
+      _store.upsert(catalog.Product.descriptor, product);
+    }
+    // The entity the draft editor edits: not part of the listed catalog.
+    _store.upsert(
+      catalog.Product.descriptor,
+      catalog.Product.fromTrusted(
+        sku: 'draft-1',
+        name: 'Draft product',
+        price: 29.90,
+        inStock: false,
+      ),
+    );
+    _domainState = ZfaDomainState();
+    _products = ZfaSignal<Object?>(
+      _owner,
+      AsyncSlice<Object?>.ready(data: const <Object?>[], isRefreshing: false),
+    );
+    _domainState.register('/products', _products);
+    // The intent handlers publish what they did here; the bottom bar binds it.
+    _status = ZfaSignal<String>(_owner, 'Draft dirty');
+    _domainState.register('/catalogStatus', _status);
+    _resolver =
+        ZfaBindingResolver(
+            owner: _owner,
+            store: _store,
+            domainState: _domainState,
+          )
+          ..registerType(
+            catalog.Product.descriptor,
+            resolvePath: catalog.Product.resolvePath,
+          )
+          ..registerType(
+            UiScreenDocument.descriptor,
+            resolvePath: UiScreenDocument.resolvePath,
+          );
+    _catalogController = CatalogController(owner: _owner);
+    _actions = catalogActionDispatcher(onIntent: _handleIntent);
+    _load();
+  }
+
+  /// Executes one decoded intent from the document.
+  void _handleIntent(CatalogIntent intent, String sourceContractId) {
+    switch (intent.kind) {
+      case 'reload_products':
+        _products.value = const AsyncSlice<Object?>.loading();
+        _products.value = const AsyncSlice<Object?>.ready(
+          data: <Object?>[],
+          isRefreshing: false,
+        );
+        _status.value = 'Products reloaded';
+      case 'save_draft':
+        // The draft-to-entity mirror has already written the entity; saving
+        // is the acknowledgement the document's buttons ask for.
+        _status.value = 'Draft saved';
+      case 'apply_filters':
+        _status.value = 'Filters applied';
+      case 'select_product':
+        _status.value = 'Selected ${intent.payload['sku']}';
+      case 'sort_products':
+        _status.value =
+            'Sorted ${intent.payload['field']} ${intent.payload['direction']}';
+      default:
+        _status.value = 'Unhandled ${intent.kind}';
+    }
+  }
+
+  /// Mirrors the draft editor into the entity its price tag binds to.
+  ///
+  /// Runs from the lens write, not a `ZfaEffect`: an effect that writes to the
+  /// store subscribes itself to the store revision and loops (see
+  /// [DraftBinding]).
+  void _syncDraftEntity(Map<String, Object?> values) {
+    _store.upsert(
+      catalog.Product.descriptor,
+      catalog.Product.fromTrusted(
+        sku: 'draft-1',
+        name: values['name'] as String? ?? '',
+        price: (values['price'] as num?)?.toDouble() ?? 0,
+        inStock: values['inStock'] as bool? ?? false,
+      ),
+    );
+  }
+
+  Future<void> _load() async {
+    try {
+      final raw = await rootBundle.loadString(
+        'lib/dynamic_catalog_screen.json',
+      );
+      final decoded = UiScreenDocument.fromWire(
+        jsonDecode(raw) as Map<String, Object?>,
+      );
+      final document = switch (decoded) {
+        BoundaryOk<UiScreenDocument>(:final value) => value,
+        BoundaryErr<UiScreenDocument>(:final violations) => throw StateError(
+          '${violations.first.path}: expected ${violations.first.expected}, '
+          'got ${violations.first.actual}',
+        ),
+      };
+      // The document's initialLocalParams IS the draft seed: the page and the
+      // e2e harness both read it, so they cannot drift.
+      final seed = document.initialLocalParams['draft'];
+      final draft = DraftBinding(
+        owner: _owner,
+        draft: seed is Map
+            ? Map<String, Object?>.from(seed)
+            : const <String, Object?>{},
+        onDraftChanged: _syncDraftEntity,
+      );
+      if (!mounted) return;
+      setState(() {
+        _document = document;
+        _draft = draft;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error);
+    }
+  }
+
+  @override
+  void dispose() {
+    _catalogController.dispose();
+    _store.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final document = _document;
+    final error = _error;
+    if (error != null) {
+      return Center(child: Text('Catalog failed to load: $error'));
+    }
+    if (document == null) {
+      return const Center(child: ShadProgress(semanticsLabel: 'Loading'));
+    }
+    return UiScreenRenderer.fromDocument(
+      document,
+      controller: _catalogController,
+      store: _store,
+      resolver: _resolver,
+      uiState: _draft?.binder,
+      actions: _actions,
     );
   }
 }

@@ -312,10 +312,15 @@ class UiScreenBoundaryParser {
       _checkBinding(node.visibleWhen, '$path/visibleWhen', violations);
       if (node is DisplayUiNode) {
         // A display leaf carries reactive bindings in dedicated fields, not
-        // only in the expression strings.
+        // only in the expression strings. Each variant owns exactly the
+        // binding fields its renderer reads.
         _checkBinding(node.bind, '$path/bind', violations);
-        _checkTemplate(node.template, '$path/template', violations);
-        _checkBinding(node.compareAtBind, '$path/compareAtBind', violations);
+        if (node is ZfaTextNode) {
+          _checkTemplate(node.template, '$path/template', violations);
+        }
+        if (node is ZfaPriceTagNode) {
+          _checkBinding(node.compareAtBind, '$path/compareAtBind', violations);
+        }
       }
       if (node is LayoutUiNode) {
         for (var i = node.children.length - 1; i >= 0; i--) {
