@@ -45,35 +45,40 @@ final class _TestController
   void dispose() {}
 }
 
-final class _ReloadIntent implements ZfaIntent {
+final class _ReloadIntent implements ZorphyIntentBase {
   const _ReloadIntent();
 
-  @override
-  String get kind => 'reload';
-
-  @override
   String intentDigest() => 'reload';
 }
 
-final class _RecordingIntentController implements ZfaIntentController {
-  final List<ZfaIntent> dispatched = <ZfaIntent>[];
+final class _RecordingIntentController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _RecordingIntentController() : _state = ZfaSignal<Object>(Object(), 0);
+
+  final ZfaSignal<Object> _state;
+
+  final List<ZorphyIntentBase> dispatched = <ZorphyIntentBase>[];
 
   @override
-  Set<String> get inFlightIntentDigests => const <String>{};
+  ZfaSignal<Object> get state => _state;
 
   @override
-  Future<void> dispatch(
-    ZfaIntent intent, {
-    required String sourceContractId,
-  }) async {
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async {
     dispatched.add(intent);
+    return const Result<Object?, AppFailure>.ok(null);
   }
+
+  @override
+  void dispose() {}
 }
 
 ZfaIntentDecoder _reloadDecoder = (payload) {
   if (payload['kind'] != 'reload') {
-    return BoundaryErr<ZfaIntent>(
-      targetType: 'ZfaIntent',
+    return BoundaryErr<ZorphyIntentBase>(
+      targetType: 'ZorphyIntentBase',
       violations: <FieldViolation>[
         FieldViolation(
           path: '/kind',
@@ -83,11 +88,11 @@ ZfaIntentDecoder _reloadDecoder = (payload) {
       ],
     );
   }
-  return const BoundaryOk<ZfaIntent>(_ReloadIntent());
+  return const BoundaryOk<ZorphyIntentBase>(_ReloadIntent());
 };
 
 DisplayUiNode _text(String contractId, String text) =>
-    DisplayUiNode.fromTrusted(contractId: contractId, text: text);
+    ZfaTextNode.fromTrusted(contractId: contractId, text: text);
 
 AsyncBoundaryUiNode _asyncBoundary({
   String bind = 'domain:/listIds',

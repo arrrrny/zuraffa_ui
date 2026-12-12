@@ -24,7 +24,7 @@ zorphy's default `kind`).
 {
   "nodeType": "zfa_row_node",
   "contractId": "layout.row",
-  "children": [ { "nodeType": "display_ui_node", "contractId": "display.text", "text": "hello" } ],
+  "children": [ { "nodeType": "zfa_text_node", "contractId": "display.text", "text": "hello" } ],
   "visibleWhen": "user.signedIn",
   "style": { "background": "card", "radius": 8 }
 }
@@ -34,24 +34,27 @@ zorphy's default `kind`).
   is itself a sealed union of seven typed variants, so a layout node's tag is
   its variant's: `zfa_column_node`, `zfa_row_node`, `zfa_stack_node`,
   `zfa_grid_node`, `zfa_card_node`, `zfa_scroll_node`,
-  `zfa_responsive_scaffold_node`. The remaining branches are
-  `display_ui_node`, `interactive_ui_node`, `collection_ui_node`,
-  `slot_ui_node`, `async_boundary_ui_node`.
+  `zfa_responsive_scaffold_node`. The display branch is the same shape with
+  six variants: `zfa_text_node`, `zfa_badge_node`, `zfa_image_node`,
+  `zfa_price_tag_node`, `zfa_icon_node`, `zfa_progress_node`. The remaining
+  branches are `interactive_ui_node`, `collection_ui_node`, `slot_ui_node`,
+  `async_boundary_ui_node`.
 - Common fields on every node: `contractId` (required), `visibleWhen`
   (optional), `style` (optional `UiStyle`).
-- Branch fields: `children` (layout), `text` (display), `enabled` +
+- Branch fields: `children` (layout), `bind` (display), `enabled` +
   `enabledWhen` (interactive), `items` (collection), `slotName` +
   `slotParams` (slot), `bind` + `loadingNode` + `errorNode` + `contentNode` +
   `retryIntent` (async boundary).
-- Display props (ZUI-010): `displayType` selects the renderer (`text`,
-  `badge`, `image`, `priceTag`, `icon`, `progress`; absent means `text`).
-  A leaf may carry a reactive `bind` URI, or a `template` whose
-  `${<binding uri>}` segments resolve reactively, in place of `text`.
-  Kind-specific optional props: `variant` (badge/icon), `src`, `alt`, `fit`,
-  `width`, `height` (image), `icon`, `size` (icon), `value`, `indeterminate`
-  (progress), `price`, `compareAtPrice`, `compareAtBind`, `currency` (price
-  tag). All are typed scalars or token names — never a widget, closure or raw
-  color.
+- Display props (ZUI-010): every display variant carries the reactive `bind`
+  URI, and each variant owns only the props its renderer reads:
+  `zfa_text_node` (`text`, `template`), `zfa_badge_node` (`text`, `variant`),
+  `zfa_image_node` (`src`, `alt`, `fit`, `width`, `height`, `size`),
+  `zfa_price_tag_node` (`price`, `compareAtPrice`, `compareAtBind`,
+  `currency`), `zfa_icon_node` (`icon`, `text`, `variant`, `size`, `alt`) and
+  `zfa_progress_node` (`value`, `indeterminate`, `alt`). The `template`'s
+  `${<binding uri>}` segments resolve reactively. All are typed scalars or
+  token names — never a widget, closure or raw color, and a variant cannot
+  carry a sibling's prop (a progress payload has no `src`).
 - Interactive props (ZUI-011): `interactiveType` selects the renderer
   (`button`, `input`, `toggle`, `select`, `slider`; absent keeps the
   foundation placeholder). A value is addressed by a `ui:<jsonPointer>` `bind`

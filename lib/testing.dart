@@ -19,5 +19,6 @@
 /// ```
 library;
 
+export 'src/slice_preview/slice_preview_verifier.dart';
 export 'src/testing/contract_id_finders.dart';
 export 'src/testing/test_contract_id_runner.dart';

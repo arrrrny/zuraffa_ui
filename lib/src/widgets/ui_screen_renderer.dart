@@ -198,6 +198,7 @@ class UiScreenRenderer extends StatelessWidget {
       return UiBoundaryErrorCard.fromBoundaryError(error);
     }
     final document = this.document!;
+    actions?.beginFrame();
     return UiRenderContext(
       controller: controller,
       store: store,

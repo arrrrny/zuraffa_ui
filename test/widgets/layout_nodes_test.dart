@@ -37,7 +37,7 @@ final class _TestController
 
 ZfaStore _store() => ZfaStore(registry: ZfaTypeRegistry());
 
-UiNode _text(String text, {String? visibleWhen}) => DisplayUiNode.fromTrusted(
+UiNode _text(String text, {String? visibleWhen}) => ZfaTextNode.fromTrusted(
   contractId: 'display.$text',
   text: text,
   visibleWhen: visibleWhen,

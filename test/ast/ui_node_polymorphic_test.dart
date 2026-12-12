@@ -21,13 +21,13 @@ void main() {
     contractId: 'layout.row',
     style: style,
     children: [
-      const DisplayUiNode.fromTrusted(
+      const ZfaTextNode.fromTrusted(
         contractId: 'display.text',
         text: 'hello',
       ),
     ],
   );
-  const display = DisplayUiNode.fromTrusted(
+  const display = ZfaTextNode.fromTrusted(
     contractId: 'display.text',
     text: 'hello',
   );
@@ -181,7 +181,7 @@ void main() {
     });
 
     test('a missing required field is a violation naming its pointer', () {
-      final decoded = UiNode.fromWire({'nodeType': 'display_ui_node'});
+      final decoded = UiNode.fromWire({'nodeType': 'zfa_text_node'});
 
       expect(decoded, isA<BoundaryErr<UiNode>>());
       final violation = (decoded as BoundaryErr<UiNode>).violations.single;

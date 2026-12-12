@@ -16,9 +16,12 @@ abstract class $UiScreenDocument {
   // Declared rather than generated: the zorphy CLI splits `--field` values
   // on commas, so a generic `Map<String, Object?>` cannot pass through it.
   //
-  // The returned map must NOT be mutated: `==` and `hashCode` are derived
-  // from its contents, so an in-place edit silently corrupts any Set/Map
-  // already holding the entity. Produce a changed entity with
-  // `copyWith(initialLocalParams: ...)` instead.
+  // The generated constructor snapshots the map (`Map.of`), so the entry map
+  // is never aliased; it does not freeze it, so the returned map must still
+  // NOT be mutated: `==` and `hashCode` are derived from its contents, and an
+  // in-place edit silently corrupts any Set/Map already holding the entity.
+  // Produce a changed entity with `copyWith(initialLocalParams: ...)`
+  // instead. Consumers reached through `UiRenderContext.localParams` get an
+  // unmodifiable view.
   Map<String, Object?> get initialLocalParams;
 }

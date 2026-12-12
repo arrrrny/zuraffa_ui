@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/durable.dart';
@@ -72,8 +74,13 @@ final class UiRenderContext {
   final UiScreenDocument? document;
 
   /// The document's initial local parameters, empty when there is none.
-  Map<String, Object?> get localParams =>
-      document?.initialLocalParams ?? const <String, Object?>{};
+  ///
+  /// An unmodifiable view: a builder may read a parameter, but mutating it
+  /// in place would silently corrupt the document's `==`/`hashCode` while a
+  /// Set or Map already holds it.
+  Map<String, Object?> get localParams => UnmodifiableMapView(
+    document?.initialLocalParams ?? const <String, Object?>{},
+  );
 
   /// Renders [node] through [registry], marking it with its contract id.
   Widget render(UiNode node) => registry.build(this, node);

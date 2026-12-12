@@ -41,31 +41,36 @@ final class _TestController
   void dispose() {}
 }
 
-final class _TestIntent implements ZfaIntent {
+final class _TestIntent implements ZorphyIntentBase {
   const _TestIntent(this.id);
 
   final String id;
 
-  @override
-  String get kind => 'test_intent';
-
-  @override
   String intentDigest() => 'test_intent:$id';
 }
 
-final class _TestIntentController implements ZfaIntentController {
-  final List<ZfaIntent> dispatched = <ZfaIntent>[];
+final class _TestIntentController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _TestIntentController() : _state = ZfaSignal<Object>(Object(), 0);
+
+  final ZfaSignal<Object> _state;
+
+  final List<ZorphyIntentBase> dispatched = <ZorphyIntentBase>[];
 
   @override
-  Set<String> get inFlightIntentDigests => const <String>{};
+  ZfaSignal<Object> get state => _state;
 
   @override
-  Future<void> dispatch(
-    ZfaIntent intent, {
-    required String sourceContractId,
-  }) async {
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async {
     dispatched.add(intent);
+    return const Result<Object?, AppFailure>.ok(null);
   }
+
+  @override
+  void dispose() {}
 }
 
 /// Decodes `{kind: test_intent, id: …}`, or a SortSpec payload
@@ -76,8 +81,8 @@ ZfaIntentDecoder _testDecoder = (payload) {
   final direction = payload['direction'];
   final resolved = id ?? (field == null ? null : '$field:$direction');
   if (resolved is! String) {
-    return BoundaryErr<ZfaIntent>(
-      targetType: 'ZfaIntent',
+    return BoundaryErr<ZorphyIntentBase>(
+      targetType: 'ZorphyIntentBase',
       violations: <FieldViolation>[
         FieldViolation(
           path: '/id',
@@ -87,7 +92,7 @@ ZfaIntentDecoder _testDecoder = (payload) {
       ],
     );
   }
-  return BoundaryOk<ZfaIntent>(_TestIntent(resolved));
+  return BoundaryOk<ZorphyIntentBase>(_TestIntent(resolved));
 };
 
 /// Per-row build counts, keyed by the row's `screenId`.
@@ -111,14 +116,14 @@ UiScreenDocument _entity(String id, {String title = '', int version = 1}) =>
       screenId: id,
       title: title,
       schemaVersion: version,
-      root: const DisplayUiNode.fromTrusted(
+      root: const ZfaTextNode.fromTrusted(
         contractId: 'root',
         text: 'root',
       ),
       initialLocalParams: const <String, Object?>{},
     );
 
-DisplayUiNode _text(String template) => DisplayUiNode.fromTrusted(
+DisplayUiNode _text(String template) => ZfaTextNode.fromTrusted(
   contractId: 'row.text',
   template: template,
 );
@@ -428,7 +433,7 @@ void main() {
       await tester.pump();
 
       expect(
-        controller.dispatched.single.intentDigest(),
+        intentDigestOf(controller.dispatched.single),
         'test_intent:/title:asc',
       );
       expect(
@@ -444,7 +449,7 @@ void main() {
       await tester.pump();
 
       expect(
-        controller.dispatched.last.intentDigest(),
+        intentDigestOf(controller.dispatched.last),
         'test_intent:/title:desc',
       );
       expect(
@@ -513,7 +518,7 @@ void main() {
       await tester.tap(find.text('Alpha'));
       await tester.pump();
 
-      expect(controller.dispatched.single.intentDigest(), 'test_intent:a');
+      expect(intentDigestOf(controller.dispatched.single), 'test_intent:a');
     });
 
     testWidgets('an unresolvable column is not a sort target', (tester) async {

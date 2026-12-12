@@ -125,33 +125,42 @@ abstract class $ZfaResponsiveScaffoldNode implements $LayoutUiNode {
 
 /// Nodes that present content.
 ///
-/// One branch carries the whole display vocabulary (ZUI-010): [displayType]
-/// selects the renderer and every kind-specific prop is an optional, typed
-/// field. All props are optional so a plain text node stays the smallest
-/// possible document, and no prop is a raw widget, closure or color (spec 1100
-/// FR-4).
+/// The sealed branch is implemented by the typed display variants below, so a
+/// renderer can switch over every display kind exhaustively and a variant
+/// carries only the props its renderer reads. No prop is a raw widget,
+/// closure or color (spec 1100 FR-4).
 @ZorphyValue()
 sealed class $DisplayUiNode implements $UiNode {
-  /// The static text, or the fallback text of a bound/templated node.
-  String? get text;
-
-  /// Which display renderer renders this node: `text`, `badge`, `image`,
-  /// `priceTag`, `icon` or `progress`. Absent means `text`.
-  String? get displayType;
-
   /// The reactive binding URI for the node's primary value, e.g.
-  /// `store:Product/sku-1/title`. Takes precedence over [text].
+  /// `store:Product/sku-1/title`. Takes precedence over the static fallback.
   String? get bind;
+}
+
+/// A static text leaf, or a templated one (ZUI-010).
+@ZorphyValue()
+abstract class $ZfaTextNode implements $DisplayUiNode {
+  /// The static text, or the fallback text of a templated node.
+  String? get text;
 
   /// A template string whose `${<binding uri>}` segments are resolved
   /// reactively, e.g. `Total: ${store:Cart/main/total}`. Takes precedence
   /// over [text] when no [bind] is set.
   String? get template;
+}
 
-  /// The badge variant (`secondary`, `outline`, `destructive`) or the icon
-  /// color token.
+/// A badge over the engine's badge surface (ZUI-010).
+@ZorphyValue()
+abstract class $ZfaBadgeNode implements $DisplayUiNode {
+  /// The badge label.
+  String? get text;
+
+  /// The badge variant: `secondary`, `outline` or `destructive`.
   String? get variant;
+}
 
+/// An image (ZUI-010).
+@ZorphyValue()
+abstract class $ZfaImageNode implements $DisplayUiNode {
   /// The image source URL.
   String? get src;
 
@@ -168,19 +177,13 @@ sealed class $DisplayUiNode implements $UiNode {
   /// The image height in logical pixels.
   double? get height;
 
-  /// The icon name (kebab or snake case, e.g. `shopping-cart`).
-  String? get icon;
-
-  /// The icon or image size in logical pixels.
+  /// The image size in logical pixels, used when [width] or [height] is null.
   double? get size;
+}
 
-  /// The progress value in `0.0..1.0`; absent with [indeterminate] renders
-  /// an indeterminate bar.
-  double? get value;
-
-  /// Whether a progress node animates without a value.
-  bool? get indeterminate;
-
+/// A price tag (ZUI-010).
+@ZorphyValue()
+abstract class $ZfaPriceTagNode implements $DisplayUiNode {
   /// The price tag's amount.
   double? get price;
 
@@ -192,6 +195,39 @@ sealed class $DisplayUiNode implements $UiNode {
 
   /// The reactive binding URI for [compareAtPrice].
   String? get compareAtBind;
+}
+
+/// An icon over the curated Lucide vocabulary (ZUI-010).
+@ZorphyValue()
+abstract class $ZfaIconNode implements $DisplayUiNode {
+  /// The icon name (kebab or snake case, e.g. `shopping-cart`).
+  String? get icon;
+
+  /// Fallback text when [icon] is absent.
+  String? get text;
+
+  /// The icon color token.
+  String? get variant;
+
+  /// The icon size in logical pixels.
+  double? get size;
+
+  /// The icon's semantics label.
+  String? get alt;
+}
+
+/// A progress bar (ZUI-010).
+@ZorphyValue()
+abstract class $ZfaProgressNode implements $DisplayUiNode {
+  /// The progress value in `0.0..1.0`; absent with [indeterminate] renders
+  /// an indeterminate bar.
+  double? get value;
+
+  /// Whether the bar animates without a value.
+  bool? get indeterminate;
+
+  /// The bar's semantics label.
+  String? get alt;
 }
 
 /// Nodes the user can act on.
