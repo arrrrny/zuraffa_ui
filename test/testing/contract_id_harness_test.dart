@@ -43,7 +43,7 @@ UiScreenDocument _screen() => UiScreenDocument.fromTrusted(
   root: ZfaColumnNode.fromTrusted(
     contractId: 'layout.page',
     children: [
-      const DisplayUiNode.fromTrusted(
+      const ZfaTextNode.fromTrusted(
         contractId: 'display.price_label',
         text: r'$39.90',
       ),

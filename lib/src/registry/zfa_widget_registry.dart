@@ -61,8 +61,7 @@ final class ZfaWidgetRegistry {
       ..register<ZfaGridNode>(buildGridNode)
       ..register<ZfaCardNode>(buildCardNode)
       ..register<ZfaScrollNode>(buildScrollNode)
-      ..register<ZfaResponsiveScaffoldNode>(buildResponsiveScaffoldNode)
-      ..register<DisplayUiNode>(_display);
+      ..register<ZfaResponsiveScaffoldNode>(buildResponsiveScaffoldNode);
     registerDisplayNodeBuilders(registry);
     registerInteractiveNodeBuilders(registry);
     registerCollectionNodeBuilders(registry);
@@ -159,11 +158,6 @@ final class ZfaWidgetRegistry {
       AsyncBoundaryUiNode() => _builders[AsyncBoundaryUiNode],
     };
   }
-
-  static Widget _display(UiRenderContext context, DisplayUiNode node) {
-    return Text(node.text ?? '');
-  }
-
 }
 
 /// The structured diagnostic of an unresolved native slot.

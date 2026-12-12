@@ -111,14 +111,14 @@ UiScreenDocument _entity(String id, {String title = '', int version = 1}) =>
       screenId: id,
       title: title,
       schemaVersion: version,
-      root: const DisplayUiNode.fromTrusted(
+      root: const ZfaTextNode.fromTrusted(
         contractId: 'root',
         text: 'root',
       ),
       initialLocalParams: const <String, Object?>{},
     );
 
-DisplayUiNode _text(String template) => DisplayUiNode.fromTrusted(
+DisplayUiNode _text(String template) => ZfaTextNode.fromTrusted(
   contractId: 'row.text',
   template: template,
 );

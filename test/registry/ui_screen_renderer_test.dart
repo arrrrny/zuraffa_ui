@@ -51,7 +51,7 @@ UiScreenDocument _document({
       ZfaColumnNode.fromTrusted(
         contractId: 'layout.page',
         children: [
-          const DisplayUiNode.fromTrusted(
+          const ZfaTextNode.fromTrusted(
             contractId: 'display.title',
             text: 'Hello',
           ),
@@ -101,7 +101,7 @@ void main() {
             root: CollectionUiNode.fromTrusted(
               contractId: 'collection.list',
               items: [
-                const DisplayUiNode.fromTrusted(
+                const ZfaTextNode.fromTrusted(
                   contractId: 'display.first',
                   text: 'first',
                 ),
@@ -158,7 +158,7 @@ void main() {
               root: CollectionUiNode.fromTrusted(
                 contractId: 'collection.list',
                 items: [
-                  const DisplayUiNode.fromTrusted(
+                  const ZfaTextNode.fromTrusted(
                     contractId: 'display.first',
                     text: 'first',
                   ),
@@ -185,6 +185,10 @@ void main() {
         ),
       );
       expect(withDocument.localParams, <String, Object?>{'tab': 2});
+      expect(
+        () => withDocument.localParams['tab'] = 3,
+        throwsUnsupportedError,
+      );
 
       final withoutDocument = UiRenderContext(
         controller: _TestController(),
@@ -307,7 +311,7 @@ void main() {
         tester,
         UiScreenRenderer.fromDocument(
           _document(
-            root: const DisplayUiNode.fromTrusted(
+            root: const ZfaTextNode.fromTrusted(
               contractId: 'display.title',
               text: 'Hello',
             ),

@@ -16,7 +16,7 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 const _parser = UiScreenBoundaryParser();
 
 UiNode _display(String contractId) =>
-    DisplayUiNode.fromTrusted(contractId: contractId, text: contractId);
+    ZfaTextNode.fromTrusted(contractId: contractId, text: contractId);
 
 Map<String, Object?> _raw({
   UiNode? root,
@@ -142,7 +142,7 @@ void main() {
     test('a malformed binding URI is rejected on visibleWhen', () {
       final result = _parser.parse(
         _raw(
-          root: const DisplayUiNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.text',
             visibleWhen: 'store:',
           ),
@@ -186,7 +186,7 @@ void main() {
       ]) {
         final result = _parser.parse(
           _raw(
-            root: DisplayUiNode.fromTrusted(
+            root: ZfaTextNode.fromTrusted(
               contractId: 'display.text',
               visibleWhen: expression,
             ),
@@ -202,7 +202,7 @@ void main() {
       () {
         final result = _parser.parse(
           _raw(
-            root: const DisplayUiNode.fromTrusted(
+            root: const ZfaTextNode.fromTrusted(
               contractId: 'display.bound',
               visibleWhen: 'javascript:alert(1)',
             ),
@@ -221,7 +221,7 @@ void main() {
     test('a malformed bind is rejected', () {
       final result = _parser.parse(
         _raw(
-          root: const DisplayUiNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.bound',
             bind: 'http://example.com/value',
           ),
@@ -240,7 +240,7 @@ void main() {
     test('a malformed compareAtBind is rejected', () {
       final result = _parser.parse(
         _raw(
-          root: const DisplayUiNode.fromTrusted(
+          root: const ZfaPriceTagNode.fromTrusted(
             contractId: 'display.price',
             compareAtBind: 'store:',
           ),
@@ -279,7 +279,7 @@ void main() {
     test('a malformed template span is rejected', () {
       final result = _parser.parse(
         _raw(
-          root: const DisplayUiNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.template',
             template: r'Price: ${store:}',
           ),
@@ -296,7 +296,7 @@ void main() {
     test('an unterminated template span is rejected', () {
       final result = _parser.parse(
         _raw(
-          root: const DisplayUiNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.template',
             template: r'Price: ${store:Product/sku-1/price',
           ),
@@ -313,7 +313,7 @@ void main() {
     test('a well-formed template span passes', () {
       final result = _parser.parse(
         _raw(
-          root: const DisplayUiNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.template',
             template: r'Price: ${store:Product/sku-1/price}',
           ),
@@ -329,7 +329,7 @@ void main() {
       // reads the `{` as nesting and reports the span unterminated.
       final result = _parser.parse(
         _raw(
-          root: const DisplayUiNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.template',
             template: r"Price: ${'{'}",
           ),
@@ -344,7 +344,7 @@ void main() {
       // scheme, so it is left to the expression engine.
       final result = _parser.parse(
         _raw(
-          root: const DisplayUiNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.template',
             template: r'${a: 1}',
           ),
