@@ -15,6 +15,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:zuraffa_ui/src/testing/contract_receipt_roles.dart';
+
 /// The stable line prefix of every contract receipt.
 ///
 /// A verifier scans test output line by line: a line starting with this
@@ -49,19 +51,19 @@ final class ContractReceipt {
   final String? detail;
 
   /// The role of a tap interaction.
-  static const String roleTap = 'tap';
+  static const String roleTap = ContractReceiptRoles.tap;
 
   /// The role of a text entry.
-  static const String roleEnterText = 'enterText';
+  static const String roleEnterText = ContractReceiptRoles.enterText;
 
   /// The role of a text assertion.
-  static const String roleExpectText = 'expectText';
+  static const String roleExpectText = ContractReceiptRoles.expectText;
 
   /// The role of a visibility assertion.
-  static const String roleExpectVisible = 'expectVisible';
+  static const String roleExpectVisible = ContractReceiptRoles.expectVisible;
 
   /// The role of the contract test itself.
-  static const String roleTest = 'test';
+  static const String roleTest = ContractReceiptRoles.test;
 
   /// The status of a successful interaction.
   static const String statusPassed = 'passed';
