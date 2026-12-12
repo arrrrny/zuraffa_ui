@@ -21,14 +21,14 @@ dependencies:
   boxy: ^2.2.1
   disco: ^1.0.3+1
   material_ui: ^1.11.1
-  zorphy_annotation: 3.3.5
-  zuraffa_core: ^8.0.0-dev.20
+  zorphy_annotation: 3.6.0
+  zuraffa_core: ^8.0.0-dev.27
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   build_runner: ^2.12.2
-  zorphy: 3.3.5
+  zorphy: 3.6.0
   flutter_lints: ^6.0.0
 
 flutter:

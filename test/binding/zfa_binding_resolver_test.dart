@@ -52,6 +52,39 @@ final class _KeyedDescriptor implements ZorphyEntityDescriptor<_KeyedEntity> {
       ];
 
   @override
+  List<ZorphyIndex<_KeyedEntity>> get indexes =>
+      const <ZorphyIndex<_KeyedEntity>>[];
+
+  /// Validates the encoded identity and answers the key the store addresses:
+  /// the component value for a scalar identity, the components map for a
+  /// composite one (what [zfaEncodePrincipalKey] accepts back).
+  @override
+  ZorphyBoundaryResult<Object?> decodeKey(Map<String, Object?> key) {
+    final violations = <FieldViolation>[];
+    final components = <String, Object?>{};
+    for (final field in principalKeyFields) {
+      final value = key[field.name];
+      if (value == null) {
+        violations.add(
+          FieldViolation(
+            path: '/${field.name}',
+            expected: 'a non-null principal key component',
+            actual: 'null',
+          ),
+        );
+      } else {
+        components[field.name] = value;
+      }
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<Object?>(targetType: typeName, violations: violations);
+    }
+    return BoundaryOk<Object?>(
+      keyNames.length == 1 ? components[keyNames.single] : components,
+    );
+  }
+
+  @override
   Field<_KeyedEntity, Object?>? fieldByPath(String jsonPointer) {
     final name = jsonPointer.startsWith('/')
         ? jsonPointer.substring(1)
@@ -198,12 +231,14 @@ void main() {
       // The boundary used to reject these characters itself; the grammar now
       // lives here, which percent-decodes segments and does not re-impose a
       // character allowlist. This pins the permissiveness.
-      final spaced = ZfaBindingUri.parse('store:UiScreenDocument/u 1/a b')
-          as ZfaStoreBindingUri;
+      final spaced =
+          ZfaBindingUri.parse('store:UiScreenDocument/u 1/a b')
+              as ZfaStoreBindingUri;
       expect(spaced.principalKey, 'u 1');
       expect(spaced.jsonPointer, '/a b');
-      final quoted = ZfaBindingUri.parse('store:UiScreenDocument/u"1/a"b')
-          as ZfaStoreBindingUri;
+      final quoted =
+          ZfaBindingUri.parse('store:UiScreenDocument/u"1/a"b')
+              as ZfaStoreBindingUri;
       expect(quoted.principalKey, 'u"1');
       expect(quoted.jsonPointer, '/a"b');
     });

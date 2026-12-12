@@ -288,6 +288,38 @@ final class ProductPatch implements ZorphyPatch<Product> {
   }
 
   @override
+  Set<String> get changedPaths {
+    final paths = <String>{};
+    for (final pointer in this.sku.changedPaths) {
+      paths.add(
+        pointer.isEmpty ? Product.skuPointer : '${Product.skuPointer}$pointer',
+      );
+    }
+    for (final pointer in this.name.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? Product.namePointer
+            : '${Product.namePointer}$pointer',
+      );
+    }
+    for (final pointer in this.price.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? Product.pricePointer
+            : '${Product.pricePointer}$pointer',
+      );
+    }
+    for (final pointer in this.inStock.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? Product.inStockPointer
+            : '${Product.inStockPointer}$pointer',
+      );
+    }
+    return paths;
+  }
+
+  @override
   Product apply(covariant Product target) {
     if (isEmpty) return target;
     return target.copyWith(
@@ -358,13 +390,24 @@ final class ProductPatch implements ZorphyPatch<Product> {
 
   static ProductPatch diff(Product previous, Product next) {
     if (identical(previous, next)) return ProductPatch();
-    var changes = ProductPatch();
-    if (previous.sku != next.sku) changes = changes.withSku(next.sku);
-    if (previous.name != next.name) changes = changes.withName(next.name);
-    if (previous.price != next.price) changes = changes.withPrice(next.price);
-    if (previous.inStock != next.inStock)
-      changes = changes.withInStock(next.inStock);
-    return changes;
+    final patch_sku = previous.sku != next.sku
+        ? PatchValue<String>.set(next.sku)
+        : const PatchValue<String>.unchanged();
+    final patch_name = previous.name != next.name
+        ? PatchValue<String>.set(next.name)
+        : const PatchValue<String>.unchanged();
+    final patch_price = previous.price != next.price
+        ? PatchValue<double>.set(next.price)
+        : const PatchValue<double>.unchanged();
+    final patch_inStock = previous.inStock != next.inStock
+        ? PatchValue<bool>.set(next.inStock)
+        : const PatchValue<bool>.unchanged();
+    return ProductPatch(
+      sku: patch_sku,
+      name: patch_name,
+      price: patch_price,
+      inStock: patch_inStock,
+    );
   }
 
   static ZorphyBoundaryResult<ProductPatch> fromWire(Map<String, Object?> raw) {
@@ -731,6 +774,28 @@ final class _ProductDescriptor implements ZorphySingleKeyDescriptor<Product> {
     return null;
   }
 
+  ZorphyBoundaryResult<String> decodeKey(Map<String, Object?> key) {
+    final violations = <FieldViolation>[];
+    final c0 = key['sku'];
+    if (c0 is! String) {
+      violations.add(
+        FieldViolation(
+          path: Product.skuPointer,
+          expected: 'String',
+          actual: c0 == null ? 'null' : c0.runtimeType.toString(),
+          code: c0 == null ? 'missing_principal_key' : 'invalid_principal_key',
+        ),
+      );
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr(
+        targetType: 'Product',
+        violations: List<FieldViolation>.unmodifiable(violations),
+      );
+    }
+    return BoundaryOk(c0 as String);
+  }
+
   List<Field<Product, Object?>> get fields {
     return [
       Field<Product, Object?>(
@@ -754,6 +819,10 @@ final class _ProductDescriptor implements ZorphySingleKeyDescriptor<Product> {
         (entity, value) => entity.copyWith(inStock: value as bool),
       ),
     ];
+  }
+
+  List<ZorphyIndex<Product>> get indexes {
+    return const <ZorphyIndex<Product>>[];
   }
 
   ZorphyPatch<Product> diff(Product previous, Product next) {

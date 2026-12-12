@@ -394,6 +394,47 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
   }
 
   @override
+  Set<String> get changedPaths {
+    final paths = <String>{};
+    for (final pointer in this.screenId.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? UiScreenDocument.screenIdPointer
+            : '${UiScreenDocument.screenIdPointer}$pointer',
+      );
+    }
+    for (final pointer in this.title.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? UiScreenDocument.titlePointer
+            : '${UiScreenDocument.titlePointer}$pointer',
+      );
+    }
+    for (final pointer in this.schemaVersion.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? UiScreenDocument.schemaVersionPointer
+            : '${UiScreenDocument.schemaVersionPointer}$pointer',
+      );
+    }
+    for (final pointer in this.root.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? UiScreenDocument.rootPointer
+            : '${UiScreenDocument.rootPointer}$pointer',
+      );
+    }
+    for (final pointer in this.initialLocalParams.changedPaths) {
+      paths.add(
+        pointer.isEmpty
+            ? UiScreenDocument.initialLocalParamsPointer
+            : '${UiScreenDocument.initialLocalParamsPointer}$pointer',
+      );
+    }
+    return paths;
+  }
+
+  @override
   UiScreenDocument apply(covariant UiScreenDocument target) {
     if (isEmpty) return target;
     return target.copyWith(
@@ -407,6 +448,10 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
       root: this.root.isUnchanged ? target.root : this.root.valueOrNull,
       initialLocalParams: this.initialLocalParams.isUnchanged
           ? target.initialLocalParams
+          : this.initialLocalParams.isDelta
+          ? this.initialLocalParams.deltaOrNull!.apply(
+              target.initialLocalParams,
+            )
           : this.initialLocalParams.valueOrNull,
     );
   }
@@ -431,7 +476,21 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
       root: next.root.isUnchanged ? this.root : next.root,
       initialLocalParams: next.initialLocalParams.isUnchanged
           ? this.initialLocalParams
-          : next.initialLocalParams,
+          : next.initialLocalParams.isSet
+          ? next.initialLocalParams
+          : this.initialLocalParams.isUnchanged
+          ? next.initialLocalParams
+          : this.initialLocalParams.isDelta
+          ? PatchValue.delta(
+              this.initialLocalParams.deltaOrNull!.compose(
+                next.initialLocalParams.deltaOrNull!,
+              ),
+            )
+          : PatchValue.set(
+              next.initialLocalParams.deltaOrNull!.apply(
+                this.initialLocalParams.valueOrNull!,
+              ),
+            ),
     );
   }
 
@@ -452,6 +511,12 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
           : PatchValue.set(before.root),
       initialLocalParams: this.initialLocalParams.isUnchanged
           ? const PatchValue.unchanged()
+          : this.initialLocalParams.isDelta
+          ? PatchValue.delta(
+              this.initialLocalParams.deltaOrNull!.invert(
+                before.initialLocalParams,
+              ),
+            )
           : PatchValue.set(before.initialLocalParams),
     );
   }
@@ -468,6 +533,12 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
       wire['initialLocalParams'] = this.initialLocalParams.valueOrNull?.map(
         (key, value) => MapEntry(key, value),
       );
+    if (this.initialLocalParams.isDelta)
+      wire['initialLocalParams'] =
+          (this.initialLocalParams.deltaOrNull!
+                  as MapPatchDelta<String, Object?>)
+              .mapEntries(key: (key) => key, value: (value) => value)
+              .toWireSteps();
     return wire;
   }
 
@@ -485,19 +556,37 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
     UiScreenDocument next,
   ) {
     if (identical(previous, next)) return UiScreenDocumentPatch();
-    var changes = UiScreenDocumentPatch();
-    if (previous.screenId != next.screenId)
-      changes = changes.withScreenId(next.screenId);
-    if (previous.title != next.title) changes = changes.withTitle(next.title);
-    if (previous.schemaVersion != next.schemaVersion)
-      changes = changes.withSchemaVersion(next.schemaVersion);
-    if (previous.root != next.root) changes = changes.withRoot(next.root);
-    if (!zorphyCollectionEquals(
-      previous.initialLocalParams,
-      next.initialLocalParams,
-    ))
-      changes = changes.withInitialLocalParams(next.initialLocalParams);
-    return changes;
+    final patch_screenId = previous.screenId != next.screenId
+        ? PatchValue<String>.set(next.screenId)
+        : const PatchValue<String>.unchanged();
+    final patch_title = previous.title != next.title
+        ? PatchValue<String>.set(next.title)
+        : const PatchValue<String>.unchanged();
+    final patch_schemaVersion = previous.schemaVersion != next.schemaVersion
+        ? PatchValue<int>.set(next.schemaVersion)
+        : const PatchValue<int>.unchanged();
+    final patch_root = previous.root != next.root
+        ? PatchValue<UiNode>.set(next.root)
+        : const PatchValue<UiNode>.unchanged();
+    final patch_initialLocalParams =
+        !zorphyCollectionEquals(
+          previous.initialLocalParams,
+          next.initialLocalParams,
+        )
+        ? PatchValue<Map<String, Object?>>.delta(
+            MapPatchDelta.diff(
+              previous.initialLocalParams,
+              next.initialLocalParams,
+            ),
+          )
+        : const PatchValue<Map<String, Object?>>.unchanged();
+    return UiScreenDocumentPatch(
+      screenId: patch_screenId,
+      title: patch_title,
+      schemaVersion: patch_schemaVersion,
+      root: patch_root,
+      initialLocalParams: patch_initialLocalParams,
+    );
   }
 
   static ZorphyBoundaryResult<UiScreenDocumentPatch> fromWire(
@@ -584,20 +673,44 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
         violations,
       );
       initialLocalParamsValue = (() {
-        final initialLocalParamsDecoded =
-            ZorphyPatchWire.mapValue<String, Object?>(
-              rawValue,
-              '$prefix/initialLocalParams',
-              violations,
-              decodeKey: (key, keyPath, violations) =>
-                  ZorphyPatchWire.as<String>(key, keyPath, violations),
-              decodeValue: (entry, entryPath, violations) => (entry == null
-                  ? null
-                  : ZorphyPatchWire.as<Object>(entry, entryPath, violations)),
-            );
-        return initialLocalParamsDecoded == null
-            ? null
-            : PatchValue<Map<String, Object?>>.set(initialLocalParamsDecoded);
+        if (rawValue is Map) {
+          final decoded = ZorphyPatchWire.mapValue<String, Object?>(
+            rawValue,
+            '$prefix/initialLocalParams',
+            violations,
+            decodeKey: (key, keyPath, violations) =>
+                ZorphyPatchWire.as<String>(key, keyPath, violations),
+            decodeValue: (entry, entryPath, violations) => (entry == null
+                ? null
+                : ZorphyPatchWire.as<Object>(entry, entryPath, violations)),
+          );
+          return decoded == null
+              ? null
+              : PatchValue<Map<String, Object?>>.set(decoded);
+        }
+        if (rawValue is List) {
+          final decoded = ZorphyPatchWire.mapDelta<String, Object?>(
+            rawValue,
+            '$prefix/initialLocalParams',
+            violations,
+            decodeKey: (key, keyPath, violations) =>
+                ZorphyPatchWire.as<String>(key, keyPath, violations),
+            decodeValue: (entry, entryPath, violations) => (entry == null
+                ? null
+                : ZorphyPatchWire.as<Object>(entry, entryPath, violations)),
+          );
+          return decoded == null
+              ? null
+              : PatchValue<Map<String, Object?>>.delta(decoded);
+        }
+        violations.add(
+          FieldViolation(
+            path: '$prefix/initialLocalParams',
+            expected: 'Map<Object?, Object?> or a map delta',
+            actual: ZorphyPatchWire.describe(rawValue),
+          ),
+        );
+        return null;
       })();
     }
     if (violations.isNotEmpty) {
@@ -964,6 +1077,28 @@ final class _UiScreenDocumentDescriptor
     return null;
   }
 
+  ZorphyBoundaryResult<String> decodeKey(Map<String, Object?> key) {
+    final violations = <FieldViolation>[];
+    final c0 = key['screenId'];
+    if (c0 is! String) {
+      violations.add(
+        FieldViolation(
+          path: UiScreenDocument.screenIdPointer,
+          expected: 'String',
+          actual: c0 == null ? 'null' : c0.runtimeType.toString(),
+          code: c0 == null ? 'missing_principal_key' : 'invalid_principal_key',
+        ),
+      );
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr(
+        targetType: 'UiScreenDocument',
+        violations: List<FieldViolation>.unmodifiable(violations),
+      );
+    }
+    return BoundaryOk(c0 as String);
+  }
+
   List<Field<UiScreenDocument, Object?>> get fields {
     return [
       Field<UiScreenDocument, Object?>(
@@ -993,6 +1128,10 @@ final class _UiScreenDocumentDescriptor
             entity.copyWith(initialLocalParams: value as Map<String, Object?>),
       ),
     ];
+  }
+
+  List<ZorphyIndex<UiScreenDocument>> get indexes {
+    return const <ZorphyIndex<UiScreenDocument>>[];
   }
 
   ZorphyPatch<UiScreenDocument> diff(
