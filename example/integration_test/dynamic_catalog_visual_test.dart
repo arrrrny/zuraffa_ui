@@ -241,7 +241,6 @@ void main() {
   ) async {
     final artifactDirectory = _artifactDirectory();
     final semanticsHandle = tester.ensureSemantics();
-    addTearDown(semanticsHandle.dispose);
 
     await tester.pumpWidget(
       ShadApp(
