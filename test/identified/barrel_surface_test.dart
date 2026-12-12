@@ -33,8 +33,10 @@ void main() {
       expect(name, 'zuraffa_ui', reason: 'pubspec name must be zuraffa_ui');
       expect(
         version,
-        matches(RegExp(r'^\d+\.\d+\.\d+$')),
-        reason: 'zuraffa_ui owns its own semver timeline, starting at 0.1.0',
+        matches(RegExp(r'^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$')),
+        reason:
+            'zuraffa_ui follows the fleet mono-version (a semver release or '
+            'a prerelease such as 8.0.0-dev.27)',
       );
       expect(
         changelog,
