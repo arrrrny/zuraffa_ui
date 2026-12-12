@@ -296,6 +296,80 @@ abstract interface class ZfaKeyDecoding {
   ZorphyBoundaryResult<Object> decodeKey(Object keyText);
 }
 
+/// [zfaDecodePrincipalKey] with the key type erased to [Object].
+///
+/// `zfaDecodePrincipalKey` is generic over `K extends Object`, but this layer
+/// works at `ZorphyEntityBase<Object?>`: a descriptor whose principal key is
+/// nullable cannot satisfy that bound (zorphy supports `K extends Object?` in
+/// `ZorphyCompositeKeyDescriptor`) — arrrrny/zuraffa_core#285. The wire
+/// handling below mirrors the core helper exactly; only its final `is K`
+/// narrowing is replaced by a non-null check, because this layer returns the
+/// decoded key as [Object]. Delete this mirror once arrrrny/zuraffa_core#285
+/// lands and `zfaDecodePrincipalKey` accepts `K extends Object?`.
+ZorphyBoundaryResult<Object>
+_decodePrincipalKey<T extends ZorphyEntityBase<Object?>>(
+  ZorphyEntityDescriptor<T> descriptor,
+  Map<String, Object?> wire,
+) {
+  final Map<String, Object?> encoded;
+  if (wire.length == 1 && wire.containsKey('@key')) {
+    final components = wire['@key'];
+    if (components is! Map<String, Object?> || components.isEmpty) {
+      return BoundaryErr<Object>(
+        targetType: descriptor.typeName,
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '/@key',
+            expected: 'a non-empty composite principal key',
+            actual: components == null
+                ? 'null'
+                : ZorphyPatchWire.describe(components),
+          ),
+        ],
+      );
+    }
+    // Pre-arity kernels enveloped ANY Map key under `@key`; a single-key
+    // descriptor's envelope wraps the key VALUE, so rewrap it under the
+    // field name the generated `decodeKey` reads.
+    encoded = descriptor.principalKeyFields.length == 1
+        ? <String, Object?>{descriptor.zfaPrincipalKeyField.name: components}
+        : components;
+  } else {
+    encoded = wire;
+  }
+  final decoded = descriptor.decodeKey(encoded);
+  if (decoded is BoundaryOk<Object?>) {
+    final value = decoded.value;
+    if (value == null) {
+      // A null key cannot address a document, and the resolver's key is
+      // non-nullable: answer the boundary fault instead of a null Ok.
+      return BoundaryErr<Object>(
+        targetType: descriptor.typeName,
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'a non-null principal key',
+            actual: ZorphyPatchWire.describe(encoded),
+          ),
+        ],
+      );
+    }
+    // A COMPOSITE decode answers the key record, which the store cannot
+    // re-encode (`zfaEncodePrincipalKey` refuses a record): the wire it
+    // decoded from is the addressable identity, exactly as zuraffa_core
+    // documents for a caller that must re-encode. A scalar identity answers
+    // the typed value.
+    return BoundaryOk<Object>(
+      descriptor.principalKeyFields.length == 1 ? value : encoded,
+    );
+  }
+  final error = decoded as BoundaryErr<Object?>;
+  return BoundaryErr<Object>(
+    targetType: error.targetType,
+    violations: error.violations,
+  );
+}
+
 final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
     implements ZfaBindingType<T>, ZfaKeyDecoding {
   _ZfaBindingType(this._descriptor, this._resolvePath);
@@ -315,7 +389,7 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
     final wire = keyText is Map<String, Object?>
         ? keyText
         : <String, Object?>{_descriptor.zfaPrincipalKeyField.name: keyText};
-    return zfaDecodePrincipalKey(_descriptor, wire);
+    return _decodePrincipalKey(_descriptor, wire);
   }
 
   @override

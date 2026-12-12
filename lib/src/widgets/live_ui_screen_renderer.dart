@@ -166,6 +166,11 @@ final class UiScreenPatchFrame implements ZorphyPatch<UiScreenDocument> {
     revisionKey: revision,
     ZorphyPatchWire.opsKey: patch.toWire(),
   };
+
+  /// The frame's ordering metadata addresses no document field, so the
+  /// changed paths are exactly the wrapped patch's.
+  @override
+  Set<String> get changedPaths => patch.changedPaths;
 }
 
 /// Renders one stored [UiScreenDocument] live, morphing in place as patches
