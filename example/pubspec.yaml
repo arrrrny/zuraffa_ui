@@ -22,7 +22,7 @@ dependencies:
   disco: ^1.0.3+1
   material_ui: ^1.11.1
   zorphy_annotation: ^3.6.1
-  zuraffa_core: ^8.0.0-dev.33
+  zuraffa_core: ^8.0.0-dev.34
 
 dev_dependencies:
   flutter_test:
