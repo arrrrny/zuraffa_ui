@@ -1,4 +1,6 @@
-## Unreleased
+## 8.0.0-dev.37
+
+- **CHORE**: `zorphy`/`zorphy_annotation` move to `^3.8.2` and the committed `dependency_overrides:` blocks are retired (the platform floor is now a direct dev constraint). `packages/zuraffa_ui_testing` and `example/` follow the same pins, and the `*.zorphy.dart` parts are regenerated against zorphy 3.8.2.
 
 - **DOCS**: README documents the v8 dynamic-UI surface (`UiScreenDocument`, `UiScreenBoundaryParser`, `UiScreenRenderer.fromWire`/`.live`, `UiExpressionEvaluator`) and the exported JSON Schema (`schema/ui_screen_document.schema.json`), with pointers to `docs/migration-v8.md`, `docs/ast-v8-wire-contract.md` and the v7→v8 migration tool (ZUI-018, #107). No code changes; the schema is already guarded against AST drift by `test/schema/ui_screen_schema_validation_test.dart`.
 - **CHORE**: `zorphy`/`zorphy_annotation` move to `^3.8.0` and `zuraffa_core` to `^8.0.0-dev.37` (arrrrny/zuraffa#2444; committed `*.zorphy.dart` regenerated). The previous `>=3.6.1 <3.7.0` zorphy cap combined with `zuraffa_core ^8.0.0-dev.34` no longer resolved at all: `8.0.0-dev.34` is retracted and every later `zuraffa_core` requires zorphy `^3.7.0`/`^3.8.0`. The new range still overlaps the `dws_*` v8 family's `^3.3.6` / `^8.0.0-dev.21` constraints, so `dws_screen_flutter` can align on one resolution. The regenerated parts also hold their collections with `List.unmodifiable`/`Map.unmodifiable` instead of copies, so a consumer that mutated a node's collection in place must copy it first.
