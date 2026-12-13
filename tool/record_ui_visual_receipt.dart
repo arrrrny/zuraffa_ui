@@ -1,5 +1,9 @@
 // ZUI-019: assembles `.zfa/receipts/ui_visual.v1.json` from real run evidence.
 //
+// The receipt is a build artifact, not source: it records the machine that ran
+// the suites (hostname, pub-cache paths, commit), so it is gitignored and
+// regenerated per run instead of being committed and going stale.
+//
 // The visual suites print one `ZFA_VISUAL_V1: {json}` marker line per record
 // (accessibility matrix configuration, keyboard traversal, localized
 // currency, live-patch preservation, consumer contract checks) and the
