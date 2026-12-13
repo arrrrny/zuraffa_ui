@@ -48,7 +48,6 @@ final class _TestController
 final class _ReloadIntent implements ZorphyIntentBase {
   const _ReloadIntent();
 
-  @override
   String intentDigest() => 'reload';
 }
 

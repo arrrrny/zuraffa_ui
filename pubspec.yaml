@@ -46,6 +46,11 @@ dependencies:
   zuraffa_core: ^8.0.0-dev.37
 
 dev_dependencies:
+  build_runner: ^2.12.2
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.4
+  mutation_test: ^1.8.1
   # Floor for the min-deps check (`flutter pub downgrade` in
   # flutter-test.yaml): platform 3.0.0 references io.Platform.packageRoot,
   # removed from the Dart SDK, so anything whose import graph reaches
@@ -53,11 +58,6 @@ dev_dependencies:
   # instead of a `dependency_overrides:` entry (the fleet manifest guard
   # rejects committed overrides), and it keeps #34's downgrade floor intact.
   platform: ^3.2.0
-  build_runner: ^2.12.2
-  flutter_test:
-    sdk: flutter
-  mocktail: ^1.0.4
-  mutation_test: ^1.8.1
   slang_build_runner: ^4.13.0
   theme_extensions_builder: ^7.1.0
   very_good_analysis: ^11.0.0
