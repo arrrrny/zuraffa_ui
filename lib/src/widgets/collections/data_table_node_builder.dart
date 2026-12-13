@@ -75,6 +75,7 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
         sort: <String, Object?>{'field': path, 'direction': direction},
       ),
       sourceContractId: widget.node.contractId,
+      navigation: widget.context.navigation,
     );
   }
 
@@ -90,6 +91,7 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
         param: widget.context.localParams,
       ),
       sourceContractId: widget.node.contractId,
+      navigation: widget.context.navigation,
     );
   }
 

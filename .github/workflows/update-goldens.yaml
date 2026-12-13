@@ -37,11 +37,9 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-      # Scoped to the UINode golden suite plus the component golden suites —
-      # everything matchesGoldenFile renders, always regenerated on Linux.
-      - name: Regenerate UINode goldens on Linux
-        run: flutter test test/uinode/golden_test.dart --update-goldens
-
+      # Scoped to the component golden suites — everything matchesGoldenFile
+      # renders, always regenerated on Linux. The v7 UINode golden suite was
+      # retired with its library (ZUI-33-02, #154).
       - name: Regenerate component goldens on Linux
         # CI's floating stable (channel: stable, unpinned) re-renders these
         # goldens on every SDK bump — 3.47.9 -> 3.50.0 drifted badge.png by

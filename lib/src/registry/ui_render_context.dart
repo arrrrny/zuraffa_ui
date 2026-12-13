@@ -29,6 +29,7 @@ final class UiRenderContext {
     this.resolver,
     this.uiState,
     this.actions,
+    this.navigation,
     this.document,
   });
 
@@ -66,6 +67,16 @@ final class UiRenderContext {
   /// It carries the intent codec registry and the controller surface, so a
   /// button neither decodes wire payloads itself nor reaches for a controller.
   final UiActionDispatcher? actions;
+
+  /// The host's navigation capability, when the tree is rendered under a
+  /// router (Oracle Guardrail 4).
+  ///
+  /// It is optional on purpose: a slice preview and an isolated widget test
+  /// render without one. A navigation action that fires while it is null
+  /// fails deterministically through the dispatcher outcome (a
+  /// [BoundaryViolationFailure]) instead of throwing or being dropped, and a
+  /// tree that never navigates renders identically either way.
+  final ZfaNavigationPort? navigation;
 
   /// The document being rendered, when the entry point received one.
   ///

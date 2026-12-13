@@ -21,8 +21,8 @@ dependencies:
   boxy: ^2.2.1
   disco: ^1.0.3+1
   material_ui: ^1.11.1
-  zorphy_annotation: 3.6.0
-  zuraffa_core: ^8.0.0-dev.27
+  zorphy_annotation: ">=3.6.1 <3.7.0"
+  zuraffa_core: ^8.0.0-dev.34
 
 dev_dependencies:
   flutter_test:
@@ -32,7 +32,7 @@ dev_dependencies:
   zuraffa_ui_testing:
     path: ../packages/zuraffa_ui_testing
   build_runner: ^2.12.2
-  zorphy: 3.6.0
+  zorphy: ">=3.6.1 <3.7.0"
   flutter_lints: ^6.0.0
 
 flutter:

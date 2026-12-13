@@ -22,8 +22,6 @@
 //
 // Extension declarations cannot be aliased in Dart (they are
 // reached by dot notation, never typed by name):
-//   ShadNodeX
-//   ShadNodeWhenE
 //   ShadDurationExt
 //   ShadDateTime
 //   ShadBreakpointsExt
@@ -145,10 +143,6 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/theme/themes/base.dart';
 import 'package:zuraffa_ui/src/theme/themes/default_theme_variant.dart';
 import 'package:zuraffa_ui/src/theme/themes/shadows.dart';
-import 'package:zuraffa_ui/src/uinode/nodes/nodes.dart';
-import 'package:zuraffa_ui/src/uinode/render/shad_node_renderer.dart';
-import 'package:zuraffa_ui/src/uinode/tree/shad_node_parser.dart';
-import 'package:zuraffa_ui/src/uinode/tree/shad_node_tree.dart';
 import 'package:zuraffa_ui/src/utils/animate.dart';
 import 'package:zuraffa_ui/src/utils/animation_builder.dart';
 import 'package:zuraffa_ui/src/utils/border.dart';
@@ -157,26 +151,9 @@ import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/mouse_area.dart';
 import 'package:zuraffa_ui/src/utils/mouse_cursor_provider.dart';
 import 'package:zuraffa_ui/src/utils/position.dart';
-import 'package:zuraffa_ui/src/utils/provider.dart';
-import 'package:zuraffa_ui/src/utils/provider_index.dart';
 import 'package:zuraffa_ui/src/utils/responsive.dart';
 import 'package:zuraffa_ui/src/utils/states_controller.dart';
 import 'package:zuraffa_ui/src/utils/text_editing_controller.dart';
-
-// src/uinode/tree/shad_node_tree.dart
-typedef ZfaNodeTree = ShadNodeTree;
-
-// src/uinode/tree/shad_node_parser.dart
-typedef ZfaNodeParser = ShadNodeParser;
-
-// src/uinode/render/shad_node_renderer.dart
-typedef ZfaNodeRenderHost = ShadNodeRenderHost;
-typedef ZfaNodeRenderer = ShadNodeRenderer;
-typedef ZfaNodeMapper = ShadNodeMapper;
-
-// src/uinode/nodes/nodes.dart
-typedef ZfaNode = ShadNode;
-typedef ZfaNodeMockData = ShadNodeMockData;
 
 // src/utils/text_editing_controller.dart
 typedef ZfaTextEditingController = ShadTextEditingController;
@@ -195,13 +172,6 @@ typedef ZfaBreakpointLG = ShadBreakpointLG;
 typedef ZfaBreakpointXL = ShadBreakpointXL;
 typedef ZfaBreakpointXXL = ShadBreakpointXXL;
 typedef ZfaResponsiveBuilder = ShadResponsiveBuilder;
-
-// src/utils/provider_index.dart
-typedef ZfaProviderIndex = ShadProviderIndex;
-typedef ZfaIndexProvider = ShadIndexProvider;
-
-// src/utils/provider.dart
-typedef ZfaProvider<T> = ShadProvider<T>;
 
 // src/utils/position.dart
 typedef ZfaPosition = ShadPosition;

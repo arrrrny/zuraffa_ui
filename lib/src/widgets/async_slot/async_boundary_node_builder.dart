@@ -246,6 +246,7 @@ class _RetryButtonState extends State<_RetryButton> {
         widget.retryIntent,
         context: _actionContext(),
         sourceContractId: widget.contractId,
+        navigation: widget.context.navigation,
       );
       if (!mounted) return;
       if (outcome is UiActionRejected) {

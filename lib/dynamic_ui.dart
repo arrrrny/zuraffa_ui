@@ -5,8 +5,8 @@
 /// imports the engine barrel reaches every v8 entry point without a private
 /// `package:zuraffa_ui/src/...` import.
 ///
-/// The v7 `uinode.dart` layer is exported by `zfa.dart` alongside this one
-/// only until `lib/src/uinode/` is deleted (#106).
+/// The legacy v7 `uinode` layer is retired (ZUI-33-02, #154): this library is
+/// the whole dynamic-UI surface `zfa.dart` re-exports.
 library;
 
 // AST

@@ -89,10 +89,10 @@ field added to the AST without a schema update fails CI.
 
 ```bash
 # dry run (the default): writes nothing, prints every decision
-dart run bin/migrate_ui_v8.dart test/uinode/fixtures/
+dart run bin/migrate_ui_v8.dart path/to/screen.json
 
 # write the migrated documents next to the sources as <name>.v8.json
-dart run bin/migrate_ui_v8.dart --apply test/uinode/fixtures/
+dart run bin/migrate_ui_v8.dart --apply path/to/screen.json
 
 # overwrite in place; the original bytes are kept at <file>.v7.bak (rollback)
 dart run bin/migrate_ui_v8.dart --apply --in-place path/to/screen.json
@@ -169,21 +169,17 @@ tokens, `SizedBox` width/height, `ListView` spacing/shrinkWrap/reverse, input
 `obscure`/`keyboard`/`errorText`, overlay shells, `ActionId` → intent
 templates.
 
-`lib/uinode.dart` is **not** removed by this change: the v7 parser and
-renderer stay authoritative for existing v7 documents until every consumer
-has migrated.
+`lib/uinode.dart` was retired in ZUI-33-02 (#154): migrate any remaining v7
+document with the codemod above before consuming it through the v8 renderer.
 
 ## 4. Evidence
 
-The corpus is the 21 v7 fixtures in `test/uinode/fixtures/`; each one is
-parsed by the real v7 parser first. For every fixture,
-`test/migration/ui_v7_document_corpus_test.dart` proves: typed migration,
-boundary validation, wire round-trip, rendering through the v8 renderer, a
-patch apply/invert round-trip, a live-frame version check, idempotence and
-well-formed diagnostics.
+The v7 corpus test (`test/migration/ui_v7_document_corpus_test.dart`) was
+retired with the v7 library in ZUI-33-02 (#154); the codemod stays covered
+through the schema-validation and public-surface suites.
 
 ```bash
 flutter test --concurrency=2 \
-  test/migration/ui_v7_document_corpus_test.dart \
-  test/schema/ui_screen_schema_validation_test.dart
+  test/schema/ui_screen_schema_validation_test.dart \
+  test/zfa_public_surface_test.dart
 ```

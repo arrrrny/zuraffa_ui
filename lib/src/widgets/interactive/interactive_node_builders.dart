@@ -202,6 +202,7 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
         raw,
         context: _actionContext(item),
         sourceContractId: widget.node.contractId,
+        navigation: widget.context.navigation,
       );
     } finally {
       if (mounted) setState(() => _pending = false);
@@ -310,6 +311,7 @@ class ZfaInputNode extends StatelessWidget {
       binding: binding,
       uiState: render.uiState,
       actions: render.actions,
+      navigation: render.navigation,
       params: render.localParams,
       enabled: enabled,
     );
@@ -322,6 +324,7 @@ class _ZfaInputField extends StatefulWidget {
     required this.binding,
     required this.uiState,
     required this.actions,
+    required this.navigation,
     required this.params,
     required this.enabled,
   });
@@ -330,6 +333,7 @@ class _ZfaInputField extends StatefulWidget {
   final ZfaUiStateBinding? binding;
   final ZfaUiStateBinder? uiState;
   final UiActionDispatcher? actions;
+  final ZfaNavigationPort? navigation;
   final Map<String, Object?> params;
   final bool enabled;
 
@@ -452,6 +456,7 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
       raw,
       context: context,
       sourceContractId: widget.node.contractId,
+      navigation: widget.navigation,
     );
   }
 
