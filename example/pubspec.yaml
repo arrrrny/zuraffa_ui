@@ -21,7 +21,7 @@ dependencies:
   boxy: ^2.2.1
   disco: ^1.0.3+1
   material_ui: ^1.11.1
-  zorphy_annotation: ^3.8.0
+  zorphy_annotation: ^3.8.2
   zuraffa_core: ^8.0.0-dev.37
 
 dev_dependencies:
@@ -32,7 +32,7 @@ dev_dependencies:
   zuraffa_ui_testing:
     path: ../packages/zuraffa_ui_testing
   build_runner: ^2.12.2
-  zorphy: ^3.8.0
+  zorphy: ^3.8.2
   flutter_lints: ^6.0.0
 
 flutter:
@@ -40,8 +40,3 @@ flutter:
   assets:
     - assets/
     - lib/dynamic_catalog_screen.json
-
-# Fleet-wide xml policy: pin the override to the latest xml so graphs that
-# still transitively pull the abandoned minio (xml 6.x) resolve cleanly.
-dependency_overrides:
-  xml: 7.1.0

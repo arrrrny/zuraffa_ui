@@ -1,6 +1,6 @@
 name: zuraffa_ui
 description: Zuraffa UI - identified Zfa components and ZuraffaApp. The skin lane certified vocabulary, repackaged end to end from the shadcn_ui Flutter port.
-version: 8.0.0-dev.33
+version: 8.0.0-dev.37
 repository: https://github.com/arrrrny/zuraffa_ui
 homepage: https://zuraffa.com
 issue_tracker: https://github.com/arrrrny/zuraffa_ui/issues
@@ -42,10 +42,17 @@ dependencies:
   # committed generated code under lib/src/ast is regenerated with
   # `dart run build_runner build` after every bump, never hand-edited.
   # Keep `zorphy` (dev_dependencies) in lockstep with this constraint.
-  zorphy_annotation: ^3.8.0
+  zorphy_annotation: ^3.8.2
   zuraffa_core: ^8.0.0-dev.37
 
 dev_dependencies:
+  # Floor for the min-deps check (`flutter pub downgrade` in
+  # flutter-test.yaml): platform 3.0.0 references io.Platform.packageRoot,
+  # removed from the Dart SDK, so anything whose import graph reaches
+  # package:platform fails to compile. Expressed as a direct dev constraint
+  # instead of a `dependency_overrides:` entry (the fleet manifest guard
+  # rejects committed overrides), and it keeps #34's downgrade floor intact.
+  platform: ^3.2.0
   build_runner: ^2.12.2
   flutter_test:
     sdk: flutter
@@ -55,22 +62,10 @@ dev_dependencies:
   theme_extensions_builder: ^7.1.0
   very_good_analysis: ^11.0.0
   yaml: ^3.1.4
-  zorphy: ^3.8.0
+  zorphy: ^3.8.2
   zuraffa_ui_testing:
     path: packages/zuraffa_ui_testing
 
-# platform 3.0.0 references io.Platform.packageRoot, removed from the Dart
-# SDK: every test whose import graph reaches package:platform fails to load.
-# This floor keeps `flutter pub downgrade` (the min-deps check in
-# flutter-test.yaml) from resolving platform below the first release that
-# compiles on current Dart. Dev-local by design: the solver ignores
-# dependency_overrides in hosted packages (they persist in the archive, so
-# they must stay version-pins, never path refs), so consumers of the
-# published package get no such floor — a downstream app whose own graph
-# resolves platform below 3.2.0 needs its own override. See #34.
-dependency_overrides:
-  platform: ^3.2.0
-  xml: 7.1.0
 flutter:
   fonts:
     - family: Geist
