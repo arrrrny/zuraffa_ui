@@ -2,9 +2,7 @@
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
-    as sdk_localizations
-    // ignore: deprecated_member_use
-    show GlobalMaterialLocalizations;
+    as sdk_localizations;
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/src/components/sonner.dart';
 import 'package:zuraffa_ui/src/components/toast.dart';

@@ -90,8 +90,13 @@ void main() {
       expect(find.text('row in decorated surface'), findsOneWidget);
 
       await tester.tap(find.byType(ShadItem));
-      expect(taps, 1, reason: 'FR-007: the row responds to input without a '
-          'Material ancestor');
+      expect(
+        taps,
+        1,
+        reason:
+            'FR-007: the row responds to input without a '
+            'Material ancestor',
+      );
     });
 
     testWidgets('renders all the slots', (tester) async {
@@ -1405,7 +1410,6 @@ void main() {
     });
 
     testWidgets('ShadItem matches goldens', (tester) async {
-
       await tester.pumpWidget(
         createTestWidget(
           const ShadItem.outline(

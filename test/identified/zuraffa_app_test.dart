@@ -298,7 +298,8 @@ void main() {
           'message',
           contains('ZuraffaApp.router requires a router delegate'),
         ),
-        reason: 'FR-005: partial router input sets are rejected by name, '
+        reason:
+            'FR-005: partial router input sets are rejected by name, '
             'not by an opaque null check downstream',
       );
       expect(tester.takeException(), isNull);
@@ -312,10 +313,9 @@ void main() {
             body: Builder(
               builder: (context) => ZfaButton(
                 child: const Text('home snackbar'),
-                onPressed: () =>
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('home-path snackbar')),
-                    ),
+                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('home-path snackbar')),
+                ),
               ),
             ),
           ),
@@ -431,9 +431,9 @@ class _ProbeNavigatorDelegate extends RouterDelegate<Object>
 
 class _ProbePage extends Page<void> {
   const _ProbePage.one(this.delegate)
-      : super(name: 'zfa.router.one', key: const ValueKey('one'));
+    : super(name: 'zfa.router.one', key: const ValueKey('one'));
   const _ProbePage.two(this.delegate)
-      : super(name: 'zfa.router.two', key: const ValueKey('two'));
+    : super(name: 'zfa.router.two', key: const ValueKey('two'));
 
   final _ProbeNavigatorDelegate delegate;
 
@@ -443,41 +443,41 @@ class _ProbePage extends Page<void> {
       settings: this,
       builder: (context) => switch (this) {
         _ProbePage() when key == const ValueKey('one') => Scaffold(
-            body: Column(
-              children: [
-                const Text('router page one'),
-                Builder(
-                  builder: (context) => ZfaButton(
-                    child: const Text('show snackbar'),
-                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('routed snackbar')),
-                    ),
+          body: Column(
+            children: [
+              const Text('router page one'),
+              Builder(
+                builder: (context) => ZfaButton(
+                  child: const Text('show snackbar'),
+                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('routed snackbar')),
                   ),
                 ),
-                Builder(
-                  builder: (context) => ZfaButton(
-                    onPressed: delegate.pushPageTwo,
-                    child: const Text('push page two'),
-                  ),
+              ),
+              Builder(
+                builder: (context) => ZfaButton(
+                  onPressed: delegate.pushPageTwo,
+                  child: const Text('push page two'),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
         _ => Scaffold(
-            body: Column(
-              children: [
-                const Text('router page two'),
-                Builder(
-                  builder: (context) => ZfaButton(
-                    child: const Text('show snackbar on two'),
-                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('routed snackbar')),
-                    ),
+          body: Column(
+            children: [
+              const Text('router page two'),
+              Builder(
+                builder: (context) => ZfaButton(
+                  child: const Text('show snackbar on two'),
+                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('routed snackbar')),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
       },
     );
   }

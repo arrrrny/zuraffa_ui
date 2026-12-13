@@ -25,7 +25,6 @@ final class _IncrementIntent implements ZorphyIntentBase {
 
   String get kind => 'increment';
 
-  @override
   String intentDigest() => 'increment:$by';
 }
 

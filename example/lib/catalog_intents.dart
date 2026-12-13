@@ -25,7 +25,6 @@ final class CatalogIntent implements ZorphyIntentBase {
   /// The resolved intent payload, kind included.
   final Map<String, Object?> payload;
 
-  @override
   String intentDigest() {
     final keys = payload.keys.toList()..sort();
     return '$kind|${keys.map((key) => '$key=${payload[key]}').join('&')}';

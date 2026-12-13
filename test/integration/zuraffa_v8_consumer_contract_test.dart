@@ -90,7 +90,6 @@ final class _PingIntent implements ZorphyIntentBase {
 
   final String kind;
 
-  @override
   String intentDigest() => 'ping:$kind';
 }
 

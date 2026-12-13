@@ -68,22 +68,24 @@ $stepsYaml''',
       });
     }
 
-    test('a `run: git clean -fdx` step is NOT skipped — the guard never widens',
-        () async {
-      final sandbox = await Directory.systemTemp.createTemp('issue71_ci_');
-      addTearDown(() => sandbox.delete(recursive: true));
-      final (code, output) = await runLocalCi(sandbox, '''
+    test(
+      'a `run: git clean -fdx` step is NOT skipped — the guard never widens',
+      () async {
+        final sandbox = await Directory.systemTemp.createTemp('issue71_ci_');
+        addTearDown(() => sandbox.delete(recursive: true));
+        final (code, output) = await runLocalCi(sandbox, '''
       - name: Clean
         run: git clean -fdx
 ''');
-      // The negative control: the command carries the word `clean`, but its
-      // command head is `git clean` — a regex widened to catch unrelated
-      // clean words would SKIP this step and fail here loudly.
-      expect(output, isNot(contains('forbidden locally')), reason: output);
-      // The step EXECUTED: `git clean` fails in the sandbox (not a git
-      // repository), and a failed run step is the one shape a skip can
-      // never produce.
-      expect(code, isNot(0), reason: output);
-    });
+        // The negative control: the command carries the word `clean`, but its
+        // command head is `git clean` — a regex widened to catch unrelated
+        // clean words would SKIP this step and fail here loudly.
+        expect(output, isNot(contains('forbidden locally')), reason: output);
+        // The step EXECUTED: `git clean` fails in the sandbox (not a git
+        // repository), and a failed run step is the one shape a skip can
+        // never produce.
+        expect(code, isNot(0), reason: output);
+      },
+    );
   });
 }
