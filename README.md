@@ -60,6 +60,77 @@ The engine keeps the upstream `Shad*` spelling underneath — that is what keeps
 upstream merges mechanical — and a skin that wants the certified vocabulary
 without the engine names imports `package:zuraffa_ui/zuraffa_ui.dart` alone.
 
+## v8 dynamic UI (`UiScreenDocument`)
+
+v8 renders a screen described as data: a `UiScreenDocument` envelope around a
+polymorphic `UiNode` tree (`nodeType` discriminator), decoded at a boundary and
+rendered by a registry-driven renderer. The AST, boundary, migration, registry
+and widget layers are exported from `package:zuraffa_ui/dynamic_ui.dart`
+(re-exported by `package:zuraffa_ui/zfa.dart`):
+
+```dart
+import 'dart:convert';
+import 'package:zuraffa_ui/zfa.dart';
+
+final decoded = UiScreenDocument.fromWire(
+  jsonDecode(rawJson) as Map<String, Object?>,
+);
+switch (decoded) {
+  case BoundaryOk<UiScreenDocument>(:final value):
+    // `value` is bounded and typed; hand it to the renderer
+    UiScreenRenderer.fromDocument(value, controller: controller, store: store);
+  case BoundaryErr<UiScreenDocument>(:final violations):
+    // each violation carries a JSON-pointer path, expected and actual
+}
+```
+
+`UiScreenBoundaryParser` enforces the runtime caps (`maxDepth` 32,
+`maxNodes` 500, `maxCollectionSize` 200), negotiates `schemaVersion` 1..8
+(writers emit 8), and reports violations as data instead of throwing.
+`UiScreenRenderer.fromWire` does both steps in one widget and renders a
+`UiBoundaryErrorCard` for a rejected payload; `UiScreenRenderer.live` morphs one
+stored document in place as `UiScreenPatchFrame` deltas stream over a
+`ZfaLink`. `UiExpressionEvaluator` backs the closed `visibleWhen` / `enabledWhen`
+expression language.
+
+### JSON Schema
+
+[`schema/ui_screen_document.schema.json`](schema/ui_screen_document.schema.json)
+is a JSON Schema draft 2020-12 document exported from the AST, for LLM/MCP
+producers that must generate a valid document on the first try:
+
+- every `UiNode` variant is a `$defs` entry pinned by its `nodeType` const,
+  with its own required fields and `additionalProperties: false`;
+- `schemaVersion` is an integer in `1..8`;
+- `x-resource-limits` mirrors the runtime caps above.
+
+The schema cannot drift from the AST:
+`test/schema/ui_screen_schema_validation_test.dart` reads the node vocabulary
+and every variant's field set back from the generated
+`lib/src/ast/ui_node.zorphy.dart` and fails when a node or field was added
+without a schema update. It also validates the migrated v7 corpus and a table
+of invalid documents. Unknown optional fields are tolerated by the default
+reader but rejected by the schema and by `ZorphyWireMode.strict`; unknown
+variants are rejected by both.
+
+### Migrating v7 documents
+
+[`bin/migrate_ui_v8.dart`](bin/migrate_ui_v8.dart) converts a v7
+`ShadNodeTree` wire document into a typed v8 `UiScreenDocument` (idempotent,
+contract ids preserved, every diagnostic structured). See
+[`docs/migration-v8.md`](docs/migration-v8.md) for the version policy, the
+mapping table and the report format, and
+[`docs/ast-v8-wire-contract.md`](docs/ast-v8-wire-contract.md) for the wire
+contract.
+
+```bash
+# dry run: prints every decision, writes nothing
+dart run bin/migrate_ui_v8.dart test/uinode/fixtures/
+
+# write <name>.v8.json next to each source
+dart run bin/migrate_ui_v8.dart --apply test/uinode/fixtures/
+```
+
 ## Engine (upstream lineage)
 
 Everything below documents the engine underneath — the full shadcn/ui port

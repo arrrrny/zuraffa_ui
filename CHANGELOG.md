@@ -1,5 +1,6 @@
 ## Unreleased
 
+- **DOCS**: README documents the v8 dynamic-UI surface (`UiScreenDocument`, `UiScreenBoundaryParser`, `UiScreenRenderer.fromWire`/`.live`, `UiExpressionEvaluator`) and the exported JSON Schema (`schema/ui_screen_document.schema.json`), with pointers to `docs/migration-v8.md`, `docs/ast-v8-wire-contract.md` and the v7→v8 migration tool (ZUI-018, #107). No code changes; the schema is already guarded against AST drift by `test/schema/ui_screen_schema_validation_test.dart`.
 - **CHORE**: `zorphy_annotation`/`zorphy` move to the exact 3.6.0 pin (committed `*.zorphy.dart` regenerated) and `zuraffa_core` to `^8.0.0-dev.27` (#147). The new descriptor/patch surface needs two adaptations: `UiScreenPatchFrame.changedPaths` delegates to the wrapped patch, and the binding resolver decodes principal keys through a local `Object?`-keyed mirror of `zfaDecodePrincipalKey`, whose `K extends Object` bound cannot be satisfied at this layer's erased `ZorphyEntityBase<Object?>` (arrrrny/zuraffa_core#285). `build_runner` stays at the resolvable 2.16.2 and `xml` at the fleet-wide 7.1.0 override.
 
 ## 8.0.0-dev.27
