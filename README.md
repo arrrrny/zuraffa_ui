@@ -70,9 +70,10 @@ and widget layers are exported from `package:zuraffa_ui/dynamic_ui.dart`
 
 ```dart
 import 'dart:convert';
+import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
-final decoded = UiScreenDocument.fromWire(
+final decoded = const UiScreenBoundaryParser().parse(
   jsonDecode(rawJson) as Map<String, Object?>,
 );
 switch (decoded) {
