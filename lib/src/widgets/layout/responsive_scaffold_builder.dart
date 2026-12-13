@@ -34,7 +34,7 @@ Widget buildResponsiveScaffoldNode(
       final bottomBar = _slot(context, node.bottomBar);
       final drawer = _slot(context, node.drawer);
       // The rail is discarded on compact widths, so it is only built there.
-      final rail = compact ? null : (_slot(context, node.rail) ?? bottomBar);
+      final rail = compact ? null : _slot(context, node.rail);
 
       final body =
           bodySlot ??
@@ -67,7 +67,7 @@ Widget buildResponsiveScaffoldNode(
                     ],
                   ),
           ),
-          if (compact && bottomBar != null)
+          if (bottomBar != null && (compact || rail == null))
             Semantics(
               container: true,
               label: 'Bottom navigation',

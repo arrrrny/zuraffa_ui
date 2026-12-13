@@ -180,8 +180,11 @@ class ZfaPriceTagDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Format through the ambient locale, not Intl's process default: the
+    // app's locale is what the user reads, and the default never follows it.
     final formatter = NumberFormat.simpleCurrency(
       name: node.currency ?? 'USD',
+      locale: Localizations.maybeLocaleOf(context)?.toLanguageTag(),
     );
     final style = _resolveStyle(context, node.style);
     final muted = ShadTheme.maybeOf(context)?.colorScheme.mutedForeground;

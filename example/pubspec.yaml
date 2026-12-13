@@ -27,6 +27,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
+  zuraffa_ui_testing:
+    path: ../packages/zuraffa_ui_testing
   build_runner: ^2.12.2
   zorphy: 3.6.0
   flutter_lints: ^6.0.0

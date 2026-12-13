@@ -26,6 +26,7 @@ library;
 // production code and must not depend on a testing package); this barrel
 // re-exports them so a test importing the harness gets the whole surface.
 export 'package:zuraffa_ui/src/slice_preview/contract_receipt_roles.dart';
+export 'src/catalog_test_helpers.dart';
 export 'src/contract_id_finders.dart';
 export 'src/slice_preview_verifier.dart';
 export 'src/test_contract_id_runner.dart';
