@@ -89,6 +89,9 @@ final class _PingIntent implements ZorphyIntentBase {
   const _PingIntent(this.kind);
 
   final String kind;
+
+  @override
+  String intentDigest() => 'ping:$kind';
 }
 
 /// Decodes `{'kind': <non-empty String>}` into a [_PingIntent].

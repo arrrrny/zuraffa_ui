@@ -133,6 +133,9 @@ final class _Harness {
       _owner,
       const AsyncSlice<Object?>.ready(
         data: <Object?>[],
+        // AsyncSlice.ready requires isRefreshing; the redirect target
+        // defaults it, so avoid_redundant_argument_values misfires here.
+        // ignore: avoid_redundant_argument_values
         isRefreshing: false,
       ),
     );
@@ -197,6 +200,9 @@ final class _Harness {
       ),
       _ => const AsyncSlice<Object?>.ready(
         data: <Object?>[],
+        // AsyncSlice.ready requires isRefreshing; the redirect target
+        // defaults it, so avoid_redundant_argument_values misfires here.
+        // ignore: avoid_redundant_argument_values
         isRefreshing: false,
       ),
     };

@@ -53,8 +53,6 @@ final class _RecordingNavigation implements ZfaNavigationPort {
     location: '/',
     path: '/',
     matchedLocation: '/',
-    pathParameters: const <String, String>{},
-    queryParameters: const <String, String>{},
   );
 
   @override
