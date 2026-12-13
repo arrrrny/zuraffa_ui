@@ -28,9 +28,10 @@ import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 /// (`ZorphyIntentDigest`: sorted-key JSON of the intent name and field
 /// values, hashed with SHA-256), so two value-equal intents digest equal no
 /// matter which instance they were built from. [ZorphyIntentBase] is a bare
-/// marker declaring no members of its own, so that generated member is reached
-/// dynamically; a value that is not an intent keeps its own `toString` (the
-/// contract only holds for value types, which is what a controller intent is).
+/// marker in the resolved zorphy line declaring no members of its own, so that
+/// generated member is reached dynamically; a value that is not an intent
+/// keeps its own `toString` (the contract only holds for value types, which is
+/// what a controller intent is).
 /// A marker implementation without the generated member has no stable digest,
 /// so the dynamic call is guarded and falls back to `toString` instead of
 /// crashing a build from [UiActionDispatcher.isEnabled].

@@ -7,7 +7,7 @@
 - **BREAKING**: The v7 `uinode` stack is retired: `lib/uinode.dart` and `lib/src/uinode/**` are deleted and `lib/zfa.dart` no longer exports them. The v8 renderer (`UiScreenRenderer`, `LiveUiScreenRenderer`, `SlicePreviewHost`) is the UI-node surface; the v7 wire corpus survives as migration fixtures under `test/migration/fixtures`.
 - **FEAT**: `UiRenderContext.navigation` (an optional `ZfaNavigationPort`) is threaded through `UiScreenRenderer.fromDocument`/`fromWire`/`live`, `LiveUiScreenRenderer` and `SlicePreviewHost`. Interactive nodes and the action dispatcher support declarative `navigate` actions (`mode`, `name`, `pathParameters`, `queryParameters`); a navigation action with no port fails deterministically with `BoundaryViolationFailure` instead of throwing.
 - **BREAKING**: `ShadProvider` and the provider index are no longer exported from `lib/zfa.dart`; the provider primitives stay internal to the shadcn components.
-- **CHORE**: Align on the fleet mono-version 8.0.0-dev.33 with `zorphy`/`zorphy_annotation` `^3.6.1` and `zuraffa_core` `^8.0.0-dev.33`.
+- **CHORE**: Align on the fleet mono-version 8.0.0-dev.33 with `zorphy`/`zorphy_annotation` `>=3.6.1 <3.7.0` and `zuraffa_core` `^8.0.0-dev.34`. The zorphy cap is deliberate: 3.7.0 declares `intentDigest()`/`toWire()` on the archetype bases, but zuraffa_core 8.0.0-dev.34's committed generated code does not compile against it yet, so the upgrade is held until zuraffa_core regenerates.
 
 ## 8.0.0-dev.27
 
