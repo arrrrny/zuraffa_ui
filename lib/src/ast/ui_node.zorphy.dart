@@ -383,8 +383,7 @@ sealed class UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable {
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected:
-              'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node, zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, interactive_ui_node, collection_ui_node, slot_ui_node, async_boundary_ui_node)',
+          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node, zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, interactive_ui_node, collection_ui_node, slot_ui_node, async_boundary_ui_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -1536,8 +1535,7 @@ sealed class LayoutUiNode extends UiNode
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected:
-              'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node)',
+          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -5347,8 +5345,7 @@ sealed class DisplayUiNode extends UiNode
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected:
-              'String (one of: zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node)',
+          expected: 'String (one of: zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
