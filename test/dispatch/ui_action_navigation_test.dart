@@ -4,6 +4,8 @@
 // reaches the port by name with String parameters, a missing port is a typed
 // BoundaryViolationFailure outcome (never a throw), and a malformed payload is
 // rejected with FieldViolations before anything navigates.
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/runtime.dart';
@@ -33,10 +35,14 @@ final class _NavCall {
 
 /// A [ZfaNavigationPort] that records calls and optionally refuses them.
 final class _RecordingNavigation implements ZfaNavigationPort {
-  _RecordingNavigation({this.failure});
+  _RecordingNavigation({this.failure, this.gate});
 
   /// When set, every call answers an [Err] carrying this failure.
   final AppFailure? failure;
+
+  /// When set, a call records itself and then waits for the gate, so a test
+  /// can observe the dispatcher while the navigation is in flight.
+  final Completer<void>? gate;
 
   final List<_NavCall> calls = <_NavCall>[];
 
@@ -61,6 +67,8 @@ final class _RecordingNavigation implements ZfaNavigationPort {
     Map<String, String> queryParameters,
   ) async {
     calls.add(_NavCall(method, name, pathParameters, queryParameters));
+    final gate = this.gate;
+    if (gate != null) await gate.future;
     final failure = this.failure;
     if (failure != null) return Result<void, AppFailure>.err(failure);
     return const Result<void, AppFailure>.ok(null);
@@ -253,12 +261,14 @@ void main() {
       final badParams = await violationsOf(<String, Object?>{
         'kind': 'navigate',
         'name': 'x',
-        'pathParameters': <String, Object?>{'id': 7},
-        'queryParameters': <String, Object?>{'tab': true},
+        'pathParameters': <String, Object?>{
+          'tags': <String>['a'],
+        },
+        'queryParameters': <String, Object?>{'filter': <String, Object?>{}},
       });
       expect(
         badParams.map((violation) => violation.path),
-        <String>['/pathParameters/id', '/queryParameters/tab'],
+        <String>['/pathParameters/tags', '/queryParameters/filter'],
       );
       expect(
         badParams.every(
@@ -267,6 +277,67 @@ void main() {
         isTrue,
       );
       expect(navigation.calls, isEmpty);
+    });
+
+    test('scalar parameters are stringified at the boundary', () async {
+      final navigation = _RecordingNavigation();
+
+      final outcome = await _dispatcher().dispatch(
+        <String, Object?>{
+          'kind': 'navigate',
+          'name': 'product',
+          'pathParameters': <String, Object?>{'id': 7},
+          'queryParameters': <String, Object?>{'page': 2, 'tab': true},
+        },
+        context: _context,
+        sourceContractId: _contractId,
+        navigation: navigation,
+      );
+
+      expect(outcome, isA<UiActionNavigated>());
+      final call = navigation.calls.single;
+      expect(call.pathParameters, <String, String>{'id': '7'});
+      expect(call.queryParameters, <String, String>{
+        'page': '2',
+        'tab': 'true',
+      });
+    });
+
+    test('a duplicate navigation while in flight is blocked', () async {
+      final gate = Completer<void>();
+      final navigation = _RecordingNavigation(gate: gate);
+      final dispatcher = _dispatcher();
+      const raw = <String, Object?>{
+        'kind': 'navigate',
+        'mode': 'push',
+        'name': 'cart',
+      };
+
+      final first = dispatcher.dispatch(
+        raw,
+        context: _context,
+        sourceContractId: _contractId,
+        navigation: navigation,
+      );
+      // A separately built template with the same value digest.
+      final second = await dispatcher.dispatch(
+        Map<String, Object?>.of(raw),
+        context: _context,
+        sourceContractId: _contractId,
+        navigation: navigation,
+      );
+
+      expect(second, isA<UiActionNavigationBlockedInFlight>());
+      expect(
+        (second as UiActionNavigationBlockedInFlight).mode,
+        'push',
+      );
+      expect(navigation.calls, hasLength(1));
+      expect(dispatcher.isEnabled(raw, _context), isFalse);
+
+      gate.complete();
+      expect(await first, isA<UiActionNavigated>());
+      expect(dispatcher.isEnabled(raw, _context), isTrue);
     });
 
     test('a navigation action stays enabled without a port', () {

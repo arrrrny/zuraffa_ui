@@ -199,7 +199,6 @@ export 'src/utils/position.dart';
 export 'src/utils/responsive.dart';
 export 'src/utils/states_controller.dart';
 export 'src/utils/text_editing_controller.dart';
-// The v7 UINode layer (generative-UI substrate) under its contract names,
 // The certified surface, so a single import reaches engine and certified
 // vocabulary both.
 export 'zuraffa_ui.dart';

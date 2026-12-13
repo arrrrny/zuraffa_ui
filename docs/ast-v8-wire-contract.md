@@ -168,7 +168,10 @@ Field-level outcomes:
 
 ## Generator provenance
 
-- zorphy / zorphy_annotation `^3.6.1` (resolved `3.6.2`), Dart SDK `3.13.x`.
+- zorphy / zorphy_annotation `>=3.6.1 <3.7.0` (resolved `3.6.2`), Dart SDK
+  `3.13.x`. The upper bound is deliberate: `zuraffa_core 8.0.0-dev.34` is
+  generated against `zorphy_annotation ^3.6.0` and does not compile against
+  3.7.0.
   The committed generated code is regenerated with `dart run build_runner
   build` after every zorphy bump, never hand-edited.
 - Declarations were produced with `dart run zorphy:zorphy_cli create` where the

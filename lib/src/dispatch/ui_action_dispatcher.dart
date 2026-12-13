@@ -190,6 +190,22 @@ final class UiActionNavigationFailed extends UiActionOutcome {
   final AppFailure failure;
 }
 
+/// The same navigation digest was already in flight, so nothing navigated.
+///
+/// The navigation counterpart of [UiActionBlockedInFlight]: a double-fired
+/// submit or a re-entrant caller cannot push (or pop) the same route twice.
+@immutable
+final class UiActionNavigationBlockedInFlight extends UiActionOutcome {
+  /// Creates a blocked navigation outcome.
+  const UiActionNavigationBlockedInFlight({required this.mode, this.name});
+
+  /// The navigation mode that was suppressed.
+  final String mode;
+
+  /// The named route, absent for a [mode] of `pop`.
+  final String? name;
+}
+
 /// The reserved intent kind that drives the host's [ZfaNavigationPort].
 ///
 /// It is handled by [UiActionDispatcher] itself, before the codec registry: a
@@ -319,8 +335,9 @@ class UiActionDispatcher {
 
   /// Whether a tap on [rawIntent] would dispatch right now.
   ///
-  /// False while the resolved intent is in flight and false for a rejected
-  /// template or payload (a rejected action can never dispatch anything).
+  /// False while the resolved intent or navigation is in flight and false for
+  /// a rejected template or payload (a rejected action can never dispatch
+  /// anything).
   /// A well-formed navigation action stays enabled even without a port: the
   /// tap must run so the missing capability is reported, not silently
   /// swallowed by a disabled button.
@@ -332,7 +349,9 @@ class UiActionDispatcher {
     final prepared = _prepareCached(rawIntent, context);
     return switch (prepared) {
       _PreparedIntent(:final intent) => !isInFlight(intent),
-      _PreparedNavigation() => true,
+      _PreparedNavigation(:final navigationIntent) => !_pending.contains(
+        _navigationDigest(navigationIntent),
+      ),
       _PreparedViolations() => false,
     };
   }
@@ -377,7 +396,9 @@ class UiActionDispatcher {
   /// the controller attributes the transition without a second dispatch
   /// signature. Never throws on a malformed template or payload: both end as
   /// [UiActionRejected] with [FieldViolation]s and dispatch nothing. A
-  /// duplicate of an in-flight intent ends as [UiActionBlockedInFlight].
+  /// duplicate of an in-flight intent ends as [UiActionBlockedInFlight], and
+  /// a duplicate of an in-flight navigation as
+  /// [UiActionNavigationBlockedInFlight].
   Future<UiActionOutcome> dispatch(
     Map<String, Object?> rawIntent, {
     required UiActionContext context,
@@ -389,11 +410,23 @@ class UiActionDispatcher {
       case _PreparedViolations(:final violations):
         return UiActionRejected(violations);
       case _PreparedNavigation(:final navigationIntent):
-        return await _navigate(
-          navigationIntent,
-          navigation,
-          sourceContractId,
-        );
+        final digest = _navigationDigest(navigationIntent);
+        if (_pending.contains(digest)) {
+          return UiActionNavigationBlockedInFlight(
+            mode: navigationIntent.mode,
+            name: navigationIntent.name,
+          );
+        }
+        _setPending(digest, inFlight: true);
+        try {
+          return await _navigate(
+            navigationIntent,
+            navigation,
+            sourceContractId,
+          );
+        } finally {
+          _setPending(digest, inFlight: false);
+        }
       case _PreparedIntent(:final intent):
         final digest = intentDigestOf(intent);
         if (_pending.contains(digest)) {
@@ -485,6 +518,21 @@ class UiActionDispatcher {
     return UiActionNavigated(mode: mode, name: name);
   }
 
+  /// The digest of one prepared navigation.
+  ///
+  /// Parameters are sorted so two maps with the same entries digest alike,
+  /// whichever order the template built them in: the guard keys on the
+  /// navigation's value, not on the raw template instance.
+  String _navigationDigest(_NavigationIntent intent) {
+    String canonical(Map<String, String> parameters) =>
+        (parameters.entries.toList()..sort((a, b) => a.key.compareTo(b.key)))
+            .map((entry) => '${entry.key}=${entry.value}')
+            .join('&');
+    return 'navigate:${intent.mode}:${intent.name ?? ''}:'
+        '${canonical(intent.pathParameters)}?'
+        '${canonical(intent.queryParameters)}';
+  }
+
   _Prepared _prepare(
     Map<String, Object?> rawIntent,
     UiActionContext context,
@@ -546,9 +594,9 @@ class UiActionDispatcher {
   /// Parses a [uiNavigationIntentKind] payload into a navigation action.
   ///
   /// The wire shape is deliberately wire-safe (Oracle Guardrail 2/4): a
-  /// String `name` and String-valued path/query maps, so it round-trips
-  /// through any JSON transport. Anything else is a violation, never a cast
-  /// error.
+  /// String `name` and scalar-valued path/query maps (stringified at the
+  /// boundary), so it round-trips through any JSON transport. Anything else
+  /// is a violation, never a cast error.
   _Prepared _prepareNavigation(Map<String, Object?> payload) {
     final violations = <FieldViolation>[];
     final rawMode = payload['mode'];
@@ -601,8 +649,15 @@ class UiActionDispatcher {
     );
   }
 
-  /// Reads an optional String-valued parameter map, collecting a violation per
-  /// non-String entry instead of casting.
+  /// Reads an optional parameter map, stringifying scalar values at this
+  /// boundary and collecting a violation per entry that cannot be a route
+  /// parameter.
+  ///
+  /// A template preserves JSON types (`'${item.id}'` interpolates to an `int`
+  /// when the row id is numeric), and a route parameter is always a String, so
+  /// accepting `num`/`bool` keeps the common `/product/:id` action usable
+  /// without a stringify affordance in the template language. Maps, lists and
+  /// null cannot be represented in a route parameter and stay violations.
   Map<String, String> _navigationParameters(
     Object? raw,
     String path,
@@ -613,7 +668,7 @@ class UiActionDispatcher {
       violations.add(
         FieldViolation(
           path: path,
-          expected: 'Map of String to String',
+          expected: 'Map of String to scalar',
           actual: '${raw.runtimeType}',
           code: 'invalid_navigation_parameters',
         ),
@@ -624,13 +679,13 @@ class UiActionDispatcher {
     for (final entry in raw.entries) {
       final key = entry.key;
       final value = entry.value;
-      if (key is String && value is String) {
-        out[key] = value;
+      if (key is String && (value is String || value is num || value is bool)) {
+        out[key] = '$value';
       } else {
         violations.add(
           FieldViolation(
             path: '$path/${entry.key}',
-            expected: 'String',
+            expected: 'String, num or bool',
             actual: value == null ? 'null' : '${value.runtimeType}',
             code: 'invalid_navigation_parameters',
           ),
