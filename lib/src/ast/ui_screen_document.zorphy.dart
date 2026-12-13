@@ -3,7 +3,8 @@ part of 'ui_screen_document.dart';
 
 // ignore_for_file: UNNECESSARY_CAST
 // ignore_for_file: type=lint
-final class UiScreenDocument implements ZorphyEntityBase<String> {
+final class UiScreenDocument
+    implements ZorphyEntityBase<String>, ZorphyBoundedWireEncodable {
   UiScreenDocument.fromTrusted({
     required this.screenId,
     required this.title,
@@ -528,7 +529,7 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
     if (this.title.isSet) wire['title'] = this.title.valueOrNull;
     if (this.schemaVersion.isSet)
       wire['schemaVersion'] = this.schemaVersion.valueOrNull;
-    if (this.root.isSet) wire['root'] = this.root.valueOrNull;
+    if (this.root.isSet) wire['root'] = this.root.valueOrNull?.toWire();
     if (this.initialLocalParams.isSet)
       wire['initialLocalParams'] = this.initialLocalParams.valueOrNull?.map(
         (key, value) => MapEntry(key, value),
@@ -657,11 +658,23 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
         violations,
       );
       rootValue = (() {
-        final rootDecoded = ZorphyPatchWire.as<UiNode>(
-          rawValue,
-          '$prefix/root',
-          violations,
-        );
+        final rootDecoded = (() {
+          final map = ZorphyPatchWire.asObject(
+            rawValue,
+            '$prefix/root',
+            violations,
+          );
+          return map == null
+              ? null
+              : UiNode.fromWire(map).fold<UiNode?>((decoded) => decoded, (
+                  error,
+                ) {
+                  violations.addAll(
+                    ZorphyPatchWire.prefix(error.violations, '$prefix/root'),
+                  );
+                  return null;
+                });
+        })();
         return rootDecoded == null ? null : PatchValue<UiNode>.set(rootDecoded);
       })();
     }

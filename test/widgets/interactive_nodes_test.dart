@@ -136,6 +136,7 @@ final class _TestIntent implements ZorphyIntentBase {
 
   final String id;
 
+  @override
   String intentDigest() => 'test_intent:$id';
 }
 

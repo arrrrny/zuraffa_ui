@@ -12,7 +12,7 @@ bool _zorphyCopyWithIdentical(Object? a, Object? b) {
   return identical(a, b);
 }
 
-final class UiStyle implements ZorphyValueBase {
+final class UiStyle implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const UiStyle.fromTrusted({
     this.background,
     this.foreground,
@@ -422,7 +422,8 @@ class UiStyleMockData {
   }
 }
 
-final class UiBreakpointStyles implements ZorphyValueBase {
+final class UiBreakpointStyles
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const UiBreakpointStyles.fromTrusted({
     this.compact,
     this.medium,

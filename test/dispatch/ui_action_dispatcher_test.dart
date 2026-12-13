@@ -44,6 +44,7 @@ final class _TestIntent implements ZorphyIntentBase {
 
   final Map<String, Object?> payload;
 
+  @override
   String intentDigest() => '$kind:${payload['productId']}';
 
   @override
@@ -61,11 +62,20 @@ final class _IdentityIntent implements ZorphyIntentBase {
 
   final Map<String, Object?> fields;
 
+  @override
   String intentDigest() => ZorphyIntentDigest.compute(intentName, fields);
 }
 
 /// An intent that implements the marker but carries no generated digest.
-final class _BareIntent implements ZorphyIntentBase {}
+///
+/// zorphy 3.8 declares `intentDigest()` on the marker itself, so the
+/// no-digest case is spelled through `noSuchMethod`: the compiler's forwarder
+/// throws `NoSuchMethodError`, exactly what a pre-3.8 marker without the
+/// generated member did at runtime.
+final class _BareIntent implements ZorphyIntentBase {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 /// The registered `DeleteProductIntent.fromWire` boundary decoder.
 ZorphyBoundaryResult<ZorphyIntentBase> _deleteProductFromWire(

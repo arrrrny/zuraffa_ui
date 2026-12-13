@@ -48,6 +48,7 @@ final class _TestController
 final class _ReloadIntent implements ZorphyIntentBase {
   const _ReloadIntent();
 
+  @override
   String intentDigest() => 'reload';
 }
 
@@ -241,6 +242,9 @@ void main() {
 
       listIds.value = const AsyncSlice<Object?>.ready(
         data: <Object?>[1, 2],
+        // AsyncSlice.ready requires isRefreshing; the redirect target
+        // defaults it, so avoid_redundant_argument_values misfires here.
+        // ignore: avoid_redundant_argument_values
         isRefreshing: false,
       );
       await tester.pump();
@@ -270,6 +274,9 @@ void main() {
     ) async {
       listIds.value = const AsyncSlice<Object?>.ready(
         data: <Object?>[1],
+        // AsyncSlice.ready requires isRefreshing; the redirect target
+        // defaults it, so avoid_redundant_argument_values misfires here.
+        // ignore: avoid_redundant_argument_values
         isRefreshing: false,
       );
       await pump(tester, _asyncBoundary());

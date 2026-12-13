@@ -145,7 +145,13 @@ final class _Harness {
     domainState = ZfaDomainState();
     products = ZfaSignal<Object?>(
       _owner,
-      const AsyncSlice<Object?>.ready(data: <Object?>[], isRefreshing: false),
+      const AsyncSlice<Object?>.ready(
+        data: <Object?>[],
+        // AsyncSlice.ready requires isRefreshing; the redirect target
+        // defaults it, so avoid_redundant_argument_values misfires here.
+        // ignore: avoid_redundant_argument_values
+        isRefreshing: false,
+      ),
     );
     domainState.register('/products', products);
     status = ZfaSignal<String>(_owner, 'Draft dirty');
@@ -188,6 +194,9 @@ final class _Harness {
       ),
       _ => const AsyncSlice<Object?>.ready(
         data: <Object?>[],
+        // AsyncSlice.ready requires isRefreshing; the redirect target
+        // defaults it, so avoid_redundant_argument_values misfires here.
+        // ignore: avoid_redundant_argument_values
         isRefreshing: false,
       ),
     };

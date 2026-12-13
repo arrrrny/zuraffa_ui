@@ -12,7 +12,7 @@ bool _zorphyCopyWithIdentical(Object? a, Object? b) {
   return identical(a, b);
 }
 
-sealed class UiNode implements ZorphyValueBase {
+sealed class UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const UiNode();
 
   static const String contractIdPointer = '/contractId';
@@ -383,7 +383,8 @@ sealed class UiNode implements ZorphyValueBase {
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node, zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, interactive_ui_node, collection_ui_node, slot_ui_node, async_boundary_ui_node)',
+          expected:
+              'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node, zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, interactive_ui_node, collection_ui_node, slot_ui_node, async_boundary_ui_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -1376,7 +1377,8 @@ sealed class UiNode implements ZorphyValueBase {
   }
 }
 
-sealed class LayoutUiNode extends UiNode implements ZorphyValueBase {
+sealed class LayoutUiNode extends UiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const LayoutUiNode();
 
   static const String childrenPointer = '/children';
@@ -1534,7 +1536,8 @@ sealed class LayoutUiNode extends UiNode implements ZorphyValueBase {
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node)',
+          expected:
+              'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -1885,7 +1888,8 @@ sealed class LayoutUiNode extends UiNode implements ZorphyValueBase {
   }
 }
 
-final class ZfaColumnNode extends LayoutUiNode implements ZorphyValueBase {
+final class ZfaColumnNode extends LayoutUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   ZfaColumnNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -1896,7 +1900,7 @@ final class ZfaColumnNode extends LayoutUiNode implements ZorphyValueBase {
     this.padding,
     this.mainAxisAlignment,
     this.crossAxisAlignment,
-  }) : children = List<UiNode>.of(children);
+  }) : children = List<UiNode>.unmodifiable(children);
 
   @override
   final String contractId;
@@ -2340,7 +2344,8 @@ final class _ZfaColumnNodeCopyWith implements ZfaColumnNodeCopyWith {
   }
 }
 
-final class ZfaRowNode extends LayoutUiNode implements ZorphyValueBase {
+final class ZfaRowNode extends LayoutUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   ZfaRowNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -2351,7 +2356,7 @@ final class ZfaRowNode extends LayoutUiNode implements ZorphyValueBase {
     this.padding,
     this.mainAxisAlignment,
     this.crossAxisAlignment,
-  }) : children = List<UiNode>.of(children);
+  }) : children = List<UiNode>.unmodifiable(children);
 
   @override
   final String contractId;
@@ -2793,7 +2798,8 @@ final class _ZfaRowNodeCopyWith implements ZfaRowNodeCopyWith {
   }
 }
 
-final class ZfaStackNode extends LayoutUiNode implements ZorphyValueBase {
+final class ZfaStackNode extends LayoutUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   ZfaStackNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -2804,7 +2810,7 @@ final class ZfaStackNode extends LayoutUiNode implements ZorphyValueBase {
     this.padding,
     this.alignment,
     this.fit,
-  }) : children = List<UiNode>.of(children);
+  }) : children = List<UiNode>.unmodifiable(children);
 
   @override
   final String contractId;
@@ -3241,7 +3247,8 @@ final class _ZfaStackNodeCopyWith implements ZfaStackNodeCopyWith {
   }
 }
 
-final class ZfaGridNode extends LayoutUiNode implements ZorphyValueBase {
+final class ZfaGridNode extends LayoutUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   ZfaGridNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -3254,7 +3261,7 @@ final class ZfaGridNode extends LayoutUiNode implements ZorphyValueBase {
     this.mainAxisSpacing,
     this.crossAxisSpacing,
     this.childAspectRatio,
-  }) : children = List<UiNode>.of(children);
+  }) : children = List<UiNode>.unmodifiable(children);
 
   @override
   final String contractId;
@@ -3755,7 +3762,8 @@ final class _ZfaGridNodeCopyWith implements ZfaGridNodeCopyWith {
   }
 }
 
-final class ZfaCardNode extends LayoutUiNode implements ZorphyValueBase {
+final class ZfaCardNode extends LayoutUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   ZfaCardNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -3765,7 +3773,7 @@ final class ZfaCardNode extends LayoutUiNode implements ZorphyValueBase {
     this.flex,
     this.padding,
     this.elevation,
-  }) : children = List<UiNode>.of(children);
+  }) : children = List<UiNode>.unmodifiable(children);
 
   @override
   final String contractId;
@@ -4169,7 +4177,8 @@ final class _ZfaCardNodeCopyWith implements ZfaCardNodeCopyWith {
   }
 }
 
-final class ZfaScrollNode extends LayoutUiNode implements ZorphyValueBase {
+final class ZfaScrollNode extends LayoutUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   ZfaScrollNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -4179,7 +4188,7 @@ final class ZfaScrollNode extends LayoutUiNode implements ZorphyValueBase {
     this.flex,
     this.padding,
     this.axis,
-  }) : children = List<UiNode>.of(children);
+  }) : children = List<UiNode>.unmodifiable(children);
 
   @override
   final String contractId;
@@ -4586,7 +4595,7 @@ final class _ZfaScrollNodeCopyWith implements ZfaScrollNodeCopyWith {
 }
 
 final class ZfaResponsiveScaffoldNode extends LayoutUiNode
-    implements ZorphyValueBase {
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   ZfaResponsiveScaffoldNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -4600,7 +4609,7 @@ final class ZfaResponsiveScaffoldNode extends LayoutUiNode
     this.bottomBar,
     this.drawer,
     this.rail,
-  }) : children = List<UiNode>.of(children);
+  }) : children = List<UiNode>.unmodifiable(children);
 
   @override
   final String contractId;
@@ -5199,7 +5208,8 @@ final class _ZfaResponsiveScaffoldNodeCopyWith
   }
 }
 
-sealed class DisplayUiNode extends UiNode implements ZorphyValueBase {
+sealed class DisplayUiNode extends UiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const DisplayUiNode();
 
   static const String bindPointer = '/bind';
@@ -5337,7 +5347,8 @@ sealed class DisplayUiNode extends UiNode implements ZorphyValueBase {
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected: 'String (one of: zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node)',
+          expected:
+              'String (one of: zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -5630,7 +5641,8 @@ sealed class DisplayUiNode extends UiNode implements ZorphyValueBase {
   }
 }
 
-final class ZfaTextNode extends DisplayUiNode implements ZorphyValueBase {
+final class ZfaTextNode extends DisplayUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const ZfaTextNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -5959,7 +5971,8 @@ final class _ZfaTextNodeCopyWith implements ZfaTextNodeCopyWith {
   }
 }
 
-final class ZfaBadgeNode extends DisplayUiNode implements ZorphyValueBase {
+final class ZfaBadgeNode extends DisplayUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const ZfaBadgeNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -6286,7 +6299,8 @@ final class _ZfaBadgeNodeCopyWith implements ZfaBadgeNodeCopyWith {
   }
 }
 
-final class ZfaImageNode extends DisplayUiNode implements ZorphyValueBase {
+final class ZfaImageNode extends DisplayUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const ZfaImageNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -6731,7 +6745,8 @@ final class _ZfaImageNodeCopyWith implements ZfaImageNodeCopyWith {
   }
 }
 
-final class ZfaPriceTagNode extends DisplayUiNode implements ZorphyValueBase {
+final class ZfaPriceTagNode extends DisplayUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const ZfaPriceTagNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -7132,7 +7147,8 @@ final class _ZfaPriceTagNodeCopyWith implements ZfaPriceTagNodeCopyWith {
   }
 }
 
-final class ZfaIconNode extends DisplayUiNode implements ZorphyValueBase {
+final class ZfaIconNode extends DisplayUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const ZfaIconNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -7547,7 +7563,8 @@ final class _ZfaIconNodeCopyWith implements ZfaIconNodeCopyWith {
   }
 }
 
-final class ZfaProgressNode extends DisplayUiNode implements ZorphyValueBase {
+final class ZfaProgressNode extends DisplayUiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const ZfaProgressNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -7912,7 +7929,8 @@ final class _ZfaProgressNodeCopyWith implements ZfaProgressNodeCopyWith {
   }
 }
 
-final class InteractiveUiNode extends UiNode implements ZorphyValueBase {
+final class InteractiveUiNode extends UiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   InteractiveUiNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -7932,13 +7950,13 @@ final class InteractiveUiNode extends UiNode implements ZorphyValueBase {
     this.step,
     Map<String, Object?>? onTapIntent,
     Map<String, Object?>? onSubmittedIntent,
-  }) : options = options == null ? null : List<String>.of(options),
+  }) : options = options == null ? null : List<String>.unmodifiable(options),
        onTapIntent = onTapIntent == null
            ? null
-           : Map<String, Object?>.of(onTapIntent),
+           : Map<String, Object?>.unmodifiable(onTapIntent),
        onSubmittedIntent = onSubmittedIntent == null
            ? null
-           : Map<String, Object?>.of(onSubmittedIntent);
+           : Map<String, Object?>.unmodifiable(onSubmittedIntent);
 
   @override
   final String contractId;
@@ -8678,7 +8696,8 @@ final class _InteractiveUiNodeCopyWith implements InteractiveUiNodeCopyWith {
   }
 }
 
-final class CollectionUiNode extends UiNode implements ZorphyValueBase {
+final class CollectionUiNode extends UiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   CollectionUiNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -8691,14 +8710,14 @@ final class CollectionUiNode extends UiNode implements ZorphyValueBase {
     List<String>? columns,
     Map<String, Object?>? sortIntent,
     Map<String, Object?>? onRowTapIntent,
-  }) : items = List<UiNode>.of(items),
-       columns = columns == null ? null : List<String>.of(columns),
+  }) : items = List<UiNode>.unmodifiable(items),
+       columns = columns == null ? null : List<String>.unmodifiable(columns),
        sortIntent = sortIntent == null
            ? null
-           : Map<String, Object?>.of(sortIntent),
+           : Map<String, Object?>.unmodifiable(sortIntent),
        onRowTapIntent = onRowTapIntent == null
            ? null
-           : Map<String, Object?>.of(onRowTapIntent);
+           : Map<String, Object?>.unmodifiable(onRowTapIntent);
 
   @override
   final String contractId;
@@ -9278,7 +9297,8 @@ final class _CollectionUiNodeCopyWith implements CollectionUiNodeCopyWith {
   }
 }
 
-final class SlotUiNode extends UiNode implements ZorphyValueBase {
+final class SlotUiNode extends UiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   SlotUiNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -9287,7 +9307,7 @@ final class SlotUiNode extends UiNode implements ZorphyValueBase {
     Map<String, Object?>? slotParams,
   }) : slotParams = slotParams == null
            ? null
-           : Map<String, Object?>.of(slotParams);
+           : Map<String, Object?>.unmodifiable(slotParams);
 
   @override
   final String contractId;
@@ -9603,7 +9623,8 @@ final class _SlotUiNodeCopyWith implements SlotUiNodeCopyWith {
   }
 }
 
-final class AsyncBoundaryUiNode extends UiNode implements ZorphyValueBase {
+final class AsyncBoundaryUiNode extends UiNode
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   AsyncBoundaryUiNode.fromTrusted({
     required this.contractId,
     this.visibleWhen,
@@ -9615,7 +9636,7 @@ final class AsyncBoundaryUiNode extends UiNode implements ZorphyValueBase {
     Map<String, Object?>? retryIntent,
   }) : retryIntent = retryIntent == null
            ? null
-           : Map<String, Object?>.of(retryIntent);
+           : Map<String, Object?>.unmodifiable(retryIntent);
 
   @override
   final String contractId;

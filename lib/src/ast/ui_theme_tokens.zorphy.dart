@@ -12,7 +12,8 @@ bool _zorphyCopyWithIdentical(Object? a, Object? b) {
   return identical(a, b);
 }
 
-final class UiColorToken implements ZorphyValueBase {
+final class UiColorToken
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const UiColorToken.fromTrusted({required this.name, this.alpha});
 
   final String name;
@@ -213,7 +214,8 @@ class UiColorTokenMockData {
   }
 }
 
-final class UiTypographyToken implements ZorphyValueBase {
+final class UiTypographyToken
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const UiTypographyToken.fromTrusted({required this.name});
 
   final String name;
@@ -391,7 +393,7 @@ class UiTypographyTokenMockData {
   }
 }
 
-final class UiSpacing implements ZorphyValueBase {
+final class UiSpacing implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const UiSpacing.fromTrusted({
     this.xs,
     this.sm,

@@ -72,6 +72,9 @@ final class SlicePreviewScenarioState {
           scenario: scenario,
           items: AsyncSlice<List<String>>.ready(
             data: const <String>['alpha', 'beta'],
+            // AsyncSlice.ready requires isRefreshing; the redirect target
+            // defaults it, so avoid_redundant_argument_values misfires here.
+            // ignore: avoid_redundant_argument_values
             isRefreshing: false,
           ),
         ),
@@ -99,6 +102,9 @@ final class SlicePreviewScenarioState {
           scenario: scenario,
           items: AsyncSlice<List<String>>.ready(
             data: const <String>[],
+            // AsyncSlice.ready requires isRefreshing; the redirect target
+            // defaults it, so avoid_redundant_argument_values misfires here.
+            // ignore: avoid_redundant_argument_values
             isRefreshing: false,
           ),
         ),
@@ -111,6 +117,9 @@ final class SlicePreviewScenarioState {
           scenario: scenario,
           items: AsyncSlice<List<String>>.ready(
             data: const <String>['alpha'],
+            // AsyncSlice.ready requires isRefreshing; the redirect target
+            // defaults it, so avoid_redundant_argument_values misfires here.
+            // ignore: avoid_redundant_argument_values
             isRefreshing: false,
           ),
           corruptDocument: true,
