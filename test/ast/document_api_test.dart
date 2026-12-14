@@ -75,6 +75,13 @@ void main() {
       expect(decoded, template);
     });
 
+    test('rejects an argument that would overwrite the template name', () {
+      expect(
+        () => IntentTemplate('refresh', const {'intent': 'delete'}),
+        throwsArgumentError,
+      );
+    });
+
     test('reports every wire defect instead of throwing', () {
       final violations = <WireViolation>[];
       expect(IntentTemplate.fromWire('nope', '/action', violations), isNull);
@@ -143,6 +150,25 @@ void main() {
       );
       expect(
         guard.text('Authorization: Bearer abc.def', field: 'title'),
+        '[redacted-credential]',
+      );
+      // The whole header value is a secret, not just its first token.
+      expect(
+        guard.text(
+          'Authorization: Basic dXNlcjpwYXNzd29yZA==',
+          field: 'title',
+        ),
+        '[redacted-credential]',
+      );
+      expect(
+        guard.text('cookie: a=1; b=2', field: 'title'),
+        '[redacted-credential]',
+      );
+      expect(
+        guard.text(
+          'set-cookie: session=abc123; Path=/; HttpOnly',
+          field: 'title',
+        ),
         '[redacted-credential]',
       );
     });

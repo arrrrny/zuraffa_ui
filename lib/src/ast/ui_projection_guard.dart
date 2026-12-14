@@ -80,7 +80,7 @@ final class ProjectionGuard {
   // attribute) is never mistaken for one.
   static final RegExp _cardCandidate = RegExp(r'\b(?:\d[ -]?){12,18}\d\b');
   static final RegExp _credentialHeader = RegExp(
-    r'\b(authorization|set-cookie|cookie)\s*:\s*\S+',
+    r'\b(authorization|set-cookie|cookie)\s*:[^\r\n]*',
     caseSensitive: false,
   );
   static final RegExp _bearer = RegExp(

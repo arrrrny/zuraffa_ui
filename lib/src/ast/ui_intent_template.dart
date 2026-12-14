@@ -34,6 +34,13 @@ final class IntentTemplate {
         'intent arguments must be JSON-safe',
       );
     }
+    if (arguments.containsKey('intent')) {
+      throw ArgumentError.value(
+        arguments,
+        'arguments',
+        "the 'intent' key is reserved for the template name",
+      );
+    }
   }
 
   /// The intent name the dispatcher resolves.

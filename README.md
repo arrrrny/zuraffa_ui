@@ -90,7 +90,7 @@ switch (decoded) {
 (writers emit 8), and reports violations as data instead of throwing.
 `UiScreenRenderer.fromWire` does both steps in one widget and renders a
 `UiBoundaryErrorCard` for a rejected payload; `UiScreenRenderer.live` morphs one
-stored document in place as `UiScreenPatchFrame` deltas stream over a
+stored document in place as `UiScreenLivePatchFrame` deltas stream over a
 `ZfaLink`. `UiExpressionEvaluator` backs the closed `visibleWhen` / `enabledWhen`
 expression language.
 
