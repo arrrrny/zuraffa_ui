@@ -1,3 +1,8 @@
+## 8.0.0-dev.40
+
+- Mono-version fleet alignment to 8.0.0-dev.40.
+- **FEAT**: `package:zuraffa_ui/ast.dart` ships in a published release for the first time (#167, #172): the public v8 document/node/patch wire API (`UiNode`, `UiScreenDocument`, both patch frames, `ContractId`, `IntentTemplate`, `LocalizationKey`/`LocalizationCatalog`, `ProjectionGuard`, the `WireViolation`/`WireResult` vocabulary), re-exported from `zfa.dart` with no `src/` import. `8.0.0-dev.37` was published before the barrel merged (PR #171).
+
 ## 8.0.0-dev.37
 
 - **FEAT**: `package:zuraffa_ui/ast.dart` is the public v8 document/node/patch wire API (#167): the AST entities, `UiScreenDocument`, both patch frames, the binding grammar, `IntentTemplate`/`UiActionTemplate`, `LocalizationKey`/`LocalizationCatalog`, `ProjectionGuard`, `ContractId` and the `WireViolation`/`WireResult` vocabulary, with no `src/` import. `UiScreenPatchFrame` is the contract-addressed leaf patch (validated through the strict node codec); the live-protocol Zorphy wrapper is renamed `UiScreenLivePatchFrame` and moved to the AST layer. `zfa.dart` re-exports the barrel.
