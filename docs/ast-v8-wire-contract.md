@@ -166,6 +166,31 @@ Field-level outcomes:
   node mapped to, so a migration decision stays auditable after the v7 code
   is gone.
 
+## The public document API (`package:zuraffa_ui/ast.dart`)
+
+The AST is reachable without a `src/` import: `lib/ast.dart` exports the
+document/node/patch wire API (and `zfa.dart` re-exports it). The barrel also
+carries the generic helpers a scraper-family package needs when it projects a
+document, with the ownership split the v8 direction asks for (#167):
+
+| Primitive | Owner | Notes |
+|-----------|-------|-------|
+| `ZfaBindingUri` | this package | the binding grammar (`store:`, `store-query:`, `ui:`, `domain:`) and its strict parser |
+| `ContractId` | this package | dotted identity + encoded-segment builder; the AST keeps `contractId` as a wire `String` |
+| `IntentTemplate`, `UiActionTemplate` | this package | the typed `{intent, …args}` wire map and the `${…}`-interpolating form |
+| `LocalizationKey`, `LocalizationCatalog` | this package | the key and the `{name}` resolver; the actual strings are app content |
+| `ProjectionGuard`, `ProjectionViolation` | this package | sanitize-and-audit; the attribute allowlist is passed in |
+| `WireViolation`, `WireResult` | this package | the public violation/result vocabulary (the generated codecs report zorphy's `FieldViolation` at the boundary) |
+| `UiScreenPatchFrame` | this package | contract-addressed leaf patch: decode, validate, apply |
+| `UiScreenLivePatchFrame` | this package | a generated `UiScreenDocumentPatch` plus the live-protocol revision |
+
+Two patch shapes exist on purpose. `UiScreenLivePatchFrame` wraps the
+generated Zorphy patch (field-path addressed) for the live renderer;
+`UiScreenPatchFrame` is decoded from a wire payload whose ops address a leaf
+by `contractId` + field, and it re-decodes the document through the strict
+node codec before returning it, so an op can only land on a field the node
+vocabulary declares.
+
 ## Generator provenance
 
 - zorphy / zorphy_annotation `^3.8.0` (resolved `3.8.1`), `zuraffa_core`

@@ -13,6 +13,7 @@ import 'package:zuraffa_core/durable.dart';
 import 'package:zuraffa_core/runtime.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/ast/ui_screen_live_patch_frame.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
@@ -63,125 +64,15 @@ final class UiScreenLiveIssue {
   String toString() => 'UiScreenLiveIssue(${kind.name}): $message';
 }
 
-/// A [UiScreenDocumentPatch] plus the live-protocol metadata a receiver needs
-/// to order it.
-///
-/// It is itself a [ZorphyPatch], so it travels over an ordinary
-/// `ZfaLink<UiScreenDocument>`: the transport sees a patch, and the live
-/// renderer sees the revision and protocol version the sender stamped on it.
-/// A bare [UiScreenDocumentPatch] still applies; it simply carries no
-/// ordering metadata, so only a revision-tagged frame can be checked for
-/// gaps and duplicates.
-final class UiScreenPatchFrame implements ZorphyPatch<UiScreenDocument> {
-  /// Creates a frame carrying [patch] at sender [revision].
-  const UiScreenPatchFrame({
-    required this.revision,
-    required this.patch,
-    this.protocolVersion = currentProtocolVersion,
-  });
-
-  /// The live-protocol version this runtime speaks.
-  static const int currentProtocolVersion = 1;
-
-  /// The wire key carrying [protocolVersion].
-  static const String protocolVersionKey = 'protocolVersion';
-
-  /// The wire key carrying [revision].
-  static const String revisionKey = 'revision';
-
-  /// The sender's monotonic revision for [patch].
-  final int revision;
-
-  /// The live-protocol version the sender spoke.
-  final int protocolVersion;
-
-  /// The document delta.
-  final UiScreenDocumentPatch patch;
-
-  /// Decodes a wire frame into a [UiScreenPatchFrame] (or the bare patch when
-  /// the frame carries no metadata).
-  ///
-  /// It is a [ZfaPatchDecoder]: a malformed payload throws, and the transport
-  /// turns that into a typed error on the patch stream rather than a raw cast.
-  static ZorphyPatch<UiScreenDocument> decode(Map<String, Object?> wire) {
-    final decoded = UiScreenDocumentPatch.fromWire(wire);
-    final patch = switch (decoded) {
-      BoundaryOk<UiScreenDocumentPatch>(:final value) => value,
-      BoundaryErr<UiScreenDocumentPatch>(:final violations) =>
-        throw FormatException(
-          'corrupt UiScreenDocument patch: '
-          '${violations.first.path} expected ${violations.first.expected}, '
-          'got ${violations.first.actual}',
-        ),
-    };
-    final rawRevision = wire[revisionKey];
-    final rawProtocol = wire[protocolVersionKey];
-    if (rawRevision == null && rawProtocol == null) return patch;
-    if (rawRevision is! int || rawProtocol is! int) {
-      throw const FormatException(
-        'corrupt UiScreenPatchFrame: revision and protocolVersion must be ints',
-      );
-    }
-    return UiScreenPatchFrame(
-      revision: rawRevision,
-      protocolVersion: rawProtocol,
-      patch: patch,
-    );
-  }
-
-  @override
-  bool get isEmpty => patch.isEmpty;
-
-  @override
-  bool get isNotEmpty => !isEmpty;
-
-  @override
-  UiScreenDocument apply(UiScreenDocument target) => patch.apply(target);
-
-  @override
-  ZorphyPatch<UiScreenDocument> compose(
-    covariant ZorphyPatch<UiScreenDocument> next,
-  ) {
-    // The generated `UiScreenDocumentPatch.compose` throws for anything that
-    // is not a `UiScreenDocumentPatch`, and a frame is not one. Unwrap a frame
-    // and merge its ordering metadata, so frame-over-frame composition yields
-    // a frame (the later one's revision/protocol win) instead of crashing.
-    if (next is UiScreenPatchFrame) {
-      return UiScreenPatchFrame(
-        revision: next.revision,
-        protocolVersion: next.protocolVersion,
-        patch: patch.compose(next.patch),
-      );
-    }
-    return patch.compose(next);
-  }
-
-  @override
-  ZorphyPatch<UiScreenDocument> invert(UiScreenDocument before) =>
-      patch.invert(before);
-
-  @override
-  Map<String, Object?> toWire() => <String, Object?>{
-    protocolVersionKey: protocolVersion,
-    revisionKey: revision,
-    ZorphyPatchWire.opsKey: patch.toWire(),
-  };
-
-  /// The frame's ordering metadata addresses no document field, so the
-  /// changed paths are exactly the wrapped patch's.
-  @override
-  Set<String> get changedPaths => patch.changedPaths;
-}
-
 /// Renders one stored [UiScreenDocument] live, morphing in place as patches
 /// arrive.
 ///
 /// The document is read through the store's key-scoped [ZfaDocument], so a
 /// patch to another screen never rebuilds this one. A [link] delivers
-/// [UiScreenPatchFrame]s (or bare [UiScreenDocumentPatch]es); each frame is
+/// [UiScreenLivePatchFrame]s (or bare [UiScreenDocumentPatch]es); each frame is
 /// validated before it is applied:
 ///
-/// * an incompatible [UiScreenPatchFrame.protocolVersion] is rejected;
+/// * an incompatible [UiScreenLivePatchFrame.protocolVersion] is rejected;
 /// * a revision already applied is a duplicate and is ignored;
 /// * a revision ahead of the expected one is a gap: [resync] is asked for a
 ///   snapshot instead of applying a delta over unknown state;
@@ -388,13 +279,14 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       );
       return;
     }
-    final frame = incoming is UiScreenPatchFrame ? incoming : null;
+    final frame = incoming is UiScreenLivePatchFrame ? incoming : null;
     if (frame != null) {
-      if (frame.protocolVersion != UiScreenPatchFrame.currentProtocolVersion) {
+      if (frame.protocolVersion !=
+          UiScreenLivePatchFrame.currentProtocolVersion) {
         _report(
           UiScreenLiveIssueKind.incompatibleProtocol,
           'protocol ${frame.protocolVersion} is not '
-          '${UiScreenPatchFrame.currentProtocolVersion}',
+          '${UiScreenLivePatchFrame.currentProtocolVersion}',
         );
         return;
       }
@@ -429,7 +321,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     _apply(incoming, revision: frame?.revision);
   }
 
-  void _requestResync(UiScreenPatchFrame frame) {
+  void _requestResync(UiScreenLivePatchFrame frame) {
     if (_resyncInFlight != null) return;
     final future = _resync(frame);
     _resyncInFlight = future;
@@ -442,7 +334,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     );
   }
 
-  Future<void> _resync(UiScreenPatchFrame frame) async {
+  Future<void> _resync(UiScreenLivePatchFrame frame) async {
     final resync = widget.resync;
     if (resync == null) {
       _report(

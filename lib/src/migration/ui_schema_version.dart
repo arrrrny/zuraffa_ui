@@ -2,7 +2,7 @@
 //
 // `schemaVersion` is the DOCUMENT protocol version carried in the payload,
 // independent of the zorphy descriptor's own `schemaVersion` (which versions
-// the codec envelope) and of `UiScreenPatchFrame.protocolVersion` (which
+// the codec envelope) and of `UiScreenLivePatchFrame.protocolVersion` (which
 // versions the live-patch transport). One policy lives here so the boundary
 // parser, the migration tool and the exported JSON Schema cannot disagree.
 import 'package:zorphy_annotation/zorphy_annotation.dart';

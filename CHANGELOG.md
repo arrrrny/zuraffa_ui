@@ -1,5 +1,7 @@
 ## 8.0.0-dev.37
 
+- **FEAT**: `package:zuraffa_ui/ast.dart` is the public v8 document/node/patch wire API (#167): the AST entities, `UiScreenDocument`, both patch frames, the binding grammar, `IntentTemplate`/`UiActionTemplate`, `LocalizationKey`/`LocalizationCatalog`, `ProjectionGuard`, `ContractId` and the `WireViolation`/`WireResult` vocabulary, with no `src/` import. `UiScreenPatchFrame` is the contract-addressed leaf patch (validated through the strict node codec); the live-protocol Zorphy wrapper is renamed `UiScreenLivePatchFrame` and moved to the AST layer. `zfa.dart` re-exports the barrel.
+
 - **CHORE**: `zorphy`/`zorphy_annotation` move to `^3.8.2` and the committed `dependency_overrides:` blocks are retired (the platform floor is now a direct dev constraint). `packages/zuraffa_ui_testing` and `example/` follow the same pins, and the `*.zorphy.dart` parts are regenerated against zorphy 3.8.2.
 
 - **DOCS**: README documents the v8 dynamic-UI surface (`UiScreenDocument`, `UiScreenBoundaryParser`, `UiScreenRenderer.fromWire`/`.live`, `UiExpressionEvaluator`) and the exported JSON Schema (`schema/ui_screen_document.schema.json`), with pointers to `docs/migration-v8.md`, `docs/ast-v8-wire-contract.md` and the v7→v8 migration tool (ZUI-018, #107). No code changes; the schema is already guarded against AST drift by `test/schema/ui_screen_schema_validation_test.dart`.

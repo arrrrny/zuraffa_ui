@@ -14,7 +14,7 @@ Do not conflate them:
 | Version | Where | Owner |
 |---------|-------|-------|
 | `UiScreenDocument.schemaVersion` | the document payload | `UiScreenSchemaVersion` (this repo) |
-| `UiScreenPatchFrame.protocolVersion` | a live-patch frame | `UiScreenPatchFrame.currentProtocolVersion` |
+| `UiScreenLivePatchFrame.protocolVersion` | a live-patch frame | `UiScreenLivePatchFrame.currentProtocolVersion` |
 | `ZorphyEntityDescriptor.schemaVersion` | the generated codec envelope | zorphy |
 
 Only the first is negotiated here.
