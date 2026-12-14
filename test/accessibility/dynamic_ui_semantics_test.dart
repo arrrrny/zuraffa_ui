@@ -28,6 +28,7 @@ import 'package:zuraffa_core/runtime.dart';
 import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/ast/ui_screen_live_patch_frame.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
@@ -598,7 +599,7 @@ void main() {
         'Patched hero title',
       );
       await link.send(
-        UiScreenPatchFrame(
+        UiScreenLivePatchFrame(
           revision: 1,
           patch: UiScreenDocumentPatch(
             root: PatchValue.set(patched.root),

@@ -43,6 +43,8 @@ export 'package:lucide_icons_flutter/lucide_icons.dart';
 export 'package:two_dimensional_scrollables/two_dimensional_scrollables.dart';
 export 'package:universal_image/universal_image.dart';
 
+// The v8 document/node/patch wire API (also importable on its own).
+export 'ast.dart';
 // The v8 dynamic-UI engine (AST, boundary, dispatch, registry, widgets).
 export 'dynamic_ui.dart';
 export 'src/app.dart';

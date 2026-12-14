@@ -13,6 +13,7 @@ import 'package:zuraffa_core/durable.dart';
 import 'package:zuraffa_core/runtime.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/ast/ui_screen_live_patch_frame.dart';
 import 'package:zuraffa_ui/src/components/input.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
@@ -188,7 +189,7 @@ void main() {
       expect(_hasFocus(tester), isTrue);
 
       await link.send(
-        UiScreenPatchFrame(
+        UiScreenLivePatchFrame(
           revision: 1,
           patch: UiScreenDocumentPatch(
             root: PatchValue.set(
@@ -223,7 +224,7 @@ void main() {
       await tester.pump();
 
       await link.send(
-        UiScreenPatchFrame(
+        UiScreenLivePatchFrame(
           revision: 1,
           patch: UiScreenDocumentPatch(
             root: PatchValue.set(
@@ -281,7 +282,7 @@ void main() {
       expect(before, greaterThan(0));
 
       await link.send(
-        UiScreenPatchFrame(
+        UiScreenLivePatchFrame(
           revision: 1,
           patch: UiScreenDocumentPatch(
             root: PatchValue.set(
@@ -329,7 +330,7 @@ void main() {
     ) async {
       await pumpLive(tester);
       await link.send(
-        UiScreenPatchFrame(
+        UiScreenLivePatchFrame(
           revision: 1,
           protocolVersion: 999,
           patch: titlePatch('Rejected'),
@@ -344,7 +345,10 @@ void main() {
 
     testWidgets('a duplicate revision is ignored', (tester) async {
       await pumpLive(tester);
-      final frame = UiScreenPatchFrame(revision: 1, patch: titlePatch('Once'));
+      final frame = UiScreenLivePatchFrame(
+        revision: 1,
+        patch: titlePatch('Once'),
+      );
       await link.send(frame);
       await tester.pump();
       expect(find.text('Once'), findsOneWidget);
@@ -370,7 +374,7 @@ void main() {
       await pumpLive(tester, resync: () async => snapshot);
 
       await link.send(
-        UiScreenPatchFrame(revision: 5, patch: titlePatch('Skipped')),
+        UiScreenLivePatchFrame(revision: 5, patch: titlePatch('Skipped')),
       );
       await tester.pump();
       await tester.pump();
@@ -394,7 +398,7 @@ void main() {
     ) async {
       await pumpLive(tester);
       await link.send(
-        UiScreenPatchFrame(revision: 5, patch: titlePatch('Skipped')),
+        UiScreenLivePatchFrame(revision: 5, patch: titlePatch('Skipped')),
       );
       await tester.pump();
 
@@ -407,7 +411,7 @@ void main() {
     ) async {
       await pumpLive(tester);
       await link.send(
-        UiScreenPatchFrame(
+        UiScreenLivePatchFrame(
           revision: 1,
           patch: UiScreenDocumentPatch(
             root: PatchValue.set(
@@ -446,12 +450,18 @@ void main() {
     });
 
     test('a frame round-trips revision and protocol on the wire', () {
-      final frame = UiScreenPatchFrame(revision: 7, patch: titlePatch('Wire'));
-      final decoded = UiScreenPatchFrame.decode(frame.toWire());
-      expect(decoded, isA<UiScreenPatchFrame>());
-      final again = decoded as UiScreenPatchFrame;
+      final frame = UiScreenLivePatchFrame(
+        revision: 7,
+        patch: titlePatch('Wire'),
+      );
+      final decoded = UiScreenLivePatchFrame.decode(frame.toWire());
+      expect(decoded, isA<UiScreenLivePatchFrame>());
+      final again = decoded as UiScreenLivePatchFrame;
       expect(again.revision, 7);
-      expect(again.protocolVersion, UiScreenPatchFrame.currentProtocolVersion);
+      expect(
+        again.protocolVersion,
+        UiScreenLivePatchFrame.currentProtocolVersion,
+      );
       expect(again.patch.toWire(), frame.patch.toWire());
     });
   });
@@ -476,7 +486,7 @@ void main() {
     ) async {
       await pumpLive(tester);
       await link.send(
-        UiScreenPatchFrame(revision: 0, patch: titlePatch('Zero')),
+        UiScreenLivePatchFrame(revision: 0, patch: titlePatch('Zero')),
       );
       await tester.pump();
 
@@ -487,10 +497,10 @@ void main() {
     testWidgets('an empty frame still advances the revision', (tester) async {
       await pumpLive(tester);
       await link.send(
-        UiScreenPatchFrame(revision: 1, patch: UiScreenDocumentPatch()),
+        UiScreenLivePatchFrame(revision: 1, patch: UiScreenDocumentPatch()),
       );
       await link.send(
-        UiScreenPatchFrame(revision: 2, patch: titlePatch('After empty')),
+        UiScreenLivePatchFrame(revision: 2, patch: titlePatch('After empty')),
       );
       await tester.pump();
 
@@ -511,14 +521,14 @@ void main() {
 
       // A first frame past revision 1 resyncs; the snapshot sets _revision=7.
       await link.send(
-        UiScreenPatchFrame(revision: 7, patch: titlePatch('Seven')),
+        UiScreenLivePatchFrame(revision: 7, patch: titlePatch('Seven')),
       );
       await tester.pump();
       await tester.pump();
 
       await pumpLive(tester, screenId: 'catalog.other', overlay: false);
       await link.send(
-        UiScreenPatchFrame(revision: 1, patch: titlePatch('Fresh')),
+        UiScreenLivePatchFrame(revision: 1, patch: titlePatch('Fresh')),
       );
       await tester.pump();
 
@@ -537,8 +547,12 @@ void main() {
         },
       );
 
-      await link.send(UiScreenPatchFrame(revision: 5, patch: titlePatch('A')));
-      await link.send(UiScreenPatchFrame(revision: 9, patch: titlePatch('B')));
+      await link.send(
+        UiScreenLivePatchFrame(revision: 5, patch: titlePatch('A')),
+      );
+      await link.send(
+        UiScreenLivePatchFrame(revision: 9, patch: titlePatch('B')),
+      );
       await tester.pump();
 
       expect(calls, 1, reason: 'the second gap joins the in-flight resync');
@@ -547,7 +561,7 @@ void main() {
 
       // The resynced revision is 5, so the next frame is 6, not a gap.
       await link.send(
-        UiScreenPatchFrame(revision: 6, patch: titlePatch('Six')),
+        UiScreenLivePatchFrame(revision: 6, patch: titlePatch('Six')),
       );
       await tester.pump();
       expect(find.text('Six'), findsOneWidget);
@@ -564,7 +578,7 @@ void main() {
       await pumpLive(tester, resync: () async => other);
 
       await link.send(
-        UiScreenPatchFrame(revision: 5, patch: titlePatch('Skipped')),
+        UiScreenLivePatchFrame(revision: 5, patch: titlePatch('Skipped')),
       );
       await tester.pump();
       await tester.pump();
@@ -576,7 +590,7 @@ void main() {
     testWidgets('a frame for a missing document is reported', (tester) async {
       await pumpLive(tester, screenId: 'catalog.missing');
       await link.send(
-        UiScreenPatchFrame(revision: 1, patch: titlePatch('Nowhere')),
+        UiScreenLivePatchFrame(revision: 1, patch: titlePatch('Nowhere')),
       );
       await tester.pump();
 
@@ -584,16 +598,16 @@ void main() {
     });
 
     test('decode rejects non-int frame metadata', () {
-      final wire = UiScreenPatchFrame(
+      final wire = UiScreenLivePatchFrame(
         revision: 7,
         patch: titlePatch('Wire'),
       ).toWire();
       expect(
-        () => UiScreenPatchFrame.decode({...wire, 'revision': 'seven'}),
+        () => UiScreenLivePatchFrame.decode({...wire, 'revision': 'seven'}),
         throwsFormatException,
       );
       expect(
-        () => UiScreenPatchFrame.decode({...wire, 'protocolVersion': 1.5}),
+        () => UiScreenLivePatchFrame.decode({...wire, 'protocolVersion': 1.5}),
         throwsFormatException,
       );
     });
