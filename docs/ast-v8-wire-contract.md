@@ -179,3 +179,5 @@ Field-level outcomes:
   `Map<String, Object?>` cannot pass through it).
 - The v2→v3 codemod defect met during this migration is reported as
   [arrrrny/zorphy#961](https://github.com/arrrrny/zorphy/issues/961).
+- Where domain projections built on this AST live:
+  [listing-projection-ownership.md](listing-projection-ownership.md) (issue #168).
