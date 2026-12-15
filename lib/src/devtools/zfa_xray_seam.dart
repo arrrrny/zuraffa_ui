@@ -17,6 +17,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 
 /// The UI surface a probe captures.
@@ -60,11 +61,17 @@ abstract interface class ZfaXrayHook {
 /// answers `null` instead of reaching a disposed widget state.
 final class ZfaXrayProbe {
   /// Creates a probe over [capture].
+  ///
+  /// [isVisible] is the live visibility evaluator this probe contributes to
+  /// [ZfaXraySeam.visibilityEvaluator], when its surface has a render context
+  /// that can evaluate `visibleWhen` exactly as the frame did.
   ZfaXrayProbe({
     required this.surface,
     required ZfaXrayTreeSnapshot Function() capture,
+    bool Function(UiNode node)? isVisible,
     ZfaXrayBuildMode? mode,
   }) : _capture = capture,
+       _isVisible = isVisible,
        _mode = mode ?? ZfaXrayBuildMode.current;
 
   /// The surface this probe captures.
@@ -72,6 +79,13 @@ final class ZfaXrayProbe {
 
   final ZfaXrayBuildMode _mode;
   final ZfaXrayTreeSnapshot Function() _capture;
+  final bool Function(UiNode node)? _isVisible;
+
+  /// The live visibility evaluator this probe contributes, or `null`.
+  ///
+  /// A retired probe contributes nothing: its evaluator may reach disposed
+  /// widget state.
+  bool Function(UiNode node)? get isVisible => isEnabled ? _isVisible : null;
   ZfaXrayTreeSnapshot? _previous;
   ZfaXrayTreeSnapshot? _current;
   bool _retired = false;
@@ -129,6 +143,24 @@ final class ZfaXraySeam {
 
   /// Whether a generated `zfa_xray.dart` hook is attached.
   static bool get isAttached => _hook != null;
+
+  /// The live visibility evaluator of the highest-priority mounted probe that
+  /// has one, or `null` when no mounted surface can evaluate `visibleWhen`.
+  ///
+  /// The tree winner is not always the surface that can evaluate visibility:
+  /// the inspector overlay owns the explicit X-Ray surface but has no render
+  /// context, while the renderer beneath it evaluates the expression exactly
+  /// as the frame did. A capture without its own evaluator reads this one, so
+  /// a conditional node is never reported hidden just because the overlay won
+  /// the seam.
+  static bool Function(UiNode node)? get visibilityEvaluator {
+    ZfaXrayProbe? best;
+    for (final probe in _probes) {
+      if (probe.isVisible == null) continue;
+      if (best == null || probe.priority >= best.priority) best = probe;
+    }
+    return best?.isVisible;
+  }
 
   /// The probe currently feeding the hook, or `null`.
   static ZfaXrayProbe? get activeProbe {

@@ -73,6 +73,37 @@ ZfaXrayTreeSnapshot _capture({
 Map<String, Object?> _node(ZfaXrayTreeSnapshot snapshot, String contractId) =>
     snapshot.byContractId[contractId]!.toJson();
 
+UiNode _orderedRoot(List<String> contractIds) => ZfaColumnNode.fromTrusted(
+  contractId: 'root',
+  children: [
+    for (final contractId in contractIds)
+      ZfaTextNode.fromTrusted(contractId: contractId, text: contractId),
+  ],
+);
+
+UiNode _nested({
+  required List<String> left,
+  required List<String> right,
+}) => ZfaColumnNode.fromTrusted(
+  contractId: 'root',
+  children: [
+    ZfaColumnNode.fromTrusted(
+      contractId: 'left',
+      children: [
+        for (final contractId in left)
+          ZfaTextNode.fromTrusted(contractId: contractId, text: contractId),
+      ],
+    ),
+    ZfaColumnNode.fromTrusted(
+      contractId: 'right',
+      children: [
+        for (final contractId in right)
+          ZfaTextNode.fromTrusted(contractId: contractId, text: contractId),
+      ],
+    ),
+  ],
+);
+
 void main() {
   group('ZfaXrayBuildMode', () {
     test('the current mode is a debug-mode surface in this test build', () {
@@ -157,6 +188,22 @@ void main() {
         'name': 'zikzak.webview',
         'params': {'a': 1, 'b': 2},
       });
+    });
+
+    test('a non-JSON slot param is an explicit marker, not a toString', () {
+      final root = SlotUiNode.fromTrusted(
+        contractId: 'opaque-slot',
+        slotName: 'zikzak.opaque',
+        slotParams: <String, Object?>{'when': Object()},
+      );
+
+      final slot =
+          _node(_capture(root: root), 'opaque-slot')['slot']!
+              as Map<String, Object?>;
+      final params = slot['params']! as Map<String, Object?>;
+
+      expect(params['when'], startsWith('<unsupported:'));
+      expect(params['when'], isNot(contains('Instance of')));
     });
 
     test('records the active locale and LTR direction on every node', () {
@@ -441,9 +488,89 @@ void main() {
       expect(diff.added, isEmpty);
       expect(diff.removed, isEmpty);
       expect(diff.changed, isEmpty);
+      expect(diff.moved, isEmpty);
       expect(diff.toJson()['added'], isEmpty);
       expect(diff.toJson()['removed'], isEmpty);
       expect(diff.toJson()['changed'], isEmpty);
+      expect(diff.toJson()['moved'], isEmpty);
+    });
+
+    test('a sibling reorder is a move, not an empty diff', () {
+      final diff = ZfaXrayDiff.between(
+        _capture(root: _orderedRoot(['a', 'b'])),
+        _capture(root: _orderedRoot(['b', 'a'])),
+      );
+
+      expect(diff.added, isEmpty);
+      expect(diff.removed, isEmpty);
+      expect(diff.changed, isEmpty);
+      expect(diff.isEmpty, isFalse);
+      expect(diff.moved.map((move) => move.contractId), ['a', 'b']);
+      expect(diff.moved.every((move) => move.fromParent == 'root'), isTrue);
+      expect(diff.moved.every((move) => move.toParent == 'root'), isTrue);
+      expect(diff.moved.first.fromIndex, 0);
+      expect(diff.moved.first.toIndex, 1);
+      expect(diff.toJson()['moved'], hasLength(2));
+    });
+
+    test('inserting a sibling does not report the shifted nodes as moved', () {
+      final diff = ZfaXrayDiff.between(
+        _capture(root: _orderedRoot(['a', 'b'])),
+        _capture(root: _orderedRoot(['x', 'a', 'b'])),
+      );
+
+      expect(diff.added, ['x']);
+      expect(diff.moved, isEmpty);
+    });
+
+    test('a reparented node is a move naming both parents', () {
+      final diff = ZfaXrayDiff.between(
+        _capture(
+          root: _nested(left: ['x'], right: []),
+        ),
+        _capture(
+          root: _nested(left: [], right: ['x']),
+        ),
+      );
+
+      expect(diff.added, isEmpty);
+      expect(diff.removed, isEmpty);
+      expect(diff.changed, isEmpty);
+      expect(diff.isEmpty, isFalse);
+      expect(diff.moved, hasLength(1));
+      final move = diff.moved.single;
+      expect(move.contractId, 'x');
+      expect(move.fromParent, 'left');
+      expect(move.toParent, 'right');
+      expect(move.fromIndex, 0);
+      expect(move.toIndex, 0);
+      final json = move.toJson();
+      expect(
+        (json['from']! as Map<String, Object?>)['parent'],
+        'left',
+      );
+      expect((json['to']! as Map<String, Object?>)['parent'], 'right');
+    });
+
+    test('a duplicate change carries its occurrence key', () {
+      UiNode duplicates(String second) => ZfaColumnNode.fromTrusted(
+        contractId: 'root',
+        children: [
+          const ZfaTextNode.fromTrusted(contractId: 'dup', text: 'a'),
+          ZfaTextNode.fromTrusted(contractId: 'dup', text: second),
+        ],
+      );
+
+      final diff = ZfaXrayDiff.between(
+        _capture(root: duplicates('b')),
+        _capture(root: duplicates('c')),
+      );
+
+      expect(diff.changed.keys, ['dup#2']);
+      final change = diff.changed['dup#2']!;
+      expect(change.occurrenceKey, 'dup#2');
+      expect(change.contractId, 'dup');
+      expect(change.toJson()['occurrenceKey'], 'dup#2');
     });
 
     test('changed entries are ordered by contractId', () {

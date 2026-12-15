@@ -513,15 +513,17 @@ final class _ZfaContractInspectorOverlayState
 
   /// Captures the inspected AST for the X-Ray seam.
   ///
-  /// The overlay renders no visibility resolver of its own, so a node with a
-  /// `visibleWhen` expression is captured with the expression recorded and
-  /// the static fallback visibility; the renderer's probe (mounted around the
-  /// same tree) evaluates the live expression instead.
+  /// The overlay has no render context of its own, so a node with a
+  /// `visibleWhen` expression is evaluated by the seam's best available
+  /// evaluator (the live render context of the renderer mounted around the
+  /// same tree); without one the expression is recorded with the static
+  /// fallback visibility.
   ZfaXrayTreeSnapshot _captureXrayTree() => ZfaXrayTreeSnapshot.capture(
     widget.root,
     context: ZfaXrayCaptureContext(
       locale: _xrayLocale,
       textDirection: _xrayTextDirection,
+      isVisible: ZfaXraySeam.visibilityEvaluator,
     ),
   );
 

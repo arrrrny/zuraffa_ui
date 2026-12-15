@@ -4,6 +4,7 @@ import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/durable.dart';
 import 'package:zuraffa_core/runtime.dart';
 
+import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
@@ -234,6 +235,7 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
       _xrayProbe = ZfaXrayProbe(
         surface: ZfaXraySurface.renderer,
         capture: _captureXrayTree,
+        isVisible: _isNodeVisible,
       );
       ZfaXraySeam.install(_xrayProbe!);
     }
@@ -249,6 +251,18 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
     }
   }
 
+  /// Whether [node] renders, as this renderer's last frame evaluated it.
+  ///
+  /// The probe contributes this to the seam, so a higher-priority surface
+  /// without a render context (the inspector overlay) still reports
+  /// `visibleWhen` nodes truthfully. Before the first build the static
+  /// fallback (a node without an expression is visible) answers.
+  bool _isNodeVisible(UiNode node) {
+    final context = _context;
+    if (context != null) return context.isNodeVisible(node);
+    return node.visibleWhen == null || node.visibleWhen!.isEmpty;
+  }
+
   /// Captures the rendered AST for the X-Ray seam.
   ///
   /// It reads the live render context when one exists, so `visibleWhen` is
@@ -262,7 +276,7 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
       context: ZfaXrayCaptureContext(
         locale: _xrayLocale,
         textDirection: _xrayTextDirection,
-        isVisible: _context?.isNodeVisible,
+        isVisible: _isNodeVisible,
       ),
     );
   }

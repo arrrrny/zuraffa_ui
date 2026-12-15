@@ -186,7 +186,9 @@ final class ZfaXrayTreeSnapshot {
     required this.mode,
     required this.root,
     required Map<String, ZfaXrayNodeSnapshot> byContractId,
-  }) : _byContractId = Map.unmodifiable(byContractId);
+    required Map<String, _NodePosition> positions,
+  }) : _byContractId = Map.unmodifiable(byContractId),
+       _positions = Map.unmodifiable(positions);
 
   /// Captures [root] under [context].
   ///
@@ -200,11 +202,13 @@ final class ZfaXrayTreeSnapshot {
     if (!mode.isEnabled) return ZfaXrayTreeSnapshot._disabled(mode);
     final captured = _captureNode(root, context);
     final index = <String, ZfaXrayNodeSnapshot>{};
-    _index(captured, index);
+    final positions = <String, _NodePosition>{};
+    _index(captured, index, positions);
     return ZfaXrayTreeSnapshot._(
       mode: mode,
       root: captured,
       byContractId: index,
+      positions: positions,
     );
   }
 
@@ -214,6 +218,7 @@ final class ZfaXrayTreeSnapshot {
         mode: mode ?? ZfaXrayBuildMode.current,
         root: null,
         byContractId: const <String, ZfaXrayNodeSnapshot>{},
+        positions: const <String, _NodePosition>{},
       );
 
   factory ZfaXrayTreeSnapshot._disabled(ZfaXrayBuildMode mode) =>
@@ -221,6 +226,7 @@ final class ZfaXrayTreeSnapshot {
         mode: mode,
         root: null,
         byContractId: const <String, ZfaXrayNodeSnapshot>{},
+        positions: const <String, _NodePosition>{},
       );
 
   /// The mode this snapshot was captured under.
@@ -230,6 +236,10 @@ final class ZfaXrayTreeSnapshot {
   final ZfaXrayNodeSnapshot? root;
 
   final Map<String, ZfaXrayNodeSnapshot> _byContractId;
+
+  /// Every captured node's parent and sibling index, keyed like
+  /// [_byContractId].
+  final Map<String, _NodePosition> _positions;
 
   /// Whether the X-Ray surface was enabled for this capture.
   bool get isEnabled => mode.isEnabled;
@@ -263,7 +273,10 @@ final class ZfaXrayTreeSnapshot {
   static void _index(
     ZfaXrayNodeSnapshot node,
     Map<String, ZfaXrayNodeSnapshot> index,
-  ) {
+    Map<String, _NodePosition> positions, {
+    String? parentKey,
+    int indexInParent = 0,
+  }) {
     var key = node.contractId;
     var occurrence = 2;
     while (index.containsKey(key)) {
@@ -271,8 +284,16 @@ final class ZfaXrayTreeSnapshot {
       occurrence++;
     }
     index[key] = node;
+    positions[key] = _NodePosition(parentKey, indexInParent);
+    var childIndex = 0;
     for (final child in node.children) {
-      _index(child, index);
+      _index(
+        child,
+        index,
+        positions,
+        parentKey: key,
+        indexInParent: childIndex++,
+      );
     }
   }
 
@@ -301,10 +322,21 @@ final class ZfaXrayTreeSnapshot {
   }
 }
 
+/// A captured node's place in the tree: its parent's occurrence key (`null`
+/// for the root) and its index among that parent's children.
+@immutable
+final class _NodePosition {
+  const _NodePosition(this.parent, this.index);
+
+  final String? parent;
+  final int index;
+}
+
 /// One node whose captured fields differ between two snapshots.
 @immutable
 final class ZfaXrayNodeChange {
   ZfaXrayNodeChange._({
+    required this.occurrenceKey,
     required this.contractId,
     required this.before,
     required this.after,
@@ -312,16 +344,21 @@ final class ZfaXrayNodeChange {
   }) : changedFields = List.unmodifiable(changedFields);
 
   /// The field-level change between [before] and [after].
+  ///
+  /// [occurrenceKey] is the key the diff indexes this change by; it defaults
+  /// to [ZfaXrayNodeSnapshot.contractId] when the node has no duplicates.
   factory ZfaXrayNodeChange.between(
     ZfaXrayNodeSnapshot before,
-    ZfaXrayNodeSnapshot after,
-  ) {
+    ZfaXrayNodeSnapshot after, {
+    String? occurrenceKey,
+  }) {
     final beforeFields = before.fields;
     final afterFields = after.fields;
     final keys = <String>{...beforeFields.keys, ...afterFields.keys}.toList()
       ..sort();
     const equality = DeepCollectionEquality();
     return ZfaXrayNodeChange._(
+      occurrenceKey: occurrenceKey ?? after.contractId,
       contractId: after.contractId,
       before: before,
       after: after,
@@ -331,6 +368,10 @@ final class ZfaXrayNodeChange {
       ],
     );
   }
+
+  /// The occurrence key this change is indexed by in [ZfaXrayDiff.changed]:
+  /// the plain contractId, or `<contractId>#2`, `#3`, … for duplicates.
+  final String occurrenceKey;
 
   /// The stable identity the change is keyed by.
   final String contractId;
@@ -346,10 +387,49 @@ final class ZfaXrayNodeChange {
 
   /// The deterministic JSON form of this change.
   Map<String, Object?> toJson() => <String, Object?>{
+    'occurrenceKey': occurrenceKey,
     'contractId': contractId,
     'fields': changedFields,
     'before': before.fields,
     'after': after.fields,
+  };
+}
+
+/// One node whose position in the tree changed between two snapshots.
+@immutable
+final class ZfaXrayNodeMove {
+  /// Creates a move record.
+  const ZfaXrayNodeMove({
+    required this.contractId,
+    required this.fromParent,
+    required this.toParent,
+    required this.fromIndex,
+    required this.toIndex,
+  });
+
+  /// The occurrence key of the moved node, the same key the diff's other
+  /// collections use (`dup#2` for the second `dup`).
+  final String contractId;
+
+  /// The occurrence key of the node's parent before the move, `null` for the
+  /// root.
+  final String? fromParent;
+
+  /// The occurrence key of the node's parent after the move, `null` for the
+  /// root.
+  final String? toParent;
+
+  /// The node's index among [fromParent]'s children before the move.
+  final int fromIndex;
+
+  /// The node's index among [toParent]'s children after the move.
+  final int toIndex;
+
+  /// The deterministic JSON form of this move.
+  Map<String, Object?> toJson() => <String, Object?>{
+    'contractId': contractId,
+    'from': <String, Object?>{'parent': fromParent, 'index': fromIndex},
+    'to': <String, Object?>{'parent': toParent, 'index': toIndex},
   };
 }
 
@@ -362,9 +442,11 @@ final class ZfaXrayDiff {
     required List<String> added,
     required List<String> removed,
     required Map<String, ZfaXrayNodeChange> changed,
+    required List<ZfaXrayNodeMove> moved,
   }) : added = List.unmodifiable(added),
        removed = List.unmodifiable(removed),
-       changed = Map.unmodifiable(changed);
+       changed = Map.unmodifiable(changed),
+       moved = List.unmodifiable(moved);
 
   /// The diff between [before] and [after], keyed by contractId.
   ///
@@ -397,8 +479,13 @@ final class ZfaXrayDiff {
       removed: removed,
       changed: <String, ZfaXrayNodeChange>{
         for (final key in changedKeys)
-          key: ZfaXrayNodeChange.between(beforeNodes[key]!, afterNodes[key]!),
+          key: ZfaXrayNodeChange.between(
+            beforeNodes[key]!,
+            afterNodes[key]!,
+            occurrenceKey: key,
+          ),
       },
+      moved: _moves(before._positions, after._positions),
     );
   }
 
@@ -421,8 +508,13 @@ final class ZfaXrayDiff {
   /// Contract ids present in both but changed, ordered by contractId.
   final Map<String, ZfaXrayNodeChange> changed;
 
-  /// Whether nothing was added, removed or changed.
-  bool get isEmpty => added.isEmpty && removed.isEmpty && changed.isEmpty;
+  /// Nodes that kept their identity but changed parent or sibling order,
+  /// ordered by occurrence key.
+  final List<ZfaXrayNodeMove> moved;
+
+  /// Whether nothing was added, removed, changed or moved.
+  bool get isEmpty =>
+      added.isEmpty && removed.isEmpty && changed.isEmpty && moved.isEmpty;
 
   /// The deterministic JSON form of this diff.
   ///
@@ -436,6 +528,7 @@ final class ZfaXrayDiff {
     'changed': <String, Object?>{
       for (final entry in changed.entries) entry.key: entry.value.toJson(),
     },
+    'moved': <Object?>[for (final move in moved) move.toJson()],
     'before': before.root?.toJson(),
     'after': after.root?.toJson(),
   };
@@ -444,6 +537,75 @@ final class ZfaXrayDiff {
     ZfaXrayNodeSnapshot before,
     ZfaXrayNodeSnapshot after,
   ) => const DeepCollectionEquality().equals(before.fields, after.fields);
+
+  /// Nodes whose parent changed, or whose order relative to the siblings
+  /// present in both snapshots changed.
+  ///
+  /// Relative order is what makes a move meaningful: inserting a sibling
+  /// shifts every absolute index after it, but nothing moved, and the
+  /// insertion is already an `added` entry. A pure reorder changes no field
+  /// and adds/removes nothing, so this list is the only signal it produces.
+  static List<ZfaXrayNodeMove> _moves(
+    Map<String, _NodePosition> before,
+    Map<String, _NodePosition> after,
+  ) {
+    final moves = <String, ZfaXrayNodeMove>{};
+
+    void record(String key, _NodePosition previous, _NodePosition next) {
+      moves.putIfAbsent(
+        key,
+        () => ZfaXrayNodeMove(
+          contractId: key,
+          fromParent: previous.parent,
+          toParent: next.parent,
+          fromIndex: previous.index,
+          toIndex: next.index,
+        ),
+      );
+    }
+
+    for (final entry in after.entries) {
+      final previous = before[entry.key];
+      if (previous == null) continue;
+      if (previous.parent != entry.value.parent) {
+        record(entry.key, previous, entry.value);
+      }
+    }
+
+    final beforeChildren = _childrenByParent(before);
+    final afterChildren = _childrenByParent(after);
+    for (final entry in beforeChildren.entries) {
+      final nextSiblings = afterChildren[entry.key];
+      if (nextSiblings == null) continue;
+      final previousSiblings = entry.value;
+      final common = previousSiblings.where(nextSiblings.contains).toList();
+      if (common.length < 2) continue;
+      final reordered = nextSiblings.where(common.contains).toList();
+      for (var rank = 0; rank < common.length; rank++) {
+        if (reordered[rank] == common[rank]) continue;
+        final key = common[rank];
+        record(key, before[key]!, after[key]!);
+      }
+    }
+
+    return moves.values.toList()
+      ..sort((a, b) => a.contractId.compareTo(b.contractId));
+  }
+
+  /// The occurrence keys of every node grouped by parent (null = root),
+  /// each group in sibling order.
+  static Map<String?, List<String>> _childrenByParent(
+    Map<String, _NodePosition> positions,
+  ) {
+    final groups = <String?, List<String>>{};
+    for (final entry in positions.entries) {
+      (groups[entry.value.parent] ??= <String>[]).add(entry.key);
+    }
+    for (final group in groups.values) {
+      group.sort((a, b) => positions[a]!.index.compareTo(positions[b]!.index));
+    }
+    return groups;
+  }
 }
 
 String _directionName(TextDirection? direction) => switch (direction) {
@@ -532,5 +694,9 @@ Object? _canonicalValue(Object? value) {
   if (value == null || value is num || value is bool || value is String) {
     return value;
   }
-  return value.toString();
+  // Slot params are wire JSON. A non-JSON value has no deterministic
+  // serialization (a default toString() can carry identity), and stringifying
+  // it also collapses distinct objects that print the same; record an
+  // explicit marker so the payload stays deterministic by construction.
+  return '<unsupported:${value.runtimeType}>';
 }

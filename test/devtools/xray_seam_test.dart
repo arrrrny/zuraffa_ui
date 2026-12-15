@@ -82,11 +82,39 @@ ZfaXrayProbe _probe({
   ZfaXraySurface surface = ZfaXraySurface.renderer,
   ZfaXrayBuildMode? mode,
   ZfaXrayTreeSnapshot Function()? capture,
+  bool Function(UiNode node)? isVisible,
 }) => ZfaXrayProbe(
   surface: surface,
   mode: mode,
   capture: capture ?? _capture,
+  isVisible: isVisible,
 );
+
+UiScreenDocument _conditionalDocument() => UiScreenDocument.fromTrusted(
+  screenId: 'home',
+  title: 'Home',
+  schemaVersion: 1,
+  initialLocalParams: const <String, Object?>{'show': true},
+  root: ZfaColumnNode.fromTrusted(
+    contractId: 'layout.page',
+    children: [
+      const ZfaTextNode.fromTrusted(
+        contractId: 'display.conditional',
+        text: 'Conditional',
+        visibleWhen: 'ui:/show == true',
+      ),
+    ],
+  ),
+);
+
+Map<String, Object?>? _findNode(Map<String, Object?> node, String id) {
+  if (node['id'] == id) return node;
+  for (final child in node['children'] as List<Object?>? ?? const <Object?>[]) {
+    final found = _findNode(child! as Map<String, Object?>, id);
+    if (found != null) return found;
+  }
+  return null;
+}
 
 Widget _harness(Widget child) => Directionality(
   textDirection: TextDirection.ltr,
@@ -189,6 +217,27 @@ void main() {
       expect(ZfaXraySeam.probes, isEmpty);
       expect(hook.treeProvider, isNull);
       expect(hook.diffProvider, isNull);
+    });
+
+    test('the visibility evaluator comes from the priority probe', () {
+      final node = _document().root;
+      final renderer = _probe(isVisible: (_) => false);
+      final overlay = _probe(
+        surface: ZfaXraySurface.overlay,
+        isVisible: (_) => true,
+      );
+
+      ZfaXraySeam.install(renderer);
+      expect(ZfaXraySeam.visibilityEvaluator!(node), isFalse);
+
+      ZfaXraySeam.install(overlay);
+      expect(ZfaXraySeam.visibilityEvaluator!(node), isTrue);
+
+      ZfaXraySeam.uninstall(overlay);
+      expect(ZfaXraySeam.visibilityEvaluator!(node), isFalse);
+
+      ZfaXraySeam.uninstall(renderer);
+      expect(ZfaXraySeam.visibilityEvaluator, isNull);
     });
   });
 
@@ -305,6 +354,44 @@ void main() {
       expect(ZfaXraySeam.probes, hasLength(2));
       expect(ZfaXraySeam.activeProbe!.surface, ZfaXraySurface.overlay);
     });
+
+    testWidgets(
+      "the winning overlay probe keeps the renderer's visibleWhen answer",
+      (tester) async {
+        final hook = _RecordingHook();
+        ZfaXraySeam.attach(hook);
+        final document = _conditionalDocument();
+
+        // Enabled or not, the overlay installs its probe and wins the seam;
+        // the conditional node must still report the renderer's live answer.
+        for (final enabled in [true, false]) {
+          await tester.pumpWidget(
+            _harness(
+              ZfaContractInspectorOverlay(
+                root: document.root,
+                enabled: enabled,
+                child: UiScreenRenderer.fromDocument(
+                  document,
+                  controller: _TestController(),
+                  store: _store(),
+                ),
+              ),
+            ),
+          );
+
+          expect(ZfaXraySeam.activeProbe!.surface, ZfaXraySurface.overlay);
+          final tree =
+              jsonDecode(hook.treeProvider!()!)! as Map<String, Object?>;
+          final conditional = _findNode(
+            tree['root']! as Map<String, Object?>,
+            'display.conditional',
+          );
+          expect(conditional, isNotNull);
+          expect(conditional!['visibleWhen'], 'ui:/show == true');
+          expect(conditional['visible'], isTrue, reason: 'enabled: $enabled');
+        }
+      },
+    );
 
     testWidgets('repeated mount/unmount retains no probe or provider', (
       tester,
