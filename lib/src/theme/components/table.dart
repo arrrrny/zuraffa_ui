@@ -45,7 +45,7 @@ class ShadTableTheme with _$ShadTableTheme {
   final TableSpanBuilder? rowBuilder;
 
   /// {@macro ShadTable.cellAlignment}
-  final Alignment? cellAlignment;
+  final AlignmentGeometry? cellAlignment;
 
   /// {@macro ShadTable.cellHeight}
   final double? cellHeight;

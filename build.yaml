@@ -30,9 +30,12 @@ targets:
           enum_name: ShadLocale
           fallback_strategy: base_locale
           string_interpolation: dart
-          # Deferred locales put a .part.js chunk per locale into every web app,
-          # and a tab opened before a deploy then loads the next build's chunk.
-          lazy: false
+          # Deferred/opt-in loading (#177): on the web every secondary locale
+          # is a deferred import loaded on demand by `ShadLocale.build()`, so
+          # an app starts with only the active locale instead of eagerly
+          # compiling all 82. Native targets have no deferred imports and
+          # keep every locale in the binary; there `buildSync()` stays valid.
+          lazy: true
       slang_build_runner:legacy:
         enabled: true
         options: *slang_options

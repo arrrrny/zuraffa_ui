@@ -31,7 +31,14 @@ class GlobalShadLocalizations
             .firstOrNull ??
         ShadLocale.en;
 
-    return SynchronousFuture<ShadLocalizationsData>(match.buildSync());
+    // The base locale is compiled into this library and never deferred, so it
+    // resolves synchronously and the first frame keeps its localizations.
+    if (match == ShadLocale.en) {
+      return SynchronousFuture<ShadLocalizationsData>(match.buildSync());
+    }
+    // Every other locale is a deferred library (#177): `buildSync()` throws
+    // until it is loaded, so load through `build()`.
+    return match.build();
   }
 
   @override
