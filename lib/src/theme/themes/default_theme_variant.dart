@@ -774,7 +774,7 @@ class ShadDefaultThemeVariant extends ShadThemeVariant {
       diagonalDragBehavior: DiagonalDragBehavior.none,
       dragStartBehavior: DragStartBehavior.start,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
-      cellAlignment: Alignment.centerLeft,
+      cellAlignment: AlignmentDirectional.centerStart,
       cellHeight: 48,
       cellPadding: const EdgeInsets.symmetric(horizontal: 16),
       cellStyle: effectiveTextTheme.muted,

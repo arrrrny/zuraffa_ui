@@ -118,7 +118,7 @@ class ShadTabs<T> extends StatefulWidget implements PreferredSizeWidget {
   /// {@template ShadTabs.tabBarAlignment}
   /// The alignment of the tabBar.
   /// {@endtemplate}
-  final Alignment? tabBarAlignment;
+  final AlignmentGeometry? tabBarAlignment;
 
   /// {@template ShadTabs.gap}
   /// The gap between the tabBar and the content.

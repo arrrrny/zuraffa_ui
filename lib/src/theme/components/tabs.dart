@@ -62,7 +62,7 @@ class ShadTabsTheme with _$ShadTabsTheme {
   final double? tabsGap;
 
   /// {@macro ShadTabs.tabBarAlignment}
-  final Alignment? tabBarAlignment;
+  final AlignmentGeometry? tabBarAlignment;
 
   /// {@macro ShadTabs.dragStartBehavior}
   final DragStartBehavior? dragStartBehavior;

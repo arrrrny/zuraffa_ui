@@ -3,11 +3,12 @@ import 'package:zuraffa_ui/zfa.dart';
 
 void main() {
   group('ShadLocale', () {
-    // A deferred locale is a separate .part.js on the web, which a tab opened
-    // before a deploy fetches from the next build.
-    test('every locale builds synchronously', () {
+    // Every locale loads through `build()`: a non-base locale is a deferred
+    // library, so `buildSync()` throws until `build()` has loaded it (#177).
+    test('every locale builds asynchronously to its own locale', () async {
       for (final locale in ShadLocale.values) {
-        expect(locale.buildSync().$meta.locale, locale, reason: locale.name);
+        final data = await locale.build();
+        expect(data.$meta.locale, locale, reason: locale.name);
       }
     });
   });

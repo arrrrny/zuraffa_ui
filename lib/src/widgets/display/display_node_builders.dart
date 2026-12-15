@@ -199,7 +199,7 @@ class ZfaPriceTagDisplay extends StatelessWidget {
     Widget compareAt(double? value) => value == null
         ? const SizedBox.shrink()
         : Padding(
-            padding: const EdgeInsets.only(left: 8),
+            padding: const EdgeInsetsDirectional.only(start: 8),
             child: Text(
               formatter.format(value),
               style: TextStyle(

@@ -23,6 +23,8 @@ import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 
 /// Key fragments that mark a payload field as a secret.
 ///
@@ -479,6 +481,61 @@ final class _ZfaContractInspectorOverlayState
     extends State<ZfaContractInspectorOverlay> {
   bool _inspect = true;
   ZfaContractInspection? _selected;
+
+  /// The X-Ray probe this overlay installs while mounted, in debug/profile
+  /// builds only. Release builds const-fold the branch away.
+  ZfaXrayProbe? _xrayProbe;
+
+  String _xrayLocale = 'und';
+  TextDirection? _xrayTextDirection;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!kReleaseMode) {
+      _xrayProbe = ZfaXrayProbe(
+        surface: ZfaXraySurface.overlay,
+        capture: _captureXrayTree,
+      );
+      ZfaXraySeam.install(_xrayProbe!);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!kReleaseMode) {
+      _xrayLocale =
+          Localizations.maybeLocaleOf(context)?.toLanguageTag() ?? 'und';
+      _xrayTextDirection = Directionality.maybeOf(context);
+    }
+  }
+
+  /// Captures the inspected AST for the X-Ray seam.
+  ///
+  /// The overlay has no render context of its own, so a node with a
+  /// `visibleWhen` expression is evaluated by the seam's best available
+  /// evaluator (the live render context of the renderer mounted around the
+  /// same tree); without one the expression is recorded with the static
+  /// fallback visibility.
+  ZfaXrayTreeSnapshot _captureXrayTree() => ZfaXrayTreeSnapshot.capture(
+    widget.root,
+    context: ZfaXrayCaptureContext(
+      locale: _xrayLocale,
+      textDirection: _xrayTextDirection,
+      isVisible: ZfaXraySeam.visibilityEvaluator,
+    ),
+  );
+
+  @override
+  void dispose() {
+    final probe = _xrayProbe;
+    if (probe != null) {
+      ZfaXraySeam.uninstall(probe);
+      _xrayProbe = null;
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

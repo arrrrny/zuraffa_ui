@@ -31,6 +31,7 @@ import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_live_patch_frame.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
+import 'package:zuraffa_ui/src/i18n/strings.g.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
@@ -260,7 +261,7 @@ final class _Harness {
         ),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
   }
 
   void dispose() {
@@ -301,6 +302,15 @@ String? _focusedContractId() {
 }
 
 void main() {
+  // Deferred locale loading (#177) loads each locale on first use. Load them
+  // once here, outside the fake-async zone of a widget test: a deferred load
+  // started in one test zone does not complete in the next one.
+  setUpAll(() async {
+    for (final locale in ShadLocale.values) {
+      await locale.build();
+    }
+  });
+
   group('accessibility matrix', () {
     for (final config in _matrix) {
       testWidgets(config.name, (tester) async {

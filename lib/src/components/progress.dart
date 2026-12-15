@@ -342,7 +342,7 @@ class ShadDeterminateProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final clampedValue = value.clamp(0, 1).toDouble();
     return FractionallySizedBox(
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       widthFactor: clampedValue,
       child: Container(
         decoration: BoxDecoration(
