@@ -235,7 +235,25 @@ class _ShadPopoverState extends State<ShadPopover>
     super.dispose();
   }
 
+  /// Whether the platform asked for reduced motion.
+  ///
+  /// Kept in a field because [_onPopoverToggle] runs from `initState` too,
+  /// where depending on an inherited widget is not allowed.
+  bool _disableAnimations = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _disableAnimations =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+  }
+
   void _onPopoverToggle() {
+    if (_disableAnimations) {
+      animationController.value = controller.isOpen ? 1 : 0;
+      if (controller.isOpen) _popoverFocusNode.requestFocus();
+      return;
+    }
     if (controller.isOpen) {
       animationController.forward(from: 0);
       // When the popover is opened, request focus
@@ -253,9 +271,14 @@ class _ShadPopoverState extends State<ShadPopover>
     final effectiveReverseDuration =
         widget.reverseDuration ?? theme.popoverTheme.reverseDuration;
 
-    animationController.reverseDuration = effectiveReverseDuration;
+    animationController.reverseDuration = _disableAnimations
+        ? Duration.zero
+        : effectiveReverseDuration;
 
-    final effectiveEffects = widget.effects ?? theme.popoverTheme.effects ?? [];
+    // Reduced motion: an empty effect list makes the animation zero-length.
+    final effectiveEffects = _disableAnimations
+        ? const <Effect<dynamic>>[]
+        : widget.effects ?? theme.popoverTheme.effects ?? [];
 
     final effectivePadding =
         widget.padding ??

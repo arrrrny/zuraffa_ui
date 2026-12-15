@@ -1,0 +1,419 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_ui/zfa.dart';
+// The certified barrel is the surface under test (it re-exports through
+// zfa.dart, hence the analyzer's "unnecessary" hint).
+// ignore: unnecessary_import
+import 'package:zuraffa_ui/zuraffa_ui.dart';
+
+// The desktop widget surface: the tab strip, command palette, tree view /
+// sidebar, title bar / toolbar, split panes and the keyboard-accessible
+// context menu. Every test drives the certified API from the package barrel.
+
+Widget wrap(Widget child) => ShadApp(home: Center(child: child));
+
+void main() {
+  group('ZfaTabStrip', () {
+    testWidgets('renders tabs, selects, closes and pins', (tester) async {
+      Object? selected;
+      Object? closed;
+      (Object, bool)? pinned;
+      await tester.pumpWidget(
+        wrap(
+          SizedBox(
+            width: 500,
+            child: ZfaTabStrip(
+              selectedId: 'a',
+              tabs: const [
+                ZfaTabStripTab(id: 'a', label: Text('Alpha')),
+                ZfaTabStripTab(id: 'b', label: Text('Beta'), closable: false),
+              ],
+              onSelected: (id) => selected = id,
+              onClosed: (id) => closed = id,
+              onPinnedChanged: (id, value) => pinned = (id, value),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Alpha'), findsOneWidget);
+      expect(find.text('Beta'), findsOneWidget);
+
+      await tester.tap(find.text('Beta'));
+      // The tab also listens for double-taps, so the single tap resolves
+      // after the double-tap timeout.
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(selected, 'b');
+
+      await tester.tap(find.byIcon(LucideIcons.x));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(closed, 'a');
+
+      await tester.tap(find.text('Alpha'));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.text('Alpha'));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(pinned, ('a', true));
+    });
+
+    testWidgets('a drop on another tab reports the reorder', (tester) async {
+      (int, int)? reordered;
+      await tester.pumpWidget(
+        wrap(
+          SizedBox(
+            width: 500,
+            child: ZfaTabStrip(
+              tabs: const [
+                ZfaTabStripTab(id: 'a', label: Text('Alpha')),
+                ZfaTabStripTab(id: 'b', label: Text('Beta')),
+              ],
+              onReordered: (from, to) => reordered = (from, to),
+            ),
+          ),
+        ),
+      );
+
+      final target = tester.widget<DragTarget<int>>(
+        find.byType(DragTarget<int>).at(1),
+      );
+      target.onAcceptWithDetails!(
+        DragTargetDetails<int>(data: 0, offset: Offset.zero),
+      );
+      expect(reordered, (0, 1));
+    });
+  });
+
+  group('ZfaCommandPalette', () {
+    testWidgets('Cmd+K opens, filters and runs with Enter', (tester) async {
+      ZfaCommand? chosen;
+      await tester.pumpWidget(
+        wrap(
+          ZfaCommandPalette(
+            commands: const [
+              ZfaCommand(id: 'open', label: 'Open file'),
+              ZfaCommand(id: 'save', label: 'Save file'),
+              ZfaCommand(id: 'close', label: 'Close window'),
+            ],
+            onSelected: (command) => chosen = command,
+            child: const SizedBox(width: 200, height: 100),
+          ),
+        ),
+      );
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Open file'), findsOneWidget);
+      expect(find.text('Save file'), findsOneWidget);
+
+      await tester.enterText(find.byType(ShadInput), 'save');
+      await tester.pump();
+
+      expect(find.text('Save file'), findsOneWidget);
+      expect(find.text('Open file'), findsNothing);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(chosen?.id, 'save');
+    });
+
+    testWidgets('arrow keys move the highlight before Enter', (tester) async {
+      ZfaCommand? chosen;
+      await tester.pumpWidget(
+        wrap(
+          ZfaCommandPalette(
+            commands: const [
+              ZfaCommand(id: 'one', label: 'One'),
+              ZfaCommand(id: 'two', label: 'Two'),
+            ],
+            onSelected: (command) => chosen = command,
+            child: const SizedBox(width: 200, height: 100),
+          ),
+        ),
+      );
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(chosen?.id, 'two');
+    });
+
+    testWidgets('Escape closes the palette', (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          const ZfaCommandPalette(
+            commands: [ZfaCommand(id: 'one', label: 'One')],
+            child: SizedBox(width: 200, height: 100),
+          ),
+        ),
+      );
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pumpAndSettle();
+      expect(find.text('One'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('One'), findsNothing);
+    });
+  });
+
+  group('ZfaTreeView', () {
+    const nodes = [
+      ZfaTreeNode(
+        id: 'root',
+        label: Text('Root'),
+        children: [
+          ZfaTreeNode(id: 'child', label: Text('Child')),
+        ],
+      ),
+    ];
+
+    testWidgets('tapping a chevron expands and a row selects', (tester) async {
+      Object? selected;
+      await tester.pumpWidget(
+        wrap(
+          SizedBox(
+            height: 300,
+            child: ZfaTreeView(
+              nodes: nodes,
+              onSelected: (id) => selected = id,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Child'), findsNothing);
+
+      await tester.tap(find.byIcon(LucideIcons.chevronRight));
+      await tester.pumpAndSettle();
+      expect(find.text('Child'), findsOneWidget);
+
+      await tester.tap(find.text('Child'));
+      expect(selected, 'child');
+    });
+
+    testWidgets('arrow keys expand, descend and collapse', (tester) async {
+      Object? selected;
+      Set<Object>? expanded;
+      await tester.pumpWidget(
+        wrap(
+          SizedBox(
+            height: 300,
+            child: ZfaTreeView(
+              nodes: nodes,
+              onSelected: (id) => selected = id,
+              onExpandedChanged: (ids) => expanded = ids,
+            ),
+          ),
+        ),
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(expanded, {'root'});
+      expect(find.text('Child'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(selected, 'child');
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+      expect(expanded, isEmpty);
+      expect(find.text('Child'), findsNothing);
+    });
+  });
+
+  group('ZfaTitleBar / ZfaToolbar', () {
+    testWidgets('renders the title, toolbar and an enabled action', (
+      tester,
+    ) async {
+      var tapped = 0;
+      await tester.pumpWidget(
+        wrap(
+          SizedBox(
+            width: 700,
+            child: ZfaTitleBar(
+              title: const Text('Zuraffa Browser'),
+              subtitle: const Text('zuraffa.com'),
+              toolbar: ZfaToolbar(
+                items: [
+                  ZfaToolbarItem(
+                    icon: const Icon(LucideIcons.plus),
+                    label: const Text('New tab'),
+                    onPressed: () => tapped++,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Zuraffa Browser'), findsOneWidget);
+      expect(find.text('zuraffa.com'), findsOneWidget);
+
+      await tester.tap(find.text('New tab'));
+      expect(tapped, 1);
+    });
+  });
+
+  group('ZfaSidebar', () {
+    testWidgets('collapses to the rail and reports the state', (tester) async {
+      bool? collapsed;
+      await tester.pumpWidget(
+        wrap(
+          SizedBox(
+            height: 400,
+            child: ZfaSidebar(
+              onCollapsedChanged: (value) => collapsed = value,
+              child: const Text('Navigation'),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Navigation'), findsOneWidget);
+      expect(tester.getSize(find.byType(ZfaSidebar)).width, 260);
+
+      await tester.tap(find.byIcon(LucideIcons.panelLeftClose));
+      await tester.pumpAndSettle();
+
+      expect(collapsed, isTrue);
+      expect(find.text('Navigation'), findsNothing);
+      expect(tester.getSize(find.byType(ZfaSidebar)).width, 48);
+    });
+  });
+
+  group('ZfaSplitPane', () {
+    testWidgets('a pixel-locked pane keeps its exact extent', (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          const SizedBox(
+            width: 600,
+            height: 400,
+            child: ZfaSplitPane(
+              panels: [
+                ZfaSplitPanePanel(
+                  id: 'main',
+                  defaultSize: 0.7,
+                  child: Text('main'),
+                ),
+                ZfaSplitPanePanel(
+                  id: 'inspector',
+                  defaultSize: 0.3,
+                  pixelSize: 180,
+                  child: Text('inspector'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final panels = find.byType(ShadResizablePanel);
+      expect(tester.getSize(panels.at(1)).width, 180);
+      expect(tester.getSize(panels.at(0)).width, greaterThan(300));
+    });
+
+    testWidgets('a collapsible pane collapses on a divider double-tap', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          const SizedBox(
+            width: 600,
+            height: 400,
+            child: ZfaSplitPane(
+              panels: [
+                ZfaSplitPanePanel(
+                  id: 'main',
+                  defaultSize: 0.7,
+                  child: Text('main'),
+                ),
+                ZfaSplitPanePanel(
+                  id: 'inspector',
+                  defaultSize: 0.3,
+                  collapsible: true,
+                  child: Text('inspector'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final panels = find.byType(ShadResizablePanel);
+      expect(tester.getSize(panels.at(1)).width, greaterThan(0));
+
+      // The divider sits between the two panes; double-tap it.
+      final divider = find.byWidgetPredicate(
+        (widget) => widget is GestureDetector && widget.onDoubleTap != null,
+      );
+      await tester.tap(divider);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(divider);
+      await tester.pumpAndSettle();
+
+      expect(find.text('inspector'), findsNothing);
+    });
+  });
+
+  group('ZfaContextMenuSurface', () {
+    testWidgets('arrow keys move the highlight and a shortcut fires', (
+      tester,
+    ) async {
+      var pressed = 0;
+      await tester.pumpWidget(
+        wrap(
+          ZfaContextMenuSurface(
+            items: [
+              ZfaContextMenuEntry(
+                shortcut: const SingleActivator(
+                  LogicalKeyboardKey.keyC,
+                  meta: true,
+                ),
+                onPressed: () => pressed++,
+                child: const Text('Copy'),
+              ),
+              ZfaContextMenuEntry(
+                onPressed: () => pressed++,
+                child: const Text('Paste'),
+              ),
+            ],
+            visible: true,
+            child: const SizedBox(width: 200, height: 100),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('⌘C'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pump();
+
+      expect(pressed, 1);
+    });
+  });
+}

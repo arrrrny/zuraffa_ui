@@ -5,10 +5,13 @@
 // lens and dispatches the configured sort intent carrying the SortSpec
 // (`${sort.field}` / `${sort.direction}`); a row tap dispatches the row
 // selection intent scoped to that row.
+import 'dart:convert';
+
 import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
+import 'package:zuraffa_ui/src/components/table.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/widgets/collections/collection_node_builders.dart';
@@ -141,23 +144,69 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
       rebuildOnValueChange: _sortPath != null,
       builder: (buildContext, rows) {
         final sorted = _sorted(rows);
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        return LayoutBuilder(
+          builder: (layoutContext, constraints) {
+            // A bounded viewport gets the virtualized ShadTable: TableView
+            // builds only the visible cells. Inside an unbounded SDUI column
+            // the table has to shrink-wrap, which lays out every row anyway,
+            // so the plain column stays as the fallback there.
+            if (!constraints.maxHeight.isFinite) {
+              return _plainTable(columns, sorted);
+            }
+            return _virtualizedTable(columns, sorted);
+          },
+        );
+      },
+    );
+  }
+
+  Widget _plainTable(List<String> columns, List<ZfaCollectionRow> rows) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                for (final path in columns) Expanded(child: _headerCell(path)),
-              ],
-            ),
-            for (final row in sorted)
-              ZfaRowScope(
-                key: ValueKey<Object>(row.identity),
-                context: widget.context,
-                row: row,
-                builder: (rowContext, data) => _row(columns, data),
-              ),
+            for (final path in columns) Expanded(child: _headerCell(path)),
           ],
+        ),
+        for (final row in rows)
+          ZfaRowScope(
+            key: ValueKey<Object>(row.identity),
+            context: widget.context,
+            row: row,
+            builder: (rowContext, data) => _row(columns, data),
+          ),
+      ],
+    );
+  }
+
+  Widget _virtualizedTable(List<String> columns, List<ZfaCollectionRow> rows) {
+    return ShadTable(
+      columnCount: columns.length,
+      rowCount: rows.length,
+      pinnedRowCount: 1,
+      header: (context, column) =>
+          ShadTableCell.header(child: _headerCell(columns[column])),
+      builder: (context, vicinity) {
+        final row = rows[vicinity.row];
+        final path = columns[vicinity.column];
+        return ShadTableCell(
+          child: ZfaRowScope(
+            key: ValueKey<String>('${row.identity}#${vicinity.column}'),
+            context: widget.context,
+            row: row,
+            builder: (rowContext, data) => _TapTarget(
+              onTap: widget.node.onRowTapIntent == null
+                  ? null
+                  : () => _dispatchRow(data),
+              semanticsLabel: 'row ${data.key}',
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: _cell(data, path),
+              ),
+            ),
+          ),
         );
       },
     );
@@ -213,9 +262,14 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
     final typeName = data.typeName ?? _entityType;
     final resolver = widget.context.resolver;
     final key = data.key;
-    if (resolver != null && typeName != null && key is String) {
+    if (resolver != null && typeName != null) {
+      // The binding grammar carries the principal key as text and decodes it
+      // back to its typed value (`1` is an int, `"1"` a String, `{...}` a
+      // composite key). A String key keeps its raw spelling; every other key
+      // is written as its JSON form so it decodes back to the same value.
+      final keySegment = key is String ? key : jsonEncode(key);
       return ZfaBoundBuilder(
-        binding: 'store:$typeName/${Uri.encodeComponent(key)}$pointer',
+        binding: 'store:$typeName/${Uri.encodeComponent(keySegment)}$pointer',
         resolver: resolver,
         builder: (context, value) => Text(
           _format(value),

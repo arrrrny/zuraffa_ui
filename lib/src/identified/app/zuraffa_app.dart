@@ -48,6 +48,12 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
     this.navigatorObservers = const [],
     this.builder,
     this.materialThemeBuilder,
+    this.shortcuts,
+    this.actions,
+    this.localizationsDelegates,
+    this.scrollBehavior,
+    this.restorationScopeId,
+    this.backgroundColor,
     this.showViolationChrome = true,
     this.auditBus,
     this.contractEnabled = true,
@@ -100,6 +106,12 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
     this.debugShowCheckedModeBanner = false,
     this.builder,
     this.materialThemeBuilder,
+    this.shortcuts,
+    this.actions,
+    this.localizationsDelegates,
+    this.scrollBehavior,
+    this.restorationScopeId,
+    this.backgroundColor,
     this.showViolationChrome = true,
     this.auditBus,
     this.contractEnabled = true,
@@ -177,6 +189,26 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
   final ThemeData Function(BuildContext context, ThemeData theme)?
   materialThemeBuilder;
 
+  /// The app-level keyboard shortcuts, forwarded to the wrapped app.
+  final Map<ShortcutActivator, Intent>? shortcuts;
+
+  /// The app-level intent actions, forwarded to the wrapped app.
+  final Map<Type, Action<Intent>>? actions;
+
+  /// The localization delegates, forwarded to the wrapped app.
+  final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
+
+  /// The scroll behavior, forwarded to the wrapped app.
+  ///
+  /// When null the wrapped app's own default is used.
+  final ScrollBehavior? scrollBehavior;
+
+  /// The restoration scope id, forwarded to the wrapped app.
+  final String? restorationScopeId;
+
+  /// The app background color, forwarded to the wrapped app.
+  final Color? backgroundColor;
+
   /// Whether the violation chrome is visible.
   ///
   /// Defaults to `true`. When `false` the observer still records violations
@@ -245,6 +277,12 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
         supportedLocales: widget.supportedLocales,
         debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
         materialThemeBuilder: widget.materialThemeBuilder,
+        shortcuts: widget.shortcuts,
+        actions: widget.actions,
+        localizationsDelegates: widget.localizationsDelegates,
+        scrollBehavior: widget.scrollBehavior ?? const ShadScrollBehavior(),
+        restorationScopeId: widget.restorationScopeId,
+        backgroundColor: widget.backgroundColor,
         builder: (context, child) {
           final inner = widget.builder?.call(context, child) ?? child;
           return ScaffoldMessenger(
@@ -272,6 +310,12 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
       supportedLocales: widget.supportedLocales,
       debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
       materialThemeBuilder: widget.materialThemeBuilder,
+      shortcuts: widget.shortcuts,
+      actions: widget.actions,
+      localizationsDelegates: widget.localizationsDelegates,
+      scrollBehavior: widget.scrollBehavior ?? const ShadScrollBehavior(),
+      restorationScopeId: widget.restorationScopeId,
+      backgroundColor: widget.backgroundColor,
       navigatorObservers: [...widget.navigatorObservers, _observer],
       builder: (context, child) {
         final inner = widget.builder?.call(context, child) ?? child;

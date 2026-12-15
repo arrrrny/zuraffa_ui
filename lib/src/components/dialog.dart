@@ -9,6 +9,7 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/theme/themes/shadows.dart';
 import 'package:zuraffa_ui/src/utils/animate.dart';
 import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
+import 'package:zuraffa_ui/src/utils/motion.dart';
 import 'package:zuraffa_ui/src/utils/position.dart';
 import 'package:zuraffa_ui/src/utils/responsive.dart';
 import 'package:zuraffa_ui/src/utils/separated_iterable.dart';
@@ -182,8 +183,16 @@ Future<T?> showShadDialog<T>({
       anchorPoint: anchorPoint,
       settings: routeSettings,
       opaque: opaque,
-      transitionDuration: maxCompletionDuration(effectiveAnimateIn),
-      reverseTransitionDuration: maxCompletionDuration(effectiveAnimateOut),
+      // Reduced motion collapses the travel to zero: the route still opens
+      // and closes, it just does not animate.
+      transitionDuration: zfaMotionDuration(
+        context,
+        maxCompletionDuration(effectiveAnimateIn),
+      ),
+      reverseTransitionDuration: zfaMotionDuration(
+        context,
+        maxCompletionDuration(effectiveAnimateOut),
+      ),
       transitionBuilder: (context, animation, secondaryAnimation, child) {
         if (animation.status == AnimationStatus.completed) {
           return child;

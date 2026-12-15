@@ -260,6 +260,41 @@ void main() {
       expect(delegate.childAspectRatio, 1);
       expect(grid.padding, EdgeInsets.zero);
     });
+
+    testWidgets('a bounded viewport is virtualized', (tester) async {
+      await _pump(
+        tester,
+        ZfaGridNode.fromTrusted(
+          contractId: 'layout.grid',
+          children: [_text('a'), _text('b')],
+        ),
+      );
+
+      final grid = tester.widget<GridView>(find.byType(GridView).first);
+      expect(grid.shrinkWrap, isFalse);
+      expect(grid.physics, isNot(isA<NeverScrollableScrollPhysics>()));
+    });
+
+    testWidgets('an unbounded viewport keeps the shrink-wrap fallback', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        ZfaColumnNode.fromTrusted(
+          contractId: 'layout.column',
+          children: [
+            ZfaGridNode.fromTrusted(
+              contractId: 'layout.grid',
+              children: [_text('a'), _text('b')],
+            ),
+          ],
+        ),
+      );
+
+      final grid = tester.widget<GridView>(find.byType(GridView).first);
+      expect(grid.shrinkWrap, isTrue);
+      expect(grid.physics, isA<NeverScrollableScrollPhysics>());
+    });
   });
 
   group('ZfaCardNode', () {
