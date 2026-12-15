@@ -201,9 +201,26 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
 
 class _ZuraffaAppState extends State<ZuraffaApp> {
   ZfaAuditBus? _createdBus;
-  late final ZuraffaRouteObserver _observer = ZuraffaRouteObserver(bus: _bus);
+  late ZuraffaRouteObserver _observer = ZuraffaRouteObserver(bus: _bus);
 
   ZfaAuditBus get _bus => widget.auditBus ?? (_createdBus ??= ZfaAuditBus());
+
+  @override
+  void didUpdateWidget(covariant ZuraffaApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.auditBus != oldWidget.auditBus) {
+      // The observer is built around one bus; rebind it to the new one so the
+      // route events keep reaching the bus the app actually uses.
+      _observer = ZuraffaRouteObserver(bus: _bus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _createdBus?.dispose();
+    _createdBus = null;
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

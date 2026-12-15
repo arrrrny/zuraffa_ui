@@ -764,6 +764,13 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
     }
     if (widget.focusNode == null) internalFocusNode = FocusNode();
 
+    _attachScrollControllerListener();
+    if (isSearchVariant()) _attachPopoverControllerListener();
+  }
+
+  void _attachScrollControllerListener() {
+    if (_scrollControllerListener != null) return;
+
     // react to the scroll position
     void scrollControllerListener() {
       if (!context.mounted) return;
@@ -776,31 +783,47 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
 
     _scrollControllerListener = scrollControllerListener;
     scrollController.addListener(scrollControllerListener);
+  }
 
-    if (isSearchVariant()) {
-      void popoverListener() {
-        if (!context.mounted) return;
-        if (popoverController.isOpen) return;
+  void _detachScrollControllerListener(ScrollController? controller) {
+    final scrollControllerListener = _scrollControllerListener;
+    if (scrollControllerListener == null) return;
+    controller?.removeListener(scrollControllerListener);
+    _scrollControllerListener = null;
+  }
 
-        if (searchFocusNode.hasFocus) {
-          searchFocusNode.unfocus();
-        }
-        final effectiveClearSearchOnClose =
-            widget.clearSearchOnClose ??
-            ShadTheme.of(
-              context,
-              listen: false,
-            ).selectTheme.clearSearchOnClose ??
-            true;
+  void _attachPopoverControllerListener() {
+    if (_popoverControllerListener != null) return;
 
-        if (effectiveClearSearchOnClose) {
-          widget.onSearchChanged?.call('');
-        }
+    void popoverListener() {
+      if (!context.mounted) return;
+      if (popoverController.isOpen) return;
+
+      if (searchFocusNode.hasFocus) {
+        searchFocusNode.unfocus();
       }
+      final effectiveClearSearchOnClose =
+          widget.clearSearchOnClose ??
+          ShadTheme.of(
+            context,
+            listen: false,
+          ).selectTheme.clearSearchOnClose ??
+          true;
 
-      _popoverControllerListener = popoverListener;
-      popoverController.addListener(popoverListener);
+      if (effectiveClearSearchOnClose) {
+        widget.onSearchChanged?.call('');
+      }
     }
+
+    _popoverControllerListener = popoverListener;
+    popoverController.addListener(popoverListener);
+  }
+
+  void _detachPopoverControllerListener(ShadPopoverController? controller) {
+    final popoverControllerListener = _popoverControllerListener;
+    if (popoverControllerListener == null) return;
+    controller?.removeListener(popoverControllerListener);
+    _popoverControllerListener = null;
   }
 
   bool isSearchVariant() {
@@ -818,6 +841,59 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
   @override
   void didUpdateWidget(covariant ShadSelect<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (widget.controller != oldWidget.controller) {
+      if (oldWidget.controller == null) {
+        // The internal controller is no longer in use: it is ours to dispose.
+        _controller?.dispose();
+        _controller = null;
+      }
+      if (widget.controller == null) {
+        _controller = ShadSelectController<T>(
+          initialValue: {
+            if (widget.initialValue is T) widget.initialValue as T,
+            ...widget.initialValues,
+          },
+        );
+      }
+    }
+
+    if (widget.focusNode != oldWidget.focusNode) {
+      if (oldWidget.focusNode == null) {
+        internalFocusNode?.dispose();
+        internalFocusNode = null;
+      }
+      if (widget.focusNode == null) internalFocusNode = FocusNode();
+    }
+
+    if (widget.scrollController != oldWidget.scrollController) {
+      _detachScrollControllerListener(
+        oldWidget.scrollController ?? _scrollController,
+      );
+      if (oldWidget.scrollController == null) {
+        _scrollController?.dispose();
+        _scrollController = null;
+      }
+      if (widget.scrollController == null) {
+        _scrollController = ScrollController();
+      }
+      _attachScrollControllerListener();
+    }
+
+    if (widget.popoverController != oldWidget.popoverController) {
+      _detachPopoverControllerListener(
+        oldWidget.popoverController ?? _popoverController,
+      );
+      if (oldWidget.popoverController == null) {
+        _popoverController?.dispose();
+        _popoverController = null;
+      }
+      if (widget.popoverController == null) {
+        _popoverController = ShadPopoverController();
+      }
+      if (isSearchVariant()) _attachPopoverControllerListener();
+    }
+
     // initialValue / initialValues only drive the controller this widget
     // created. An external controller wins when both are given.
     if (widget.controller != null) return;
@@ -837,20 +913,16 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
 
   @override
   void dispose() {
-    final popoverControllerListener = _popoverControllerListener;
-    if (popoverControllerListener != null) {
-      popoverController.removeListener(popoverControllerListener);
-      _popoverControllerListener = null;
-    }
-
-    final scrollControllerListener = _scrollControllerListener;
-    if (scrollControllerListener != null) {
-      scrollController.removeListener(scrollControllerListener);
-      _scrollControllerListener = null;
-    }
+    _detachPopoverControllerListener(
+      widget.popoverController ?? _popoverController,
+    );
+    _detachScrollControllerListener(
+      widget.scrollController ?? _scrollController,
+    );
 
     _internalSearchFocusNode?.dispose();
     _popoverController?.dispose();
+    _controller?.dispose();
     internalFocusNode?.dispose();
     _scrollController?.dispose();
     showScrollToBottom.dispose();

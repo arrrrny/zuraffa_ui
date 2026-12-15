@@ -172,6 +172,14 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
   final _temporarelyHiddenToasts = <ToastInfo>[];
   final _toasts = <ToastInfo>[];
 
+  /// The toasts currently hidden behind [visibleToastsAmount].
+  ///
+  /// Exposed for tests: a hidden toast keeps its controller and timer, so a
+  /// regression test can prove the unmount releases them.
+  @visibleForTesting
+  List<ToastInfo> get temporarilyHiddenToasts =>
+      List<ToastInfo>.unmodifiable(_temporarelyHiddenToasts);
+
   Duration get animationDuration =>
       widget.animationDuration ??
       sonnerTheme.animationDuration ??
@@ -186,9 +194,14 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
     vsync: this,
     duration: animationDuration,
   );
-  late final animation = Tween<double>(begin: 0, end: 1).animate(
-    CurvedAnimation(curve: animationCurve, parent: animationController),
+  late final _curvedAnimation = CurvedAnimation(
+    curve: animationCurve,
+    parent: animationController,
   );
+  late final animation = Tween<double>(
+    begin: 0,
+    end: 1,
+  ).animate(_curvedAnimation);
 
   final hovered = ValueNotifier(false);
 
@@ -206,8 +219,9 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _curvedAnimation.dispose();
     animationController.dispose();
-    for (final toast in _toasts) {
+    for (final toast in [..._toasts, ..._temporarelyHiddenToasts]) {
       toast.timer?.cancel();
       toast.timer = null;
       toast.controller.dispose();
@@ -265,14 +279,34 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
     toastInfo.timer = null;
 
     await toastInfo.controller.reverse();
+    if (!mounted) return;
     toastInfo.controller.dispose();
+
+    final hiddenToast =
+        _temporarelyHiddenToasts.isNotEmpty &&
+            _toasts.length - 1 < visibleToastsAmount
+        ? _temporarelyHiddenToasts.removeLast()
+        : null;
     setState(() {
       _toasts.remove(toastInfo);
-      if (_temporarelyHiddenToasts.isNotEmpty &&
-          _toasts.length < visibleToastsAmount) {
-        final hiddenToast = _temporarelyHiddenToasts.removeLast();
-        show(hiddenToast.toast, append: false);
-      }
+    });
+    if (hiddenToast != null) _reshow(hiddenToast);
+  }
+
+  /// Brings a temporarily hidden toast back, reusing its controller.
+  ///
+  /// Minting a new [ToastInfo] through [show] here would leak the controller
+  /// the hidden entry still owns.
+  void _reshow(ToastInfo toastInfo) {
+    toastInfo.temporarelyHide = false;
+    toastInfo.controller.reset();
+    setState(() {
+      _toasts.insert(0, toastInfo);
+    });
+    toastInfo.controller.forward();
+    final effectiveDuration = toastInfo.toast.duration ?? kDefaultToastDuration;
+    toastInfo.timer = Timer(effectiveDuration, () {
+      hide(toastInfo.id);
     });
   }
 
@@ -283,8 +317,11 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
     final toastInfo = _toasts.firstWhereOrNull((toast) => toast.id == id);
     if (toastInfo == null) return;
 
+    toastInfo.timer?.cancel();
+    toastInfo.timer = null;
     toastInfo.controller.reset();
     await toastInfo.controller.forward();
+    if (!mounted) return;
     setState(() {
       toastInfo.temporarelyHide = true;
       _toasts.remove(toastInfo);

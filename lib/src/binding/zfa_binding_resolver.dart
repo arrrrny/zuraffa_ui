@@ -576,6 +576,14 @@ final class ZfaBindingResolver {
   final Map<(String, String), ZfaDocument<ZorphyEntityBase<Object?>>>
   _documents = <(String, String), ZfaDocument<ZorphyEntityBase<Object?>>>{};
 
+  /// The maximum number of documents kept per resolver.
+  ///
+  /// A long-lived resolver binds rows that never come back, so an unbounded
+  /// cache grows with every entity ever bound. An evicted document is rebuilt
+  /// on the next read (the store re-registers it), so eviction costs a
+  /// re-registration, never correctness.
+  static const int maxDocuments = 256;
+
   /// Optimistic overlays, one signal per principal key. A bound entity reads
   /// its preview instead of the stored document until the overlay is cleared.
   ///
@@ -588,20 +596,72 @@ final class ZfaBindingResolver {
   final Map<String, ZfaSignal<ZorphyEntityBase<Object?>?>> _preview =
       <String, ZfaSignal<ZorphyEntityBase<Object?>?>>{};
 
-  ZfaSignal<ZorphyEntityBase<Object?>?> _previewFor(Object principalKey) =>
-      _preview.putIfAbsent(
-        _keyText(principalKey),
-        () => ZfaSignal<ZorphyEntityBase<Object?>?>(owner, null),
-      );
+  ZfaSignal<ZorphyEntityBase<Object?>?> _previewFor(Object principalKey) {
+    final key = _keyText(principalKey);
+    final existing = _preview[key];
+    if (existing != null) return existing;
+    if (_preview.length >= maxPreviews) _evictPreview();
+    return _preview[key] = ZfaSignal<ZorphyEntityBase<Object?>?>(owner, null);
+  }
+
+  /// The maximum number of optimistic overlays kept per resolver.
+  ///
+  /// Overlays are kept after a clear (holding `null`) so an effect's
+  /// subscription stays stable, which means a long-lived resolver accumulates
+  /// one entry per key ever previewed.
+  static const int maxPreviews = 256;
+
+  /// Drops one overlay entry to stay under [maxPreviews].
+  ///
+  /// A cleared entry (holding `null`) is dropped first: it carries no draft a
+  /// binding could lose. Only when every entry is a live overlay is the oldest
+  /// one dropped, and its draft is LOST: the next [preview] for that key
+  /// re-establishes the entry, but not the unsaved draft it held. Raising
+  /// [maxPreviews] narrows that window; it cannot close it.
+  ///
+  /// The scan runs inside a `visibleWhen` computed, so the reads are
+  /// untracked: subscribing the expression to every preview the eviction scan
+  /// touches would recompute it on unrelated preview changes and keep those
+  /// (now evicted) signals reachable through its dependency set.
+  void _evictPreview() {
+    for (final entry in _preview.entries) {
+      if (zfaUntracked(() => entry.value.value) == null) {
+        _preview.remove(entry.key);
+        return;
+      }
+    }
+    _preview.remove(_preview.keys.first);
+  }
 
   ZfaDocument<ZorphyEntityBase<Object?>> _documentFor(
     ZfaBindingType<ZorphyEntityBase<Object?>> type,
     ZfaStore store,
     Object key,
-  ) => _documents.putIfAbsent(
-    (type.typeName, _keyText(key)),
-    () => type.document(store, key),
-  );
+  ) {
+    final cacheKey = (type.typeName, _keyText(key));
+    final existing = _documents.remove(cacheKey);
+    if (existing != null) {
+      // Re-insert so the map stays in least-recently-used order.
+      _documents[cacheKey] = existing;
+      return existing;
+    }
+    if (_documents.length >= maxDocuments) {
+      _documents.remove(_documents.keys.first);
+    }
+    return _documents[cacheKey] = type.document(store, key);
+  }
+
+  /// Releases every cache this resolver owns. Idempotent.
+  ///
+  /// Documents and signals are owned by the reactive island of [owner] and
+  /// have no dispose of their own, so this only drops the resolver's
+  /// references: a binding still held elsewhere keeps working.
+  void dispose() {
+    _documents.clear();
+    _preview.clear();
+    _parsedUris.clear();
+    _types.clear();
+  }
 
   /// Registers [descriptor]'s entity type for `store:` and `store-query:`.
   ///

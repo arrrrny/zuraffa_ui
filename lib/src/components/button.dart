@@ -778,10 +778,30 @@ class _ShadButtonState extends State<ShadButton> {
     if (oldWidget.enabled != widget.enabled) {
       statesController.update(ShadState.disabled, !widget.enabled);
     }
+    if (oldWidget.statesController != widget.statesController) {
+      if (oldWidget.statesController == null) {
+        // The internal controller is no longer in use: it is ours to dispose.
+        _statesController?.dispose();
+        _statesController = null;
+      }
+      if (widget.statesController == null) {
+        _statesController = ShadStatesController();
+      }
+      statesController
+        ..update(ShadState.disabled, !widget.enabled)
+        ..update(
+          ShadState.focused,
+          (widget.focusNode ?? _focusNode)?.hasFocus ?? false,
+        );
+    }
     if (oldWidget.focusNode != widget.focusNode) {
       (oldWidget.focusNode ?? _focusNode)?.removeListener(onFocusChange);
-      if (widget.focusNode == null) {
+      if (oldWidget.focusNode == null) {
+        // The internal node is no longer in use: it is ours to dispose.
         _focusNode?.dispose();
+        _focusNode = null;
+      }
+      if (widget.focusNode == null) {
         _focusNode = FocusNode();
       }
       focusNode.addListener(onFocusChange);

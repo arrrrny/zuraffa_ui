@@ -6,65 +6,23 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
-import 'package:zuraffa_ui/src/binding/ui_expression_evaluator.dart';
-import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/components/card.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
-import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 import 'package:zuraffa_ui/src/widgets/layout/responsive_scaffold_builder.dart';
-
-/// One binding resolver per render context, so store-backed `visibleWhen`
-/// expressions reuse the same documents instead of minting one per read.
-final Expando<ZfaBindingResolver> _resolvers = Expando<ZfaBindingResolver>(
-  'zfa.layout.resolvers',
-);
 
 /// Whether [node] should render, evaluating its `visibleWhen` expression.
 ///
-/// A node with no expression is visible. `ui:` references resolve against the
-/// document's local parameters, every other reference through
-/// [ZfaBindingResolver]; a malformed or unsatisfiable expression fails closed
-/// (hidden), matching the expression evaluator's contract.
-bool isNodeVisible(UiRenderContext context, UiNode node) {
-  final source = node.visibleWhen;
-  if (source == null || source.isEmpty) {
-    return true;
-  }
-  final resolver = _resolvers[context] ??= ZfaBindingResolver(
-    owner: context,
-    store: context.store,
-  );
-  final expression = UiExpressionEvaluator(
-    owner: node,
-    resolve: (reference) => reference.startsWith('ui:')
-        ? _readJsonPointer(context.localParams, reference.substring(3))
-        : resolver.bind(reference).value,
-  ).compile(source);
-  return expression.value.value;
-}
-
-Object? _readJsonPointer(Map<String, Object?> root, String pointer) {
-  Object? current = root;
-  for (final rawToken in pointer.split('/')) {
-    if (rawToken.isEmpty) {
-      continue;
-    }
-    final token = unescapePointerToken(rawToken);
-    final value = current;
-    if (value is Map<Object?, Object?>) {
-      current = value[token];
-    } else if (value is List) {
-      final index = int.tryParse(token);
-      if (index == null || index < 0 || index >= value.length) {
-        return null;
-      }
-      current = value[index];
-    } else {
-      return null;
-    }
-  }
-  return current;
-}
+/// A node with no expression is visible. `ui:` references resolve through the
+/// host's [UiRenderContext.uiState] lenses (falling back to the document's
+/// local parameters), every other reference through the context's
+/// [UiRenderContext.bindingResolver]; a malformed or unsatisfiable expression
+/// fails closed (hidden), matching the expression evaluator's contract.
+///
+/// The compiled expression and the signals it minted are cached on [context]
+/// (one per node, not one per frame) and released when the context is
+/// disposed; see [UiRenderContext.isNodeVisible].
+bool isNodeVisible(UiRenderContext context, UiNode node) =>
+    context.isNodeVisible(node);
 
 /// Renders any layout node, dispatching to its typed builder.
 ///

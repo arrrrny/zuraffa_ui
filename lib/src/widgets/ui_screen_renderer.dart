@@ -40,7 +40,7 @@ import 'package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart';
 ///     ..registerSlot('webview.main', (context, node) => InAppWebView(...)),
 /// );
 /// ```
-class UiScreenRenderer extends StatelessWidget {
+class UiScreenRenderer extends StatefulWidget {
   UiScreenRenderer._({
     super.key,
     this.document,
@@ -204,22 +204,66 @@ class UiScreenRenderer extends StatelessWidget {
   final ZfaNavigationPort? navigation;
 
   @override
+  State<UiScreenRenderer> createState() => _UiScreenRendererState();
+}
+
+class _UiScreenRendererState extends State<UiScreenRenderer> {
+  /// The render context of the last build, reused while the wiring is
+  /// unchanged.
+  ///
+  /// A fresh [UiRenderContext] per build used to defeat every identity-keyed
+  /// cache downstream (the `visibleWhen` resolver, the frame cache): the same
+  /// document rendered twice shared nothing. The context owns those caches, so
+  /// it must outlive one build.
+  UiRenderContext? _context;
+
+  UiRenderContext _renderContext(UiScreenDocument document) {
+    final cached = _context;
+    if (cached != null &&
+        cached.controller == widget.controller &&
+        cached.store == widget.store &&
+        cached.registry == widget.registry &&
+        cached.resolver == widget.resolver &&
+        cached.uiState == widget.uiState &&
+        cached.actions == widget.actions &&
+        cached.navigation == widget.navigation &&
+        cached.document == document) {
+      return cached;
+    }
+    final previous = _context;
+    final next = UiRenderContext(
+      controller: widget.controller,
+      store: widget.store,
+      registry: widget.registry,
+      resolver: widget.resolver,
+      uiState: widget.uiState,
+      actions: widget.actions,
+      navigation: widget.navigation,
+      document: document,
+    );
+    _context = next;
+    if (previous != null) {
+      // The old context's cached bindings are still held by the widgets of
+      // the frame being replaced; release them once that frame is torn down.
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
+    return next;
+  }
+
+  @override
+  void dispose() {
+    _context?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final error = boundaryError;
+    final error = widget.boundaryError;
     if (error != null) {
       return UiBoundaryErrorCard.fromBoundaryError(error);
     }
-    final document = this.document!;
-    actions?.beginFrame();
-    return UiRenderContext(
-      controller: controller,
-      store: store,
-      registry: registry,
-      resolver: resolver,
-      uiState: uiState,
-      actions: actions,
-      navigation: navigation,
-      document: document,
-    ).render(document.root);
+    final document = widget.document!;
+    widget.actions?.beginFrame();
+    return _renderContext(document).render(document.root);
   }
 }

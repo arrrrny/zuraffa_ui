@@ -724,8 +724,17 @@ class ShadInputState extends State<ShadInput>
   void didUpdateWidget(ShadInput oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.focusNode != oldWidget.focusNode) {
-      oldWidget.focusNode?.removeListener(onFocusChange);
+      (oldWidget.focusNode ?? _focusNode)?.removeListener(onFocusChange);
+      if (oldWidget.focusNode == null) {
+        // The internal node is no longer in use: it is ours to dispose.
+        _focusNode?.dispose();
+        _focusNode = null;
+      }
+      if (widget.focusNode == null) {
+        _focusNode = FocusNode(canRequestFocus: !widget.readOnly);
+      }
       effectiveFocusNode.addListener(onFocusChange);
+      onFocusChange();
     }
     if (widget.controller == null && oldWidget.controller != null) {
       _createLocalController(oldWidget.controller!.value);
@@ -733,6 +742,16 @@ class ShadInputState extends State<ShadInput>
       unregisterFromRestoration(_controller!);
       _controller!.dispose();
       _controller = null;
+    }
+
+    if (widget.scrollController != oldWidget.scrollController) {
+      if (oldWidget.scrollController == null) {
+        _scrollController?.dispose();
+        _scrollController = null;
+      }
+      if (widget.scrollController == null) {
+        _scrollController = ScrollController();
+      }
     }
 
     if (kIsWeb && widget.onPasteFiles != oldWidget.onPasteFiles) {
@@ -774,6 +793,7 @@ class ShadInputState extends State<ShadInput>
     if (widget.focusNode == null) effectiveFocusNode.dispose();
     _controller?.dispose();
     _scrollController?.dispose();
+    hasFocus.dispose();
     super.dispose();
   }
 

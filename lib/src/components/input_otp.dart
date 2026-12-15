@@ -86,9 +86,23 @@ class ShadInputOTP extends StatefulWidget {
   State<ShadInputOTP> createState() => ShadInputOTPState();
 }
 
+/// One mounted OTP slot's wiring.
+///
+/// The list of registrations is the slot index space: an entry's position in
+/// [ShadInputOTPState.registeredOTPs] is the OTP digit it renders. A slot
+/// mounts before its predecessor is disposed, so positions are read live
+/// (never captured) and a disposed entry is removed, which compacts the new
+/// slots back onto the value space.
+class _RegisteredOtp {
+  _RegisteredOtp({required this.focusNode, required this.controller});
+
+  FocusNode focusNode;
+  TextEditingController controller;
+  VoidCallback? listener;
+}
+
 class ShadInputOTPState extends State<ShadInputOTP> {
-  final registeredOTPs =
-      <({FocusNode focusNode, TextEditingController controller})>[];
+  final registeredOTPs = <_RegisteredOtp>[];
 
   late Listenable listenable;
 
@@ -115,22 +129,45 @@ class ShadInputOTPState extends State<ShadInputOTP> {
     super.dispose();
   }
 
-  // Call this method to register a slot, returns the index of the slot
-  int registerSlot({
+  // Registers a mounted slot. Its index is its live position in
+  // [registeredOTPs], never a captured number: a remount registers before the
+  // predecessor disposes, and the removal of the old entries shifts the new
+  // ones back onto the value space.
+  _RegisteredOtp _registerSlot({
     required FocusNode focusNode,
     required TextEditingController controller,
   }) {
-    registeredOTPs.add((focusNode: focusNode, controller: controller));
+    final slot = _RegisteredOtp(
+      focusNode: focusNode,
+      controller: controller,
+    );
+    registeredOTPs.add(slot);
+    _listenToSlot(slot);
 
-    final index = registeredOTPs.length - 1;
+    // The slot's final position is only known after the frame settles (its
+    // predecessor disposes at the end of this frame), so the initial value is
+    // restored then, not at registration time.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final index = registeredOTPs.indexOf(slot);
+      if (index < 0 || index >= values.length || index >= result.value.length) {
+        return;
+      }
+      if (slot.controller.text == kInvisibleCharCode &&
+          result.value[index] != ' ') {
+        slot.controller.text = result.value[index];
+      }
+    });
+    return slot;
+  }
 
-    // Set the initial value of the slot
-    if (controller.text == kInvisibleCharCode && result.value[index] != ' ') {
-      controller.text = result.value[index];
-    }
-
-    listenToSlot(index);
-    return index;
+  // Detaches an unmounting slot: removes its listener and its entry, so the
+  // entries mounted after it shift down onto the values it occupied.
+  void _unregisterSlot(_RegisteredOtp slot) {
+    final listener = slot.listener;
+    if (listener != null) slot.controller.removeListener(listener);
+    slot.listener = null;
+    registeredOTPs.remove(slot);
   }
 
   @override
@@ -139,10 +176,12 @@ class ShadInputOTPState extends State<ShadInputOTP> {
     if (oldWidget.initialValue != widget.initialValue) {
       final value = (widget.initialValue ?? '').padRight(widget.maxLength);
       for (var index = 0; index < registeredOTPs.length; index++) {
+        if (index >= value.length) break;
         final slot = registeredOTPs[index];
         // Set the initial value of the slot
         if (slot.controller.text == kInvisibleCharCode && value[index] != ' ') {
           WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
             slot.controller.text = value[index];
           });
         }
@@ -154,31 +193,35 @@ class ShadInputOTPState extends State<ShadInputOTP> {
   int registerGroup() {
     groups++;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       setState(() {});
     });
     return groups - 1;
   }
 
-  void listenToSlot(int index) {
-    final slot = registeredOTPs[index];
-
-    slot.controller.addListener(() {
+  void _listenToSlot(_RegisteredOtp slot) {
+    void listener() {
+      final index = registeredOTPs.indexOf(slot);
+      if (index < 0) return;
       final text =
           (slot.controller.text.split('').lastOrNull ?? kInvisibleCharCode)
               .replaceAll(kInvisibleCharCode, ' ');
-      values[index] = text;
+      if (index < values.length) values[index] = text;
 
       final wholeValue = values.reduce((value, element) {
         final parsedElement = element.isEmpty ? ' ' : element;
         return value + parsedElement;
       });
       result.value = wholeValue;
-    });
+    }
+
+    slot.listener = listener;
+    slot.controller.addListener(listener);
   }
 
   void jumpToSlot(int index, {bool clear = false}) {
     if (!widget.jumpToNextWhenFilled) return;
-    if (index < registeredOTPs.length) {
+    if (index >= 0 && index < registeredOTPs.length) {
       final nextSlot = registeredOTPs[index];
       nextSlot.focusNode.requestFocus();
       if (clear) nextSlot.controller.text = kInvisibleCharCode;
@@ -189,7 +232,10 @@ class ShadInputOTPState extends State<ShadInputOTP> {
     final focusedSlotIndex = registeredOTPs.indexWhere(
       (slot) => slot.focusNode.hasFocus,
     );
-    if (focusedSlotIndex == registeredOTPs.length - 1) return;
+    if (focusedSlotIndex == -1 ||
+        focusedSlotIndex == registeredOTPs.length - 1) {
+      return;
+    }
     jumpToSlot(focusedSlotIndex + 1);
   }
 
@@ -197,14 +243,16 @@ class ShadInputOTPState extends State<ShadInputOTP> {
     final focusedSlotIndex = registeredOTPs.indexWhere(
       (slot) => slot.focusNode.hasFocus,
     );
-    if (focusedSlotIndex == 0) return;
+    if (focusedSlotIndex <= 0) return;
     jumpToSlot(focusedSlotIndex - 1, clear: clear);
   }
 
   void setValues(String values) {
-    for (var i = 0; i < values.length; i++) {
-      final slot = registeredOTPs[i];
-      slot.controller.text = values[i];
+    final length = values.length < registeredOTPs.length
+        ? values.length
+        : registeredOTPs.length;
+    for (var i = 0; i < length; i++) {
+      registeredOTPs[i].controller.text = values[i];
     }
   }
 
@@ -375,7 +423,13 @@ class _ShadInputOTPSlotState extends State<ShadInputOTPSlot> {
   FocusNode get focusNode => widget.focusNode ?? _focusNode!;
   ShadTextEditingController? _controller;
   ShadTextEditingController get controller => widget.controller ?? _controller!;
-  late final int index;
+  late final _RegisteredOtp _registration;
+
+  /// This slot's current position in the OTP value space.
+  ///
+  /// Read live: a remount registers before its predecessor disposes, so the
+  /// position shifts once the old entries are removed.
+  int get index => otpProvider.registeredOTPs.indexOf(_registration);
 
   @override
   void initState() {
@@ -402,7 +456,7 @@ class _ShadInputOTPSlotState extends State<ShadInputOTPSlot> {
     }
 
     controller.text = widget.initialValue ?? kInvisibleCharCode;
-    index = otpProvider.registerSlot(
+    _registration = otpProvider._registerSlot(
       focusNode: focusNode,
       controller: controller,
     );
@@ -410,6 +464,7 @@ class _ShadInputOTPSlotState extends State<ShadInputOTPSlot> {
 
   @override
   void dispose() {
+    otpProvider._unregisterSlot(_registration);
     _focusNode?.dispose();
     _controller?.dispose();
     super.dispose();
@@ -454,10 +509,11 @@ class _ShadInputOTPSlotState extends State<ShadInputOTPSlot> {
         theme.inputOTPTheme.middleRadius ??
         BorderRadius.zero;
 
+    final slotIndex = index < 0 ? 0 : index;
     final lastIndexForGroup = otpProvider.widget.maxLength / otpProvider.groups;
-    final isLastInGroup = (index + 1) % lastIndexForGroup == 0;
+    final isLastInGroup = (slotIndex + 1) % lastIndexForGroup == 0;
 
-    final isFirstInGroup = index % lastIndexForGroup == 0;
+    final isFirstInGroup = slotIndex % lastIndexForGroup == 0;
 
     final BorderRadius effectiveRadius;
 
