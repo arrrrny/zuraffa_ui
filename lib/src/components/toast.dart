@@ -232,9 +232,17 @@ class ShadToasterState extends State<ShadToaster>
                       effectiveToastTheme.offset ??
                       defaultOffset;
 
+                  // Reduced motion: no effects means a zero-length animation,
+                  // so the toast appears and disappears without travelling.
+                  final reduceMotion =
+                      MediaQuery.maybeOf(context)?.disableAnimations ?? false;
                   return ShadAnimate(
                     controller: _controller,
-                    effects: visible ? effectiveAnimateIn : effectiveAnimateOut,
+                    effects: reduceMotion
+                        ? const <Effect<dynamic>>[]
+                        : visible
+                        ? effectiveAnimateIn
+                        : effectiveAnimateOut,
                     child: Align(
                       alignment: effectiveAlignment,
                       child: Padding(

@@ -345,5 +345,78 @@ void main() {
         greaterThan(controller.getPanelInfo(1).size),
       );
     });
+
+    testWidgets('collapsing every free pane keeps them collapsed', (
+      tester,
+    ) async {
+      final controller = ShadResizableController();
+
+      await tester.pumpWidget(
+        createTestWidget(
+          ShadResizablePanelGroup(
+            controller: controller,
+            children: const [
+              ShadResizablePanel(
+                id: 1,
+                defaultSize: 0.5,
+                collapsible: true,
+                child: Text('One'),
+              ),
+              ShadResizablePanel(
+                id: 2,
+                defaultSize: 0.5,
+                collapsible: true,
+                child: Text('Two'),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('One'), findsOneWidget);
+      expect(find.text('Two'), findsOneWidget);
+
+      controller.toggleCollapsed(0);
+      controller.toggleCollapsed(1);
+      await tester.pumpAndSettle();
+
+      expect(find.text('One'), findsNothing);
+      expect(find.text('Two'), findsNothing);
+    });
+
+    testWidgets('pixel-locked panes are clamped jointly to the group', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        createTestWidget(
+          const SizedBox(
+            width: 400,
+            child: ShadResizablePanelGroup(
+              children: [
+                ShadResizablePanel(
+                  id: 1,
+                  defaultSize: 0.5,
+                  pixelSize: 300,
+                  child: Text('Sidebar'),
+                ),
+                ShadResizablePanel(
+                  id: 2,
+                  defaultSize: 0.5,
+                  pixelSize: 180,
+                  child: Text('Inspector'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final panels = find.byType(ShadResizablePanel);
+      final sidebar = tester.getSize(panels.at(0)).width;
+      final inspector = tester.getSize(panels.at(1)).width;
+      expect(sidebar + inspector, lessThanOrEqualTo(400));
+    });
   });
 }

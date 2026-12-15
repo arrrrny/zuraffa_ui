@@ -42,19 +42,30 @@ class ZfaListViewNode extends StatelessWidget {
       node: node,
       builder: (buildContext, rows) {
         if (rows.isEmpty) return const SizedBox.shrink();
-        return ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          itemCount: rows.length,
-          itemBuilder: (rowContext, index) {
-            final row = rows[index];
-            return ZfaRowScope(
-              key: ValueKey<Object>(row.identity),
-              context: this.context,
-              row: row,
-              contractId: node.contractId,
-              builder: (scopedContext, data) => this.context.render(template),
+        // Virtualize when the host gives the list a bounded main axis: a
+        // shrink-wrapped, non-scrollable viewport has to lay out every child
+        // to size itself, which defeats `ListView.builder`'s laziness. Inside
+        // an unbounded parent (an SDUI column) the shrink-wrap fallback is the
+        // only layout that works, so it stays.
+        return LayoutBuilder(
+          builder: (layoutContext, constraints) {
+            final bounded = constraints.maxHeight.isFinite;
+            return ListView.builder(
+              shrinkWrap: !bounded,
+              physics: bounded ? null : const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              itemCount: rows.length,
+              itemBuilder: (rowContext, index) {
+                final row = rows[index];
+                return ZfaRowScope(
+                  key: ValueKey<Object>(row.identity),
+                  context: this.context,
+                  row: row,
+                  contractId: node.contractId,
+                  builder: (scopedContext, data) =>
+                      this.context.render(template),
+                );
+              },
             );
           },
         );

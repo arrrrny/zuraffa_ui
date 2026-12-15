@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/registry/zfa_styled_node.dart';
 import 'package:zuraffa_ui/src/widgets/async_slot/async_boundary_node_builder.dart';
 import 'package:zuraffa_ui/src/widgets/async_slot/slot_node_builder.dart';
 import 'package:zuraffa_ui/src/widgets/collections/collection_node_builders.dart';
@@ -121,10 +122,11 @@ final class ZfaWidgetRegistry {
   /// Renders [node], wrapped in a [ZfaContractMarker] carrying its contract
   /// id.
   ///
-  /// Only the node's widget and marker are produced here: [UiNode.visibleWhen]
-  /// and [UiNode.style] are not evaluated in this layer (the expression and
-  /// presentation layer, ZUI-006, owns them), so every node passed to [build]
-  /// renders.
+  /// [UiNode.visibleWhen] is not evaluated here (the expression layer owns
+  /// it), so every node passed to [build] renders. [UiNode.style] IS applied
+  /// here, uniformly: every builder's widget is wrapped in a
+  /// [ZfaStyledNode], so a style reaches layout, collection and interactive
+  /// nodes alike instead of only the display leaves that read it themselves.
   ///
   /// Never throws for an unregistered node: an unknown type renders a
   /// [ZfaUnknownNode] diagnostic.
@@ -142,7 +144,7 @@ final class ZfaWidgetRegistry {
       // them, so focus, text and scroll offsets survive the patch.
       key: ValueKey<String>(node.contractId),
       contractId: node.contractId,
-      child: rendered,
+      child: ZfaStyledNode(style: node.style, child: rendered),
     );
   }
 

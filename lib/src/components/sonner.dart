@@ -10,6 +10,7 @@ import 'package:zuraffa_ui/src/components/toast.dart';
 import 'package:zuraffa_ui/src/theme/components/sonner.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/utils/animate.dart';
+import 'package:zuraffa_ui/src/utils/motion.dart';
 import 'package:zuraffa_ui/src/utils/mouse_area.dart';
 import 'package:zuraffa_ui/src/utils/responsive.dart';
 
@@ -180,10 +181,12 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
   List<ToastInfo> get temporarilyHiddenToasts =>
       List<ToastInfo>.unmodifiable(_temporarelyHiddenToasts);
 
-  Duration get animationDuration =>
-      widget.animationDuration ??
-      sonnerTheme.animationDuration ??
-      const Duration(milliseconds: 300);
+  Duration get animationDuration => zfaMotionDuration(
+    context,
+    widget.animationDuration ??
+        sonnerTheme.animationDuration ??
+        const Duration(milliseconds: 300),
+  );
 
   Curve get animationCurve =>
       widget.animationCurve ??

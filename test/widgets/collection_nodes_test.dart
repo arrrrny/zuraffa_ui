@@ -13,7 +13,9 @@ import 'package:zuraffa_core/runtime.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
 import 'package:zuraffa_ui/src/binding/zfa_item_scope.dart';
+import 'package:zuraffa_ui/src/components/table.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
@@ -386,6 +388,47 @@ void main() {
       );
       expect(readItemPath(const <String, Object?>{}, 'missing'), isNull);
     });
+
+    testWidgets('a bounded viewport virtualizes instead of shrink-wrapping', (
+      tester,
+    ) async {
+      store.upsert(UiScreenDocument.descriptor, _entity('a', title: 'Alpha'));
+      await pump(
+        tester,
+        _collection(
+          collectionType: 'listView',
+          bind: 'store-query:UiScreenDocument',
+          itemTemplate: _text(r'${item.title}'),
+        ),
+      );
+
+      final list = tester.widget<ListView>(find.byType(ListView));
+      expect(list.shrinkWrap, isFalse);
+      expect(list.physics, isNot(isA<NeverScrollableScrollPhysics>()));
+    });
+
+    testWidgets('an unbounded viewport keeps the shrink-wrap fallback', (
+      tester,
+    ) async {
+      store.upsert(UiScreenDocument.descriptor, _entity('a', title: 'Alpha'));
+      await pump(
+        tester,
+        ZfaColumnNode.fromTrusted(
+          contractId: 'column.root',
+          children: [
+            _collection(
+              collectionType: 'listView',
+              bind: 'store-query:UiScreenDocument',
+              itemTemplate: _text(r'${item.title}'),
+            ),
+          ],
+        ),
+      );
+
+      final list = tester.widget<ListView>(find.byType(ListView));
+      expect(list.shrinkWrap, isTrue);
+      expect(list.physics, isA<NeverScrollableScrollPhysics>());
+    });
   });
 
   group('ZfaDataTableNode', () {
@@ -543,6 +586,78 @@ void main() {
       await tester.pump();
 
       expect(controller.dispatched, isEmpty);
+    });
+
+    testWidgets('a bounded viewport renders the virtualized ShadTable', (
+      tester,
+    ) async {
+      store.upsert(UiScreenDocument.descriptor, _entity('a', title: 'Alpha'));
+      await pump(
+        tester,
+        _collection(
+          collectionType: 'dataTable',
+          bind: 'store-query:UiScreenDocument',
+          columns: const <String>['/title'],
+        ),
+      );
+
+      expect(find.byType(ShadTable), findsOneWidget);
+      expect(find.text('Alpha'), findsOneWidget);
+    });
+
+    testWidgets('an unbounded viewport keeps the column fallback', (
+      tester,
+    ) async {
+      store.upsert(UiScreenDocument.descriptor, _entity('a', title: 'Alpha'));
+      await pump(
+        tester,
+        ZfaColumnNode.fromTrusted(
+          contractId: 'column.root',
+          children: [
+            _collection(
+              collectionType: 'dataTable',
+              bind: 'store-query:UiScreenDocument',
+              columns: const <String>['/title'],
+            ),
+          ],
+        ),
+      );
+
+      expect(find.byType(ShadTable), findsNothing);
+      expect(find.text('Alpha'), findsOneWidget);
+    });
+
+    testWidgets('a non-String principal key still binds reactively', (
+      tester,
+    ) async {
+      final owner = Object();
+      final domainState = ZfaDomainState()
+        ..register(
+          '/ids',
+          ZfaSignal<Object?>(owner, <Object?>[1, 2]),
+        );
+      final scoped =
+          ZfaBindingResolver(
+            owner: owner,
+            store: store,
+            domainState: domainState,
+          )..registerType(
+            UiScreenDocument.descriptor,
+            resolvePath: UiScreenDocument.resolvePath,
+          );
+      await pump(
+        tester,
+        _collection(
+          collectionType: 'dataTable',
+          bind: 'domain:/ids',
+          entityType: 'UiScreenDocument',
+          columns: const <String>['/title'],
+        ),
+        bindingResolver: scoped,
+      );
+
+      // One bound cell per row: an int key must not fall back to static text.
+      expect(find.byType(ZfaBoundBuilder), findsNWidgets(2));
     });
   });
 

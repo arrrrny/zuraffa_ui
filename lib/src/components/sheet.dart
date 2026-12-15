@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:zuraffa_ui/src/components/dialog.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/utils/motion.dart';
 import 'package:zuraffa_ui/src/utils/position.dart';
 
 /// Shows a [ShadSheet], which is a modal bottom sheet implementation.
@@ -897,6 +898,16 @@ class _ShadSheetState extends State<ShadSheet> with TickerProviderStateMixin {
     return renderBox.size.height;
   }
 
+  double get childWidth {
+    final renderBox = childKey.currentContext!.findRenderObject()! as RenderBox;
+    return renderBox.size.width;
+  }
+
+  /// The sheet extent the drag moves along: height for a top/bottom sheet,
+  /// width for a left/right one.
+  double _dragExtent(ShadSheetSide side) =>
+      side.isVertical ? childHeight : childWidth;
+
   void handleDragStart(DragStartDetails details) {
     setState(() {
       dragHandleMaterialState.add(WidgetState.dragged);
@@ -914,15 +925,18 @@ class _ShadSheetState extends State<ShadSheet> with TickerProviderStateMixin {
       return;
     }
 
+    // A left/right sheet travels along the width, so the drag delta is a
+    // fraction of the sheet's WIDTH there, not its height.
+    final extent = _dragExtent(side);
     switch (side) {
       case ShadSheetSide.bottom:
-        animationController.value -= details.primaryDelta! / childHeight;
+        animationController.value -= details.primaryDelta! / extent;
       case ShadSheetSide.top:
-        animationController.value += details.primaryDelta! / childHeight;
+        animationController.value += details.primaryDelta! / extent;
       case ShadSheetSide.left:
-        animationController.value += details.primaryDelta! / childHeight;
+        animationController.value += details.primaryDelta! / extent;
       case ShadSheetSide.right:
-        animationController.value -= details.primaryDelta! / childHeight;
+        animationController.value -= details.primaryDelta! / extent;
     }
   }
 
@@ -939,12 +953,17 @@ class _ShadSheetState extends State<ShadSheet> with TickerProviderStateMixin {
       dragHandleMaterialState.remove(WidgetState.dragged);
     });
     var isClosing = false;
-    final velocity = side == ShadSheetSide.top
+    // The fling is read on the axis the sheet travels: a left/right sheet is
+    // dragged horizontally, so its velocity is `dx`, not `dy`.
+    final axisVelocity = side.isVertical
         ? details.velocity.pixelsPerSecond.dy
-        : -details.velocity.pixelsPerSecond.dy;
+        : details.velocity.pixelsPerSecond.dx;
+    final velocity = side == ShadSheetSide.top || side == ShadSheetSide.left
+        ? axisVelocity
+        : -axisVelocity;
 
     if (velocity.abs() > minFlingVelocity) {
-      final flingVelocity = velocity / childHeight;
+      final flingVelocity = velocity / _dragExtent(side);
       if (animationController.value > 0.0) {
         animationController.fling(velocity: flingVelocity);
       }
@@ -1161,6 +1180,11 @@ class _ShadSheetState extends State<ShadSheet> with TickerProviderStateMixin {
     final theme = ShadTheme.of(context);
     final side = ShadSheetInheritedWidget.of(context);
     final mSize = MediaQuery.sizeOf(context);
+
+    // Reduced motion: the sheet opens and closes without travelling.
+    animationController
+      ..duration = zfaMotionDuration(context, widget.enterDuration)
+      ..reverseDuration = zfaMotionDuration(context, widget.exitDuration);
 
     final effectiveExpandCrossSide =
         widget.expandCrossSide ?? theme.sheetTheme.expandCrossSide ?? true;

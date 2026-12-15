@@ -85,18 +85,35 @@ Widget buildStackNode(UiRenderContext context, ZfaStackNode node) {
 }
 
 /// Renders a uniform grid.
+///
+/// Children are built on demand through [GridView.builder], so a grid inside
+/// a bounded viewport only mounts the cells that are visible. An unbounded
+/// parent (an SDUI column) keeps the shrink-wrapped fallback: sizing the grid
+/// to its content necessarily lays out every child.
 Widget buildGridNode(UiRenderContext context, ZfaGridNode node) {
   final requested = node.crossAxisCount ?? 2;
   final crossAxisCount = requested < 1 ? 1 : requested;
-  return GridView.count(
-    crossAxisCount: crossAxisCount,
-    mainAxisSpacing: _nonNegative(node.mainAxisSpacing),
-    crossAxisSpacing: _nonNegative(node.crossAxisSpacing),
-    childAspectRatio: _positive(node.childAspectRatio),
-    padding: EdgeInsets.all(_nonNegative(node.padding)),
-    shrinkWrap: true,
-    physics: const NeverScrollableScrollPhysics(),
-    children: visibleChildren(context, node.children),
+  final children = <UiNode>[
+    for (final child in node.children)
+      if (isNodeVisible(context, child)) child,
+  ];
+  return LayoutBuilder(
+    builder: (layoutContext, constraints) {
+      final bounded = constraints.maxHeight.isFinite;
+      return GridView.builder(
+        shrinkWrap: !bounded,
+        physics: bounded ? null : const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.all(_nonNegative(node.padding)),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: crossAxisCount,
+          mainAxisSpacing: _nonNegative(node.mainAxisSpacing),
+          crossAxisSpacing: _nonNegative(node.crossAxisSpacing),
+          childAspectRatio: _positive(node.childAspectRatio),
+        ),
+        itemCount: children.length,
+        itemBuilder: (itemContext, index) => context.render(children[index]),
+      );
+    },
   );
 }
 

@@ -388,6 +388,77 @@ class ShadContextMenu extends StatefulWidget {
 
 class ShadContextMenuState extends State<ShadContextMenu> {
   ShadContextMenuController? _controller;
+
+  /// The focus node of the menu content.
+  ///
+  /// The popover focuses its own node when it opens, but that node is an
+  /// ANCESTOR of the items: key events travel from the focused node upward, so
+  /// the menu's arrow-key and accelerator bindings would never see them. The
+  /// menu therefore grabs focus itself once its content is mounted.
+  final _menuFocusNode = FocusNode(debugLabel: 'ShadContextMenu');
+
+  /// The index the keyboard highlight is on, `-1` before the first movement.
+  int _highlighted = -1;
+
+  /// One focus node per menu item, so the arrow keys move the highlight
+  /// deterministically instead of relying on geometric traversal.
+  final List<FocusNode> _itemFocusNodes = [];
+
+  void _syncItemFocusNodes() {
+    while (_itemFocusNodes.length < widget.items.length) {
+      _itemFocusNodes.add(FocusNode(debugLabel: 'ShadContextMenuItem'));
+    }
+    while (_itemFocusNodes.length > widget.items.length) {
+      _itemFocusNodes.removeLast().dispose();
+    }
+  }
+
+  void _moveHighlight(int delta) {
+    final count = widget.items.length;
+    if (count == 0) return;
+    var index = _highlighted;
+    for (var step = 0; step < count; step++) {
+      index = (index + delta) % count;
+      if (index < 0) index += count;
+      final item = widget.items[index];
+      if (item is! ShadContextMenuItem || item.enabled) break;
+    }
+    setState(() => _highlighted = index);
+    _itemFocusNodes[index].requestFocus();
+  }
+
+  void _activateHighlighted() {
+    final index = _highlighted;
+    if (index < 0 || index >= widget.items.length) return;
+    final item = widget.items[index];
+    if (item is! ShadContextMenuItem || !item.enabled) return;
+    item.onPressed?.call();
+    if (item.closeOnTap ?? item.items.isEmpty) controller.setOpen(false);
+  }
+
+  KeyEventResult _onMenuKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowDown:
+        _moveHighlight(1);
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.arrowUp:
+        _moveHighlight(-1);
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.enter:
+      case LogicalKeyboardKey.numpadEnter:
+      case LogicalKeyboardKey.space:
+        _activateHighlighted();
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.escape:
+        controller.setOpen(false);
+        return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
   ShadContextMenuController get controller =>
       widget.controller ??
       (_controller ??= ShadContextMenuController(
@@ -395,8 +466,15 @@ class ShadContextMenuState extends State<ShadContextMenu> {
       ));
 
   @override
+  void initState() {
+    super.initState();
+    _syncItemFocusNodes();
+  }
+
+  @override
   void didUpdateWidget(covariant ShadContextMenu oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _syncItemFocusNodes();
     if (widget.visible != null) {
       controller.setOpen(widget.visible!);
     }
@@ -404,12 +482,71 @@ class ShadContextMenuState extends State<ShadContextMenu> {
 
   @override
   void dispose() {
+    for (final node in _itemFocusNodes) {
+      node.dispose();
+    }
+    _itemFocusNodes.clear();
+    _menuFocusNode.dispose();
     _controller?.dispose();
     super.dispose();
   }
 
   void setVisible(bool visible) {
     controller.setOpen(visible);
+  }
+
+  /// Arrow-key traversal, Enter activation and per-item accelerators.
+  ///
+  /// The items are focusable buttons, so `NextFocusIntent`/`PreviousFocusIntent`
+  /// move the highlight in menu order and the focused button handles Enter.
+  /// Each item's [ShadContextMenuItem.shortcut] is bound here, at the menu
+  /// level, because a shortcut must fire wherever the focus is inside the menu.
+  Widget _keyboardNavigable() {
+    // The content is only mounted while the menu is visible, so this runs on
+    // every open. A request issued from `initState` is one-shot: the focus
+    // manager honors `_requestFocusWhenReparented` only at the next attach,
+    // so after a close/reopen nothing would focus the menu again. Requesting
+    // per build (guarded so it never steals focus from a focused item) keeps
+    // keyboard navigation and accelerators alive on every open.
+    if (!_menuFocusNode.hasFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _menuFocusNode.context != null) {
+          _menuFocusNode.requestFocus();
+        }
+      });
+    }
+    final accelerators = <ShortcutActivator, VoidCallback>{};
+    for (final item in widget.items) {
+      if (item is! ShadContextMenuItem) continue;
+      final shortcut = item.shortcut;
+      if (shortcut == null || !item.enabled) continue;
+      accelerators[shortcut] = () {
+        item.onPressed?.call();
+        if (item.closeOnTap ?? item.items.isEmpty) controller.setOpen(false);
+      };
+    }
+    return CallbackShortcuts(
+      bindings: accelerators,
+      child: Focus(
+        focusNode: _menuFocusNode,
+        onKeyEvent: _onMenuKey,
+        child: FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < widget.items.length; i++)
+                Focus(
+                  focusNode: _itemFocusNodes[i],
+                  skipTraversal: true,
+                  child: widget.items[i],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -471,14 +608,7 @@ class ShadContextMenuState extends State<ShadContextMenu> {
                 onTapUpInside: widget.onTapUpInside,
                 onTapUpOutside: widget.onTapUpOutside,
                 groupId: tapGroupId,
-                child: FocusTraversalGroup(
-                  policy: OrderedTraversalPolicy(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: widget.items,
-                  ),
-                ),
+                child: _keyboardNavigable(),
               ),
             ),
           ),
@@ -573,6 +703,7 @@ class ShadContextMenuItem extends StatefulWidget {
     this.backgroundColor,
     this.selectedBackgroundColor,
     this.closeOnTap,
+    this.shortcut,
   }) : variant = ShadContextMenuItemVariant.primary,
        insetPadding = null;
 
@@ -602,6 +733,7 @@ class ShadContextMenuItem extends StatefulWidget {
     this.backgroundColor,
     this.selectedBackgroundColor,
     this.closeOnTap,
+    this.shortcut,
   });
 
   const ShadContextMenuItem.inset({
@@ -629,6 +761,7 @@ class ShadContextMenuItem extends StatefulWidget {
     this.backgroundColor,
     this.selectedBackgroundColor,
     this.closeOnTap,
+    this.shortcut,
   }) : variant = ShadContextMenuItemVariant.inset;
 
   /// {@template ShadContextMenuItem.variant}
@@ -771,6 +904,15 @@ class ShadContextMenuItem extends StatefulWidget {
   /// The submenu items of the context menu item.
   /// {@endtemplate}
   final List<Widget> items;
+
+  /// {@template ShadContextMenuItem.shortcut}
+  /// The keyboard accelerator that activates this item while the menu is
+  /// open, e.g. `SingleActivator(LogicalKeyboardKey.keyC, meta: true)`.
+  ///
+  /// Its label (`⌘C`) is rendered at the trailing edge when no [trailing]
+  /// widget is given, and pressing it runs [onPressed] exactly like a tap.
+  /// {@endtemplate}
+  final ShortcutActivator? shortcut;
 
   @override
   State<ShadContextMenuItem> createState() => _ShadContextMenuItemState();
@@ -952,6 +1094,14 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
                   style: effectiveTrailingTextStyle,
                   child: widget.trailing!,
                 ),
+              )
+            else if (widget.shortcut != null)
+              Padding(
+                padding: effectiveTrailingPadding,
+                child: DefaultTextStyle(
+                  style: effectiveTrailingTextStyle,
+                  child: Text(_shortcutLabel(widget.shortcut!)),
+                ),
               ),
           ],
         ),
@@ -969,4 +1119,19 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
 
     return child;
   }
+}
+
+/// A compact label for [activator], e.g. `⌘⇧K`.
+///
+/// Only [SingleActivator] has a readable form; any other activator returns an
+/// empty label (the shortcut still fires, it just has no printed hint).
+String _shortcutLabel(ShortcutActivator activator) {
+  if (activator is! SingleActivator) return '';
+  final modifiers = <String>[
+    if (activator.control) '⌃',
+    if (activator.alt) '⌥',
+    if (activator.shift) '⇧',
+    if (activator.meta) '⌘',
+  ].join();
+  return '$modifiers${activator.trigger.keyLabel}';
 }
