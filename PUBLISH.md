@@ -41,14 +41,14 @@ this package's own 0.x timeline.
 
 ## Notes and gotchas
 
-- **CI publishing does not work here.** `.github/workflows/publish.yaml` triggers
-  on `v<version>` tags and calls the repo's own reusable workflow via OIDC, but
-  its only run ever (tag `v0.58.0`, 2026-06-23) failed, pub.dev automated
-  publishing is not configured for `arrrrny/zuraffa_ui`, and the tag pattern it
-  expects (`v{{version}}`) collides with the inherited upstream tags anyway. Both
-  `0.1.0` and `0.2.0` were published by hand. To switch to CI publishing, change
-  the trigger to unprefixed semver and configure pub.dev with tag pattern
-  `{{version}}`.
+- **CI publishing does not work here (yet).** `.github/workflows/publish.yaml`
+  triggers on unprefixed semver tags and calls the repo's own reusable workflow
+  via OIDC, but its only run ever (tag `v0.58.0`, 2026-06-23) failed and pub.dev
+  automated publishing is not configured for `arrrrny/zuraffa_ui`. The trigger
+  used to be `v<version>`, which collided with the inherited upstream tags
+  anyway; it now matches the unprefixed convention above. Both `0.1.0` and
+  `0.2.0` were published by hand. To switch to CI publishing, configure pub.dev
+  with tag pattern `{{version}}`.
 - **`dart pub publish` uploads the working tree, not git.** `.pubignore`
   *replaces* `.gitignore` rather than stacking on it, so anything gitignored is
   still uploaded unless `.pubignore` also names it. This leaked

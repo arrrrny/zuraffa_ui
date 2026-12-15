@@ -3,6 +3,10 @@ name: Build Runner
 on:
   workflow_call:
 
+# Default to read-only; the jobs below declare what they need on top.
+permissions:
+  contents: read
+
 jobs:
   build-runner:
     # This job runs PR-controlled code (build_runner), so it only ever gets

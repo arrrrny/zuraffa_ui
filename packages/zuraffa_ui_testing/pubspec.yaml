@@ -2,7 +2,7 @@ name: zuraffa_ui_testing
 description: >-
   Test-only contract-id harness and slice-preview verifier for zuraffa_ui
   widgets. Consumer apps and `zfa verify` import it from dev_dependencies.
-version: 8.0.0-dev.37
+version: 8.0.0-dev.40
 repository: https://github.com/arrrrny/zuraffa_ui
 homepage: https://zuraffa.com
 issue_tracker: https://github.com/arrrrny/zuraffa_ui/issues

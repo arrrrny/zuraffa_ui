@@ -11,6 +11,11 @@ on:
     paths-ignore:
       - "**.md"
 
+# Default to read-only; the called build-runner workflow needs write for the
+# regenerated-output push and declares it on its own job.
+permissions:
+  contents: read
+
 jobs:
   check-imports:
     uses: ./.github/workflows/check-imports.yaml
