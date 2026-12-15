@@ -230,7 +230,8 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
         cached.document == document) {
       return cached;
     }
-    return _context = UiRenderContext(
+    final previous = _context;
+    final next = UiRenderContext(
       controller: widget.controller,
       store: widget.store,
       registry: widget.registry,
@@ -240,6 +241,19 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
       navigation: widget.navigation,
       document: document,
     );
+    _context = next;
+    if (previous != null) {
+      // The old context's cached bindings are still held by the widgets of
+      // the frame being replaced; release them once that frame is torn down.
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
+    return next;
+  }
+
+  @override
+  void dispose() {
+    _context?.dispose();
+    super.dispose();
   }
 
   @override

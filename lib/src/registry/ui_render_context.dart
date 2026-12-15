@@ -7,10 +7,12 @@ import 'package:zuraffa_core/runtime.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/binding/ui_expression_evaluator.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
+import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 
 /// The render-time context shared by every [UiNode] builder.
 ///
@@ -116,8 +118,105 @@ final class UiRenderContext {
 
   ZfaBindingResolver? _fallbackResolver;
 
+  /// Compiled `visibleWhen` expressions, one per `(node, source)`.
+  ///
+  /// `isNodeVisible` runs for every node on every rebuild. Recompiling there
+  /// minted a fresh `ZfaComputed` (owned by the node) and a fresh bound signal
+  /// per frame, and neither has a dispose: the computeds accumulated in the
+  /// node's owner island for its whole lifetime. Caching the expression keeps
+  /// its bindings alive with it, so the graph grows once per node instead of
+  /// once per frame. The cache dies with this context (see [dispose]).
+  final Map<(UiNode, String), _CachedVisibility> _visibility =
+      <(UiNode, String), _CachedVisibility>{};
+
+  /// Whether [node] should render, evaluating its `visibleWhen` expression.
+  ///
+  /// A node with no expression is visible. `ui:` references resolve through
+  /// the host's [uiState] lenses (falling back to the document's local
+  /// parameters), every other reference through [bindingResolver]; a
+  /// malformed or unsatisfiable expression fails closed (hidden), matching the
+  /// expression evaluator's contract.
+  bool isNodeVisible(UiNode node) {
+    final source = node.visibleWhen;
+    if (source == null || source.isEmpty) {
+      return true;
+    }
+    final cached = _visibility[(node, source)];
+    if (cached != null) {
+      return cached.expression.value.value;
+    }
+    final bindings = <ZfaBoundSignal>[];
+    final expression = UiExpressionEvaluator(
+      owner: node,
+      resolve: (reference) {
+        if (reference.startsWith('ui:')) {
+          final pointer = reference.substring(3);
+          final uiState = this.uiState;
+          if (uiState != null) return uiState.read(pointer);
+          return _readJsonPointer(localParams, pointer);
+        }
+        final bound = bindingResolver.bind(reference);
+        bindings.add(bound);
+        return bound.value;
+      },
+    ).compile(source);
+    _visibility[(node, source)] = _CachedVisibility(expression, bindings);
+    return expression.value.value;
+  }
+
+  /// Releases the nodes this context minted into the reactive graph.
+  ///
+  /// Drops the cached visibility bindings and the fallback resolver it owns.
+  /// A host-supplied [resolver] is left alone: its owner disposes it.
+  void dispose() {
+    for (final cached in _visibility.values) {
+      cached.dispose();
+    }
+    _visibility.clear();
+    _fallbackResolver?.dispose();
+    _fallbackResolver = null;
+  }
+
   /// Renders [node] through [registry], marking it with its contract id.
   Widget render(UiNode node) => registry.build(this, node);
+}
+
+/// One cached `visibleWhen` expression and the signals it minted.
+final class _CachedVisibility {
+  _CachedVisibility(this.expression, this.bindings);
+
+  final UiExpression expression;
+  final List<ZfaBoundSignal> bindings;
+
+  void dispose() {
+    for (final bound in bindings) {
+      bound.dispose();
+    }
+    bindings.clear();
+  }
+}
+
+Object? _readJsonPointer(Map<String, Object?> root, String pointer) {
+  Object? current = root;
+  for (final rawToken in pointer.split('/')) {
+    if (rawToken.isEmpty) {
+      continue;
+    }
+    final token = unescapePointerToken(rawToken);
+    final value = current;
+    if (value is Map<Object?, Object?>) {
+      current = value[token];
+    } else if (value is List) {
+      final index = int.tryParse(token);
+      if (index == null || index < 0 || index >= value.length) {
+        return null;
+      }
+      current = value[index];
+    } else {
+      return null;
+    }
+  }
+  return current;
 }
 
 /// Marks the subtree of one rendered [UiNode] with its stable contract id.

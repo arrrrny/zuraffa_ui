@@ -6,11 +6,8 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
-import 'package:zuraffa_ui/src/binding/ui_expression_evaluator.dart';
-import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/components/card.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
-import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 import 'package:zuraffa_ui/src/widgets/layout/responsive_scaffold_builder.dart';
 
 /// Whether [node] should render, evaluating its `visibleWhen` expression.
@@ -21,61 +18,11 @@ import 'package:zuraffa_ui/src/widgets/layout/responsive_scaffold_builder.dart';
 /// [UiRenderContext.bindingResolver]; a malformed or unsatisfiable expression
 /// fails closed (hidden), matching the expression evaluator's contract.
 ///
-/// Bound signals live for the evaluation only and are disposed before this
-/// returns: it runs for every node on every rebuild, so a retained binding
-/// would leak one effect per frame.
-bool isNodeVisible(UiRenderContext context, UiNode node) {
-  final source = node.visibleWhen;
-  if (source == null || source.isEmpty) {
-    return true;
-  }
-  final resolver = context.bindingResolver;
-  final minted = <ZfaBoundSignal>[];
-  try {
-    final expression = UiExpressionEvaluator(
-      owner: node,
-      resolve: (reference) {
-        if (reference.startsWith('ui:')) {
-          final pointer = reference.substring(3);
-          final uiState = context.uiState;
-          if (uiState != null) return uiState.read(pointer);
-          return _readJsonPointer(context.localParams, pointer);
-        }
-        final bound = resolver.bind(reference);
-        minted.add(bound);
-        return bound.value;
-      },
-    ).compile(source);
-    return expression.value.value;
-  } finally {
-    for (final bound in minted) {
-      bound.dispose();
-    }
-  }
-}
-
-Object? _readJsonPointer(Map<String, Object?> root, String pointer) {
-  Object? current = root;
-  for (final rawToken in pointer.split('/')) {
-    if (rawToken.isEmpty) {
-      continue;
-    }
-    final token = unescapePointerToken(rawToken);
-    final value = current;
-    if (value is Map<Object?, Object?>) {
-      current = value[token];
-    } else if (value is List) {
-      final index = int.tryParse(token);
-      if (index == null || index < 0 || index >= value.length) {
-        return null;
-      }
-      current = value[index];
-    } else {
-      return null;
-    }
-  }
-  return current;
-}
+/// The compiled expression and the signals it minted are cached on [context]
+/// (one per node, not one per frame) and released when the context is
+/// disposed; see [UiRenderContext.isNodeVisible].
+bool isNodeVisible(UiRenderContext context, UiNode node) =>
+    context.isNodeVisible(node);
 
 /// Renders any layout node, dispatching to its typed builder.
 ///

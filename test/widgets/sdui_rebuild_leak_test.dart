@@ -155,11 +155,23 @@ void main() {
           resolvePath: UiScreenDocument.resolvePath,
         );
 
-      expect(resolver.documentFor('UiScreenDocument', 'home'), isNotNull);
+      final before = resolver.documentFor('UiScreenDocument', 'home');
+      expect(before, isNotNull);
       resolver.dispose();
       resolver.dispose();
       expect(resolver.documentFor('UiScreenDocument', 'home'), isNull);
       expect(resolver.bindingType('UiScreenDocument'), isNull);
+
+      // Re-registering the type proves the document cache itself was dropped:
+      // a surviving entry would hand back the pre-dispose instance, while a
+      // rebuilt one is a new instance.
+      resolver.registerType(
+        UiScreenDocument.descriptor,
+        resolvePath: UiScreenDocument.resolvePath,
+      );
+      final after = resolver.documentFor('UiScreenDocument', 'home');
+      expect(after, isNotNull);
+      expect(identical(before, after), isFalse);
     });
   });
 

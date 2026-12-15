@@ -615,10 +615,17 @@ final class ZfaBindingResolver {
   ///
   /// A cleared entry (holding `null`) is dropped first: it carries no draft a
   /// binding could lose. Only when every entry is a live overlay is the oldest
-  /// one dropped, and the next [preview] for that key re-establishes it.
+  /// one dropped, and its draft is LOST: the next [preview] for that key
+  /// re-establishes the entry, but not the unsaved draft it held. Raising
+  /// [maxPreviews] narrows that window; it cannot close it.
+  ///
+  /// The scan runs inside a `visibleWhen` computed, so the reads are
+  /// untracked: subscribing the expression to every preview the eviction scan
+  /// touches would recompute it on unrelated preview changes and keep those
+  /// (now evicted) signals reachable through its dependency set.
   void _evictPreview() {
     for (final entry in _preview.entries) {
-      if (entry.value.value == null) {
+      if (zfaUntracked(() => entry.value.value) == null) {
         _preview.remove(entry.key);
         return;
       }

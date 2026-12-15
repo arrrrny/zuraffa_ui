@@ -208,9 +208,16 @@ void main() {
 
       expect(tester.takeException(), isNull);
       // A slot mounts before its predecessor is disposed, so one remount can
-      // double the list once; after that, retired indices are reused and the
+      // double the list once; the disposed entries are then removed and the
       // list must not keep growing.
       expect(state.registeredOTPs.length, lessThanOrEqualTo(8));
+
+      // The registrations must still map onto the value space: type into the
+      // first slot and the OTP result has to carry the character. A slot left
+      // at an index >= maxLength renders but silently drops its input.
+      await tester.enterText(find.byType(ShadInputOTPSlot).first, '7');
+      await tester.pump();
+      expect(state.result.value.startsWith('7'), isTrue);
     });
 
     testWidgets('removes its slot listener from an external controller', (
@@ -264,12 +271,23 @@ void main() {
           duration: Duration(seconds: 30),
         ),
       );
-      // Let the temporarily-hidden toast finish its forward animation.
+      // Let the temporarily-hidden toast finish its forward animation. The
+      // first pump primes the ticker (its start time is set on the first
+      // tick), the second advances the clock past the animation.
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
+      final hidden = state.temporarilyHiddenToasts.single;
+      final hiddenController = hidden.controller;
+      // Hiding cancels the timer, so teardown cannot observe it: the
+      // controller is the leak this test must discriminate on.
+      expect(hidden.timer, isNull);
+
       await tester.pumpWidget(const SizedBox());
 
-      // A timer left behind by the hidden toast fails the test at teardown;
-      // the dispose also has to reach the hidden list.
+      // The unmount must dispose the hidden toast's controller. Using a
+      // disposed AnimationController trips its debug assertion; a leaked one
+      // still animates happily and the test would pass silently.
+      expect(hiddenController.forward, throwsAssertionError);
       expect(tester.takeException(), isNull);
     });
   });

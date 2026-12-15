@@ -172,6 +172,14 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
   final _temporarelyHiddenToasts = <ToastInfo>[];
   final _toasts = <ToastInfo>[];
 
+  /// The toasts currently hidden behind [visibleToastsAmount].
+  ///
+  /// Exposed for tests: a hidden toast keeps its controller and timer, so a
+  /// regression test can prove the unmount releases them.
+  @visibleForTesting
+  List<ToastInfo> get temporarilyHiddenToasts =>
+      List<ToastInfo>.unmodifiable(_temporarelyHiddenToasts);
+
   Duration get animationDuration =>
       widget.animationDuration ??
       sonnerTheme.animationDuration ??
