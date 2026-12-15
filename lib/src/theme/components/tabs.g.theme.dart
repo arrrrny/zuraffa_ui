@@ -28,7 +28,11 @@ mixin _$ShadTabsTheme {
     return ShadTabsTheme(
       gap: lerpDouble$(a.gap, b.gap, t),
       tabsGap: lerpDouble$(a.tabsGap, b.tabsGap, t),
-      tabBarAlignment: Alignment.lerp(a.tabBarAlignment, b.tabBarAlignment, t),
+      tabBarAlignment: AlignmentGeometry.lerp(
+        a.tabBarAlignment,
+        b.tabBarAlignment,
+        t,
+      ),
       dragStartBehavior: t < 0.5 ? a.dragStartBehavior : b.dragStartBehavior,
       physics: t < 0.5 ? a.physics : b.physics,
       padding: EdgeInsetsGeometry.lerp(a.padding, b.padding, t),
@@ -125,7 +129,7 @@ mixin _$ShadTabsTheme {
   ShadTabsTheme copyWith({
     double? gap,
     double? tabsGap,
-    Alignment? tabBarAlignment,
+    AlignmentGeometry? tabBarAlignment,
     DragStartBehavior? dragStartBehavior,
     ScrollPhysics? physics,
     EdgeInsetsGeometry? padding,

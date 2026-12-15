@@ -344,7 +344,9 @@ void main() {
 
       expect(row.children.elementAt(0), isA<Icon>()); // trailing
       expect(row.children.elementAt(1), isA<SizedBox>()); // space
-      expect(row.children.elementAt(2), isA<Text>()); // child
+      final label = row.children.elementAt(2);
+      expect(label, isA<Flexible>()); // child, allowed to wrap
+      expect((label as Flexible).child, isA<Text>());
       expect(row.children.elementAt(3), isA<SizedBox>()); // space
       expect(row.children.elementAt(4), isA<Icon>()); // leading
     });

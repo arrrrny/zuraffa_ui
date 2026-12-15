@@ -1173,7 +1173,10 @@ class _ShadButtonState extends State<ShadButton> {
                                 textDirection: effectiveTextDirection,
                                 children: [
                                   if (widget.leading != null) widget.leading!,
-                                  if (widget.child != null) child!,
+                                  // A long label must wrap inside the
+                                  // button instead of overflowing its Row.
+                                  if (widget.child != null)
+                                    Flexible(child: child!),
                                   if (widget.trailing != null) widget.trailing!,
                                 ].separatedBy(SizedBox(width: effectiveGap)),
                               ),

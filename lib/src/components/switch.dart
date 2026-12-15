@@ -292,7 +292,7 @@ class _ShadSwitchState extends State<ShadSwitch>
                 width: effectiveWidth,
                 height: effectiveHeight,
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Padding(
                     padding: EdgeInsets.all(effectiveMargin),
                     child: ShadAnimate(

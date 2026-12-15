@@ -119,13 +119,15 @@ class ShadBreadcrumb extends StatelessWidget {
         (int index) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            DefaultTextStyle(
-              style: effectiveTextStyle.copyWith(
-                color: index == children.length - 1
-                    ? effectiveLastItemColor
-                    : effectiveTextStyle.color,
+            Flexible(
+              child: DefaultTextStyle(
+                style: effectiveTextStyle.copyWith(
+                  color: index == children.length - 1
+                      ? effectiveLastItemColor
+                      : effectiveTextStyle.color,
+                ),
+                child: children[index],
               ),
-              child: children[index],
             ),
             if (index < children.length - 1)
               Padding(
@@ -276,8 +278,11 @@ class ShadBreadcrumbSeparator extends StatelessWidget {
         theme.breadcrumbTheme.separatorColor ??
         theme.colorScheme.mutedForeground;
 
+    // The separator points along the reading direction: right in LTR,
+    // left in RTL.
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Icon(
-      LucideIcons.chevronRight,
+      isRtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
       size: effectiveSeparatorSize,
       color: effectiveColor,
     );

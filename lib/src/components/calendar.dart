@@ -1217,15 +1217,18 @@ class _ShadCalendarState extends State<ShadCalendar> {
         theme.calendarTheme.navigationButtonIconSize ??
         16;
 
+    // The month arrows follow the reading direction: in RTL the previous
+    // month sits to the right, so the chevrons mirror (#177).
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     final effectiveBackNavigationButtonSrc =
         widget.backNavigationButtonIconData ??
         theme.calendarTheme.backNavigationButtonIconData ??
-        LucideIcons.chevronLeft;
+        (isRtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft);
 
     final effectiveForwardNavigationButtonSrc =
         widget.forwardNavigationButtonIconData ??
         theme.calendarTheme.forwardNavigationButtonIconData ??
-        LucideIcons.chevronRight;
+        (isRtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight);
 
     final effectiveNavigationButtonPadding =
         widget.navigationButtonPadding ??
@@ -1520,7 +1523,6 @@ class _ShadCalendarState extends State<ShadCalendar> {
           final isLastMonth = index == models.length - 1;
 
           final labelNavigation = Row(
-            textDirection: TextDirection.ltr,
             children: [
               if (isFirstMonth && !effectiveHideNavigation) backButton,
               Expanded(
@@ -1557,7 +1559,6 @@ class _ShadCalendarState extends State<ShadCalendar> {
                         : switch (effectiveCaptionLayout) {
                             ShadCalendarCaptionLayout.label => labelNavigation,
                             ShadCalendarCaptionLayout.dropdown => Row(
-                              textDirection: TextDirection.ltr,
                               children: [
                                 if (!effectiveHideNavigation) backButton,
                                 Expanded(
@@ -1578,7 +1579,6 @@ class _ShadCalendarState extends State<ShadCalendar> {
                               ],
                             ),
                             ShadCalendarCaptionLayout.dropdownMonths => Row(
-                              textDirection: TextDirection.ltr,
                               children: [
                                 if (!effectiveHideNavigation) backButton,
                                 Expanded(
@@ -1604,7 +1604,6 @@ class _ShadCalendarState extends State<ShadCalendar> {
                               ],
                             ),
                             ShadCalendarCaptionLayout.dropdownYears => Row(
-                              textDirection: TextDirection.ltr,
                               children: [
                                 if (!effectiveHideNavigation) backButton,
                                 Expanded(

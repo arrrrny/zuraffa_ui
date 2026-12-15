@@ -329,7 +329,7 @@ class _ShadStickySectionListState extends State<ShadStickySectionList> {
     final effectiveHeaderAlignment =
         widget.headerAlignment ??
         stickyListTheme.headerAlignment ??
-        Alignment.centerLeft;
+        AlignmentDirectional.centerStart;
     final effectiveInlineHeaderPadding =
         widget.inlineHeaderPadding ??
         stickyListTheme.inlineHeaderPadding ??

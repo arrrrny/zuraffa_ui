@@ -1127,7 +1127,7 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
               ShadInput(
                 focusNode: searchFocusNode,
                 leading: Padding(
-                  padding: const EdgeInsets.only(right: 8),
+                  padding: const EdgeInsetsDirectional.only(end: 8),
                   child: Icon(
                     LucideIcons.search,
                     size: 16,
@@ -1515,7 +1515,7 @@ class _ShadOptionState<T> extends State<ShadOption<T>> {
       child:
           widget.selectedIcon ??
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: Icon(
               LucideIcons.check,
               size: 16,
