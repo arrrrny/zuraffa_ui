@@ -4,7 +4,7 @@ version: 8.0.0-dev.40
 repository: https://github.com/arrrrny/zuraffa_ui
 homepage: https://zuraffa.com
 issue_tracker: https://github.com/arrrrny/zuraffa_ui/issues
-documentation: https://mariuti.com/flutter-shadcn-ui
+documentation: https://github.com/arrrrny/zuraffa_ui/tree/master/docs
 topics:
   - user-interface
   - design-system

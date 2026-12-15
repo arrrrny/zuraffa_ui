@@ -10,9 +10,15 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   update-hashes:
     runs-on: ubuntu-latest
+    # The job pushes the regenerated cli/hashes.json back to master.
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository

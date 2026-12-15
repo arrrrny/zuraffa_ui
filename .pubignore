@@ -20,3 +20,9 @@ test/tdd
 # The sibling testing package (`zuraffa_ui_testing`) is its own publishable
 # package; it must never be folded into the zuraffa_ui archive.
 packages
+# Root planning material: roadmaps, issue scratch space and the issue tracker
+# export are working documents, not part of the published package. `.pubignore`
+# replaces `.gitignore`, so anything not named here is uploaded.
+README_ISSUES.md
+*.xlsx
+issues/

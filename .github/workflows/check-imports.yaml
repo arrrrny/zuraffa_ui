@@ -3,6 +3,9 @@ name: Check Prohibited Imports
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   check-imports:
     runs-on: ubuntu-latest
@@ -28,12 +31,6 @@ jobs:
             "lib/src/identified/components/zfa_dialog.dart"
           )
 
-          # Build grep exclusion pattern
-          GREP_EXCLUDE=""
-          for file in "${EXCLUDED_FILES[@]}"; do
-            GREP_EXCLUDE="$GREP_EXCLUDE | grep -v \"$file\""
-          done
-
           # Comment lines are documentation, not imports: a doc example may
           # legitimately show `import 'package:flutter/material.dart'` or the
           # barrel paths below. `-n` adds line numbers to the report, the
@@ -41,18 +38,34 @@ jobs:
           # whitespace + `//`, `///`, a `/*` opener, or a ` * ` continuation
           # inside a block comment). No real Dart statement starts with
           # `//`, `/*` or `*`, so nothing real is masked.
-          COMMENT_FILTER='grep -vE ":[0-9]+:[[:space:]]*(//|/\*|\*)"'
+          COMMENT_FILTER=(grep -vE ":[0-9]+:[[:space:]]*(//|/\*|\*)")
+
+          # Drop matches from the exempt files. The list is a bash array and
+          # every element is compared literally — never pasted into an `eval`,
+          # where a file name would become shell code.
+          filter_excluded_files() {
+            local line path excluded
+            while IFS= read -r line; do
+              path="${line%%:*}"
+              for excluded in "${EXCLUDED_FILES[@]}"; do
+                if [ "$path" = "$excluded" ]; then
+                  continue 2
+                fi
+              done
+              printf '%s\n' "$line"
+            done
+          }
 
           # Check for material.dart imports (excluding specified files)
-          MATERIAL_IMPORTS=$(eval "grep -rn \"import.*material\.dart\" lib/ $GREP_EXCLUDE || true" | eval "$COMMENT_FILTER" || true)
+          MATERIAL_IMPORTS="$(grep -rn "import.*material\.dart" lib/ | filter_excluded_files | "${COMMENT_FILTER[@]}" || true)"
 
           # Check for cupertino.dart imports (excluding specified files)
-          CUPERTINO_IMPORTS=$(eval "grep -rn \"import.*cupertino\.dart\" lib/ $GREP_EXCLUDE || true" | eval "$COMMENT_FILTER" || true)
+          CUPERTINO_IMPORTS="$(grep -rn "import.*cupertino\.dart" lib/ | filter_excluded_files | "${COMMENT_FILTER[@]}" || true)"
 
           # The engine must reach its own code by granular path, never through
           # the package barrels: lib/zfa.dart (raw engine) or
           # lib/zuraffa_ui.dart (certified surface).
-          BARREL_IMPORTS=$(grep -rnE "import.*zuraffa_ui/(zfa|zuraffa_ui)\.dart" lib/ | eval "$COMMENT_FILTER" || true)
+          BARREL_IMPORTS="$(grep -rnE "import.*zuraffa_ui/(zfa|zuraffa_ui)\.dart" lib/ | "${COMMENT_FILTER[@]}" || true)"
 
           # Report all findings first
           FOUND_VIOLATIONS=false
