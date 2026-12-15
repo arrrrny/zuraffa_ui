@@ -45,6 +45,7 @@ while [ $# -gt 0 ]; do
             --command-timeout|--run)
             case "$1" in
                 --scope) args+=(--config "$2"); have_scope=1 ;;
+                --lib-path) args+=(--lib-path "$2"); have_lib=1 ;;
                 *) args+=("$1" "$2") ;;
             esac
             shift 2 ;;

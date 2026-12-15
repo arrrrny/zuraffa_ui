@@ -39,7 +39,10 @@
     <file>lib/src/ast/ui_theme_tokens.dart</file>
     <file>lib/src/ast/ui_wire_result.dart</file>
     <file>lib/src/ast/zfa_breakpoint.dart</file>
+    <file>lib/src/binding/ui_expression_compiler.part.dart</file>
     <file>lib/src/binding/ui_expression_evaluator.dart</file>
+    <file>lib/src/binding/ui_expression_parser.part.dart</file>
+    <file>lib/src/binding/ui_expression_tokens.part.dart</file>
     <file>lib/src/binding/zfa_binding_resolver.dart</file>
     <file>lib/src/binding/zfa_binding_uri.dart</file>
     <file>lib/src/binding/zfa_bound_builder.dart</file>
@@ -60,7 +63,13 @@
     <file>lib/src/widgets/collections/data_table_node_builder.dart</file>
     <file>lib/src/widgets/collections/list_view_node_builder.dart</file>
     <file>lib/src/widgets/display/display_node_builders.dart</file>
+    <file>lib/src/widgets/interactive/interactive_button_node.part.dart</file>
+    <file>lib/src/widgets/interactive/interactive_input_node.part.dart</file>
     <file>lib/src/widgets/interactive/interactive_node_builders.dart</file>
+    <file>lib/src/widgets/interactive/interactive_select_node.part.dart</file>
+    <file>lib/src/widgets/interactive/interactive_slider_node.part.dart</file>
+    <file>lib/src/widgets/interactive/interactive_support.part.dart</file>
+    <file>lib/src/widgets/interactive/interactive_toggle_node.part.dart</file>
     <file>lib/src/widgets/layout/layout_node_builders.dart</file>
     <file>lib/src/widgets/layout/responsive_scaffold_builder.dart</file>
     <file>lib/src/widgets/live_ui_screen_renderer.dart</file>
