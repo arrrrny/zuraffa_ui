@@ -28,28 +28,29 @@ import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 /// (`ZorphyIntentDigest`: sorted-key JSON of the intent name and field
 /// values, hashed with SHA-256), so two value-equal intents digest equal no
 /// matter which instance they were built from. [ZorphyIntentBase] is a bare
-/// marker in the resolved zorphy line declaring no members of its own, so that
-/// generated member is reached dynamically; a value that is not an intent
-/// keeps its own `toString` (the contract only holds for value types, which is
-/// what a controller intent is).
-/// A marker implementation without the generated member has no stable digest,
-/// so the dynamic call is guarded and falls back to `toString` instead of
-/// crashing a build from [UiActionDispatcher.isEnabled].
+/// marker in the resolved zorphy line declaring no members of its own: the
+/// digest is the opt-in [ZorphyIntentDigestible] capability, and the
+/// [ZorphyIntentDigestCall] extension restores the base-typed call site
+/// without re-widening the marker. A value that is not an intent keeps its own
+/// `toString` (the contract only holds for value types, which is what a
+/// controller intent is).
+/// A marker implementation without the generated member has no stable digest:
+/// the extension answers a named [UnsupportedError] for it, which falls back
+/// to `toString` instead of crashing a build from
+/// [UiActionDispatcher.isEnabled].
 /// `hashCode` is never part of the digest: it is identity-unstable across runs
 /// and instances, so it cannot guard a double tap or an idempotent replay.
 String intentDigestOf(Object? intent) {
   if (intent == null) return 'null';
   if (intent is ZorphyIntentBase) {
-    final dynamic generated = intent;
     try {
-      // ignore: avoid_dynamic_calls
-      final digest = generated.intentDigest();
-      if (digest is String && digest.isNotEmpty) return digest;
-      // A missing generated member is a `NoSuchMethodError` (an Error, not an
-      // Exception) from the dynamic call above; the identity fallback below
-      // keeps this total instead of crashing a build.
+      return intent.intentDigest();
+      // A part generated before the digest capability has no member to
+      // dispatch to; the extension reports that as a named UnsupportedError
+      // (an Error, not an Exception), and the identity fallback below keeps
+      // this total.
       // ignore: avoid_catching_errors
-    } on NoSuchMethodError {
+    } on UnsupportedError {
       // No generated digest: fall through to the identity fallback.
     }
   }

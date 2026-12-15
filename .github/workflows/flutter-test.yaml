@@ -60,3 +60,67 @@ jobs:
         run: |
           flutter pub downgrade
           flutter analyze --no-fatal-infos --no-fatal-warnings
+
+  # The public API is a contract: `api.txt` is its committed golden, and a
+  # change that adds, removes or reshapes an exported declaration fails here
+  # until the golden is regenerated (`dart run api_summary --write`) in the
+  # same PR. `--allow-non-public-types` is deliberate: the UI kit's public
+  # signatures name generated companion extensions the barrels do not export.
+  api:
+    name: api.txt golden is current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Public API summary matches the golden
+        run: dart run api_summary --check --allow-non-public-types
+
+  # Mutation gate over the v8 hand-written surface
+  # (`lib/src/{ast,binding,boundary,dispatch,registry,widgets}/`).
+  #
+  # A PR sweeps only the scoped files its diff touches: the manifest is
+  # `mutation-scope.xml`, the engine is the shared `zuraffa_mutation_gate`,
+  # and `scripts/mutation_gate.sh` is this repo's thin adapter. A diff that
+  # reaches no scoped file passes loudly instead of burning a sweep.
+  mutation:
+    name: mutation gate (v8 hand-written surface)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The gate diffs against the merge base, so both the base tip and
+          # the commits under test must be present.
+          fetch-depth: 0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Resolve the swept scope
+        id: scope
+        run: |
+          set -euo pipefail
+          mkdir -p mutation-out
+          base="$(git merge-base "origin/${{ github.base_ref }}" HEAD)"
+          bash scripts/mutation_gate.sh \
+            --emit-changed-config mutation-out/changed-scope.xml \
+            --base "$base" --head HEAD
+          if grep -q '<file>' mutation-out/changed-scope.xml; then
+            echo "sweep=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "sweep=false" >> "$GITHUB_OUTPUT"
+            echo "the diff touches no scoped file — nothing to sweep"
+          fi
+      - name: Sweep and grade
+        if: steps.scope.outputs.sweep == 'true'
+        run: |
+          bash scripts/mutation_gate.sh \
+            --run mutation-out/changed-scope.xml \
+            --out mutation-out \
+            --require-cover
