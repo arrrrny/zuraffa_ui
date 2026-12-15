@@ -63,14 +63,16 @@ class ZfaTextDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = _resolveStyle(context, node.style);
+    // `ZfaStyledNode` (the registry wraps every node in it) is the single
+    // reader of `UiNode.style`, so the leaf itself renders plain text that
+    // inherits the merged `DefaultTextStyle`.
     final binding = node.bind;
     if (binding != null) {
       return _bound(
         binding: binding,
         resolver: resolver,
-        fallback: _styledText(node.text ?? '', style),
-        builder: (value) => _styledText('${value ?? ''}', style),
+        fallback: Text(node.text ?? ''),
+        builder: (value) => Text('${value ?? ''}'),
       );
     }
     final template = node.template;
@@ -79,10 +81,10 @@ class ZfaTextDisplay extends StatelessWidget {
         template: template,
         resolver: resolver,
         item: ZfaItemScope.itemOf(context),
-        style: style,
+        style: _resolveStyle(context, node.style),
       );
     }
-    return _styledText(node.text ?? '', style);
+    return Text(node.text ?? '');
   }
 }
 
@@ -185,16 +187,14 @@ class ZfaPriceTagDisplay extends StatelessWidget {
       name: node.currency ?? 'USD',
       locale: Localizations.maybeLocaleOf(context)?.toLanguageTag(),
     );
-    final style = _resolveStyle(context, node.style);
     final muted = ShadTheme.maybeOf(context)?.colorScheme.mutedForeground;
+    // `ZfaStyledNode` applies `UiNode.style` (typography + foreground), so the
+    // amounts only add their own intrinsic emphasis.
     Widget amount(double? value) => value == null
         ? const SizedBox.shrink()
         : Text(
             formatter.format(value),
-            style: (style?.typography ?? const TextStyle()).copyWith(
-              fontWeight: FontWeight.w600,
-              color: style?.foreground,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           );
     Widget compareAt(double? value) => value == null
         ? const SizedBox.shrink()
@@ -202,7 +202,7 @@ class ZfaPriceTagDisplay extends StatelessWidget {
             padding: const EdgeInsets.only(left: 8),
             child: Text(
               formatter.format(value),
-              style: (style?.typography ?? const TextStyle()).copyWith(
+              style: TextStyle(
                 decoration: TextDecoration.lineThrough,
                 color: muted,
               ),
@@ -442,9 +442,6 @@ Widget _bound({
     ),
   );
 }
-
-Text _styledText(String text, ZfaResolvedStyle? style) =>
-    Text(text, style: _mergedStyle(style));
 
 TextStyle? _mergedStyle(ZfaResolvedStyle? style) {
   if (style == null) return null;

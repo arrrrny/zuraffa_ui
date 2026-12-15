@@ -469,12 +469,6 @@ class ShadContextMenuState extends State<ShadContextMenu> {
   void initState() {
     super.initState();
     _syncItemFocusNodes();
-    // The content is only mounted while the menu is visible, so a post-frame
-    // request here runs exactly when the menu opens and wins over the
-    // popover's own request.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _menuFocusNode.requestFocus();
-    });
   }
 
   @override
@@ -508,6 +502,19 @@ class ShadContextMenuState extends State<ShadContextMenu> {
   /// Each item's [ShadContextMenuItem.shortcut] is bound here, at the menu
   /// level, because a shortcut must fire wherever the focus is inside the menu.
   Widget _keyboardNavigable() {
+    // The content is only mounted while the menu is visible, so this runs on
+    // every open. A request issued from `initState` is one-shot: the focus
+    // manager honors `_requestFocusWhenReparented` only at the next attach,
+    // so after a close/reopen nothing would focus the menu again. Requesting
+    // per build (guarded so it never steals focus from a focused item) keeps
+    // keyboard navigation and accelerators alive on every open.
+    if (!_menuFocusNode.hasFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _menuFocusNode.context != null) {
+          _menuFocusNode.requestFocus();
+        }
+      });
+    }
     final accelerators = <ShortcutActivator, VoidCallback>{};
     for (final item in widget.items) {
       if (item is! ShadContextMenuItem) continue;

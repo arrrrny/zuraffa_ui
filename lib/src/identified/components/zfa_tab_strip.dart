@@ -27,7 +27,7 @@ class ZfaTabStripTab {
   /// An optional leading glyph.
   final Widget? icon;
 
-  /// Whether the tab is pinned: pinned tabs sort first and show a pin glyph.
+  /// Whether the tab is pinned: pinned tabs show a pin glyph.
   final bool pinned;
 
   /// Whether the tab shows a close affordance.
@@ -41,8 +41,10 @@ class ZfaTabStripTab {
 ///
 /// Dragging a tab reorders it ([ZfaTabStrip.onReordered]); tapping a tab
 /// selects it; the close affordance reports [ZfaTabStrip.onClosed]; a
-/// double-tap toggles the pin ([ZfaTabStrip.onPinnedChanged]). Pinned tabs are
-/// kept ahead of unpinned ones, like a browser's.
+/// double-tap toggles the pin ([ZfaTabStrip.onPinnedChanged]). The strip
+/// renders [tabs] in the order given; the host owns ordering (for example
+/// sorting pinned tabs first) and is told about pin changes through
+/// [ZfaTabStrip.onPinnedChanged].
 class ZfaTabStrip extends StatelessWidget with ZfaContract {
   /// Creates a tab strip.
   const ZfaTabStrip({
@@ -336,10 +338,11 @@ class ZfaTabStripShortcuts extends StatelessWidget {
   /// Closes the active tab (`Cmd/Ctrl+W`).
   final VoidCallback onClose;
 
-  /// Selects the next tab (`Cmd/Ctrl+Tab` / `Ctrl+Tab`).
+  /// Selects the next tab (`Ctrl+Tab`). On macOS `Cmd+Tab` belongs to the OS
+  /// app switcher, so only the control activator is installed.
   final VoidCallback onNext;
 
-  /// Selects the previous tab (`Cmd/Ctrl+Shift+Tab` / `Ctrl+Shift+Tab`).
+  /// Selects the previous tab (`Ctrl+Shift+Tab`).
   final VoidCallback onPrevious;
 
   /// The wrapped content.

@@ -783,6 +783,16 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
                 lockedPixels[i] = clamped;
                 lockedTotal += clamped;
               }
+              // Clamp the locked extents JOINTLY: two locked panes can each
+              // fit under `total` while their sum exceeds it, which would
+              // starve the free panes and overflow the Flex.
+              if (lockedTotal > total) {
+                final scale = total / lockedTotal;
+                for (final key in lockedPixels.keys.toList()) {
+                  lockedPixels[key] = lockedPixels[key]! * scale;
+                }
+                lockedTotal = total;
+              }
             }
             final freeTotal = (total - lockedTotal).clamp(0.0, total);
             final freeSizes = <double>[
@@ -800,12 +810,12 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
                 continue;
               }
               final size = freeSizes[freeIndex++];
+              // A zero free sum means every free pane is collapsed (or
+              // configured at zero) on purpose: keep them collapsed. Panel
+              // sizes are always initialized from their defaultSize, so there
+              // is no "not laid out yet" state to resurrect.
               effectivePixels.add(
-                freeSum > 0
-                    ? size / freeSum * freeTotal
-                    : freeSizes.isEmpty
-                    ? 0
-                    : freeTotal / freeSizes.length,
+                freeSum > 0 ? size / freeSum * freeTotal : 0,
               );
             }
 

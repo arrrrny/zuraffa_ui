@@ -226,9 +226,11 @@ class _ZfaCommandPaletteDialogState extends State<_ZfaCommandPaletteDialog> {
     final theme = ShadTheme.of(context);
     final scheme = theme.colorScheme;
     final filtered = _filtered;
-    if (_selectedIndex >= filtered.length) {
-      _selectedIndex = filtered.isEmpty ? 0 : filtered.length - 1;
-    }
+    // Clamp for display only: `build` stays pure, and `_move`/`_run` clamp
+    // their own reads of the index.
+    final selectedIndex = filtered.isEmpty
+        ? 0
+        : _selectedIndex.clamp(0, filtered.length - 1);
     return Focus(
       onKeyEvent: _onKey,
       child: SizedBox(
@@ -265,7 +267,7 @@ class _ZfaCommandPaletteDialogState extends State<_ZfaCommandPaletteDialog> {
                   itemCount: filtered.length,
                   itemBuilder: (context, index) => _CommandRow(
                     command: filtered[index],
-                    selected: index == _selectedIndex,
+                    selected: index == selectedIndex,
                     onTap: () {
                       setState(() => _selectedIndex = index);
                       _run();

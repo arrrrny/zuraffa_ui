@@ -236,6 +236,76 @@ void main() {
       expect(expanded, isEmpty);
       expect(find.text('Child'), findsNothing);
     });
+
+    testWidgets('arrow keys skip disabled nodes and never select them', (
+      tester,
+    ) async {
+      Object? selected;
+      await tester.pumpWidget(
+        wrap(
+          SizedBox(
+            height: 300,
+            child: ZfaTreeView(
+              nodes: const [
+                ZfaTreeNode(
+                  id: 'root',
+                  label: Text('Root'),
+                  children: [
+                    ZfaTreeNode(
+                      id: 'off',
+                      label: Text('Off'),
+                      enabled: false,
+                    ),
+                    ZfaTreeNode(id: 'on', label: Text('On')),
+                  ],
+                ),
+              ],
+              expandedIds: const <Object>{'root'},
+              onSelected: (id) => selected = id,
+            ),
+          ),
+        ),
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+
+      expect(selected, 'on');
+    });
+
+    testWidgets('a rebuild with an equal set keeps the chevron expansion', (
+      tester,
+    ) async {
+      var rebuilds = 0;
+      late StateSetter setState;
+      await tester.pumpWidget(
+        wrap(
+          SizedBox(
+            height: 300,
+            child: StatefulBuilder(
+              builder: (context, setter) {
+                setState = setter;
+                // A fresh set with the same (empty) contents on every
+                // rebuild: identity differs, contents do not.
+                return ZfaTreeView(
+                  nodes: nodes,
+                  expandedIds: Set<Object>.from(const <Object>{}),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byIcon(LucideIcons.chevronRight));
+      await tester.pumpAndSettle();
+      expect(find.text('Child'), findsOneWidget);
+
+      setState(() => rebuilds++);
+      await tester.pumpAndSettle();
+      expect(rebuilds, 1);
+      expect(find.text('Child'), findsOneWidget);
+    });
   });
 
   group('ZfaTitleBar / ZfaToolbar', () {
@@ -414,6 +484,56 @@ void main() {
       await tester.pump();
 
       expect(pressed, 1);
+    });
+
+    testWidgets('keyboard navigation survives a close and reopen', (
+      tester,
+    ) async {
+      var pressed = 0;
+      var visible = true;
+      late StateSetter setState;
+      await tester.pumpWidget(
+        wrap(
+          StatefulBuilder(
+            builder: (context, setter) {
+              setState = setter;
+              return ZfaContextMenuSurface(
+                visible: visible,
+                items: [
+                  ZfaContextMenuEntry(
+                    shortcut: const SingleActivator(
+                      LogicalKeyboardKey.keyC,
+                      meta: true,
+                    ),
+                    onPressed: () => pressed++,
+                    child: const Text('Copy'),
+                  ),
+                ],
+                child: const SizedBox(width: 200, height: 100),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Future<void> pressShortcut() async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+        await tester.pump();
+      }
+
+      await pressShortcut();
+      expect(pressed, 1);
+
+      setState(() => visible = false);
+      await tester.pumpAndSettle();
+      setState(() => visible = true);
+      await tester.pumpAndSettle();
+
+      await pressShortcut();
+      expect(pressed, 2);
     });
   });
 }

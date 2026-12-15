@@ -244,8 +244,14 @@ class _ShadPopoverState extends State<ShadPopover>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _disableAnimations =
+    final disableAnimations =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (disableAnimations == _disableAnimations) return;
+    _disableAnimations = disableAnimations;
+    // [_onPopoverToggle] ran from `initState`, before this flag was known, so
+    // a popover visible at first build animated despite reduced motion.
+    // Re-apply the toggle now that the flag is accurate.
+    _onPopoverToggle();
   }
 
   void _onPopoverToggle() {

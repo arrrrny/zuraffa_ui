@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -117,7 +118,10 @@ class _ZfaTreeViewState extends State<ZfaTreeView> {
   @override
   void didUpdateWidget(covariant ZfaTreeView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.expandedIds != widget.expandedIds) {
+    if (!const SetEquality<Object>().equals(
+      oldWidget.expandedIds,
+      widget.expandedIds,
+    )) {
       _expanded = <Object>{...widget.expandedIds};
     }
     if (oldWidget.selectedId != widget.selectedId) {
@@ -170,6 +174,18 @@ class _ZfaTreeViewState extends State<ZfaTreeView> {
     widget.onExpandedChanged?.call(Set<Object>.unmodifiable(_expanded));
   }
 
+  /// Nearest enabled row from [start] in [step] direction, or null.
+  _ZfaTreeNodeRow? _nearestEnabled(
+    List<_ZfaTreeNodeRow> rows,
+    int start,
+    int step,
+  ) {
+    for (var i = start; i >= 0 && i < rows.length; i += step) {
+      if (rows[i].node.enabled) return rows[i];
+    }
+    return null;
+  }
+
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
@@ -181,25 +197,33 @@ class _ZfaTreeViewState extends State<ZfaTreeView> {
     final current = rows[index];
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowDown:
-        final next = rows[(index + 1).clamp(0, rows.length - 1)];
-        _select(next.node.id);
+        final next = _nearestEnabled(rows, index + 1, 1);
+        if (next != null) _select(next.node.id);
         return KeyEventResult.handled;
       case LogicalKeyboardKey.arrowUp:
-        final previous = rows[(index - 1).clamp(0, rows.length - 1)];
-        _select(previous.node.id);
+        final previous = _nearestEnabled(rows, index - 1, -1);
+        if (previous != null) _select(previous.node.id);
         return KeyEventResult.handled;
       case LogicalKeyboardKey.arrowRight:
         if (current.hasChildren && !current.expanded) {
           _setExpanded(current.node.id, true);
         } else if (current.hasChildren) {
-          _select(current.node.children.first.id);
+          final child = current.node.children.firstWhereOrNull(
+            (node) => node.enabled,
+          );
+          if (child != null) _select(child.id);
         }
         return KeyEventResult.handled;
       case LogicalKeyboardKey.arrowLeft:
         if (current.hasChildren && current.expanded) {
           _setExpanded(current.node.id, false);
         } else if (current.parentId != null) {
-          _select(current.parentId!);
+          final parent = rows.firstWhereOrNull(
+            (row) => row.node.id == current.parentId,
+          );
+          if (parent != null && parent.node.enabled) {
+            _select(current.parentId!);
+          }
         }
         return KeyEventResult.handled;
       case LogicalKeyboardKey.enter:
@@ -216,7 +240,6 @@ class _ZfaTreeViewState extends State<ZfaTreeView> {
     final list = rows.isEmpty
         ? const SizedBox.shrink()
         : ListView.builder(
-            shrinkWrap: widget.height != null,
             padding: const EdgeInsets.symmetric(vertical: 4),
             itemCount: rows.length,
             itemBuilder: (context, index) => _ZfaTreeRow(

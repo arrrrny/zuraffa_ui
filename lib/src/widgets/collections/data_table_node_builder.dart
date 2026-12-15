@@ -266,27 +266,40 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
       // The binding grammar carries the principal key as text and decodes it
       // back to its typed value (`1` is an int, `"1"` a String, `{...}` a
       // composite key). A String key keeps its raw spelling; every other key
-      // is written as its JSON form so it decodes back to the same value.
-      final keySegment = key is String ? key : jsonEncode(key);
-      return ZfaBoundBuilder(
-        binding: 'store:$typeName/${Uri.encodeComponent(keySegment)}$pointer',
-        resolver: resolver,
-        builder: (context, value) => Text(
-          _format(value),
-          overflow: TextOverflow.ellipsis,
-        ),
-        diagnosticBuilder: (context, diagnostic) => Text(
-          '⚠ ${diagnostic.message}',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-      );
+      // is written as its JSON form so it decodes back to the same value. A
+      // key that is not JSON-encodable (a custom key class, a Symbol, …)
+      // falls back to the static cell below instead of throwing in build.
+      final keySegment = _keySegment(key);
+      if (keySegment != null) {
+        return ZfaBoundBuilder(
+          binding: 'store:$typeName/${Uri.encodeComponent(keySegment)}$pointer',
+          resolver: resolver,
+          builder: (context, value) => Text(
+            _format(value),
+            overflow: TextOverflow.ellipsis,
+          ),
+          diagnosticBuilder: (context, diagnostic) => Text(
+            '⚠ ${diagnostic.message}',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        );
+      }
     }
     final entity = data.entity;
     final value = entity == null || resolver == null || typeName == null
         ? null
         : resolver.selectPath(typeName, entity, pointer);
     return Text(_format(value), overflow: TextOverflow.ellipsis);
+  }
+
+  static String? _keySegment(Object key) {
+    if (key is String) return key;
+    try {
+      return jsonEncode(key);
+    } on Object catch (_) {
+      return null;
+    }
   }
 
   static String _columnLabel(String path) {
