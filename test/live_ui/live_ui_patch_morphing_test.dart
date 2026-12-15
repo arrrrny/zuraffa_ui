@@ -612,4 +612,119 @@ void main() {
       );
     });
   });
+
+  group('live attachment lifecycle', () {
+    UiScreenDocumentPatch titlePatch(String title) => UiScreenDocumentPatch(
+      root: PatchValue.set(
+        _column(
+          children: <UiNode>[
+            ZfaTextNode.fromTrusted(contractId: 'display.title', text: title),
+            _input(),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('a second renderer on a single-listen link reports linkInUse', (
+      tester,
+    ) async {
+      Widget live() => UiScreenRenderer.live(
+        screenId: 'catalog.home',
+        controller: _TestController(),
+        store: store,
+        link: link,
+        onIssue: issues.add,
+      );
+
+      await tester.pumpWidget(_harness(Column(children: [live(), live()])));
+      await tester.pump();
+
+      expect(
+        issues.map((issue) => issue.kind),
+        contains(UiScreenLiveIssueKind.linkInUse),
+      );
+    });
+
+    testWidgets('switching the store resets the revision and reattaches', (
+      tester,
+    ) async {
+      await pumpLive(tester, overlay: false);
+      await link.send(
+        UiScreenLivePatchFrame(revision: 1, patch: titlePatch('Once')),
+      );
+      await tester.pump();
+      expect(find.text('Once'), findsOneWidget);
+
+      final other = _store();
+      other.upsert(
+        UiScreenDocument.descriptor,
+        _document(
+          _column(
+            children: <UiNode>[
+              const ZfaTextNode.fromTrusted(
+                contractId: 'display.title',
+                text: 'Other',
+              ),
+              _input(),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        _plainHarness(
+          UiScreenRenderer.live(
+            screenId: 'catalog.home',
+            controller: _TestController(),
+            store: other,
+            link: link,
+            onIssue: issues.add,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Other'), findsOneWidget);
+
+      // The attachment reset, so revision 1 is fresh again, not a duplicate.
+      await link.send(
+        UiScreenLivePatchFrame(revision: 1, patch: titlePatch('Fresh')),
+      );
+      await tester.pump();
+      expect(find.text('Fresh'), findsOneWidget);
+      expect(issues, isEmpty);
+    });
+
+    testWidgets('a resync returning no snapshot reports a revision gap', (
+      tester,
+    ) async {
+      await pumpLive(tester, resync: () async => null);
+
+      await link.send(
+        UiScreenLivePatchFrame(revision: 5, patch: titlePatch('Skipped')),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(issues.single.kind, UiScreenLiveIssueKind.revisionGap);
+      expect(find.text('Hello'), findsOneWidget);
+    });
+
+    testWidgets('a patch that moves the principal key is rejected', (
+      tester,
+    ) async {
+      await pumpLive(tester);
+      await link.send(
+        UiScreenLivePatchFrame(
+          revision: 1,
+          patch: UiScreenDocumentPatch(
+            screenId: const PatchValue.set('catalog.other'),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(issues.single.kind, UiScreenLiveIssueKind.invalidDocument);
+      expect(issues.single.message, contains('principal key'));
+      expect(find.text('Hello'), findsOneWidget);
+    });
+  });
 }
