@@ -1073,38 +1073,36 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
           ),
         );
       },
-      child: Expanded(
-        child: Row(
-          children: [
-            if (widget.leading != null)
-              Padding(
-                padding: effectiveLeadingPadding,
-                child: widget.leading,
-              ),
-            Expanded(
+      child: Row(
+        children: [
+          if (widget.leading != null)
+            Padding(
+              padding: effectiveLeadingPadding,
+              child: widget.leading,
+            ),
+          Expanded(
+            child: DefaultTextStyle(
+              style: effectiveTextStyle,
+              child: widget.child,
+            ),
+          ),
+          if (widget.trailing != null)
+            Padding(
+              padding: effectiveTrailingPadding,
               child: DefaultTextStyle(
-                style: effectiveTextStyle,
-                child: widget.child,
+                style: effectiveTrailingTextStyle,
+                child: widget.trailing!,
+              ),
+            )
+          else if (widget.shortcut != null)
+            Padding(
+              padding: effectiveTrailingPadding,
+              child: DefaultTextStyle(
+                style: effectiveTrailingTextStyle,
+                child: Text(_shortcutLabel(widget.shortcut!)),
               ),
             ),
-            if (widget.trailing != null)
-              Padding(
-                padding: effectiveTrailingPadding,
-                child: DefaultTextStyle(
-                  style: effectiveTrailingTextStyle,
-                  child: widget.trailing!,
-                ),
-              )
-            else if (widget.shortcut != null)
-              Padding(
-                padding: effectiveTrailingPadding,
-                child: DefaultTextStyle(
-                  style: effectiveTrailingTextStyle,
-                  child: Text(_shortcutLabel(widget.shortcut!)),
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
 
