@@ -59,4 +59,19 @@ void main() {
     final data = await delegate.load(const Locale('xx'));
     expect(data.$meta.locale, ShadLocale.en);
   });
+
+  test('a failed deferred load falls back to the base locale', () async {
+    final data = await const _FailingDeferredLoad().load(const Locale('it'));
+    expect(data.$meta.locale, ShadLocale.en);
+  });
+}
+
+/// Forces the deferred-load failure path: the delegate must resolve to the
+/// base locale instead of erroring, or Flutter never releases the first frame.
+class _FailingDeferredLoad extends GlobalShadLocalizations {
+  const _FailingDeferredLoad();
+
+  @override
+  Future<ShadLocalizationsData> loadDeferred(ShadLocale locale) =>
+      Future.error(StateError('deferred chunk unavailable'));
 }

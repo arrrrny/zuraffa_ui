@@ -37,9 +37,20 @@ class GlobalShadLocalizations
       return SynchronousFuture<ShadLocalizationsData>(match.buildSync());
     }
     // Every other locale is a deferred library (#177): `buildSync()` throws
-    // until it is loaded, so load through `build()`.
-    return match.build();
+    // until it is loaded, so load through `build()`. A failed load (offline,
+    // or a tab left open across a deploy) must not leave the app frameless:
+    // Flutter defers the first frame for an async delegate and only releases
+    // it on success, so fall back to the base locale, which is compiled in.
+    return loadDeferred(match).onError((_, _) => ShadLocale.en.buildSync());
   }
+
+  /// Loads [locale]'s deferred strings.
+  ///
+  /// Exposed for tests: a test overrides this to force the failed-load path
+  /// without needing a real chunk fetch to fail.
+  @visibleForTesting
+  Future<ShadLocalizationsData> loadDeferred(ShadLocale locale) =>
+      locale.build();
 
   @override
   bool shouldReload(GlobalShadLocalizations old) => false;

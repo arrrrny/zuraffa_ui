@@ -2,6 +2,9 @@
 
 - Mono-version fleet alignment to 8.0.0-dev.40.
 - **FEAT**: `package:zuraffa_ui/ast.dart` ships in a published release for the first time (#167, #172): the public v8 document/node/patch wire API (`UiNode`, `UiScreenDocument`, both patch frames, `ContractId`, `IntentTemplate`, `LocalizationKey`/`LocalizationCatalog`, `ProjectionGuard`, the `WireViolation`/`WireResult` vocabulary), re-exported from `zfa.dart` with no `src/` import. `8.0.0-dev.37` was published before the barrel merged (PR #171).
+- **FEAT**: Deferred locale loading (#177): slang `lazy: true` turns every secondary locale into a deferred library, so an app compiles only the active locale up front; `GlobalShadLocalizations` loads a non-base locale through `ShadLocale.build()` and falls back to English when that load fails (offline, or a tab opened before a deploy), because Flutter defers the first frame for an async delegate and would otherwise never draw one.
+- **BREAKING**: `ShadLocale.buildSync()` throws for every non-base locale until its deferred library has loaded, on native as well as web: slang emits `deferred as` imports on every platform and the Dart VM enforces the loaded check. Read strings through `build()` (or the localizations delegate) instead of calling `buildSync()` directly.
+- **FEAT**: `ShadTableTheme.cellAlignment` and `ShadTabsTheme.tabBarAlignment` now accept `AlignmentGeometry` instead of `Alignment` (#177), so `AlignmentDirectional` values type-check for RTL parity. Source-compatible for setters; a consumer that reads either value as `Alignment` must narrow it.
 
 ## 8.0.0-dev.37
 

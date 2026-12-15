@@ -30,11 +30,14 @@ targets:
           enum_name: ShadLocale
           fallback_strategy: base_locale
           string_interpolation: dart
-          # Deferred/opt-in loading (#177): on the web every secondary locale
-          # is a deferred import loaded on demand by `ShadLocale.build()`, so
-          # an app starts with only the active locale instead of eagerly
-          # compiling all 82. Native targets have no deferred imports and
-          # keep every locale in the binary; there `buildSync()` stays valid.
+          # Deferred/opt-in loading (#177): slang emits `deferred as` imports
+          # on every platform and `ShadLocale.build()` loads a locale on
+          # demand, so an app starts with only the active locale compiled
+          # instead of all 82. Native builds carry the code in the binary, but
+          # the Dart VM still enforces the loaded check: `buildSync()` throws
+          # for a non-base locale until its `loadLibrary()` completed, so
+          # callers use `build()` (the localizations delegate falls back to
+          # English when a load fails).
           lazy: true
       slang_build_runner:legacy:
         enabled: true
