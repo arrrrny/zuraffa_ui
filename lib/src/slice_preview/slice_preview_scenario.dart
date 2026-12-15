@@ -11,7 +11,7 @@
 // ignore_for_file: prefer_const_constructors
 
 import 'package:flutter/foundation.dart';
-import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/slice_preview/stable_digest.dart';

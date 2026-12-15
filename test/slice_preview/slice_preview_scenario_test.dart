@@ -1,6 +1,6 @@
 // ZUI-021: deterministic scenario states.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_scenario.dart';
 
