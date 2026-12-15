@@ -1,13 +1,17 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/durable.dart';
 import 'package:zuraffa_core/runtime.dart';
 
+import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/boundary/ui_boundary_error_card.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
@@ -217,6 +221,66 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
   /// it must outlive one build.
   UiRenderContext? _context;
 
+  /// The X-Ray probe this renderer installs while mounted, in debug/profile
+  /// builds only. Release builds const-fold the branch away.
+  ZfaXrayProbe? _xrayProbe;
+
+  String _xrayLocale = 'und';
+  TextDirection? _xrayTextDirection;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!kReleaseMode) {
+      _xrayProbe = ZfaXrayProbe(
+        surface: ZfaXraySurface.renderer,
+        capture: _captureXrayTree,
+        isVisible: _isNodeVisible,
+      );
+      ZfaXraySeam.install(_xrayProbe!);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!kReleaseMode) {
+      _xrayLocale =
+          Localizations.maybeLocaleOf(context)?.toLanguageTag() ?? 'und';
+      _xrayTextDirection = Directionality.maybeOf(context);
+    }
+  }
+
+  /// Whether [node] renders, as this renderer's last frame evaluated it.
+  ///
+  /// The probe contributes this to the seam, so a higher-priority surface
+  /// without a render context (the inspector overlay) still reports
+  /// `visibleWhen` nodes truthfully. Before the first build the static
+  /// fallback (a node without an expression is visible) answers.
+  bool _isNodeVisible(UiNode node) {
+    final context = _context;
+    if (context != null) return context.isNodeVisible(node);
+    return node.visibleWhen == null || node.visibleWhen!.isEmpty;
+  }
+
+  /// Captures the rendered AST for the X-Ray seam.
+  ///
+  /// It reads the live render context when one exists, so `visibleWhen` is
+  /// evaluated exactly as the frame evaluated it; before the first build the
+  /// static fallback (a node without an expression is visible) answers.
+  ZfaXrayTreeSnapshot _captureXrayTree() {
+    final document = widget.document;
+    if (document == null) return ZfaXrayTreeSnapshot.empty();
+    return ZfaXrayTreeSnapshot.capture(
+      document.root,
+      context: ZfaXrayCaptureContext(
+        locale: _xrayLocale,
+        textDirection: _xrayTextDirection,
+        isVisible: _isNodeVisible,
+      ),
+    );
+  }
+
   UiRenderContext _renderContext(UiScreenDocument document) {
     final cached = _context;
     if (cached != null &&
@@ -252,6 +316,11 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
 
   @override
   void dispose() {
+    final probe = _xrayProbe;
+    if (probe != null) {
+      ZfaXraySeam.uninstall(probe);
+      _xrayProbe = null;
+    }
     _context?.dispose();
     super.dispose();
   }
