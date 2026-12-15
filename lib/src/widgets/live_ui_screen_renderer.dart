@@ -424,7 +424,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     final document = _document.value;
     if (document == null) return const SizedBox.shrink();
     widget.actions?.beginFrame();
-    return UiRenderContext(
+    final renderContext = UiRenderContext(
       controller: widget.controller,
       store: widget.store,
       registry: _registry,
@@ -433,6 +433,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       actions: widget.actions,
       navigation: widget.navigation,
       document: document,
-    ).render(document.root);
+    );
+    return renderContext.mount(renderContext.render(document.root));
   }
 }

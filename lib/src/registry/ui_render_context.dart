@@ -33,6 +33,51 @@ final class UiRenderContext {
     this.document,
   });
 
+  /// Creates a context over the store of a bootstrapped [ZfaContainer].
+  ///
+  /// The runtime container is the one source of the store: a host that booted
+  /// through `ZuraffaBootstrap.run` (for example under a `ZuraffaAppRunner`)
+  /// passes its container here instead of minting a second store, so the UI
+  /// stack and the runtime share one normalized entity store. The container's
+  /// registry must already know the app's entity types ([ZfaContainer
+  /// .requireStore] refuses a pre-bootstrap container).
+  factory UiRenderContext.fromContainer(
+    ZfaContainer container, {
+    required ZfaController<Object, ZorphyIntentBase, Object> controller,
+    required ZfaWidgetRegistry registry,
+    ZfaBindingResolver? resolver,
+    ZfaUiStateBinder? uiState,
+    UiActionDispatcher? actions,
+    ZfaNavigationPort? navigation,
+    UiScreenDocument? document,
+  }) => UiRenderContext(
+    controller: controller,
+    store: container.requireStore(),
+    registry: registry,
+    resolver: resolver,
+    uiState: uiState,
+    actions: actions,
+    navigation: navigation,
+    document: document,
+  );
+
+  /// The [UiRenderContext] mounted by the nearest renderer or host scope.
+  ///
+  /// A renderer mounts the context it renders with through [mount], so a
+  /// widget below the rendered tree (an interactive callback, a slot) reads
+  /// the same wiring the builders received instead of reaching for ambient
+  /// state. Throws a [FlutterError] when there is no scope above [context].
+  static UiRenderContext of(BuildContext context) =>
+      ZfaScope.of<UiRenderContext>(context);
+
+  /// The [UiRenderContext] mounted by the nearest scope, if any.
+  static UiRenderContext? maybeOf(BuildContext context) =>
+      ZfaScope.maybeOf<UiRenderContext>(context);
+
+  /// Mounts this context for [child]'s subtree through a `ZfaScope`.
+  Widget mount(Widget child) =>
+      ZfaScope<UiRenderContext>(value: this, child: child);
+
   /// The presentation controller the screen dispatches through.
   ///
   /// The concrete feature controller is a subtype of this view (Dart

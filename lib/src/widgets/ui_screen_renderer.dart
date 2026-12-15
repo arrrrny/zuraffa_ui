@@ -332,6 +332,7 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
     }
     final document = widget.document!;
     widget.actions?.beginFrame();
-    return _renderContext(document).render(document.root);
+    final renderContext = _renderContext(document);
+    return renderContext.mount(renderContext.render(document.root));
   }
 }
