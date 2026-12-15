@@ -199,10 +199,19 @@ class _ShadPopoverState extends State<ShadPopover>
   @override
   void didUpdateWidget(covariant ShadPopover oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.controller != null &&
-        widget.controller != oldWidget.controller) {
+    if (widget.controller != oldWidget.controller) {
       oldWidget.controller?.removeListener(_onPopoverToggle);
-      widget.controller!.addListener(_onPopoverToggle);
+      if (oldWidget.controller == null) {
+        // The internal controller is no longer in use: it is ours to dispose.
+        _controller?.removeListener(_onPopoverToggle);
+        _controller?.dispose();
+        _controller = null;
+      }
+      if (widget.controller == null) {
+        _controller = ShadPopoverController(isOpen: widget.visible ?? false);
+      }
+      controller.addListener(_onPopoverToggle);
+      _onPopoverToggle();
     }
 
     if (widget.visible != null) {

@@ -22,7 +22,7 @@ import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 /// way in the app, in a test harness and in a slice preview.
 final class UiRenderContext {
   /// Creates a context over the given host wiring.
-  const UiRenderContext({
+  UiRenderContext({
     required this.controller,
     required this.store,
     required this.registry,
@@ -89,9 +89,32 @@ final class UiRenderContext {
   /// An unmodifiable view: a builder may read a parameter, but mutating it
   /// in place would silently corrupt the document's `==`/`hashCode` while a
   /// Set or Map already holds it.
-  Map<String, Object?> get localParams => UnmodifiableMapView(
-    document?.initialLocalParams ?? const <String, Object?>{},
-  );
+  ///
+  /// The view is cached: a fresh [UnmodifiableMapView] per read would be a new
+  /// object every time, defeating every identity-keyed frame cache downstream
+  /// (`identical(params, previous)` was always false).
+  Map<String, Object?> get localParams =>
+      _cachedLocalParams ??= UnmodifiableMapView(
+        document?.initialLocalParams ?? const <String, Object?>{},
+      );
+
+  Map<String, Object?>? _cachedLocalParams;
+
+  /// The resolver a builder reads bindings through.
+  ///
+  /// The host's [resolver] when it supplied one; otherwise a resolver scoped to
+  /// this context, so a document-less harness still resolves `store:` bindings
+  /// instead of minting an empty resolver per read. It is cached for the
+  /// context's lifetime, so the documents and preview signals it owns are
+  /// reused across builds.
+  ZfaBindingResolver get bindingResolver =>
+      resolver ??
+      (_fallbackResolver ??= ZfaBindingResolver(
+        owner: this,
+        store: store,
+      ));
+
+  ZfaBindingResolver? _fallbackResolver;
 
   /// Renders [node] through [registry], marking it with its contract id.
   Widget render(UiNode node) => registry.build(this, node);

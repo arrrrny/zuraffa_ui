@@ -100,6 +100,22 @@ class _ShadMenubarState extends State<ShadMenubar> {
   }
 
   @override
+  void didUpdateWidget(covariant ShadMenubar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.controller != oldWidget.controller) {
+      if (oldWidget.controller == null) {
+        // The internal controller is no longer in use: it is ours to dispose.
+        _controller?.dispose();
+        _controller = null;
+      }
+      if (widget.controller == null) {
+        _controller = ShadMenubarController();
+      }
+      focusedIndex = null;
+    }
+  }
+
+  @override
   void dispose() {
     _controller?.dispose();
     super.dispose();

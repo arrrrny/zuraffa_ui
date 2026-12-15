@@ -13,34 +13,45 @@ import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 import 'package:zuraffa_ui/src/widgets/layout/responsive_scaffold_builder.dart';
 
-/// One binding resolver per render context, so store-backed `visibleWhen`
-/// expressions reuse the same documents instead of minting one per read.
-final Expando<ZfaBindingResolver> _resolvers = Expando<ZfaBindingResolver>(
-  'zfa.layout.resolvers',
-);
-
 /// Whether [node] should render, evaluating its `visibleWhen` expression.
 ///
-/// A node with no expression is visible. `ui:` references resolve against the
-/// document's local parameters, every other reference through
-/// [ZfaBindingResolver]; a malformed or unsatisfiable expression fails closed
-/// (hidden), matching the expression evaluator's contract.
+/// A node with no expression is visible. `ui:` references resolve through the
+/// host's [UiRenderContext.uiState] lenses (falling back to the document's
+/// local parameters), every other reference through the context's
+/// [UiRenderContext.bindingResolver]; a malformed or unsatisfiable expression
+/// fails closed (hidden), matching the expression evaluator's contract.
+///
+/// Bound signals live for the evaluation only and are disposed before this
+/// returns: it runs for every node on every rebuild, so a retained binding
+/// would leak one effect per frame.
 bool isNodeVisible(UiRenderContext context, UiNode node) {
   final source = node.visibleWhen;
   if (source == null || source.isEmpty) {
     return true;
   }
-  final resolver = _resolvers[context] ??= ZfaBindingResolver(
-    owner: context,
-    store: context.store,
-  );
-  final expression = UiExpressionEvaluator(
-    owner: node,
-    resolve: (reference) => reference.startsWith('ui:')
-        ? _readJsonPointer(context.localParams, reference.substring(3))
-        : resolver.bind(reference).value,
-  ).compile(source);
-  return expression.value.value;
+  final resolver = context.bindingResolver;
+  final minted = <ZfaBoundSignal>[];
+  try {
+    final expression = UiExpressionEvaluator(
+      owner: node,
+      resolve: (reference) {
+        if (reference.startsWith('ui:')) {
+          final pointer = reference.substring(3);
+          final uiState = context.uiState;
+          if (uiState != null) return uiState.read(pointer);
+          return _readJsonPointer(context.localParams, pointer);
+        }
+        final bound = resolver.bind(reference);
+        minted.add(bound);
+        return bound.value;
+      },
+    ).compile(source);
+    return expression.value.value;
+  } finally {
+    for (final bound in minted) {
+      bound.dispose();
+    }
+  }
 }
 
 Object? _readJsonPointer(Map<String, Object?> root, String pointer) {
