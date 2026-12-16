@@ -63,3 +63,4 @@ test/**/failures/
 
 # Mutation gate sweep artifacts (regenerated per run)
 mutation-out/
+.zread/
