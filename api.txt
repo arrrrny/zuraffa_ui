@@ -15865,6 +15865,26 @@ package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.41):
   WireViolation (see above)
 package:zuraffa_ast/src/ast/zfa_breakpoint.dart (^8.0.0-dev.41):
   ZfaBreakpoint (see above)
+package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.41):
+  encodeJsonPointer (see above)
+  isValidJsonPointer (see above)
+  normalizeJsonPointer (see above)
+  ZfaBindingUri (see above)
+  ZfaDomainBindingUri (see above)
+  ZfaInvalidBindingUri (see above)
+  ZfaStoreBindingUri (see above)
+  ZfaStoreQueryBindingUri (see above)
+  ZfaUiBindingUri (see above)
+package:zuraffa_ast/src/boundary/ui_screen_boundary_parser.dart (^8.0.0-dev.41):
+  UiScreenBoundaryParser (see above)
+package:zuraffa_ast/src/dispatch/ui_action_template.dart (^8.0.0-dev.41):
+  UiActionContext (see above)
+  UiActionTemplate (see above)
+  UiActionTemplateOk (see above)
+  UiActionTemplateResult (see above)
+  UiActionTemplateViolations (see above)
+package:zuraffa_ast/src/migration/ui_schema_version.dart (^8.0.0-dev.41):
+  UiScreenSchemaVersion (see above)
 package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.40):
   ZfaDocument (referenced)
 package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.40):
