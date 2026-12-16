@@ -6,7 +6,7 @@
 // store patch rebuilds only that leaf and never its parent.
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
-import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_style.dart';
 import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
