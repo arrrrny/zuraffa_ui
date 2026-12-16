@@ -65,6 +65,7 @@ void main() {
     tester,
   ) async {
     ZfaContainer? seenContainer;
+    late ZfaContainer expected;
 
     await tester.pumpWidget(
       ZuraffaAppRunner(
@@ -73,19 +74,22 @@ void main() {
           persistence: const ZfaPersistenceDescriptor.inMemory(),
         ),
         loading: (_) => const SizedBox(),
-        builder: (context, bootstrap) => ZuraffaApp(
-          runtime: bootstrap.container,
-          home: Builder(
-            builder: (context) {
-              seenContainer = ZfaScope.maybeOf<ZfaContainer>(context);
-              return const SizedBox();
-            },
-          ),
-        ),
+        builder: (context, bootstrap) {
+          expected = bootstrap.container;
+          return ZuraffaApp(
+            runtime: expected,
+            home: Builder(
+              builder: (context) {
+                seenContainer = ZfaScope.maybeOf<ZfaContainer>(context);
+                return const SizedBox();
+              },
+            ),
+          );
+        },
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(seenContainer, isNotNull);
+    expect(seenContainer, same(expected));
   });
 }

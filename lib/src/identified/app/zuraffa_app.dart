@@ -414,8 +414,13 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
 
   /// Mounts the runtime bridges this shell was handed around [app].
   ///
-  /// [ZfaScope] is the scope mechanism `ZuraffaAppRunner` uses, so the UI and
-  /// the runtime stack resolve the same container and navigation port.
+  /// [ZfaScope] is the channel the UI subtree reads, not the scope
+  /// `ZuraffaAppRunner` mounts internally: the runner owns a private container
+  /// scope, and `ZuraffaAppRunner.containerOf` reads only that. When the shell
+  /// boots through `bootstrap`, `build` mounts the runner's bootstrapped
+  /// container in [ZfaScope] for the subtree; pass `bootstrap.container` as
+  /// `runtime` when composing the two by hand, so the UI and the runtime stack
+  /// resolve the same container.
   Widget _scoped(Widget app) {
     final navigation = widget.navigation;
     final runtime = widget.runtime;
