@@ -428,7 +428,16 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     widget.onIssue?.call(UiScreenLiveIssue(kind: kind, message: message));
   }
 
-  UiRenderContext _renderContext(UiScreenDocument document) {
+  UiRenderContext _renderContext(
+    BuildContext buildContext,
+    UiScreenDocument document,
+  ) {
+    // The app shell scopes the one runtime container and navigation port
+    // through ZfaScope; an explicit navigation argument still wins, while the
+    // runtime always comes from the scope.
+    final runtime = ZfaScope.maybeOf<ZfaContainer>(buildContext);
+    final navigation =
+        widget.navigation ?? ZfaScope.maybeOf<ZfaNavigationPort>(buildContext);
     final cached = _context;
     if (cached != null &&
         cached.controller == widget.controller &&
@@ -437,7 +446,8 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
         cached.resolver == widget.resolver &&
         cached.uiState == widget.uiState &&
         cached.actions == widget.actions &&
-        cached.navigation == widget.navigation &&
+        cached.navigation == navigation &&
+        cached.runtime == runtime &&
         cached.document == document) {
       return cached;
     }
@@ -449,7 +459,8 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       resolver: widget.resolver,
       uiState: widget.uiState,
       actions: widget.actions,
-      navigation: widget.navigation,
+      navigation: navigation,
+      runtime: runtime,
       document: document,
     );
     _context = next;
@@ -466,7 +477,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     final document = _document.value;
     if (document == null) return const SizedBox.shrink();
     widget.actions?.beginFrame();
-    final renderContext = _renderContext(document);
+    final renderContext = _renderContext(context, document);
     return renderContext.mount(renderContext.render(document.root));
   }
 }

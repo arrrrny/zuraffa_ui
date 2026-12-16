@@ -31,6 +31,7 @@ final class UiRenderContext {
     this.actions,
     this.navigation,
     this.document,
+    this.runtime,
   });
 
   /// Creates a context over the store of a bootstrapped [ZfaContainer].
@@ -128,6 +129,14 @@ final class UiRenderContext {
   /// A renderer built straight from a node tree has no document; builders
   /// that need the screen's local parameters must handle its absence.
   final UiScreenDocument? document;
+
+  /// The zuraffa runtime container this context renders against, when the
+  /// host mounted one through [ZfaScope].
+  ///
+  /// ZuraffaApp scopes the container a ZuraffaAppRunner bootstrapped, so a
+  /// node builder resolves the same registry and store the app runtime owns
+  /// instead of a parallel runtime (arrrrny/zuraffa_ui#186).
+  final ZfaContainer? runtime;
 
   /// The document's initial local parameters, empty when there is none.
   ///
