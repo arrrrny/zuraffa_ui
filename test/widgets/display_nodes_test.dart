@@ -14,6 +14,7 @@ import 'package:zuraffa_ui/src/components/badge.dart';
 import 'package:zuraffa_ui/src/components/progress.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/widgets/display/display_node_builders.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
 
 final class _TestController
@@ -140,6 +141,7 @@ void main() {
     WidgetTester tester,
     UiNode root, {
     bool withResolver = true,
+    ZfaBindingResolver? bindingResolver,
   }) async {
     await tester.pumpWidget(
       ShadTheme(
@@ -158,7 +160,7 @@ void main() {
               ),
               controller: _TestController(),
               store: store,
-              resolver: withResolver ? resolver : null,
+              resolver: withResolver ? (bindingResolver ?? resolver) : null,
             ),
           ),
         ),
@@ -254,6 +256,161 @@ void main() {
     ) async {
       await pump(tester, _display(displayType: 'badge', text: 'typed'));
       expect(find.byType(ShadBadge), findsOneWidget);
+    });
+  });
+
+  group('exact money formatting', () {
+    const usd = ZfaMoney(amountMinor: 123456789, currencyCode: 'USD');
+    // Pin the number locale: the exact expectations below are en_US strings,
+    // and the ambient default flips with the host locale.
+    const enUs = Locale('en', 'US');
+
+    test('formats the ISO-4217 exponent of the amount currency', () {
+      expect(formatZfaMoney(usd, locale: enUs), r'$1,234,567.89');
+      // Zero-decimal (JPY), three-decimal (KWD) and four-decimal (CLF)
+      // currencies keep their own exponent, never the 2-decimal default.
+      expect(
+        formatZfaMoney(
+          const ZfaMoney(amountMinor: 123456, currencyCode: 'JPY'),
+          locale: enUs,
+        ),
+        '¥123,456',
+      );
+      expect(
+        formatZfaMoney(
+          const ZfaMoney(amountMinor: 1234567, currencyCode: 'KWD'),
+          locale: enUs,
+        ),
+        endsWith('1,234.567'),
+      );
+      expect(
+        formatZfaMoney(
+          const ZfaMoney(amountMinor: 5, currencyCode: 'CLF'),
+          locale: enUs,
+        ),
+        endsWith('0.0005'),
+      );
+    });
+
+    test('the most negative int keeps an exact magnitude', () {
+      // int.abs() returns int.min unchanged; a BigInt magnitude keeps the
+      // major/minor split exact instead of rendering a double negative sign.
+      expect(
+        formatZfaMoney(
+          const ZfaMoney(
+            amountMinor: -9223372036854775808,
+            currencyCode: 'USD',
+          ),
+          locale: enUs,
+        ),
+        r'-$92,233,720,368,547,758.08',
+      );
+    });
+
+    test('keeps a cent past the double precision boundary', () {
+      // 2^53 + 1 minor units cannot survive a round trip through a double:
+      // the two neighbours of this integer are both even, so the last cent
+      // would be lost. Exact integer formatting keeps it.
+      expect(
+        formatZfaMoney(
+          // The test pins the VM's exact integer path; the literal is
+          // deliberately past 2^53, which the web's double-backed int cannot
+          // represent.
+          // ignore: avoid_js_rounded_ints
+          const ZfaMoney(amountMinor: 9007199254740993, currencyCode: 'USD'),
+          locale: enUs,
+        ),
+        r'$90,071,992,547,409.93',
+      );
+    });
+
+    test(
+      'a market selects the number locale, the amount keeps its currency',
+      () {
+        const market = ZfaMarketContext(
+          languageTag: 'de-DE',
+          countryCode: 'DE',
+          currencyCode: 'EUR',
+          timeZoneId: 'Europe/Berlin',
+          isRtl: false,
+        );
+        expect(
+          formatZfaMoney(usd, market: market),
+          contains('1.234.567,89'),
+        );
+        // The sign layout is the locale's, not a hand-written '-'.
+        expect(
+          formatZfaMoney(
+            const ZfaMoney(amountMinor: -12345, currencyCode: 'USD'),
+            locale: enUs,
+          ),
+          r'-$123.45',
+        );
+      },
+    );
+
+    testWidgets('a bound ZfaMoney renders its exact minor units', (
+      tester,
+    ) async {
+      final domain = ZfaDomainState()
+        ..register(
+          '/money/price',
+          ZfaSignal<Object?>(
+            Object(),
+            const ZfaMoney(amountMinor: 123456789, currencyCode: 'USD'),
+          ),
+        );
+      final moneyResolver = ZfaBindingResolver(
+        owner: Object(),
+        domainState: domain,
+      );
+      await pump(
+        tester,
+        _display(displayType: 'priceTag', bind: 'domain:/money/price'),
+        bindingResolver: moneyResolver,
+      );
+      expect(find.text(r'$1,234,567.89'), findsOneWidget);
+    });
+
+    testWidgets('a price tag reads a currency-less amount in the market '
+        'currency', (tester) async {
+      await tester.pumpWidget(
+        ShadTheme(
+          data: ShadThemeData(),
+          child: const Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: MediaQueryData(),
+              child: ZfaPriceTagDisplay(
+                node: ZfaPriceTagNode.fromTrusted(
+                  contractId: 'display.priceTag',
+                  price: 1234.5,
+                ),
+                market: ZfaMarketContext(
+                  languageTag: 'tr-TR',
+                  countryCode: 'TR',
+                  currencyCode: 'TRY',
+                  timeZoneId: 'Europe/Istanbul',
+                  isRtl: false,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('₺1.234,50'), findsOneWidget);
+    });
+
+    testWidgets('a non-finite legacy amount renders nothing', (tester) async {
+      await pump(
+        tester,
+        _display(
+          displayType: 'priceTag',
+          price: double.infinity,
+          currency: 'USD',
+        ),
+      );
+      expect(find.byType(Text), findsNothing);
     });
   });
 

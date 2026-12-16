@@ -6,6 +6,7 @@
 // store patch rebuilds only that leaf and never its parent.
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_style.dart';
 import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
@@ -168,10 +169,17 @@ class ZfaImageDisplay extends StatelessWidget {
 ///
 /// Both amounts may be bound independently (`bind` for the price,
 /// `compareAtBind` for the compare-at), so a store patch on one updates only
-/// that half.
+/// that half. A bound value that is a [ZfaMoney] formats from its exact minor
+/// units; a legacy `num` or numeric string is a major-unit amount, converted
+/// once at this boundary.
 class ZfaPriceTagDisplay extends StatelessWidget {
   /// Creates a price-tag renderer for [node].
-  const ZfaPriceTagDisplay({super.key, required this.node, this.resolver});
+  const ZfaPriceTagDisplay({
+    super.key,
+    required this.node,
+    this.resolver,
+    this.market,
+  });
 
   /// The node being rendered.
   final ZfaPriceTagNode node;
@@ -179,41 +187,65 @@ class ZfaPriceTagDisplay extends StatelessWidget {
   /// The resolver that owns bound signals, when the host supplied one.
   final ZfaBindingResolver? resolver;
 
+  /// The market that selects the number locale and supplies the currency of
+  /// a currency-less amount, when the host knows it.
+  ///
+  /// Without one the ambient [Localizations] locale formats the amount, and
+  /// the node's [ZfaPriceTagNode.currency] (or the locale's own currency)
+  /// supplies the code. The SDUI path ([buildDisplayNode]) does not supply a
+  /// market today; only a host that constructs this widget directly can.
+  final ZfaMarketContext? market;
+
   @override
   Widget build(BuildContext context) {
     // Format through the ambient locale, not Intl's process default: the
     // app's locale is what the user reads, and the default never follows it.
-    final formatter = NumberFormat.simpleCurrency(
-      name: node.currency ?? 'USD',
-      locale: Localizations.maybeLocaleOf(context)?.toLanguageTag(),
-    );
+    final locale = Localizations.maybeLocaleOf(context);
+    final currency =
+        node.currency ??
+        market?.currencyCode ??
+        NumberFormat.simpleCurrency(
+          locale: locale?.toLanguageTag(),
+        ).currencyName ??
+        'USD';
     final muted = ShadTheme.maybeOf(context)?.colorScheme.mutedForeground;
+    String? format(Object? value) {
+      final money = _asMoney(value, currencyCode: currency);
+      return money == null
+          ? null
+          : formatZfaMoney(money, locale: locale, market: market);
+    }
+
     // `ZfaStyledNode` applies `UiNode.style` (typography + foreground), so the
     // amounts only add their own intrinsic emphasis.
-    Widget amount(double? value) => value == null
-        ? const SizedBox.shrink()
-        : Text(
-            formatter.format(value),
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          );
-    Widget compareAt(double? value) => value == null
-        ? const SizedBox.shrink()
-        : Padding(
-            padding: const EdgeInsetsDirectional.only(start: 8),
-            child: Text(
-              formatter.format(value),
-              style: TextStyle(
-                decoration: TextDecoration.lineThrough,
-                color: muted,
+    Widget amount(Object? value) {
+      final text = format(value);
+      return text == null
+          ? const SizedBox.shrink()
+          : Text(text, style: const TextStyle(fontWeight: FontWeight.w600));
+    }
+
+    Widget compareAt(Object? value) {
+      final text = format(value);
+      return text == null
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: const EdgeInsetsDirectional.only(start: 8),
+              child: Text(
+                text,
+                style: TextStyle(
+                  decoration: TextDecoration.lineThrough,
+                  color: muted,
+                ),
               ),
-            ),
-          );
+            );
+    }
 
     final price = _bound(
       binding: node.bind,
       resolver: resolver,
       fallback: amount(node.price),
-      builder: (value) => amount(_asDouble(value)),
+      builder: amount,
     );
     final compareValue = node.compareAtPrice;
     final compareBinding = node.compareAtBind;
@@ -222,7 +254,7 @@ class ZfaPriceTagDisplay extends StatelessWidget {
             binding: compareBinding,
             resolver: resolver,
             fallback: compareAt(compareValue),
-            builder: (value) => compareAt(_asDouble(value)),
+            builder: compareAt,
           )
         : compareAt(compareValue);
 
@@ -236,6 +268,56 @@ class ZfaPriceTagDisplay extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Formats [money] exactly from its ISO-4217 minor units.
+///
+/// The currency's exponent comes from the ISO-4217 table
+/// ([zfaIso4217MinorUnitDigits]): a yen amount renders no fraction, a Kuwaiti
+/// dinar three digits and a Chilean unit of account four. The major and minor
+/// parts are split with integer arithmetic and each is localized by intl, so
+/// the amount is never converted to a `double` on its way to the screen.
+///
+/// [market]'s language tag selects the number locale when given, otherwise
+/// [locale] does. The amount keeps its own [ZfaMoney.currencyCode]: the market
+/// decides how the number reads, never what it is worth.
+String formatZfaMoney(
+  ZfaMoney money, {
+  Locale? locale,
+  ZfaMarketContext? market,
+}) {
+  final languageTag = market?.languageTag ?? locale?.toLanguageTag();
+  final digits = money.minorUnitDigits;
+  final layout = NumberFormat.currency(
+    locale: languageTag,
+    name: money.currencyCode,
+    symbol: NumberFormat.simpleCurrency(
+      locale: languageTag,
+      name: money.currencyCode,
+    ).currencySymbol,
+    decimalDigits: digits,
+  );
+  // `int.abs()` returns the most negative int unchanged, so the magnitude is
+  // taken in BigInt (exact for every int) and each part is narrowed back:
+  // both fit for any real currency exponent.
+  final magnitude = BigInt.from(money.amountMinor).abs();
+  final scale = BigInt.from(_minorUnitScale(digits));
+  final major = NumberFormat.decimalPatternDigits(
+    locale: languageTag,
+    decimalDigits: 0,
+  ).format((magnitude ~/ scale).toInt());
+  final fraction = digits == 0
+      ? ''
+      : '${layout.symbols.DECIMAL_SEP}'
+            '${_localizedMinorDigits(
+              (magnitude % scale).toInt(),
+              digits,
+              layout,
+            )}';
+  final negative = money.amountMinor < 0;
+  return '${negative ? layout.negativePrefix : layout.positivePrefix}'
+      '$major$fraction'
+      '${negative ? layout.negativeSuffix : layout.positiveSuffix}';
 }
 
 /// An icon renderer over the curated Lucide vocabulary.
@@ -487,3 +569,52 @@ double? _asDouble(Object? value) => switch (value) {
   final String text => double.tryParse(text),
   _ => null,
 };
+
+/// The exact money a display value carries.
+///
+/// A [ZfaMoney] is taken as-is: its minor units are never re-rounded. A
+/// legacy `num` (or numeric string) is a major-unit amount, converted once to
+/// [currencyCode]'s minor units at this boundary; after that every step is
+/// exact integer arithmetic.
+ZfaMoney? _asMoney(Object? value, {required String currencyCode}) =>
+    switch (value) {
+      final ZfaMoney money => money,
+      final num number => _moneyFromMajorUnits(number, currencyCode),
+      final String text => _moneyFromMajorUnits(
+        double.tryParse(text),
+        currencyCode,
+      ),
+      _ => null,
+    };
+
+ZfaMoney? _moneyFromMajorUnits(num? major, String currencyCode) {
+  // A non-finite amount has no minor-unit representation, and `round()`
+  // throws on it: drop it instead of crashing the frame.
+  if (major == null || !major.isFinite) return null;
+  final scale = _minorUnitScale(zfaIso4217MinorUnitDigits(currencyCode));
+  final minor = major * scale;
+  // A finite double beyond the int range saturates `round()` at int.max,
+  // rendering a plausible but fabricated amount: drop it like the
+  // non-finite case. 2^63 is the first double that does not fit an int.
+  if (!minor.isFinite || minor.abs() >= 9223372036854775808.0) return null;
+  return ZfaMoney(amountMinor: minor.round(), currencyCode: currencyCode);
+}
+
+/// The number of minor units in one major unit for an ISO-4217 exponent.
+int _minorUnitScale(int digits) {
+  var scale = 1;
+  for (var index = 0; index < digits; index++) {
+    scale *= 10;
+  }
+  return scale;
+}
+
+/// [value] as exactly [width] fraction digits, in [layout]'s digit system.
+String _localizedMinorDigits(int value, int width, NumberFormat layout) {
+  final ascii = value.toString().padLeft(width, '0');
+  final zero = layout.symbols.ZERO_DIGIT.codeUnitAt(0);
+  if (zero == 0x30) return ascii;
+  return String.fromCharCodes(
+    ascii.codeUnits.map((unit) => zero + unit - 0x30),
+  );
+}

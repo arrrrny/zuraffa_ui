@@ -2395,6 +2395,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   buildSlotNode (function: Widget Function(UiRenderContext, SlotUiNode))
   buildStackNode (function: Widget Function(UiRenderContext, ZfaStackNode))
   collectionEntityType (function: String? Function(CollectionUiNode))
+  formatZfaMoney (function: String Function(ZfaMoney, {Locale? locale, ZfaMarketContext? market}))
   intentDigestOf (function: String Function(Object?))
   isNodeVisible (function: bool Function(UiRenderContext, UiNode))
   layoutChildren (function: List<Widget> Function(UiRenderContext, LayoutUiNode, {required Axis axis, bool canFlex = true}))
@@ -2716,7 +2717,8 @@ package:zuraffa_ui/dynamic_ui.dart:
     node (getter: InteractiveUiNode)
     build (method: Widget Function(BuildContext))
   ZfaPriceTagDisplay (class extends StatelessWidget):
-    new (const constructor: ZfaPriceTagDisplay Function({Key? key, required ZfaPriceTagNode node, ZfaBindingResolver? resolver}))
+    new (const constructor: ZfaPriceTagDisplay Function({Key? key, ZfaMarketContext? market, required ZfaPriceTagNode node, ZfaBindingResolver? resolver}))
+    market (getter: ZfaMarketContext?)
     node (getter: ZfaPriceTagNode)
     resolver (getter: ZfaBindingResolver?)
     build (method: Widget Function(BuildContext))
@@ -3168,6 +3170,7 @@ package:zuraffa_ui/zfa.dart:
   buildStackNode (see above)
   collectionEntityType (see above)
   encodeJsonPointer (see above)
+  formatZfaMoney (see above)
   intentDigestOf (see above)
   isJsonSafe (see above)
   isNodeVisible (see above)
@@ -15693,6 +15696,8 @@ package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.40):
   ZfaWatch (referenced)
 package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.40):
   ZfaContext (referenced)
+package:zuraffa_core/src/runtime/context/zfa_market_context.dart (^8.0.0-dev.40):
+  ZfaMarketContext (referenced)
 package:zuraffa_core/src/runtime/controller/zfa_controller.dart (^8.0.0-dev.40):
   ZfaController (referenced)
 package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.40):
@@ -15701,6 +15706,8 @@ package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.40):
   Result (referenced)
 package:zuraffa_core/src/runtime/link/zfa_link.dart (^8.0.0-dev.40):
   ZfaLink (referenced)
+package:zuraffa_core/src/runtime/money/zfa_money.dart (^8.0.0-dev.40):
+  ZfaMoney (referenced)
 package:zuraffa_core/src/runtime/route/zfa_navigation_port.dart (^8.0.0-dev.40):
   ZfaNavigationPort (referenced)
 package:zuraffa_core/src/runtime/signals/zfa_signals.dart (^8.0.0-dev.40):
