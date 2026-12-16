@@ -1,6 +1,0 @@
-# Workaround: zuraffa 8.0.0-dev.40 does not compile against zuraffa_core
-# 8.0.0-dev.41 (ZfaStoreAdapter.decode gained computePool), tracked in
-# arrrrny/zuraffa#2468. Untracked, clone-local pin; remove once zuraffa ships
-# a release compatible with the newer core.
-dependency_overrides:
-  zuraffa_core: 8.0.0-dev.40
