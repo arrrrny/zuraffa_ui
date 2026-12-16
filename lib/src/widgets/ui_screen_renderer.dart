@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/widgets.dart';
-import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
