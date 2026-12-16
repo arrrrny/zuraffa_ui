@@ -212,7 +212,11 @@ $stepsYaml''',
       );
       // The root is a pub workspace (#194): every member's manifest must be
       // present or resolution fails before the platform floor is reached.
-      for (final member in const ['packages/zuraffa_ast', 'example']) {
+      for (final member in const [
+        'packages/zuraffa_ast',
+        'example',
+        'playground',
+      ]) {
         final dir = Directory('${sandbox.path}/$member');
         await dir.create(recursive: true);
         await File('$member/pubspec.yaml').copy('${dir.path}/pubspec.yaml');

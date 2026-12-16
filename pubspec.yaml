@@ -21,6 +21,7 @@ workspace:
   - packages/zuraffa_ast
   - packages/zuraffa_ui_testing
   - example
+  - playground
 
 dependencies:
   boxy: ">=2.1.2 <3.0.0"

@@ -3,6 +3,10 @@ description: "The components playground rendered in the Docs site."
 
 publish_to: "none"
 
+# Resolved with the zuraffa_ui workspace so the path dependency on the root
+# package sees the workspace members (zuraffa_ast, #194).
+resolution: workspace
+
 version: 1.0.0+1
 
 environment:
