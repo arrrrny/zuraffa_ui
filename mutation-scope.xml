@@ -15,8 +15,12 @@
 
   The hand-written AST implementation moved to the `zuraffa_ast` workspace
   member (#194): `lib/src/ast/*.dart` are now re-export shims with nothing to
-  mutate, so they are no longer scoped here. The member's own contract suite
-  (`packages/zuraffa_ast/test/ast_test.dart`, run by CI) guards that code.
+  mutate, so they are no longer scoped here. #196 moved the remaining
+  pure-Dart v8 libraries (binding URI, schema version, boundary parser,
+  action template, JSON-pointer/template-span helpers) there too, so
+  `lib/src/{binding/zfa_binding_uri,boundary/ui_screen_boundary_parser,dispatch/ui_action_template}.dart`
+  are shims as well. The member's own contract suite
+  (`packages/zuraffa_ast/test/`, run by CI) guards that code.
   This is an EXPLICIT exemption, not a silent gap: sweeping the member needs
   its own manifest and a `lib-path` of packages/zuraffa_ast/lib.
   `ui_theme_tokens.dart` stays in scope: it is Flutter-bound and still lives
@@ -42,15 +46,12 @@
     <file>lib/src/binding/ui_expression_parser.part.dart</file>
     <file>lib/src/binding/ui_expression_tokens.part.dart</file>
     <file>lib/src/binding/zfa_binding_resolver.dart</file>
-    <file>lib/src/binding/zfa_binding_uri.dart</file>
     <file>lib/src/binding/zfa_bound_builder.dart</file>
     <file>lib/src/binding/zfa_item_scope.dart</file>
     <file>lib/src/binding/zfa_two_way_binding.dart</file>
     <file>lib/src/binding/zfa_ui_state_binder.dart</file>
     <file>lib/src/boundary/ui_boundary_error_card.dart</file>
-    <file>lib/src/boundary/ui_screen_boundary_parser.dart</file>
     <file>lib/src/dispatch/ui_action_dispatcher.dart</file>
-    <file>lib/src/dispatch/ui_action_template.dart</file>
     <file>lib/src/registry/ui_render_context.dart</file>
     <file>lib/src/registry/zfa_styled_node.dart</file>
     <file>lib/src/registry/zfa_theme_scope.dart</file>

@@ -27,3 +27,11 @@ export 'src/ast/ui_screen_live_patch_frame.dart';
 export 'src/ast/ui_style.dart';
 export 'src/ast/ui_wire_result.dart';
 export 'src/ast/zfa_breakpoint.dart';
+// The binding grammar.
+export 'src/binding/zfa_binding_uri.dart';
+// Validation at the trust boundary.
+export 'src/boundary/ui_screen_boundary_parser.dart';
+// The interpolating intent template.
+export 'src/dispatch/ui_action_template.dart';
+// Schema versioning.
+export 'src/migration/ui_schema_version.dart';
