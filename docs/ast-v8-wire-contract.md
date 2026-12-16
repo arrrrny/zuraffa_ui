@@ -174,8 +174,11 @@ The AST is reachable without a `src/` import: `lib/ast.dart` exports the
 document/node/patch wire API (and `zfa.dart` re-exports it). The pure-Dart half
 of it lives in its own package, `packages/zuraffa_ast` (#194), importable as
 `package:zuraffa_ast/zuraffa_ast.dart`: a headless consumer with no Flutter SDK
-in its dependency graph gets the whole v8 AST (the Flutter-bound theme tokens
-stay in `zuraffa_ui`). The barrel also carries the generic helpers a
+in its dependency graph gets the whole v8 AST. `package:zuraffa_ui/ast.dart` is
+kept Flutter-free for the same reason (#199) — the Flutter-bound theme tokens
+(`ZfaThemeTokens`, `ZfaResolvedStyle`, `UiColorToken`, …) stay in `zuraffa_ui`
+and are exported by `zfa.dart`/`dynamic_ui.dart`, never by `ast.dart`. The
+barrel also carries the generic helpers a
 scraper-family package needs when it projects a document, with the ownership
 split the v8 direction asks for (#167):
 

@@ -12,6 +12,12 @@
 /// final patched = frame.apply(document);
 /// ```
 ///
+/// This is the pure-Dart surface (#199): its whole import/export closure is
+/// free of the Flutter SDK, so a consumer with no Flutter in its dependency
+/// graph can `dart test` against it. The Flutter-bound theme-token resolution
+/// (`ZfaThemeTokens`, `ZfaResolvedStyle`, `UiColorToken`, …) is exported by
+/// `zfa.dart` and `dynamic_ui.dart` instead, never from here.
+///
 /// ## Ownership of the shared helpers
 ///
 /// The generic primitives live here; domain projections stay in the app:
@@ -50,7 +56,6 @@ export 'src/ast/ui_projection_guard.dart';
 export 'src/ast/ui_screen_document.dart';
 export 'src/ast/ui_screen_live_patch_frame.dart';
 export 'src/ast/ui_style.dart';
-export 'src/ast/ui_theme_tokens.dart';
 export 'src/ast/ui_wire_result.dart';
 export 'src/ast/zfa_breakpoint.dart';
 // The binding grammar.
