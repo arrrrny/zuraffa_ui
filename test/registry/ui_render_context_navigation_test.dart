@@ -51,6 +51,9 @@ final class _RecordingNavigation implements ZfaNavigationPort {
   );
 
   @override
+  List<ZfaRouteState> get windowStates => <ZfaRouteState>[currentState];
+
+  @override
   Stream<ZfaRouteState> get stateStream => const Stream<ZfaRouteState>.empty();
 
   Future<Result<void, AppFailure>> _record(
@@ -69,6 +72,23 @@ final class _RecordingNavigation implements ZfaNavigationPort {
     Map<String, String> queryParameters = const <String, String>{},
     required ZfaContext context,
   }) => _record('go', name, pathParameters: pathParameters);
+
+  @override
+  Future<Result<void, AppFailure>> goNamedScoped(
+    String name, {
+    String windowId = 'main',
+    String? tabId,
+    String? profileId,
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) => _record('go', name, pathParameters: pathParameters);
+
+  @override
+  Future<Result<void, AppFailure>> openDeepLink(
+    Uri uri, {
+    required ZfaContext context,
+  }) => _record('deepLink', uri.toString());
 
   @override
   Future<Result<void, AppFailure>> pushNamed(
