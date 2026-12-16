@@ -280,7 +280,15 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
     );
   }
 
-  UiRenderContext _renderContext(UiScreenDocument document) {
+  UiRenderContext _renderContext(
+    BuildContext buildContext,
+    UiScreenDocument document,
+  ) {
+    // The app shell scopes the one runtime container and navigation port
+    // through ZfaScope; an explicit renderer argument still wins.
+    final runtime = ZfaScope.maybeOf<ZfaContainer>(buildContext);
+    final navigation =
+        widget.navigation ?? ZfaScope.maybeOf<ZfaNavigationPort>(buildContext);
     final cached = _context;
     if (cached != null &&
         cached.controller == widget.controller &&
@@ -289,7 +297,8 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
         cached.resolver == widget.resolver &&
         cached.uiState == widget.uiState &&
         cached.actions == widget.actions &&
-        cached.navigation == widget.navigation &&
+        cached.navigation == navigation &&
+        cached.runtime == runtime &&
         cached.document == document) {
       return cached;
     }
@@ -301,7 +310,8 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
       resolver: widget.resolver,
       uiState: widget.uiState,
       actions: widget.actions,
-      navigation: widget.navigation,
+      navigation: navigation,
+      runtime: runtime,
       document: document,
     );
     _context = next;
@@ -332,7 +342,7 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
     }
     final document = widget.document!;
     widget.actions?.beginFrame();
-    final renderContext = _renderContext(document);
+    final renderContext = _renderContext(context, document);
     return renderContext.mount(renderContext.render(document.root));
   }
 }
