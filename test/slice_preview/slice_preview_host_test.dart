@@ -1,9 +1,7 @@
 // ZUI-021: the real Flutter slice host.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zorphy_annotation/zorphy_annotation.dart';
-import 'package:zuraffa_core/durable.dart';
-import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_host.dart';
