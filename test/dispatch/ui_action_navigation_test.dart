@@ -8,7 +8,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
-import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 
@@ -56,6 +56,9 @@ final class _RecordingNavigation implements ZfaNavigationPort {
   );
 
   @override
+  List<ZfaRouteState> get windowStates => <ZfaRouteState>[currentState];
+
+  @override
   Stream<ZfaRouteState> get stateStream => const Stream<ZfaRouteState>.empty();
 
   Future<Result<void, AppFailure>> _answer(
@@ -79,6 +82,28 @@ final class _RecordingNavigation implements ZfaNavigationPort {
     Map<String, String> queryParameters = const <String, String>{},
     required ZfaContext context,
   }) => _answer('go', name, pathParameters, queryParameters);
+
+  @override
+  Future<Result<void, AppFailure>> goNamedScoped(
+    String name, {
+    String windowId = 'main',
+    String? tabId,
+    String? profileId,
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) => _answer('go', name, pathParameters, queryParameters);
+
+  @override
+  Future<Result<void, AppFailure>> openDeepLink(
+    Uri uri, {
+    required ZfaContext context,
+  }) => _answer(
+    'deepLink',
+    uri.toString(),
+    const <String, String>{},
+    const <String, String>{},
+  );
 
   @override
   Future<Result<void, AppFailure>> pushNamed(

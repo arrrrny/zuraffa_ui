@@ -8,7 +8,7 @@
 // [UiActionDispatcher] — never a closure carried by the node.
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/binding/ui_expression_evaluator.dart';

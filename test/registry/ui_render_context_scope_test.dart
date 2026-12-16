@@ -1,16 +1,12 @@
-// Aligns UiRenderContext with zuraffa_flutter's ZfaScope bridge (issue #186).
-//
 // The render context is one value in the app's scope stack, not a parallel
-// mechanism: the renderers resolve the runtime container and the navigation
-// port from ZfaScope, mount the context itself through ZfaScope, and an
-// explicit constructor argument still wins over the ambient scope.
+// mechanism: a renderer resolves the runtime container and the navigation
+// port from ZfaScope, mounts the context it renders with through ZfaScope,
+// and an explicit constructor argument still wins over the ambient scope.
+// The runtime container can also be the source of the store a context reads.
+// Aligns UiRenderContext with zuraffa_flutter's ZfaScope bridge (issue #186).
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zorphy_annotation/zorphy_annotation.dart';
-import 'package:zuraffa_core/durable.dart';
-import 'package:zuraffa_core/runtime.dart';
-import 'package:zuraffa_flutter/zuraffa_flutter.dart'
-    show ZfaContainer, ZfaScope;
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/components/button.dart';
@@ -53,6 +49,9 @@ final class _RecordingNavigation implements ZfaNavigationPort {
   );
 
   @override
+  List<ZfaRouteState> get windowStates => <ZfaRouteState>[currentState];
+
+  @override
   Stream<ZfaRouteState> get stateStream => const Stream<ZfaRouteState>.empty();
 
   Future<Result<void, AppFailure>> _record(String method, String? name) async {
@@ -85,6 +84,23 @@ final class _RecordingNavigation implements ZfaNavigationPort {
   }) => _record('replace', name);
 
   @override
+  Future<Result<void, AppFailure>> goNamedScoped(
+    String name, {
+    String windowId = 'main',
+    String? tabId,
+    String? profileId,
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) => _record('goScoped', name);
+
+  @override
+  Future<Result<void, AppFailure>> openDeepLink(
+    Uri uri, {
+    required ZfaContext context,
+  }) => _record('deepLink', uri.toString());
+
+  @override
   Future<Result<void, AppFailure>> pop(ZfaContext context) =>
       _record('pop', null);
 
@@ -97,6 +113,15 @@ ZfaStore _store() => ZfaStore(registry: ZfaTypeRegistry());
 ZfaContainer _container() => ZfaContainer(
   registry: ZfaTypeRegistry(),
   store: null,
+  outboxStorage: InMemoryOutboxStorage(),
+  reactionBus: ZfaReactionBus(),
+);
+
+/// A container whose registry knows one type, so [ZfaContainer.requireStore]
+/// resolves instead of refusing a pre-bootstrap container.
+ZfaContainer _containerFor(ZfaStore store) => ZfaContainer(
+  registry: ZfaTypeRegistry()..register(UiScreenDocument.descriptor),
+  store: store,
   outboxStorage: InMemoryOutboxStorage(),
   reactionBus: ZfaReactionBus(),
 );
@@ -130,6 +155,17 @@ UiScreenDocument _document() => UiScreenDocument.fromTrusted(
   initialLocalParams: const <String, Object?>{},
 );
 
+UiScreenDocument _textDocument() => UiScreenDocument.fromTrusted(
+  screenId: 'home',
+  title: 'Home',
+  schemaVersion: 1,
+  root: const ZfaTextNode.fromTrusted(
+    contractId: 'display.title',
+    text: 'Hello',
+  ),
+  initialLocalParams: const <String, Object?>{},
+);
+
 UiActionDispatcher _dispatcher() => UiActionDispatcher(
   codecs: ZfaIntentCodecRegistry(),
   controller: _TestController(),
@@ -157,11 +193,11 @@ Future<void> _tapGo(WidgetTester tester) async {
 
 void main() {
   group('UiRenderContext rides ZfaScope', () {
-    testWidgets('provideTo exposes the context to the subtree', (tester) async {
+    testWidgets('mount exposes the context to the subtree', (tester) async {
       final context = _context();
       UiRenderContext? seen;
       await tester.pumpWidget(
-        context.provideTo(
+        context.mount(
           Builder(
             builder: (buildContext) {
               seen = UiRenderContext.maybeOf(buildContext);
@@ -296,6 +332,78 @@ void main() {
 
       expect(scoped.calls, isEmpty);
       expect(explicit.calls.single.name, 'product');
+    });
+  });
+
+  group('UiRenderContext through ZfaScope', () {
+    testWidgets('maybeOf is null outside a scope and of reports the miss', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          Builder(
+            builder: (context) {
+              expect(UiRenderContext.maybeOf(context), isNull);
+              expect(() => UiRenderContext.of(context), throwsFlutterError);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+    });
+
+    testWidgets('the renderer mounts the context it renders with', (
+      tester,
+    ) async {
+      UiRenderContext? mounted;
+      final store = _store();
+      final registry = ZfaWidgetRegistry()
+        ..register<ZfaTextNode>(
+          (context, node) => Builder(
+            builder: (inner) {
+              mounted = UiRenderContext.maybeOf(inner);
+              return Text(node.text ?? '');
+            },
+          ),
+        );
+
+      await tester.pumpWidget(
+        _harness(
+          UiScreenRenderer.fromDocument(
+            _textDocument(),
+            controller: _TestController(),
+            store: store,
+            registry: registry,
+          ),
+        ),
+      );
+
+      expect(find.text('Hello'), findsOneWidget);
+      expect(mounted, isNotNull);
+      expect(
+        identical(mounted!.store, store),
+        isTrue,
+        reason: 'the mounted context is the one the tree was rendered with',
+      );
+    });
+
+    testWidgets('fromContainer takes the store from the runtime container', (
+      tester,
+    ) async {
+      final store = _store();
+      final container = _containerFor(store);
+      final context = UiRenderContext.fromContainer(
+        container,
+        controller: _TestController(),
+        registry: ZfaWidgetRegistry.defaultRegistry(),
+      );
+
+      expect(identical(context.store, store), isTrue);
+      expect(
+        identical(context.store, container.requireStore()),
+        isTrue,
+        reason: 'the context and the runtime share one store',
+      );
     });
   });
 }

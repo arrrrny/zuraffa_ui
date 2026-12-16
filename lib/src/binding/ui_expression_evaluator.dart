@@ -25,7 +25,7 @@
 ///    closed to `false` (hidden / disabled).
 library;
 
-import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
 part 'ui_expression_compiler.part.dart';
 part 'ui_expression_tokens.part.dart';

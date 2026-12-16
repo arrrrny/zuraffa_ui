@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:zuraffa_core/runtime.dart' show ZfaNavigationPort;
-import 'package:zuraffa_flutter/zuraffa_flutter.dart'
-    show ZfaContainer, ZfaScope;
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/identified/contract/skin_contract_kit.dart';
 import 'package:zuraffa_ui/src/identified/theme/zfa_theme.dart';
@@ -62,6 +60,9 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
     this.contractEnabled = true,
     this.runtime,
     this.navigation,
+    this.bootstrap,
+    this.loadingBuilder,
+    this.errorBuilder,
   }) : routeInformationProvider = null,
        routeInformationParser = null,
        routerDelegate = null,
@@ -122,6 +123,9 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
     this.contractEnabled = true,
     this.runtime,
     this.navigation,
+    this.bootstrap,
+    this.loadingBuilder,
+    this.errorBuilder,
   }) : home = null,
        routes = const {},
        initialRoute = null,
@@ -228,6 +232,26 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
   /// violations from tests or tooling.
   final ZfaAuditBus? auditBus;
 
+  /// Boots the runtime this app renders against, when supplied.
+  ///
+  /// With a bootstrap the shell is mounted inside a [ZuraffaAppRunner]: the
+  /// runner owns the boot lifecycle ([loadingBuilder] while it runs,
+  /// [errorBuilder] with a retry on failure), and the booted [ZfaContainer]
+  /// and [ZuraffaBootstrap] are scoped for the app subtree through
+  /// [ZfaScope] — the same runtime seam `zuraffa_flutter` mounts, so an app
+  /// composes one runtime + UI stack instead of two parallel ones.
+  ///
+  /// Null keeps the shell standalone: it renders immediately with no runtime
+  /// scope, which is what a widget test or a slice preview wants.
+  final Future<Result<ZuraffaBootstrap, AppFailure>> Function()? bootstrap;
+
+  /// Rendered while [bootstrap] runs. Defaults to the runner's own loading.
+  final WidgetBuilder? loadingBuilder;
+
+  /// Rendered when [bootstrap] fails; the callback retries the bootstrap.
+  /// Defaults to the runner's own error surface.
+  final Widget Function(BuildContext, AppFailure, VoidCallback)? errorBuilder;
+
   @override
   String get contractId => 'zfa.app';
 
@@ -278,6 +302,38 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
 
   @override
   Widget build(BuildContext context) {
+    final shell = _buildShell();
+    final bootstrap = widget.bootstrap;
+    if (bootstrap == null) {
+      return shell;
+    }
+    return ZuraffaAppRunner(
+      bootstrap: bootstrap,
+      // The slots mount above the shell, so the app supplies the one ambient
+      // widget plain content needs before a WidgetsApp exists.
+      loading: widget.loadingBuilder == null
+          ? null
+          : (context) => Directionality(
+              textDirection: TextDirection.ltr,
+              child: widget.loadingBuilder!(context),
+            ),
+      error: widget.errorBuilder == null
+          ? null
+          : (context, failure, retry) => Directionality(
+              textDirection: TextDirection.ltr,
+              child: widget.errorBuilder!(context, failure, retry),
+            ),
+      builder: (context, bootstrap) => ZfaScope<ZuraffaBootstrap>(
+        value: bootstrap,
+        child: ZfaScope<ZfaContainer>(
+          value: bootstrap.container,
+          child: shell,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShell() {
     final usesRouter =
         widget.routeInformationProvider != null ||
         widget.routeInformationParser != null ||
