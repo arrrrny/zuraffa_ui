@@ -15462,11 +15462,11 @@ package:flutter_animate/src/extensions/offset_copy_with_extensions.dart (^4.4.0)
 package:flutter_animate/src/flutter_animate.dart (^4.4.0):
   AnimateManager (see above)
   EffectEntry (see above)
-package:flutter_svg/src/cache.dart (^2.0.0):
+package:flutter_svg/src/cache.dart (^2.6.0):
   Cache (see above)
-package:flutter_svg/src/default_theme.dart (^2.0.0):
+package:flutter_svg/src/default_theme.dart (^2.6.0):
   DefaultSvgTheme (see above)
-package:flutter_svg/src/loaders.dart (^2.0.0):
+package:flutter_svg/src/loaders.dart (^2.6.0):
   ColorMapper (see above)
   SvgAssetLoader (see above)
   SvgBytesLoader (see above)
@@ -15476,7 +15476,7 @@ package:flutter_svg/src/loaders.dart (^2.0.0):
   SvgNetworkLoader (see above)
   SvgStringLoader (see above)
   SvgTheme@2 (see above)
-package:flutter_svg/svg.dart (^2.0.0):
+package:flutter_svg/svg.dart (^2.6.0):
   svg (see above)
   PictureProvider (see above)
   Svg (see above)
@@ -15513,7 +15513,7 @@ package:listen/src/listen.dart:
   ChangeNotifier (referenced)
   Listenable (referenced)
   ValueNotifier (referenced)
-package:lucide_icons_flutter/lucide_icons.dart (>=3.1.17 <5.0.0):
+package:lucide_icons_flutter/lucide_icons.dart (^4.0.5):
   LucideIcons (see above)
 package:material_ui/src/app.dart (^1.11.1):
   ThemeMode (see above)
@@ -15521,27 +15521,27 @@ package:material_ui/src/text_theme.dart (^1.11.1):
   TextTheme (referenced)
 package:material_ui/src/theme_data.dart (^1.11.1):
   ThemeData (referenced)
-package:slang/src/api/formatter.dart (^4.13.0):
+package:slang/src/api/formatter.dart (^4.19.4):
   ValueFormatter (referenced)
-package:slang/src/api/locale.dart (^4.13.0):
+package:slang/src/api/locale.dart (^4.19.4):
   BaseAppLocale (see above)
   BaseTranslations (see above)
   FakeAppLocale (see above)
   FakeTranslations (see above)
   TranslationMetadata (see above)
-package:slang/src/api/pluralization.dart (^4.13.0):
+package:slang/src/api/pluralization.dart (^4.19.4):
   PluralResolvers (see above)
   PluralResolver (see above)
-package:slang/src/api/singleton.dart (^4.13.0):
+package:slang/src/api/singleton.dart (^4.19.4):
   BaseAppLocaleUtils (see above)
   BaseLocaleSettings (see above)
   AppLocaleUtilsExt (see above)
   LocaleSettingsExt (see above)
-package:slang/src/builder/model/build_model_config.dart (^4.13.0):
+package:slang/src/builder/model/build_model_config.dart (^4.19.4):
   BuildModelConfig (referenced)
-package:slang/src/builder/model/enums.dart (^4.13.0):
+package:slang/src/builder/model/enums.dart (^4.19.4):
   FileType (referenced)
-package:slang/src/builder/model/node.dart (^4.13.0):
+package:slang/src/builder/model/node.dart (^4.19.4):
   Node (referenced)
 package:slang_flutter/slang_flutter.dart (^4.13.0):
   BaseFlutterLocaleSettings (see above)
@@ -15554,7 +15554,7 @@ package:slang_flutter/slang_flutter.dart (^4.13.0):
   ExtAppLocaleUtils (see above)
   ExtBaseLocaleSettings (see above)
   InlineSpanBuilder (see above)
-package:two_dimensional_scrollables/src/common/span.dart (>=0.2.1 <1.0.0):
+package:two_dimensional_scrollables/src/common/span.dart (>=0.5.9 <1.0.0):
   CombiningSpanExtent (see above)
   FixedSpanExtent (see above)
   FractionalSpanExtent (see above)
@@ -15569,21 +15569,21 @@ package:two_dimensional_scrollables/src/common/span.dart (>=0.2.1 <1.0.0):
   SpanExtentDelegate (see above)
   SpanPadding (see above)
   SpanExtentCombiner (see above)
-package:two_dimensional_scrollables/src/table_view/table.dart (>=0.2.1 <1.0.0):
+package:two_dimensional_scrollables/src/table_view/table.dart (>=0.5.9 <1.0.0):
   RenderTableViewport (see above)
   TableView (see above)
   TableViewport (see above)
-package:two_dimensional_scrollables/src/table_view/table_cell.dart (>=0.2.1 <1.0.0):
+package:two_dimensional_scrollables/src/table_view/table_cell.dart (>=0.5.9 <1.0.0):
   TableVicinity (see above)
   TableViewCell (see above)
   TableViewParentData (see above)
-package:two_dimensional_scrollables/src/table_view/table_delegate.dart (>=0.2.1 <1.0.0):
+package:two_dimensional_scrollables/src/table_view/table_delegate.dart (>=0.5.9 <1.0.0):
   TableCellBuilderDelegate (see above)
   TableCellDelegateMixin (see above)
   TableCellListDelegate (see above)
   TableSpanBuilder (see above)
   TableViewCellBuilder (see above)
-package:two_dimensional_scrollables/src/table_view/table_span.dart (>=0.2.1 <1.0.0):
+package:two_dimensional_scrollables/src/table_view/table_span.dart (>=0.5.9 <1.0.0):
   CombiningTableSpanExtent (see above)
   FixedTableSpanExtent (see above)
   FractionalTableSpanExtent (see above)
@@ -15598,26 +15598,26 @@ package:two_dimensional_scrollables/src/table_view/table_span.dart (>=0.2.1 <1.0
   TableSpanExtentCombiner (see above)
   TableSpanExtentDelegate (see above)
   TableSpanPadding (see above)
-package:two_dimensional_scrollables/src/tree_view/render_tree.dart (>=0.2.1 <1.0.0):
+package:two_dimensional_scrollables/src/tree_view/render_tree.dart (>=0.5.9 <1.0.0):
   RenderTreeViewport (see above)
-package:two_dimensional_scrollables/src/tree_view/tree.dart (>=0.2.1 <1.0.0):
+package:two_dimensional_scrollables/src/tree_view/tree.dart (>=0.5.9 <1.0.0):
   TreeView (see above)
   TreeViewController (see above)
   TreeViewNode (see above)
   TreeViewport (see above)
-package:two_dimensional_scrollables/src/tree_view/tree_core.dart (>=0.2.1 <1.0.0):
+package:two_dimensional_scrollables/src/tree_view/tree_core.dart (>=0.5.9 <1.0.0):
   TreeViewIndentationType (see above)
   TreeViewStateMixin (see above)
   TreeViewNodeCallback (see above)
   TreeViewNodesAnimation (see above)
-package:two_dimensional_scrollables/src/tree_view/tree_delegate.dart (>=0.2.1 <1.0.0):
+package:two_dimensional_scrollables/src/tree_view/tree_delegate.dart (>=0.5.9 <1.0.0):
   TreeRowBuilderDelegate (see above)
   TreeRowDelegateMixin (see above)
   TreeVicinity (see above)
   TreeVicinityToRowBuilder (see above)
   TreeViewNodeBuilder (see above)
   TreeViewRowBuilder (see above)
-package:two_dimensional_scrollables/src/tree_view/tree_span.dart (>=0.2.1 <1.0.0):
+package:two_dimensional_scrollables/src/tree_view/tree_span.dart (>=0.5.9 <1.0.0):
   TreeRowBorder (see above)
   CombiningTreeRowExtent (see above)
   FixedTreeRowExtent (see above)
@@ -15637,11 +15637,11 @@ package:universal_image/src/flutter_universal_image.dart (^1.0.3):
   UniversalImage (see above)
   $String (see above)
   $Uint8List (see above)
-package:vector_graphics/src/listener.dart (^1.0.0):
+package:vector_graphics/src/listener.dart (^1.3.2):
   PictureInfo (see above)
-package:vector_graphics/src/loader.dart (^1.0.0):
+package:vector_graphics/src/loader.dart (^1.3.2):
   BytesLoader (see above)
-package:vector_graphics/src/vector_graphics.dart (^1.0.0):
+package:vector_graphics/src/vector_graphics.dart (^1.3.2):
   vg (see above)
   RenderingStrategy (referenced)
   VectorGraphicUtilities (see above)
