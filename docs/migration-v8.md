@@ -80,7 +80,7 @@ document exported from the v8 AST. It describes canonical v8 output:
 The schema is validated against the whole migrated corpus, against a table of
 invalid documents, and against the generated AST itself: the node-type
 vocabulary and every variant's field set are read back from
-`lib/src/ast/ui_node.zorphy.dart` and compared with the schema, so a node or
+`packages/zuraffa_ast/lib/src/ast/ui_node.zorphy.dart` and compared with the schema, so a node or
 field added to the AST without a schema update fails CI.
 
 ## 3. Migrating v7 documents

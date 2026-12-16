@@ -210,6 +210,13 @@ $stepsYaml''',
       await File('packages/zuraffa_ui_testing/pubspec.yaml').copy(
         '${sibling.path}/pubspec.yaml',
       );
+      // The root is a pub workspace (#194): every member's manifest must be
+      // present or resolution fails before the platform floor is reached.
+      for (final member in const ['packages/zuraffa_ast', 'example']) {
+        final dir = Directory('${sandbox.path}/$member');
+        await dir.create(recursive: true);
+        await File('$member/pubspec.yaml').copy('${dir.path}/pubspec.yaml');
+      }
 
       final result = await Process.run(
         'flutter',

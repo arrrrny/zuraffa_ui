@@ -147,7 +147,7 @@ void main() {
 // ── The exported JSON Schema ────────────────────────────────────────────────
 
 const _schemaPath = 'schema/ui_screen_document.schema.json';
-const _astPath = 'lib/src/ast/ui_node.zorphy.dart';
+const _astPath = 'packages/zuraffa_ast/lib/src/ast/ui_node.zorphy.dart';
 const _codemod = UiV8Codemod();
 
 Map<String, Object?> _loadSchema() =>
