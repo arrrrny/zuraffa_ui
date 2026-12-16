@@ -192,7 +192,8 @@ class ZfaPriceTagDisplay extends StatelessWidget {
   ///
   /// Without one the ambient [Localizations] locale formats the amount, and
   /// the node's [ZfaPriceTagNode.currency] (or the locale's own currency)
-  /// supplies the code.
+  /// supplies the code. The SDUI path ([buildDisplayNode]) does not supply a
+  /// market today; only a host that constructs this widget directly can.
   final ZfaMarketContext? market;
 
   @override
@@ -296,16 +297,23 @@ String formatZfaMoney(
     ).currencySymbol,
     decimalDigits: digits,
   );
-  final magnitude = money.amountMinor.abs();
-  final scale = _minorUnitScale(digits);
+  // `int.abs()` returns the most negative int unchanged, so the magnitude is
+  // taken in BigInt (exact for every int) and each part is narrowed back:
+  // both fit for any real currency exponent.
+  final magnitude = BigInt.from(money.amountMinor).abs();
+  final scale = BigInt.from(_minorUnitScale(digits));
   final major = NumberFormat.decimalPatternDigits(
     locale: languageTag,
     decimalDigits: 0,
-  ).format(magnitude ~/ scale);
+  ).format((magnitude ~/ scale).toInt());
   final fraction = digits == 0
       ? ''
       : '${layout.symbols.DECIMAL_SEP}'
-            '${_localizedMinorDigits(magnitude % scale, digits, layout)}';
+            '${_localizedMinorDigits(
+              (magnitude % scale).toInt(),
+              digits,
+              layout,
+            )}';
   final negative = money.amountMinor < 0;
   return '${negative ? layout.negativePrefix : layout.positivePrefix}'
       '$major$fraction'
@@ -584,10 +592,12 @@ ZfaMoney? _moneyFromMajorUnits(num? major, String currencyCode) {
   // throws on it: drop it instead of crashing the frame.
   if (major == null || !major.isFinite) return null;
   final scale = _minorUnitScale(zfaIso4217MinorUnitDigits(currencyCode));
-  return ZfaMoney(
-    amountMinor: (major * scale).round(),
-    currencyCode: currencyCode,
-  );
+  final minor = major * scale;
+  // A finite double beyond the int range saturates `round()` at int.max,
+  // rendering a plausible but fabricated amount: drop it like the
+  // non-finite case. 2^63 is the first double that does not fit an int.
+  if (!minor.isFinite || minor.abs() >= 9223372036854775808.0) return null;
+  return ZfaMoney(amountMinor: minor.round(), currencyCode: currencyCode);
 }
 
 /// The number of minor units in one major unit for an ISO-4217 exponent.

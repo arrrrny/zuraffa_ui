@@ -261,25 +261,49 @@ void main() {
 
   group('exact money formatting', () {
     const usd = ZfaMoney(amountMinor: 123456789, currencyCode: 'USD');
+    // Pin the number locale: the exact expectations below are en_US strings,
+    // and the ambient default flips with the host locale.
+    const enUs = Locale('en', 'US');
 
     test('formats the ISO-4217 exponent of the amount currency', () {
-      expect(formatZfaMoney(usd), r'$1,234,567.89');
+      expect(formatZfaMoney(usd, locale: enUs), r'$1,234,567.89');
       // Zero-decimal (JPY), three-decimal (KWD) and four-decimal (CLF)
       // currencies keep their own exponent, never the 2-decimal default.
-      final jpy = formatZfaMoney(
-        const ZfaMoney(amountMinor: 123456, currencyCode: 'JPY'),
+      expect(
+        formatZfaMoney(
+          const ZfaMoney(amountMinor: 123456, currencyCode: 'JPY'),
+          locale: enUs,
+        ),
+        '¥123,456',
       );
-      expect(jpy, endsWith('123,456'));
-      expect(jpy, isNot(contains('.')));
       expect(
         formatZfaMoney(
           const ZfaMoney(amountMinor: 1234567, currencyCode: 'KWD'),
+          locale: enUs,
         ),
         endsWith('1,234.567'),
       );
       expect(
-        formatZfaMoney(const ZfaMoney(amountMinor: 5, currencyCode: 'CLF')),
+        formatZfaMoney(
+          const ZfaMoney(amountMinor: 5, currencyCode: 'CLF'),
+          locale: enUs,
+        ),
         endsWith('0.0005'),
+      );
+    });
+
+    test('the most negative int keeps an exact magnitude', () {
+      // int.abs() returns int.min unchanged; a BigInt magnitude keeps the
+      // major/minor split exact instead of rendering a double negative sign.
+      expect(
+        formatZfaMoney(
+          const ZfaMoney(
+            amountMinor: -9223372036854775808,
+            currencyCode: 'USD',
+          ),
+          locale: enUs,
+        ),
+        r'-$92,233,720,368,547,758.08',
       );
     });
 
@@ -294,6 +318,7 @@ void main() {
           // represent.
           // ignore: avoid_js_rounded_ints
           const ZfaMoney(amountMinor: 9007199254740993, currencyCode: 'USD'),
+          locale: enUs,
         ),
         r'$90,071,992,547,409.93',
       );
@@ -309,11 +334,15 @@ void main() {
           timeZoneId: 'Europe/Berlin',
           isRtl: false,
         );
-        expect(formatZfaMoney(usd, market: market), contains('1.234.567,89'));
+        expect(
+          formatZfaMoney(usd, market: market),
+          contains('1.234.567,89'),
+        );
         // The sign layout is the locale's, not a hand-written '-'.
         expect(
           formatZfaMoney(
             const ZfaMoney(amountMinor: -12345, currencyCode: 'USD'),
+            locale: enUs,
           ),
           r'-$123.45',
         );
