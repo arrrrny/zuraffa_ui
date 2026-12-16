@@ -11,7 +11,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Every directive that can pull another library into the compile graph.
-final _directive = RegExp(r'''(?:import|export|part)\s+['"]([^'"]+)['"]''');
+/// The whole statement is captured so conditional (`if (...)`) branches are
+/// walked too: `import 'a.dart' if (dart.library.io) 'b.dart';` has two.
+final _directive = RegExp(r'''(?:import|export|part)\s+(?!of\s)([^;]+);''');
+final _quoted = RegExp('''['"]([^'"]+)['"]''');
 
 /// The package's own import prefix, mapping a package URI onto `lib/`.
 const _selfPrefix = 'package:zuraffa_ui/';
@@ -25,6 +28,11 @@ void main() {
     final root = Directory.current.absolute.path;
     String absolute(String path) => File(path).absolute.path;
 
+    expect(
+      File('lib/ast.dart').existsSync(),
+      isTrue,
+      reason: 'the AST entrypoint under guard must exist',
+    );
     final pending = <String>[absolute('lib/ast.dart')];
     final seen = <String>{};
     final offenders = <String>[];
@@ -35,12 +43,15 @@ void main() {
       final file = File(path);
       if (!file.existsSync()) continue;
 
-      for (final match in _directive.allMatches(file.readAsStringSync())) {
-        final uri = match.group(1)!;
+      final uris = _directive
+          .allMatches(file.readAsStringSync())
+          .expand((directive) => _quoted.allMatches(directive.group(1)!))
+          .map((quoted) => quoted.group(1)!);
+      for (final uri in uris) {
         final shown = path.startsWith(root)
             ? path.substring(root.length + 1)
             : path;
-        if (uri.startsWith('package:flutter')) {
+        if (uri.startsWith('package:flutter') || uri == 'dart:ui') {
           offenders.add('$shown -> $uri');
         } else if (uri.startsWith(_selfPrefix)) {
           pending.add(absolute('lib/${uri.substring(_selfPrefix.length)}'));
