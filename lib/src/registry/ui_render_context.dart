@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/durable.dart';
 import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart'
+    show ZfaContainer, ZfaScope;
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
@@ -33,6 +35,7 @@ final class UiRenderContext {
     this.actions,
     this.navigation,
     this.document,
+    this.runtime,
   });
 
   /// The presentation controller the screen dispatches through.
@@ -85,6 +88,14 @@ final class UiRenderContext {
   /// A renderer built straight from a node tree has no document; builders
   /// that need the screen's local parameters must handle its absence.
   final UiScreenDocument? document;
+
+  /// The zuraffa runtime container this context renders against, when the
+  /// host mounted one through [ZfaScope].
+  ///
+  /// ZuraffaApp scopes the container a ZuraffaAppRunner bootstrapped, so a
+  /// node builder resolves the same registry and store the app runtime owns
+  /// instead of a parallel runtime (arrrrny/zuraffa_ui#186).
+  final ZfaContainer? runtime;
 
   /// The document's initial local parameters, empty when there is none.
   ///
@@ -179,6 +190,32 @@ final class UiRenderContext {
 
   /// Renders [node] through [registry], marking it with its contract id.
   Widget render(UiNode node) => registry.build(this, node);
+
+  /// Makes this context reachable to [child]'s subtree through [ZfaScope].
+  ///
+  /// The renderers mount this around the tree they render, so any widget or
+  /// overlay inside it resolves the same host wiring with [of] / [maybeOf]
+  /// instead of receiving it threaded through every constructor.
+  Widget provideTo(Widget child) =>
+      ZfaScope<UiRenderContext>(value: this, child: child);
+
+  /// The render context scoped by the nearest [ZfaScope], if any.
+  static UiRenderContext? maybeOf(BuildContext context) =>
+      ZfaScope.maybeOf<UiRenderContext>(context);
+
+  /// The render context scoped by the nearest [ZfaScope].
+  ///
+  /// Throws a [FlutterError] when no [UiRenderContext] is in scope; a widget
+  /// that may render outside a renderer uses [maybeOf] instead.
+  static UiRenderContext of(BuildContext context) {
+    final scoped = maybeOf(context);
+    if (scoped == null) {
+      throw FlutterError(
+        'UiRenderContext.of() found no UiRenderContext ZfaScope ancestor.',
+      );
+    }
+    return scoped;
+  }
 }
 
 /// One cached `visibleWhen` expression and the signals it minted.

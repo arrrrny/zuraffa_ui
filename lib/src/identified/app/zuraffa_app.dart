@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_core/runtime.dart' show ZfaNavigationPort;
+import 'package:zuraffa_flutter/zuraffa_flutter.dart'
+    show ZfaContainer, ZfaScope;
 import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/identified/contract/skin_contract_kit.dart';
 import 'package:zuraffa_ui/src/identified/theme/zfa_theme.dart';
@@ -57,6 +60,8 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
     this.showViolationChrome = true,
     this.auditBus,
     this.contractEnabled = true,
+    this.runtime,
+    this.navigation,
   }) : routeInformationProvider = null,
        routeInformationParser = null,
        routerDelegate = null,
@@ -115,6 +120,8 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
     this.showViolationChrome = true,
     this.auditBus,
     this.contractEnabled = true,
+    this.runtime,
+    this.navigation,
   }) : home = null,
        routes = const {},
        initialRoute = null,
@@ -227,6 +234,21 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
   @override
   final bool contractEnabled;
 
+  /// The zuraffa runtime container scoped for the UI subtree.
+  ///
+  /// Pass the container a `ZuraffaAppRunner` bootstrapped
+  /// (`bootstrap.container`) when this shell is mounted as its builder: the
+  /// shell then exposes it through [ZfaScope], so a `UiRenderContext` and
+  /// every widget under it share ONE runtime instead of a parallel one
+  /// (arrrrny/zuraffa_ui#186).
+  final ZfaContainer? runtime;
+
+  /// The host's navigation capability, scoped for the UI subtree.
+  ///
+  /// A `UiRenderContext` under this shell resolves it as its `navigation`
+  /// port when the renderer was not handed one explicitly.
+  final ZfaNavigationPort? navigation;
+
   @override
   State<ZuraffaApp> createState() => _ZuraffaAppState();
 }
@@ -263,12 +285,48 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
         widget.backButtonDispatcher != null ||
         widget.routerConfig != null;
     if (usesRouter) {
-      return ShadApp.router(
-        routeInformationProvider: widget.routeInformationProvider,
-        routeInformationParser: widget.routeInformationParser,
-        routerDelegate: widget.routerDelegate,
-        backButtonDispatcher: widget.backButtonDispatcher,
-        routerConfig: widget.routerConfig,
+      return _scoped(
+        ShadApp.router(
+          routeInformationProvider: widget.routeInformationProvider,
+          routeInformationParser: widget.routeInformationParser,
+          routerDelegate: widget.routerDelegate,
+          backButtonDispatcher: widget.backButtonDispatcher,
+          routerConfig: widget.routerConfig,
+          title: widget.title,
+          theme: widget.theme,
+          darkTheme: widget.darkTheme,
+          themeMode: widget.themeMode,
+          locale: widget.locale,
+          supportedLocales: widget.supportedLocales,
+          debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
+          materialThemeBuilder: widget.materialThemeBuilder,
+          shortcuts: widget.shortcuts,
+          actions: widget.actions,
+          localizationsDelegates: widget.localizationsDelegates,
+          scrollBehavior: widget.scrollBehavior ?? const ShadScrollBehavior(),
+          restorationScopeId: widget.restorationScopeId,
+          backgroundColor: widget.backgroundColor,
+          builder: (context, child) {
+            final inner = widget.builder?.call(context, child) ?? child;
+            return ScaffoldMessenger(
+              child: ZfaViolationChrome(
+                bus: _bus,
+                enabled: widget.showViolationChrome,
+                child: inner ?? const SizedBox.shrink(),
+              ),
+            );
+          },
+        ),
+      );
+    }
+    return _scoped(
+      ShadApp(
+        home: widget.home,
+        routes: widget.routes,
+        initialRoute: widget.initialRoute,
+        navigatorKey: widget.navigatorKey,
+        onGenerateRoute: widget.onGenerateRoute,
+        onUnknownRoute: widget.onUnknownRoute,
         title: widget.title,
         theme: widget.theme,
         darkTheme: widget.darkTheme,
@@ -283,6 +341,7 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
         scrollBehavior: widget.scrollBehavior ?? const ShadScrollBehavior(),
         restorationScopeId: widget.restorationScopeId,
         backgroundColor: widget.backgroundColor,
+        navigatorObservers: [...widget.navigatorObservers, _observer],
         builder: (context, child) {
           final inner = widget.builder?.call(context, child) ?? child;
           return ScaffoldMessenger(
@@ -293,41 +352,25 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
             ),
           );
         },
-      );
-    }
-    return ShadApp(
-      home: widget.home,
-      routes: widget.routes,
-      initialRoute: widget.initialRoute,
-      navigatorKey: widget.navigatorKey,
-      onGenerateRoute: widget.onGenerateRoute,
-      onUnknownRoute: widget.onUnknownRoute,
-      title: widget.title,
-      theme: widget.theme,
-      darkTheme: widget.darkTheme,
-      themeMode: widget.themeMode,
-      locale: widget.locale,
-      supportedLocales: widget.supportedLocales,
-      debugShowCheckedModeBanner: widget.debugShowCheckedModeBanner,
-      materialThemeBuilder: widget.materialThemeBuilder,
-      shortcuts: widget.shortcuts,
-      actions: widget.actions,
-      localizationsDelegates: widget.localizationsDelegates,
-      scrollBehavior: widget.scrollBehavior ?? const ShadScrollBehavior(),
-      restorationScopeId: widget.restorationScopeId,
-      backgroundColor: widget.backgroundColor,
-      navigatorObservers: [...widget.navigatorObservers, _observer],
-      builder: (context, child) {
-        final inner = widget.builder?.call(context, child) ?? child;
-        return ScaffoldMessenger(
-          child: ZfaViolationChrome(
-            bus: _bus,
-            enabled: widget.showViolationChrome,
-            child: inner ?? const SizedBox.shrink(),
-          ),
-        );
-      },
+      ),
     );
+  }
+
+  /// Mounts the runtime bridges this shell was handed around [app].
+  ///
+  /// [ZfaScope] is the scope mechanism `ZuraffaAppRunner` uses, so the UI and
+  /// the runtime stack resolve the same container and navigation port.
+  Widget _scoped(Widget app) {
+    final navigation = widget.navigation;
+    final runtime = widget.runtime;
+    var scoped = app;
+    if (navigation != null) {
+      scoped = ZfaScope<ZfaNavigationPort>(value: navigation, child: scoped);
+    }
+    if (runtime != null) {
+      scoped = ZfaScope<ZfaContainer>(value: runtime, child: scoped);
+    }
+    return scoped;
   }
 }
 

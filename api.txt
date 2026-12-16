@@ -1,6 +1,8 @@
 environment:
   flutter: >=3.47.0
   sdk: ^3.11.0
+dependencies:
+  zuraffa_flutter: ^8.0.0-dev.40
 package:zuraffa_ui/zuraffa_ui.dart:
   SkinContractKit (class extends Object):
     certifiedIds (static const getter: List<String> = ['zfa.app', 'zfa.button', 'zfa.input', 'zfa.card', 'zfa.sheet', 'zfa.dialog', 'zfa.toaster'])
@@ -264,8 +266,8 @@ package:zuraffa_ui/zuraffa_ui.dart:
     enabled (getter: bool)
     build (method: Widget Function(BuildContext))
   ZuraffaApp (class extends StatefulWidget with ZfaContract):
-    new (const constructor: ZuraffaApp Function({Map<Type, Action<Intent>>? actions, ZfaAuditBus? auditBus, Color? backgroundColor, Widget Function(BuildContext, Widget?)? builder, bool contractEnabled = true, ShadThemeData? darkTheme, bool debugShowCheckedModeBanner = false, Widget? home, String? initialRoute, Key? key, Locale? locale, Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates, ThemeData Function(BuildContext, ThemeData)? materialThemeBuilder, GlobalKey<NavigatorState>? navigatorKey, List<NavigatorObserver> navigatorObservers = [], Route<dynamic>? Function(RouteSettings)? onGenerateRoute, Route<dynamic>? Function(RouteSettings)? onUnknownRoute, String? restorationScopeId, Map<String, Widget Function(BuildContext)> routes = {}, ScrollBehavior? scrollBehavior, Map<ShortcutActivator, Intent>? shortcuts, bool showViolationChrome = true, Iterable<Locale> supportedLocales = [Locale('en', 'US')], ShadThemeData? theme, ThemeMode? themeMode, String title = ''}))
-    router (const constructor: ZuraffaApp Function({Map<Type, Action<Intent>>? actions, ZfaAuditBus? auditBus, BackButtonDispatcher? backButtonDispatcher, Color? backgroundColor, Widget Function(BuildContext, Widget?)? builder, bool contractEnabled = true, ShadThemeData? darkTheme, bool debugShowCheckedModeBanner = false, Key? key, Locale? locale, Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates, ThemeData Function(BuildContext, ThemeData)? materialThemeBuilder, String? restorationScopeId, RouteInformationParser<Object>? routeInformationParser, RouteInformationProvider? routeInformationProvider, RouterConfig<Object>? routerConfig, RouterDelegate<Object>? routerDelegate, ScrollBehavior? scrollBehavior, Map<ShortcutActivator, Intent>? shortcuts, bool showViolationChrome = true, Iterable<Locale> supportedLocales = [Locale('en', 'US')], ShadThemeData? theme, ThemeMode? themeMode, String title = ''}))
+    new (const constructor: ZuraffaApp Function({Map<Type, Action<Intent>>? actions, ZfaAuditBus? auditBus, Color? backgroundColor, Widget Function(BuildContext, Widget?)? builder, bool contractEnabled = true, ShadThemeData? darkTheme, bool debugShowCheckedModeBanner = false, Widget? home, String? initialRoute, Key? key, Locale? locale, Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates, ThemeData Function(BuildContext, ThemeData)? materialThemeBuilder, ZfaNavigationPort? navigation, GlobalKey<NavigatorState>? navigatorKey, List<NavigatorObserver> navigatorObservers = [], Route<dynamic>? Function(RouteSettings)? onGenerateRoute, Route<dynamic>? Function(RouteSettings)? onUnknownRoute, String? restorationScopeId, Map<String, Widget Function(BuildContext)> routes = {}, ZfaContainer? runtime, ScrollBehavior? scrollBehavior, Map<ShortcutActivator, Intent>? shortcuts, bool showViolationChrome = true, Iterable<Locale> supportedLocales = [Locale('en', 'US')], ShadThemeData? theme, ThemeMode? themeMode, String title = ''}))
+    router (const constructor: ZuraffaApp Function({Map<Type, Action<Intent>>? actions, ZfaAuditBus? auditBus, BackButtonDispatcher? backButtonDispatcher, Color? backgroundColor, Widget Function(BuildContext, Widget?)? builder, bool contractEnabled = true, ShadThemeData? darkTheme, bool debugShowCheckedModeBanner = false, Key? key, Locale? locale, Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates, ThemeData Function(BuildContext, ThemeData)? materialThemeBuilder, ZfaNavigationPort? navigation, String? restorationScopeId, RouteInformationParser<Object>? routeInformationParser, RouteInformationProvider? routeInformationProvider, RouterConfig<Object>? routerConfig, RouterDelegate<Object>? routerDelegate, ZfaContainer? runtime, ScrollBehavior? scrollBehavior, Map<ShortcutActivator, Intent>? shortcuts, bool showViolationChrome = true, Iterable<Locale> supportedLocales = [Locale('en', 'US')], ShadThemeData? theme, ThemeMode? themeMode, String title = ''}))
     actions (getter: Map<Type, Action<Intent>>?)
     auditBus (getter: ZfaAuditBus?)
     backButtonDispatcher (getter: BackButtonDispatcher?)
@@ -280,6 +282,7 @@ package:zuraffa_ui/zuraffa_ui.dart:
     locale (getter: Locale?)
     localizationsDelegates (getter: Iterable<LocalizationsDelegate<dynamic>>?)
     materialThemeBuilder (getter: ThemeData Function(BuildContext, ThemeData)?)
+    navigation (getter: ZfaNavigationPort?)
     navigatorKey (getter: GlobalKey<NavigatorState>?)
     navigatorObservers (getter: List<NavigatorObserver>)
     onGenerateRoute (getter: Route<dynamic>? Function(RouteSettings)?)
@@ -290,6 +293,7 @@ package:zuraffa_ui/zuraffa_ui.dart:
     routerConfig (getter: RouterConfig<Object>?)
     routerDelegate (getter: RouterDelegate<Object>?)
     routes (getter: Map<String, Widget Function(BuildContext)>)
+    runtime (getter: ZfaContainer?)
     scrollBehavior (getter: ScrollBehavior?)
     shortcuts (getter: Map<ShortcutActivator, Intent>?)
     showViolationChrome (getter: bool)
@@ -2542,7 +2546,9 @@ package:zuraffa_ui/dynamic_ui.dart:
   UiNode (see above)
   UiNodeMockData (see above)
   UiRenderContext (class extends Object, final):
-    new (constructor: UiRenderContext Function({UiActionDispatcher? actions, required ZfaController<Object, ZorphyIntentBase, Object> controller, UiScreenDocument? document, ZfaNavigationPort? navigation, required ZfaWidgetRegistry registry, ZfaBindingResolver? resolver, required ZfaStore store, ZfaUiStateBinder? uiState}))
+    maybeOf (static method: UiRenderContext? Function(BuildContext))
+    of (static method: UiRenderContext Function(BuildContext))
+    new (constructor: UiRenderContext Function({UiActionDispatcher? actions, required ZfaController<Object, ZorphyIntentBase, Object> controller, UiScreenDocument? document, ZfaNavigationPort? navigation, required ZfaWidgetRegistry registry, ZfaBindingResolver? resolver, ZfaContainer? runtime, required ZfaStore store, ZfaUiStateBinder? uiState}))
     actions (getter: UiActionDispatcher?)
     bindingResolver (getter: ZfaBindingResolver)
     controller (getter: ZfaController<Object, ZorphyIntentBase, Object>)
@@ -2551,10 +2557,12 @@ package:zuraffa_ui/dynamic_ui.dart:
     navigation (getter: ZfaNavigationPort?)
     registry (getter: ZfaWidgetRegistry)
     resolver (getter: ZfaBindingResolver?)
+    runtime (getter: ZfaContainer?)
     store (getter: ZfaStore)
     uiState (getter: ZfaUiStateBinder?)
     dispose (method: void Function())
     isNodeVisible (method: bool Function(UiNode))
+    provideTo (method: Widget Function(Widget))
     render (method: Widget Function(UiNode))
   UiScreenBoundaryParser (see above)
   UiScreenDocument (see above)
@@ -15670,6 +15678,8 @@ package:zorphy_annotation/src/zorphy_field.dart (^3.9.1):
   ZorphyField (referenced)
 package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.9.1):
   ZorphyWireMode (referenced)
+package:zuraffa/src/di/zfa_container.dart:
+  ZfaContainer (referenced)
 package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.40):
   ZfaDocument (referenced)
 package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.40):

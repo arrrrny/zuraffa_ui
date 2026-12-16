@@ -11,6 +11,8 @@ import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/durable.dart';
 import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart'
+    show ZfaContainer, ZfaScope;
 
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_live_patch_frame.dart';
@@ -425,15 +427,20 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     final document = _document.value;
     if (document == null) return const SizedBox.shrink();
     widget.actions?.beginFrame();
-    return UiRenderContext(
+    final renderContext = UiRenderContext(
       controller: widget.controller,
       store: widget.store,
       registry: _registry,
       resolver: widget.resolver,
       uiState: widget.uiState,
       actions: widget.actions,
-      navigation: widget.navigation,
+      // The app shell scopes the one runtime container and navigation port
+      // through ZfaScope; an explicit renderer argument still wins.
+      navigation:
+          widget.navigation ?? ZfaScope.maybeOf<ZfaNavigationPort>(context),
+      runtime: ZfaScope.maybeOf<ZfaContainer>(context),
       document: document,
-    ).render(document.root);
+    );
+    return renderContext.provideTo(renderContext.render(document.root));
   }
 }
