@@ -74,16 +74,23 @@ void main() {
       expect(find.text('ready'), findsOneWidget);
     });
 
-    testWidgets('scopes the booted container for the app subtree', (
+    testWidgets('scopes the booted bootstrap and container for the subtree', (
       tester,
     ) async {
+      ZuraffaBootstrap? booted;
       ZfaContainer? scoped;
+      ZuraffaBootstrap? scopedBootstrap;
       await tester.pumpWidget(
         ZuraffaApp(
-          bootstrap: _boot,
+          bootstrap: () async {
+            final result = await _boot();
+            booted = result.valueOrNull;
+            return result;
+          },
           home: Builder(
             builder: (context) {
               scoped = ZfaScope.maybeOf<ZfaContainer>(context);
+              scopedBootstrap = ZfaScope.maybeOf<ZuraffaBootstrap>(context);
               return const Text('ready');
             },
           ),
@@ -92,7 +99,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('ready'), findsOneWidget);
-      expect(scoped, isNotNull);
+      expect(identical(scoped, booted!.container), isTrue);
+      expect(identical(scopedBootstrap, booted), isTrue);
     });
 
     testWidgets('without a bootstrap the app renders directly', (
