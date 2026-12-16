@@ -9,8 +9,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
-import 'package:zuraffa_core/durable.dart';
-import 'package:zuraffa_core/runtime.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_live_patch_frame.dart';
@@ -161,6 +160,14 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   ZfaEffect? _effect;
   StreamSubscription<ZorphyPatch<UiScreenDocument>>? _patchSubscription;
 
+  /// The render context of the current frame, cached across builds.
+  ///
+  /// It owns the cached `visibleWhen` expressions and their bound signals, so
+  /// minting a fresh context per build would accumulate reactive nodes on
+  /// every patched frame; the replaced one is disposed post-frame and the
+  /// current one in [dispose].
+  UiRenderContext? _context;
+
   /// The last revision applied, or `null` when nothing has been applied yet on
   /// this attachment.
   ///
@@ -221,6 +228,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
 
   @override
   void dispose() {
+    _context?.dispose();
     _detachStore();
     _patchSubscription?.cancel();
     super.dispose();
@@ -420,12 +428,21 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     widget.onIssue?.call(UiScreenLiveIssue(kind: kind, message: message));
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final document = _document.value;
-    if (document == null) return const SizedBox.shrink();
-    widget.actions?.beginFrame();
-    return UiRenderContext(
+  UiRenderContext _renderContext(UiScreenDocument document) {
+    final cached = _context;
+    if (cached != null &&
+        cached.controller == widget.controller &&
+        cached.store == widget.store &&
+        cached.registry == _registry &&
+        cached.resolver == widget.resolver &&
+        cached.uiState == widget.uiState &&
+        cached.actions == widget.actions &&
+        cached.navigation == widget.navigation &&
+        cached.document == document) {
+      return cached;
+    }
+    final previous = _context;
+    final next = UiRenderContext(
       controller: widget.controller,
       store: widget.store,
       registry: _registry,
@@ -434,6 +451,22 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       actions: widget.actions,
       navigation: widget.navigation,
       document: document,
-    ).render(document.root);
+    );
+    _context = next;
+    if (previous != null) {
+      // The old context's cached bindings are still held by the widgets of
+      // the frame being replaced; release them once that frame is torn down.
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
+    return next;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final document = _document.value;
+    if (document == null) return const SizedBox.shrink();
+    widget.actions?.beginFrame();
+    final renderContext = _renderContext(document);
+    return renderContext.mount(renderContext.render(document.root));
   }
 }

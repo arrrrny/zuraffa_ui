@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zorphy_annotation/zorphy_annotation.dart';
-import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/binding/zfa_two_way_binding.dart';
 
 // The v8 `UiState` slice is a generated Zorphy type; this immutable pair

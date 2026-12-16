@@ -1,7 +1,6 @@
 // dart format width=80
 part of 'ui_screen_document.dart';
 
-// ignore_for_file: UNNECESSARY_CAST
 // ignore_for_file: type=lint
 final class UiScreenDocument
     implements ZorphyEntityBase<String>, ZorphyBoundedWireEncodable {
@@ -11,7 +10,9 @@ final class UiScreenDocument
     required this.schemaVersion,
     required this.root,
     required Map<String, Object?> initialLocalParams,
-  }) : initialLocalParams = Map<String, Object?>.of(initialLocalParams);
+  }) : initialLocalParams = Map<String, Object?>.unmodifiable(
+         initialLocalParams,
+       );
 
   final String screenId;
 
@@ -232,7 +233,7 @@ final class UiScreenDocument
         return ZorphyLens<UiScreenDocument, UiNode>(
           path: rootPointer,
           get: (root) => root.root,
-          set: (root, value) => root.copyWith(root: value as UiNode),
+          set: (root, value) => root.copyWith(root: value),
         ).then(nested);
       }
     }
@@ -815,7 +816,9 @@ class UiScreenDocumentWireFixtures {
 }
 
 String _boundaryDescribe(Object? value) {
-  if (value == null) return 'null';
+  if (value == null) {
+    return 'null';
+  }
   final text = value.toString();
   final clipped = text.length > 60 ? '${text.substring(0, 60)}…' : text;
   return '${value.runtimeType} ("$clipped")';
@@ -838,7 +841,9 @@ List<FieldViolation> _boundaryPrefix(
 }
 
 T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
-  if (value is T) return value;
+  if (value is T) {
+    return value;
+  }
   violations.add(
     FieldViolation(
       path: path,
@@ -854,7 +859,9 @@ Map<String, Object?>? _boundaryObject(
   String path,
   List<FieldViolation> violations,
 ) {
-  if (value is Map<String, Object?>) return value;
+  if (value is Map<String, Object?>) {
+    return value;
+  }
   violations.add(
     FieldViolation(
       path: path,
