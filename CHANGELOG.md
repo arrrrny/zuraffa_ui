@@ -1,3 +1,14 @@
+## 8.0.0-dev.41
+
+- Mono-version fleet alignment to 8.0.0-dev.41 (root package and `packages/zuraffa_ui_testing`).
+- **FEAT**: Inspector xray (#181): `ZfaXrayTreeSnapshot.capture` deterministically serializes the rendered `UiNode` tree (contract id, node type, semantics label, text/value, visibility, enabled state, slot name + canonical params, locale, text direction) and `ZfaXrayDiff.between` computes the structural `added`/`removed`/`changed` diff keyed by contract id; `ZfaXraySeam` is the registration seam the generated `zfa_xray.dart` probes plug into. `UiScreenRenderer` and `ZfaContractInspectorOverlay` install the probe in `initState` and retire it in `dispose` inside a `!kReleaseMode` branch, so a release build const-folds the surface away.
+- **FEAT**: Deferred locale loading (#177): slang generates with `lazy: true`, so every secondary locale is a deferred library loaded on demand; `GlobalShadLocalizations` loads through `ShadLocale.build()` and falls back to English when that load fails. The RTL parity audit mirrors directional glyphs, widens table/tabs/sheet/dialog alignments to `AlignmentGeometry`, and wraps long button/breadcrumb labels.
+- **BREAKING**: `ShadLocale.buildSync()` throws for a non-base locale until its deferred library has loaded, on native as well as web; read strings through `build()` or the localizations delegate.
+- **FEAT**: SDUI collections build lazily inside a bounded viewport (`ZfaListViewNode`, grids, `ZfaDataTableNode`), `UiNode.style` applies to every rendered node, `ZuraffaApp` forwards its desktop props, and reduced-motion handling is uniform (#175).
+- **FIX**: Confirmed controller/notifier/animation leaks are disposed across the certified components and the v8 render-context caches are reused and bounded (#174); `context_menu` no longer nests `Expanded` under the button's own `Flexible` (#187, restores master green).
+- **CHORE**: `zorphy`/`zorphy_annotation` move to `^3.9.1` and `zuraffa_core` to `^8.0.0-dev.40`, an `api.txt` golden and a diff-scoped mutation gate join CI, the v8 monoliths are split into part files, and live-UI coverage grows (#176).
+- **CHORE**: CI workflows are hardened (`author_association` gates on the claude jobs, `eval` removed from check-imports, explicit top-level permissions) and `publish.yaml` triggers on unprefixed semver tags (#173).
+
 ## 8.0.0-dev.40
 
 - Mono-version fleet alignment to 8.0.0-dev.40.
