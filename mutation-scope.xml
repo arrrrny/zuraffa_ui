@@ -13,6 +13,15 @@
   mutant is verified by the tests that own its file rather than the whole
   suite.
 
+  The hand-written AST implementation moved to the `zuraffa_ast` workspace
+  member (#194): `lib/src/ast/*.dart` are now re-export shims with nothing to
+  mutate, so they are no longer scoped here. The member's own contract suite
+  (`packages/zuraffa_ast/test/ast_test.dart`, run by CI) guards that code.
+  This is an EXPLICIT exemption, not a silent gap: sweeping the member needs
+  its own manifest and a `lib-path` of packages/zuraffa_ast/lib.
+  `ui_theme_tokens.dart` stays in scope: it is Flutter-bound and still lives
+  here.
+
   Run from the package root:
 
     dart run mutation_test -f all -o mutation-out mutation-scope.xml
@@ -27,18 +36,7 @@
 -->
 <mutations version="1.2">
   <files>
-    <file>lib/src/ast/ui_contract_id.dart</file>
-    <file>lib/src/ast/ui_contract_patch_frame.dart</file>
-    <file>lib/src/ast/ui_intent_template.dart</file>
-    <file>lib/src/ast/ui_localization.dart</file>
-    <file>lib/src/ast/ui_node.dart</file>
-    <file>lib/src/ast/ui_projection_guard.dart</file>
-    <file>lib/src/ast/ui_screen_document.dart</file>
-    <file>lib/src/ast/ui_screen_live_patch_frame.dart</file>
-    <file>lib/src/ast/ui_style.dart</file>
     <file>lib/src/ast/ui_theme_tokens.dart</file>
-    <file>lib/src/ast/ui_wire_result.dart</file>
-    <file>lib/src/ast/zfa_breakpoint.dart</file>
     <file>lib/src/binding/ui_expression_compiler.part.dart</file>
     <file>lib/src/binding/ui_expression_evaluator.dart</file>
     <file>lib/src/binding/ui_expression_parser.part.dart</file>

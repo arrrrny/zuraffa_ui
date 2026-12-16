@@ -103,8 +103,23 @@ grep -v '^resolution: workspace$' pubspec.yaml > pubspec.tmp && mv pubspec.tmp p
 dart pub publish
 ```
 
-`dart pub publish --dry-run` there reports 0 warnings. Same recipe for
-`packages/zuraffa_ui_testing`.
+`dart pub publish --dry-run` there reports 0 warnings.
+
+`packages/zuraffa_ui_testing` takes the same recipe plus one step: it depends on
+`zuraffa_ui: path: ../..`, which does not resolve outside the workspace, so the
+export must name the hosted package (already published when this package is
+released) before the dry run:
+
+```bash
+DEST="$(mktemp -d)"
+git archive HEAD packages/zuraffa_ui_testing | tar -x -C "$DEST"
+cd "$DEST/packages/zuraffa_ui_testing"
+grep -v '^resolution: workspace$' pubspec.yaml > pubspec.tmp && mv pubspec.tmp pubspec.yaml
+# The workspace resolves zuraffa_ui by path; a published archive cannot.
+VERSION="$(awk '/^version:/{print $2}' pubspec.yaml)"
+perl -0pi -e "s/  zuraffa_ui:\n    path: \.\.\/\.\.\n/  zuraffa_ui: ^$VERSION\n/" pubspec.yaml
+dart pub publish --dry-run
+```
 
 ---
 
