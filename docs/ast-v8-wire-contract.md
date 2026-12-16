@@ -1,6 +1,8 @@
 # v8 AST wire contract (ZUI-001)
 
-The authoritative wire contract of the v8 UI AST lives in `lib/src/ast/`:
+The authoritative wire contract of the v8 UI AST lives in
+`packages/zuraffa_ast/lib/src/ast/` (pure Dart, #194; `zuraffa_ui` re-exports it
+and keeps the Flutter-bound theme tokens in its own `lib/src/ast/`):
 
 | File | Role |
 |------|------|
@@ -169,9 +171,13 @@ Field-level outcomes:
 ## The public document API (`package:zuraffa_ui/ast.dart`)
 
 The AST is reachable without a `src/` import: `lib/ast.dart` exports the
-document/node/patch wire API (and `zfa.dart` re-exports it). The barrel also
-carries the generic helpers a scraper-family package needs when it projects a
-document, with the ownership split the v8 direction asks for (#167):
+document/node/patch wire API (and `zfa.dart` re-exports it). The pure-Dart half
+of it lives in its own package, `packages/zuraffa_ast` (#194), importable as
+`package:zuraffa_ast/zuraffa_ast.dart`: a headless consumer with no Flutter SDK
+in its dependency graph gets the whole v8 AST (the Flutter-bound theme tokens
+stay in `zuraffa_ui`). The barrel also carries the generic helpers a
+scraper-family package needs when it projects a document, with the ownership
+split the v8 direction asks for (#167):
 
 | Primitive | Owner | Notes |
 |-----------|-------|-------|

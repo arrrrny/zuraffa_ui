@@ -43,6 +43,12 @@ jobs:
       - name: Run build_runner
         run: dart run build_runner build
 
+      - name: Run build_runner (zuraffa_ast member)
+        # The pure-Dart AST is a workspace member (#194) with its own zorphy
+        # outputs; the root build above never reaches into it.
+        working-directory: packages/zuraffa_ast
+        run: dart run build_runner build
+
       - name: Diff generated files
         id: diff
         # No write-capable token here: this job runs PR-controlled code, so it

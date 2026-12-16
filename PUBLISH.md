@@ -82,6 +82,45 @@ this package's own 0.x timeline.
 - `CHANGELOG.md` entries carry no date, matching the inherited upstream style.
 - `cli/CHANGELOG.md` is left alone — the CLI has its own `0.0.0` timeline.
 
+## Workspace members (#194)
+
+The repo root is a pub workspace: `packages/zuraffa_ast` (the pure-Dart AST)
+and `packages/zuraffa_ui_testing` are members, so one `flutter pub get` at the
+root resolves them all. `zuraffa_ast` is a real dependency of `zuraffa_ui`
+(`zuraffa_ast: ^8.0.0-dev.41`, resolved from the workspace during
+development), so **publish `zuraffa_ast` before `zuraffa_ui`**.
+
+A member cannot be published from inside the workspace: the root `.pubignore`
+excludes `packages/` (so the root archive never folds a member in) and pub
+applies it to the member's archive too ("The pubspec is hidden"). Publish a
+member from a clean export with the workspace-only resolution line removed:
+
+```bash
+DEST="$(mktemp -d)"
+git archive HEAD packages/zuraffa_ast | tar -x -C "$DEST"
+cd "$DEST/packages/zuraffa_ast"
+grep -v '^resolution: workspace$' pubspec.yaml > pubspec.tmp && mv pubspec.tmp pubspec.yaml
+dart pub publish
+```
+
+`dart pub publish --dry-run` there reports 0 warnings.
+
+`packages/zuraffa_ui_testing` takes the same recipe plus one step: it depends on
+`zuraffa_ui: path: ../..`, which does not resolve outside the workspace, so the
+export must name the hosted package (already published when this package is
+released) before the dry run:
+
+```bash
+DEST="$(mktemp -d)"
+git archive HEAD packages/zuraffa_ui_testing | tar -x -C "$DEST"
+cd "$DEST/packages/zuraffa_ui_testing"
+grep -v '^resolution: workspace$' pubspec.yaml > pubspec.tmp && mv pubspec.tmp pubspec.yaml
+# The workspace resolves zuraffa_ui by path; a published archive cannot.
+VERSION="$(awk '/^version:/{print $2}' pubspec.yaml)"
+perl -0pi -e "s/  zuraffa_ui:\n    path: \.\.\/\.\.\n/  zuraffa_ui: ^$VERSION\n/" pubspec.yaml
+dart pub publish --dry-run
+```
+
 ---
 
 **Mono version policy:** every package in the zuraffa fleet shares one version number. Bump the whole fleet with `../zuraffa/scripts/update_fleet.sh <version>`. Whenever a version is updated, the install guide in this repo's README.md MUST be updated to that release version in the same change — no old version constraints may linger in README install snippets. Dependency constraints on `zuraffa` itself must move to `^<version>` in the same bump.

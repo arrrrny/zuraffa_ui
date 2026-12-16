@@ -1,0 +1,7 @@
+targets:
+  $default:
+    builders:
+      zorphy:zorphy:
+        enabled: true
+        generate_for:
+          - lib/src/**

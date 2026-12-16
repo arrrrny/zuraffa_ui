@@ -108,7 +108,7 @@ producers that must generate a valid document on the first try:
 The schema cannot drift from the AST:
 `test/schema/ui_screen_schema_validation_test.dart` reads the node vocabulary
 and every variant's field set back from the generated
-`lib/src/ast/ui_node.zorphy.dart` and fails when a node or field was added
+`packages/zuraffa_ast/lib/src/ast/ui_node.zorphy.dart` and fails when a node or field was added
 without a schema update. It also validates the migrated v7 corpus and a table
 of invalid documents. Unknown optional fields are tolerated by the default
 reader but rejected by the schema and by `ZorphyWireMode.strict`; unknown

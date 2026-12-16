@@ -6,8 +6,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
-import 'package:zuraffa_ui/src/ast/ui_style.dart';
-import 'package:zuraffa_ui/src/ast/zfa_breakpoint.dart';
+import 'package:zuraffa_ast/zuraffa_ast.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 
 part 'ui_theme_tokens.zorphy.dart';

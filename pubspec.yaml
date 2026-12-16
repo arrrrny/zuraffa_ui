@@ -15,6 +15,13 @@ environment:
   sdk: ">=3.11.0 <4.0.0"
   flutter: ">=3.47.0"
 
+# The pure-Dart AST is its own workspace member (#194): it is resolved from
+# this checkout during development, and published as its own archive.
+workspace:
+  - packages/zuraffa_ast
+  - packages/zuraffa_ui_testing
+  - example
+
 dependencies:
   boxy: ">=2.1.2 <3.0.0"
   collection: ">=1.0.0 <2.0.0"
@@ -45,6 +52,9 @@ dependencies:
   # `dart run build_runner build` after every bump, never hand-edited. Keep
   # `zorphy` (dev_dependencies) in lockstep with this constraint.
   zorphy_annotation: ^3.9.1
+  # The pure-Dart half of the v8 AST (#194) — a workspace member here, its own
+  # publishable archive at release time.
+  zuraffa_ast: ^8.0.0-dev.41
   zuraffa_core: ^8.0.0-dev.40
   # The Layer-3 Flutter runtime facade (ZfaScope, ZuraffaAppRunner, …). The
   # UI stack composes with it instead of parallel-wiring a second app/runtime
