@@ -26,10 +26,9 @@ dependencies:
   # consumes the same generated AST types the renderer exposes.
   zorphy_annotation: ^3.9.5
   zuraffa_core: ^8.0.0-dev.45
-  # Sibling package of this repo: `packages/zuraffa_ui_testing` is resolved
-  # against the checkout root so the harness always tracks the working copy.
-  zuraffa_ui:
-    path: ../..
+  # Sibling package of this repo: the workspace resolves the working copy,
+  # while the published pubspec declares the hosted constraint.
+  zuraffa_ui: ^8.0.0-dev.45
 
 dev_dependencies:
   # The package shares the repo's analysis options.
