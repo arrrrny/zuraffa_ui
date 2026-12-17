@@ -28,10 +28,13 @@ import 'package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart';
 /// reachable only through the registry's slot allowlist.
 ///
 /// The renderer emits plain Flutter widgets and installs no ambient widgets of
-/// its own: mount it under a [Directionality] (a `MaterialApp` or
-/// `WidgetsApp` provides one) and, for text scaling, a [MediaQuery]. Without a
-/// [Directionality] the default text builder throws
-/// `No Directionality widget found`.
+/// its own: mount it under a [Directionality] (a `MaterialApp`, `WidgetsApp`,
+/// `ShadApp` or `ZuraffaApp` provides one), a `ShadTheme` (a `ShadApp` or
+/// `ZuraffaApp` provides one; a plain `MaterialApp` does not) and, for text
+/// scaling, a [MediaQuery]. Without a [Directionality] the default text
+/// builder throws `No Directionality widget found`; without a `ShadTheme`
+/// every Shad-based node (a card, a button, an input) throws
+/// `ShadTheme.of() called with a context that does not contain a ShadTheme`.
 ///
 /// ```dart
 /// UiScreenRenderer.fromWire(
