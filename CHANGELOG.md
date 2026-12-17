@@ -1,3 +1,7 @@
+## 8.0.0-dev.45 - 2026-12-17
+
+Zuraffa 8.0.0-dev.45: zorphy ^3.9.5, zuraffa_core ^8.0.0-dev.45
+
 ## 8.0.0-dev.41
 
 - **CHORE**: the remaining pure-Dart v8 libraries move into `packages/zuraffa_ast` (#196): the binding grammar (`ZfaBindingUri`), schema versioning (`UiScreenSchemaVersion`), the trust-boundary validator (`UiScreenBoundaryParser`), the interpolating action template (`UiActionTemplate`), and the JSON-pointer/template-span helpers they share. `zuraffa_ui` keeps re-export shims at the old `lib/src/` paths, so `package:zuraffa_ui/ast.dart` exports the same declarations, while a headless consumer can now use them without pulling the Flutter SDK.

@@ -7,7 +7,7 @@ publish_to: "none"
 # package sees the workspace members (zuraffa_ast, #194).
 resolution: workspace
 
-version: 7.6.0
+version: 8.0.0-dev.45
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
@@ -44,3 +44,9 @@ flutter:
   assets:
     - assets/
     - lib/dynamic_catalog_screen.json
+
+# Fleet dev policy: xml pinned to the latest release; sibling fleet
+# checkouts resolve not-yet-published constraints locally.
+# dependency_overrides are stripped on publish.
+dependency_overrides:
+  xml: 7.1.0
