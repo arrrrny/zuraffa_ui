@@ -55,7 +55,7 @@ dependencies:
   zorphy_annotation: ^3.9.1
   # The pure-Dart half of the v8 AST (#194) — a workspace member here, its own
   # publishable archive at release time.
-  zuraffa_ast: ^8.0.0-dev.41
+  zuraffa_ast: ^8.0.0-dev.45
   zuraffa_core: ^8.0.0-dev.40
   # The Layer-3 Flutter runtime facade (ZfaScope, ZuraffaAppRunner, …). The
   # UI stack composes with it instead of parallel-wiring a second app/runtime
@@ -101,3 +101,4 @@ flutter:
 # dependency_overrides are stripped on publish.
 dependency_overrides:
   xml: 7.1.0
+
