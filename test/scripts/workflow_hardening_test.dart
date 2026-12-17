@@ -282,6 +282,58 @@ void main() {
       );
     });
 
+    test('no .pubignore rule hides a publishable workspace member', () {
+      // `dart pub publish` in a workspace member reads the workspace-root
+      // ignore file too, so a rule matching the member's directory hides the
+      // member's whole archive ("The pubspec is hidden"). Guard the fix for
+      // arrrrny/zuraffa_ui#211: no root rule may match a member that is meant
+      // to be published (`publish_to: none` members are excluded on purpose).
+      final members =
+          (root['workspace'] as YamlList?)?.cast<String>() ?? const <String>[];
+      final publishable = members.where((member) {
+        final pubspec = File('$member/pubspec.yaml');
+        if (!pubspec.existsSync()) return false;
+        final memberRoot = loadYaml(pubspec.readAsStringSync());
+        return memberRoot is YamlMap && memberRoot['publish_to'] != 'none';
+      }).toList();
+      expect(publishable, isNotEmpty);
+
+      final scratch = Directory.systemTemp.createTempSync(
+        'pubignore-workspace-members-',
+      );
+      try {
+        // git is the reference implementation of the ignore format: evaluate
+        // the rules through `git check-ignore` instead of a hand-rolled
+        // matcher (`dart pub publish` reads `.pubignore` in place of
+        // `.gitignore`).
+        Process.runSync('git', [
+          'init',
+          '--quiet',
+        ], workingDirectory: scratch.path);
+        File(
+          '${scratch.path}/.gitignore',
+        ).writeAsStringSync(File('.pubignore').readAsStringSync());
+        for (final member in publishable) {
+          final check = Process.runSync('git', [
+            '-c',
+            'core.excludesFile=${Platform.isWindows ? 'NUL' : '/dev/null'}',
+            'check-ignore',
+            '--quiet',
+            member,
+          ], workingDirectory: scratch.path);
+          expect(
+            check.exitCode,
+            isNot(0),
+            reason:
+                '$member is a publishable workspace member, but a .pubignore '
+                'rule hides its directory from `dart pub publish`',
+          );
+        }
+      } finally {
+        scratch.deleteSync(recursive: true);
+      }
+    });
+
     test("the documentation URL is the fork's own, not upstream's", () {
       final documentation = '${root['documentation']}';
       expect(documentation, startsWith('https://'));

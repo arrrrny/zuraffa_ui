@@ -90,36 +90,28 @@ root resolves them all. `zuraffa_ast` is a real dependency of `zuraffa_ui`
 (`zuraffa_ast: ^8.0.0-dev.41`, resolved from the workspace during
 development), so **publish `zuraffa_ast` before `zuraffa_ui`**.
 
-A member cannot be published from inside the workspace: the root `.pubignore`
-excludes `packages/` (so the root archive never folds a member in) and pub
-applies it to the member's archive too ("The pubspec is hidden"). Publish a
-member from a clean export with the workspace-only resolution line removed:
+Members publish in place, with the ordinary commands (the workspace resolves
+each member's sibling constraints to the working copy):
 
 ```bash
-DEST="$(mktemp -d)"
-git archive HEAD packages/zuraffa_ast | tar -x -C "$DEST"
-cd "$DEST/packages/zuraffa_ast"
-grep -v '^resolution: workspace$' pubspec.yaml > pubspec.tmp && mv pubspec.tmp pubspec.yaml
-dart pub publish
+(cd packages/zuraffa_ast && dart pub publish)
+(cd packages/zuraffa_ui_testing && dart pub publish)
+dart pub publish            # zuraffa_ui last
 ```
 
-`dart pub publish --dry-run` there reports 0 warnings.
+`dart pub publish --dry-run` in each reports 0 warnings.
 
-`packages/zuraffa_ui_testing` takes the same recipe plus one step: it depends on
-`zuraffa_ui: path: ../..`, which does not resolve outside the workspace, so the
-export must name the hosted package (already published when this package is
-released) before the dry run:
+The workspace-root `.pubignore` must never exclude `packages/` (issue #211):
+pub applies the root ignore file to member archives too, so such a rule hides
+the member being published ("The pubspec is hidden") and no ignore file inside
+the member can override it. The members are small, and the root pubspec
+declares them as workspace members, so they ship with the root archive
+(dart-lang/pub#4981: a member excluded from the archive leaves a dangling
+`workspace:` entry that breaks `dart pub deps` in consumers).
 
-```bash
-DEST="$(mktemp -d)"
-git archive HEAD packages/zuraffa_ui_testing | tar -x -C "$DEST"
-cd "$DEST/packages/zuraffa_ui_testing"
-grep -v '^resolution: workspace$' pubspec.yaml > pubspec.tmp && mv pubspec.tmp pubspec.yaml
-# The workspace resolves zuraffa_ui by path; a published archive cannot.
-VERSION="$(awk '/^version:/{print $2}' pubspec.yaml)"
-perl -0pi -e "s/  zuraffa_ui:\n    path: \.\.\/\.\.\n/  zuraffa_ui: ^$VERSION\n/" pubspec.yaml
-dart pub publish --dry-run
-```
+The member pubspecs keep `resolution: workspace` in their published archives
+(pub does not rewrite the file); the marker is inert when the package is
+consumed as a dependency.
 
 ---
 

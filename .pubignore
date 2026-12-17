@@ -17,9 +17,13 @@ test/**/failures/
 # the subjects back relatively. Local scaffolding only: the published archive
 # ships none of it.
 test/tdd
-# The sibling testing package (`zuraffa_ui_testing`) is its own publishable
-# package; it must never be folded into the zuraffa_ui archive.
-packages
+# No `packages` exclusion here: pub applies the workspace-root ignore file to
+# member archives as well, so excluding the members' directory hides every
+# member from its own `dart pub publish` ("The pubspec is hidden", #211). The
+# members are small, and the published root pubspec declares them as workspace
+# members, so they ship with the root archive (dart-lang/pub#4981: a member
+# excluded from the archive leaves a dangling `workspace:` entry that breaks
+# consumers).
 # Root planning material: roadmaps, issue scratch space and the issue tracker
 # export are working documents, not part of the published package. `.pubignore`
 # replaces `.gitignore`, so anything not named here is uploaded.
