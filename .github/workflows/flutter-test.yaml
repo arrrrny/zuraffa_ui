@@ -116,10 +116,30 @@ jobs:
         run: flutter pub get
       - name: Resolve the swept scope
         id: scope
+        env:
+          # Untrusted input reaches the shell only through the environment,
+          # never interpolated into the script text.
+          BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
           mkdir -p mutation-out
-          base="$(git merge-base "origin/${{ github.base_ref }}" HEAD)"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="$(git merge-base "origin/$BASE_REF" HEAD)"
+          else
+            # A push to master or dev carries no base_ref, so `origin/$BASE_REF`
+            # expanded to a bare `origin/` and the step died with
+            # `fatal: Not a valid object name origin/` (exit 128) before it
+            # could report anything. Grade the pushed range against the tip the
+            # branch had before the push, and fall back to the previous commit
+            # when GitHub reports no usable `before` (a first push, or a
+            # force-push whose old tip was garbage-collected).
+            base="${{ github.event.before }}"
+            if [ -z "$base" ] ||
+               [ "$base" = "0000000000000000000000000000000000000000" ] ||
+               ! git rev-parse --verify -q "$base^{commit}" >/dev/null; then
+              base="HEAD~1"
+            fi
+          fi
           bash scripts/mutation_gate.sh \
             --emit-changed-config mutation-out/changed-scope.xml \
             --base "$base" --head HEAD
