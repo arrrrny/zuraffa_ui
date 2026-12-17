@@ -18,12 +18,12 @@ dependencies:
   zuraffa_ui:
     path: ..
   flutter_solidart: ^2.1.0
-  awesome_flutter_extensions: ^2.0.1
-  google_fonts: 6.3.2
+  awesome_flutter_extensions: ^3.0.0
+  google_fonts: ^9.0.0
   collection: ^1.18.0
   get: ^4.6.6
   boxy: ^2.2.1
-  disco: ^1.0.3+1
+  disco: ^2.0.0
   material_ui: ^1.11.1
   zorphy_annotation: ^3.8.2
   zuraffa_core: ^8.0.0-dev.37
