@@ -90,8 +90,8 @@ jobs:
     name: api.txt golden is current
     runs-on: ubuntu-latest
     env:
-      # The engine pin the fleet's adapters resolve (scripts/zci_engine.sh):
-      # a caret so the latest 1.x carrying `api-golden` is what activates.
+      # The engine pin the fleet's adapters resolve (the fleet activation
+      # contract): a caret so the latest 1.x carrying `api-golden` activates.
       ZURAFFA_CI_VERSION: ^1.0.0
       # `zci api-golden` ships in zuraffa_ci 1.2.0. Without this floor a 1.1.x
       # engine treats `api-golden` as no subcommand and silently runs the
