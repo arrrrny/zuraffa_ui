@@ -130,12 +130,77 @@ test('aborts without pushing when the advanced master conflicts with the sync me
 
   const run = runScript(work);
 
-  assert.notStrictEqual(run.status, 0);
+  assert.strictEqual(run.status, 3, 'a conflict is the dedicated exit code');
   assert.match(run.stderr, /conflicted|resolve manually/);
   // Nothing was pushed and the working tree is not left mid-merge.
   assert.strictEqual(gitBare(bare, ['rev-parse', 'master']), concurrent);
   assert.strictEqual(git(work, ['status', '--porcelain']), '');
   assert.strictEqual(fs.existsSync(path.join(work, '.git', 'MERGE_HEAD')), false);
+});
+
+test('records the conflicted files and the advanced tip for the workflow', (t) => {
+  const { root, seed, work } = makeRepos(t, { upstreamEdits: { 'README.md': 'upstream readme\n' } });
+  const concurrent = advanceOrigin(seed, 'README.md', 'concurrent readme\n');
+  const output = path.join(root, 'github-output');
+
+  const run = runScript(work, { GITHUB_OUTPUT: output });
+
+  assert.strictEqual(run.status, 3);
+  const recorded = fs.readFileSync(output, 'utf8');
+  assert.match(recorded, /conflicts<</);
+  assert.match(recorded, /README\.md/);
+  assert.match(recorded, new RegExp(`target_tip=${concurrent}`));
+});
+
+test('regenerates and commits derived artefacts when the advanced tip was merged', (t) => {
+  const { bare, seed, work } = makeRepos(t);
+  advanceOrigin(seed, 'lib/engine.dart', 'new engine name\n');
+
+  const run = runScript(work, {
+    POST_MERGE_CMD: 'echo "derived from $(cat lib/engine.dart)" > derived.txt',
+  });
+
+  assert.strictEqual(run.status, 0, run.stderr);
+  assert.strictEqual(
+    gitBare(bare, ['show', 'master:derived.txt']),
+    'derived from new engine name',
+  );
+});
+
+test('does not run the post-merge hook when master did not move', (t) => {
+  const { work } = makeRepos(t);
+
+  const run = runScript(work, { POST_MERGE_CMD: 'touch hook-ran.txt' });
+
+  assert.strictEqual(run.status, 0, run.stderr);
+  assert.strictEqual(fs.existsSync(path.join(work, 'hook-ran.txt')), false);
+});
+
+test('aborts without pushing when the post-merge hook fails', (t) => {
+  const { bare, seed, work } = makeRepos(t);
+  const concurrent = advanceOrigin(seed, 'CONCURRENT.md', 'merged while queued\n');
+
+  const run = runScript(work, { POST_MERGE_CMD: 'exit 7' });
+
+  assert.notStrictEqual(run.status, 0);
+  assert.match(run.stderr, /regenerating the derived artefacts/);
+  assert.strictEqual(gitBare(bare, ['rev-parse', 'master']), concurrent);
+});
+
+test('announces a retry only when another attempt follows', (t) => {
+  const { bare, work } = makeRepos(t);
+  const hook = path.join(bare, 'hooks', 'pre-receive');
+  fs.writeFileSync(hook, '#!/usr/bin/env bash\necho "simulated rejection" >&2\nexit 1\n');
+  fs.chmodSync(hook, 0o755);
+
+  const single = runScript(work, { PUSH_ATTEMPTS: '1' });
+  assert.notStrictEqual(single.status, 0);
+  assert.doesNotMatch(single.stderr, /retrying/);
+
+  const retried = runScript(work, { PUSH_ATTEMPTS: '2' });
+  assert.notStrictEqual(retried.status, 0);
+  assert.match(retried.stderr, /retrying \(1\/2\)/);
+  assert.doesNotMatch(retried.stderr, /retrying \(2\/2\)/);
 });
 
 test('retries a rejected push', (t) => {
