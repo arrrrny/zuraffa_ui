@@ -24,7 +24,7 @@ dependencies:
     sdk: flutter
   # Keep `zorphy_annotation` in lockstep with the root package: the harness
   # consumes the same generated AST types the renderer exposes.
-  zorphy_annotation: ^3.8.2
+  zorphy_annotation: ^3.9.5
   zuraffa_core: ^8.0.0-dev.37
   # Sibling package of this repo: `packages/zuraffa_ui_testing` is resolved
   # against the checkout root so the harness always tracks the working copy.
