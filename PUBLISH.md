@@ -63,12 +63,14 @@ this package's own 0.x timeline.
   `test/tdd` is listed in `.pubignore` so the published package ships none of
   it — otherwise consumers resolve test-runner code into their cache. The lane
   still runs locally, where the mutation audit mutates the subjects in place.
-- **The testing package is its own archive.** `packages/zuraffa_ui_testing/`
+- **The testing package ships with the root archive.** `packages/zuraffa_ui_testing/`
   (`zuraffa_ui_testing`) is a sibling package that consumer apps and `zfa
-  verify` import from `dev_dependencies`. It is listed in `.pubignore` so
-  `dart pub publish` from the repo root never folds it into the `zuraffa_ui`
-  archive, and `zuraffa_ui/pubspec.yaml` must never declare `flutter_test` (or
-  any test runner) in `dependencies:` — the release guard test enforces both.
+  verify` import from `dev_dependencies`. It must not be excluded by the
+  workspace-root `.pubignore` (pub applies the root ignore file to member
+  archives too, #211), so its sources ship inside the `zuraffa_ui` archive;
+  the release guard test enforces that no root rule hides a publishable
+  member. `zuraffa_ui/pubspec.yaml` must never declare `flutter_test` (or any
+  test runner) in `dependencies:`.
 - **Golden tests are Linux artefacts.** `flutter test` reports `+369 -6` on
   macOS x64: the six `ShadSheet` expandable goldens drift by 0.17–0.25% there,
   while the same commit passes all 375 tests on `ubuntu-latest`. Regenerate
@@ -95,8 +97,8 @@ each member's sibling constraints to the working copy):
 
 ```bash
 (cd packages/zuraffa_ast && dart pub publish)
+dart pub publish            # zuraffa_ui first: zuraffa_ui_testing depends on it
 (cd packages/zuraffa_ui_testing && dart pub publish)
-dart pub publish            # zuraffa_ui last
 ```
 
 `dart pub publish --dry-run` in each reports 0 warnings.

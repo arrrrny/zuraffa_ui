@@ -323,10 +323,14 @@ void main() {
           ], workingDirectory: scratch.path);
           expect(
             check.exitCode,
-            isNot(0),
+            // `git check-ignore --quiet` is 0 = ignored, 1 = not ignored,
+            // 128 = error. Asserting only "not 0" would let an error pass as
+            // a clean answer.
+            equals(1),
             reason:
-                '$member is a publishable workspace member, but a .pubignore '
-                'rule hides its directory from `dart pub publish`',
+                'git check-ignore must report $member as not ignored: a '
+                '.pubignore rule hiding a publishable workspace member '
+                'breaks its `dart pub publish` (stderr: ${check.stderr})',
           );
         }
       } finally {
