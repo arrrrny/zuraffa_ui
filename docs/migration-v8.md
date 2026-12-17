@@ -21,7 +21,8 @@ Only the first is negotiated here.
 
 ### The document version policy
 
-`UiScreenSchemaVersion` (`lib/src/migration/ui_schema_version.dart`):
+`UiScreenSchemaVersion`
+(`packages/zuraffa_ast/lib/src/migration/ui_schema_version.dart`):
 
 - `current = 8` — the version every **writer** stamps. The migration tool emits
   it; a hand-built document should too.
