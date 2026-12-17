@@ -7,7 +7,7 @@ publish_to: "none"
 # package sees the workspace members (zuraffa_ast, #194).
 resolution: workspace
 
-version: 8.0.0-dev.46
+version: 8.0.0-dev.47
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
@@ -54,3 +54,4 @@ flutter:
 # dependency_overrides are stripped on publish.
 dependency_overrides:
   xml: 7.1.0
+
