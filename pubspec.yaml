@@ -83,7 +83,7 @@ dev_dependencies:
   very_good_analysis: ^11.0.0
   yaml: ^3.1.4
   zorphy: ^3.9.6
-  zuraffa_mutation_gate: ^0.11.1
+  zuraffa_mutation_gate: ^0.12.0
   zuraffa_ui_testing:
     path: packages/zuraffa_ui_testing
 

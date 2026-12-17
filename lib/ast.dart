@@ -20,19 +20,22 @@
 ///
 /// ## Ownership of the shared helpers
 ///
-/// The generic primitives live here; domain projections stay in the app:
+/// The generic primitives live in `package:zuraffa_ast` and are re-exported
+/// here; domain projections stay in the app:
 ///
-/// * **Binding URIs** — `ZfaBindingUri` (this package) owns the grammar
-///   (`store:`, `store-query:`, `ui:`, `domain:`), the strict parser and the
-///   typed variants. A host's typed lenses stay host-side: `ZfaUiStateBinder`
-///   (not exported here) is the seam that binds a pointer to a lens.
+/// * **Binding URIs** — `ZfaBindingUri` (`package:zuraffa_ast`, re-exported
+///   here) owns the grammar (`store:`, `store-query:`, `ui:`, `domain:`), the
+///   strict parser and the typed variants. A host's typed lenses stay
+///   host-side: `ZfaUiStateBinder` (not exported here) is the seam that binds
+///   a pointer to a lens.
 /// * **Contract ids** — `ContractId` owns the dotted identity and the
 ///   encoded-segment builder. The node vocabulary keeps `contractId` as the
 ///   wire `String` field, so the AST stays codec-generated; an app that wants
 ///   a typed id parses it at its own boundary.
-/// * **Intent templates** — two forms, both here: `IntentTemplate` (the
-///   typed `{intent, …args}` wire map) and `UiActionTemplate` (the
-///   `${…}`-interpolating form the dispatcher resolves).
+/// * **Intent templates** — two forms, both from `package:zuraffa_ast`:
+///   `IntentTemplate` (the typed `{intent, …args}` wire map) and
+///   `UiActionTemplate` (the `${…}`-interpolating form the dispatcher
+///   resolves).
 /// * **Localization keys** — `LocalizationKey` and `LocalizationCatalog`
 ///   own the key and the `{name}`-placeholder resolver. A catalog's actual
 ///   strings are app content and stay in the app.
