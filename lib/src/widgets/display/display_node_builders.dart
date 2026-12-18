@@ -258,14 +258,13 @@ class ZfaPriceTagDisplay extends StatelessWidget {
           )
         : compareAt(compareValue);
 
+    // A card is often narrower than both amounts at a large text scale, so
+    // the pair wraps onto a second run instead of overflowing (#217). Wrap is
+    // used rather than Flexible because a display leaf also renders inside an
+    // unbounded-width Row, where a flex child would throw.
     return Semantics(
       label: 'price',
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: <Widget>[price, compare],
-      ),
+      child: Wrap(children: <Widget>[price, compare]),
     );
   }
 }

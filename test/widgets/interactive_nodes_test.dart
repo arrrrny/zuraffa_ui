@@ -299,14 +299,22 @@ void main() {
     UiNode root, {
     ZfaUiStateBinder? uiState,
     UiActionDispatcher? actions,
+    Size? surface,
+    double textScale = 1,
   }) async {
+    if (surface != null) {
+      tester.view.physicalSize = surface;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+    }
     await tester.pumpWidget(
       ShadTheme(
         data: ShadThemeData(),
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: MediaQuery(
-            data: const MediaQueryData(),
+            data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
             child: Overlay(
               initialEntries: <OverlayEntry>[
                 OverlayEntry(
@@ -460,6 +468,22 @@ void main() {
   });
 
   group('button renderer', () {
+    testWidgets('a long label shrinks at 320pt with 1.3x text', (tester) async {
+      final semantics = tester.ensureSemantics();
+      const label = 'Produkt in den Warenkorb legen und zur Kasse gehen';
+      await pump(
+        tester,
+        _node(interactiveType: 'button', label: label),
+        surface: const Size(320, 640),
+        textScale: 1.3,
+      );
+      final error = tester.takeException();
+      expect(error, isNull, reason: 'button row overflowed: $error');
+      expect(find.text(label), findsOneWidget);
+      expect(find.bySemanticsLabel(label), findsWidgets);
+      semantics.dispose();
+    });
+
     testWidgets('dispatches onTapIntent', (tester) async {
       final controller = _TestIntentController();
       final dispatcher = UiActionDispatcher(

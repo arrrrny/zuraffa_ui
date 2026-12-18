@@ -251,6 +251,71 @@ void main() {
       expect(find.text(r'$0.00'), findsNothing);
     });
 
+    testWidgets(
+      'price tag shrinks its row in a narrow column at 1.3x German text',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(
+          ShadTheme(
+            data: ShadThemeData(),
+            child: Localizations(
+              locale: const Locale('de', 'DE'),
+              delegates: const <LocalizationsDelegate<dynamic>>[
+                DefaultWidgetsLocalizations.delegate,
+              ],
+              child: const Directionality(
+                textDirection: TextDirection.ltr,
+                child: MediaQuery(
+                  data: MediaQueryData(
+                    textScaler: TextScaler.linear(1.3),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(12),
+                    // The listing-grid cell: a thumbnail beside a flexible
+                    // column, which is the ancestor chain the finding
+                    // reports (Column ← Flexible ← Row ← Padding).
+                    child: Row(
+                      children: <Widget>[
+                        SizedBox(width: 96, height: 96),
+                        Flexible(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              ZfaPriceTagDisplay(
+                                node: ZfaPriceTagNode.fromTrusted(
+                                  contractId: 'display.priceTag',
+                                  price: 12990,
+                                  compareAtPrice: 14990,
+                                  currency: 'EUR',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final error = tester.takeException();
+        expect(error, isNull, reason: 'price tag overflowed: $error');
+        expect(find.textContaining('12.990,00'), findsOneWidget);
+        expect(find.textContaining('14.990,00'), findsOneWidget);
+        // The full amount stays readable to a screen reader across the wrap.
+        expect(find.bySemanticsLabel(RegExp(r'12\.990,00')), findsWidgets);
+        expect(find.bySemanticsLabel(RegExp(r'14\.990,00')), findsWidgets);
+        semantics.dispose();
+      },
+    );
+
     testWidgets('dispatch is type-based, not a displayType string', (
       tester,
     ) async {

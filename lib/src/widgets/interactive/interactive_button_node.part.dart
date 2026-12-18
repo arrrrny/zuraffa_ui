@@ -167,7 +167,9 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (violations.isNotEmpty) const Text('⚠ '),
-              Text(label),
+              // The button hands this Row a bounded width; a long label wraps
+              // inside it instead of overflowing (#217).
+              Flexible(child: Text(label)),
             ],
           );
     final button = switch (widget.node.variant) {
