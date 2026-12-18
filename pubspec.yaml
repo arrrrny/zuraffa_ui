@@ -1,6 +1,6 @@
 name: zuraffa_ui
 description: Zuraffa UI - identified Zfa components and ZuraffaApp. The skin lane certified vocabulary, repackaged end to end from the shadcn_ui Flutter port.
-version: 8.0.0-dev.47
+version: 8.0.0-dev.49
 repository: https://github.com/arrrrny/zuraffa_ui
 homepage: https://zuraffa.com
 issue_tracker: https://github.com/arrrrny/zuraffa_ui/issues
@@ -55,7 +55,7 @@ dependencies:
   zorphy_annotation: ^3.9.6
   # The pure-Dart half of the v8 AST (#194) — a workspace member here, its own
   # publishable archive at release time.
-  zuraffa_ast: ^8.0.0-dev.47
+  zuraffa_ast: ^8.0.0-dev.49
   zuraffa_core: ^8.0.0-dev.45
   # The Layer-3 Flutter runtime facade (ZfaScope, ZuraffaAppRunner, …). The
   # UI stack composes with it instead of parallel-wiring a second app/runtime

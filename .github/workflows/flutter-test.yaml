@@ -80,12 +80,24 @@ jobs:
 
   # The public API is a contract: `api.txt` is its committed golden, and a
   # change that adds, removes or reshapes an exported declaration fails here
-  # until the golden is regenerated (`dart run api_summary --write`) in the
-  # same PR. `--allow-non-public-types` is deliberate: the UI kit's public
-  # signatures name generated companion extensions the barrels do not export.
+  # until the golden is regenerated (`zci api-golden write`) in the same PR.
+  # `zci api-golden check` regenerates the golden and compares the normalized
+  # contract: the environment:/dependencies: blocks and the
+  # ` (^<version>)` annotations are invisible, so a family version bump no
+  # longer reddens this job, while a renamed/added/removed/retyped declaration
+  # still fails with the isolated -/+ lines (zuraffa_ci#70).
   api:
     name: api.txt golden is current
     runs-on: ubuntu-latest
+    env:
+      # The engine pin the fleet's adapters resolve (the fleet activation
+      # contract): a caret so the latest 1.x carrying `api-golden` activates.
+      ZURAFFA_CI_VERSION: ^1.0.0
+      # `zci api-golden` ships in zuraffa_ci 1.2.0. Without this floor a 1.1.x
+      # engine treats `api-golden` as no subcommand and silently runs the
+      # whole local_ci gate instead; the floor refuses (exit 2) and names the
+      # activation remedy until the release lands.
+      ZCI_MIN_VERSION: 1.2.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -94,8 +106,13 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Public API summary matches the golden
-        run: dart run api_summary --check --allow-non-public-types
+      - name: Activate the zci engine
+        run: dart pub global activate zuraffa_ci "$ZURAFFA_CI_VERSION"
+      - name: Public API golden is current
+        run: |
+          # The activated executables live in the pub-cache bin.
+          export PATH="${PUB_CACHE:-$HOME/.pub-cache}/bin:$PATH"
+          zci api-golden check
 
   # Mutation gate over the v8 hand-written surface
   # (`lib/src/{ast,binding,boundary,dispatch,registry,widgets}/`).
