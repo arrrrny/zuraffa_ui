@@ -28,7 +28,7 @@ dependencies:
   zuraffa_core: ^8.0.0-dev.45
   # Sibling package of this repo: the workspace resolves the working copy,
   # while the published pubspec declares the hosted constraint.
-  zuraffa_ui: ^8.0.0-dev.47
+  zuraffa_ui: ^8.0.0-dev.49
 
 dev_dependencies:
   # The package shares the repo's analysis options.
