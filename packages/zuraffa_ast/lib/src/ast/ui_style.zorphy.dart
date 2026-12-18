@@ -38,6 +38,9 @@ final class UiStyle implements ZorphyValueBase, ZorphyBoundedWireEncodable {
 
   static const UiStyleLenses lenses = UiStyleLenses();
 
+  static const ZorphyValueDescriptor<UiStyle> descriptor =
+      _UiStyleDescriptor._();
+
   static const String backgroundPointer = '/background';
 
   static const String foregroundPointer = '/foreground';
@@ -436,6 +439,9 @@ final class UiBreakpointStyles
   final UiStyle? expanded;
 
   static const UiBreakpointStylesLenses lenses = UiBreakpointStylesLenses();
+
+  static const ZorphyValueDescriptor<UiBreakpointStyles> descriptor =
+      _UiBreakpointStylesDescriptor._();
 
   static const String compactPointer = '/compact';
 
@@ -1121,4 +1127,126 @@ abstract final class UiBreakpointStylesFields {
     UiBreakpointStyles root,
     UiStyle? value,
   ) => root.copyWith(expanded: value);
+}
+
+/// The reflection-free value descriptor for [UiStyle] (arrrrny/zorphy#1167).
+final class _UiStyleDescriptor implements ZorphyValueDescriptor<UiStyle> {
+  const _UiStyleDescriptor._();
+
+  String get typeName {
+    return 'UiStyle';
+  }
+
+  List<Field<UiStyle, Object?>> get fields {
+    return [
+      Field<UiStyle, Object?>(
+        'background',
+        (entity) => entity.background,
+        (entity, value) => entity.copyWith(background: value as String?),
+      ),
+      Field<UiStyle, Object?>(
+        'foreground',
+        (entity) => entity.foreground,
+        (entity, value) => entity.copyWith(foreground: value as String?),
+      ),
+      Field<UiStyle, Object?>(
+        'border',
+        (entity) => entity.border,
+        (entity, value) => entity.copyWith(border: value as String?),
+      ),
+      Field<UiStyle, Object?>(
+        'radius',
+        (entity) => entity.radius,
+        (entity, value) => entity.copyWith(radius: value as double?),
+      ),
+      Field<UiStyle, Object?>(
+        'typography',
+        (entity) => entity.typography,
+        (entity, value) => entity.copyWith(typography: value as String?),
+      ),
+      Field<UiStyle, Object?>(
+        'spacing',
+        (entity) => entity.spacing,
+        (entity, value) => entity.copyWith(spacing: value as String?),
+      ),
+      Field<UiStyle, Object?>(
+        'breakpoints',
+        (entity) => entity.breakpoints,
+        (entity, value) =>
+            entity.copyWith(breakpoints: value as UiBreakpointStyles?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(UiStyle entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<UiStyle> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return UiStyle.fromWire(raw, mode: mode);
+  }
+
+  Field<UiStyle, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [UiBreakpointStyles] (arrrrny/zorphy#1167).
+final class _UiBreakpointStylesDescriptor
+    implements ZorphyValueDescriptor<UiBreakpointStyles> {
+  const _UiBreakpointStylesDescriptor._();
+
+  String get typeName {
+    return 'UiBreakpointStyles';
+  }
+
+  List<Field<UiBreakpointStyles, Object?>> get fields {
+    return [
+      Field<UiBreakpointStyles, Object?>(
+        'compact',
+        (entity) => entity.compact,
+        (entity, value) => entity.copyWith(compact: value as UiStyle?),
+      ),
+      Field<UiBreakpointStyles, Object?>(
+        'medium',
+        (entity) => entity.medium,
+        (entity, value) => entity.copyWith(medium: value as UiStyle?),
+      ),
+      Field<UiBreakpointStyles, Object?>(
+        'expanded',
+        (entity) => entity.expanded,
+        (entity, value) => entity.copyWith(expanded: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(UiBreakpointStyles entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<UiBreakpointStyles> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return UiBreakpointStyles.fromWire(raw, mode: mode);
+  }
+
+  Field<UiBreakpointStyles, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }
