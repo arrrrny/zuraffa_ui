@@ -25,6 +25,14 @@ const _hebrewMarket = ZfaMarketContext(
   isRtl: true,
 );
 
+const _englishMarket = ZfaMarketContext(
+  languageTag: 'en-US',
+  countryCode: 'US',
+  currencyCode: 'USD',
+  timeZoneId: 'America/New_York',
+  isRtl: false,
+);
+
 Future<Result<ZuraffaBootstrap, AppFailure>> _boot() {
   return ZuraffaBootstrap.run(
     descriptors: const <ZorphyEntityDescriptor>[],
@@ -240,4 +248,203 @@ void main() {
       expect(directionality.textDirection, TextDirection.rtl);
     });
   });
+
+  group('priority', () {
+    testWidgets('the market outranks the locale for the boot slots', (
+      tester,
+    ) async {
+      final gate = Completer<Result<ZuraffaBootstrap, AppFailure>>();
+      late TextDirection seen;
+      await tester.pumpWidget(
+        ZuraffaApp(
+          market: _englishMarket,
+          locale: const Locale('ar', 'SA'),
+          bootstrap: () => gate.future,
+          loadingBuilder: (_) => Builder(
+            builder: (context) {
+              seen = Directionality.of(context);
+              return const Text('booting');
+            },
+          ),
+          home: const Text('ready'),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        seen,
+        TextDirection.ltr,
+        reason: 'the market direction is checked before the locale language',
+      );
+
+      gate.complete(await _boot());
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('an ambient directionality outranks the market', (
+      tester,
+    ) async {
+      final gate = Completer<Result<ZuraffaBootstrap, AppFailure>>();
+      late TextDirection seen;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: ZuraffaApp(
+            market: _englishMarket,
+            bootstrap: () => gate.future,
+            loadingBuilder: (_) => Builder(
+              builder: (context) {
+                seen = Directionality.of(context);
+                return const Text('booting');
+              },
+            ),
+            home: const Text('ready'),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        seen,
+        TextDirection.rtl,
+        reason: 'an inherited directionality is never overridden by the market',
+      );
+
+      gate.complete(await _boot());
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('shell direction', () {
+    testWidgets('the market directs the shell when no locale is given', (
+      tester,
+    ) async {
+      late TextDirection seen;
+      await tester.pumpWidget(
+        ZuraffaApp(
+          market: _arabicMarket,
+          home: Builder(
+            builder: (context) {
+              seen = Directionality.of(context);
+              return const Text('ready');
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        seen,
+        TextDirection.rtl,
+        reason: 'an RTL market must reach the shell, not only the boot slots',
+      );
+    });
+
+    testWidgets('an explicit locale outranks the market for the shell', (
+      tester,
+    ) async {
+      final gate = Completer<Result<ZuraffaBootstrap, AppFailure>>();
+      late TextDirection bootSeen;
+      late TextDirection shellSeen;
+      await tester.pumpWidget(
+        ZuraffaApp(
+          market: _arabicMarket,
+          locale: const Locale('en', 'US'),
+          bootstrap: () => gate.future,
+          loadingBuilder: (_) => Builder(
+            builder: (context) {
+              bootSeen = Directionality.of(context);
+              return const Text('booting');
+            },
+          ),
+          home: Builder(
+            builder: (context) {
+              shellSeen = Directionality.of(context);
+              return const Text('ready');
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(bootSeen, TextDirection.rtl);
+
+      gate.complete(await _boot());
+      await tester.pumpAndSettle();
+
+      expect(
+        shellSeen,
+        TextDirection.ltr,
+        reason: 'the app language decision owns the shell direction',
+      );
+    });
+  });
+
+  group('router shell', () {
+    testWidgets('scopes the market for the routed subtree', (tester) async {
+      ZfaMarketContext? routedMarket;
+      await tester.pumpWidget(
+        ZuraffaApp.router(
+          market: _arabicMarket,
+          routerConfig: RouterConfig<Object>(
+            routerDelegate: _ProbeRouterDelegate(
+              onRouteBuilt: (context) {
+                routedMarket = ZfaMarketScope.maybeOf(context);
+              },
+            ),
+            backButtonDispatcher: RootBackButtonDispatcher(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('routed'), findsOneWidget);
+      expect(routedMarket, equals(_arabicMarket));
+    });
+  });
+}
+
+/// A minimal router delegate owning one page, so the router construction path
+/// is exercised without a router dependency.
+class _ProbeRouterDelegate extends RouterDelegate<Object> with ChangeNotifier {
+  _ProbeRouterDelegate({required this.onRouteBuilt});
+
+  final void Function(BuildContext context) onRouteBuilt;
+
+  @override
+  Object get currentConfiguration => 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Navigator(
+      pages: [_ProbeRouterPage(onBuilt: onRouteBuilt)],
+      onDidRemovePage: (_) {},
+    );
+  }
+
+  @override
+  Future<void> setNewRoutePath(Object configuration) async {}
+
+  @override
+  Future<bool> popRoute() async => false;
+}
+
+class _ProbeRouterPage extends Page<void> {
+  const _ProbeRouterPage({required this.onBuilt})
+    : super(key: const ValueKey('probe-router-page'));
+
+  final void Function(BuildContext context) onBuilt;
+
+  @override
+  Route<void> createRoute(BuildContext context) {
+    return PageRouteBuilder<void>(
+      settings: this,
+      pageBuilder: (context, _, _) => Builder(
+        builder: (context) {
+          onBuilt(context);
+          return const Text('routed');
+        },
+      ),
+    );
+  }
 }

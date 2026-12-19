@@ -197,7 +197,8 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
   /// [ZfaMarketScope.maybeOf].
   /// The market is also the direction source for surfaces that render above
   /// the app's own [Directionality]: an RTL market boots RTL instead of a
-  /// pinned LTR.
+  /// pinned LTR. When [locale] is null it directs the shell subtree too;
+  /// an explicit [locale] keeps the direction it resolves to.
   ///
   /// Null leaves the subtree on an ambient [ZfaMarketScope], when the host
   /// mounts one.
@@ -399,16 +400,7 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
           scrollBehavior: widget.scrollBehavior ?? const ShadScrollBehavior(),
           restorationScopeId: widget.restorationScopeId,
           backgroundColor: widget.backgroundColor,
-          builder: (context, child) {
-            final inner = widget.builder?.call(context, child) ?? child;
-            return ScaffoldMessenger(
-              child: ZfaViolationChrome(
-                bus: _bus,
-                enabled: widget.showViolationChrome,
-                child: inner ?? const SizedBox.shrink(),
-              ),
-            );
-          },
+          builder: _shellBuilder,
         ),
       );
     }
@@ -435,17 +427,42 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
         restorationScopeId: widget.restorationScopeId,
         backgroundColor: widget.backgroundColor,
         navigatorObservers: [...widget.navigatorObservers, _observer],
-        builder: (context, child) {
-          final inner = widget.builder?.call(context, child) ?? child;
-          return ScaffoldMessenger(
-            child: ZfaViolationChrome(
-              bus: _bus,
-              enabled: widget.showViolationChrome,
-              child: inner ?? const SizedBox.shrink(),
-            ),
-          );
-        },
+        builder: _shellBuilder,
       ),
+    );
+  }
+
+  /// Wraps the shell's navigator content in the messenger and the chrome.
+  Widget _shellBuilder(BuildContext context, Widget? child) {
+    final inner = widget.builder?.call(context, child) ?? child;
+    return ScaffoldMessenger(
+      child: _marketDirection(
+        ZfaViolationChrome(
+          bus: _bus,
+          enabled: widget.showViolationChrome,
+          child: inner ?? const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+
+  /// Applies the market's direction to the shell subtree.
+  ///
+  /// The wrapped [ShadApp] resolves its own [Directionality] from
+  /// [ZuraffaApp.locale]/[ZuraffaApp.supportedLocales], so a market alone never
+  /// reaches the content.
+  /// When the app supplies a market and no explicit locale, the market is the
+  /// app's declared rendering market and owns the direction. An explicit
+  /// locale is the app's own language decision and keeps the direction it
+  /// resolves to.
+  Widget _marketDirection(Widget child) {
+    final market = widget.market;
+    if (market == null || widget.locale != null) {
+      return child;
+    }
+    return Directionality(
+      textDirection: market.isRtl ? TextDirection.rtl : TextDirection.ltr,
+      child: child,
     );
   }
 
