@@ -103,6 +103,11 @@ class ShadToasterState extends State<ShadToaster>
       try {
         await _controller.forward(from: 0).orCancel;
       } on TickerCanceled {
+        // A newer show()/hide() or dispose owns the state now; a plain
+        // controller restart from ShadAnimate does not.
+        if (mounted && generation == _showGeneration) {
+          _visibleToast.value = null;
+        }
         return;
       }
     }

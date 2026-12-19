@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/src/app.dart';
@@ -95,6 +96,39 @@ void main() {
       expect(settled, isTrue);
 
       await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('hide() removes the toast after the exit animation', (
+      tester,
+    ) async {
+      await tester.pumpWidget(createToasterWidget());
+      toaster.show(const ShadToast(title: Text('A')));
+      await tester.pump();
+
+      unawaited(toaster.hide());
+      await tester.pumpAndSettle();
+
+      expect(find.text('A'), findsNothing);
+    });
+
+    testWidgets('hide() clears the toast when the exit animation restarts the '
+        'controller', (tester) async {
+      await tester.pumpWidget(createToasterWidget());
+      // Differing in/out durations make ShadAnimate re-init the controller
+      // when hide() swaps the effects in, cancelling the awaited ticker.
+      toaster.show(
+        const ShadToast(
+          title: Text('A'),
+          animateIn: [FadeEffect(duration: Duration(milliseconds: 100))],
+          animateOut: [FadeEffect(duration: Duration(milliseconds: 400))],
+        ),
+      );
+      await tester.pump();
+
+      unawaited(toaster.hide());
+      await tester.pumpAndSettle();
+
+      expect(find.text('A'), findsNothing);
     });
 
     testWidgets('show() after unmount is a safe no-op', (tester) async {
