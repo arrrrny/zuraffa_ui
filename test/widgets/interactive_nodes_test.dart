@@ -476,6 +476,40 @@ void main() {
       );
     });
 
+    testWidgets('clears a form violation when the unbound field is edited', (
+      tester,
+    ) async {
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry(
+          decoders: <String, ZfaIntentDecoder>{
+            'test_intent': _testDecoder,
+          },
+        ),
+        controller: _TestIntentController(),
+      );
+      await pump(
+        tester,
+        _node(
+          interactiveType: 'input',
+          label: 'Price',
+          onSubmittedIntent: <String, Object?>{
+            'kind': 'test_intent',
+            'id': 42,
+          },
+        ),
+        actions: dispatcher,
+      );
+      await tester.enterText(find.byType(ShadInput), '7.5');
+      await tester.pump();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(find.text('Please enter a valid value.'), findsOneWidget);
+
+      await tester.enterText(find.byType(ShadInput), '8');
+      await tester.pump();
+      expect(find.text('Please enter a valid value.'), findsNothing);
+    });
+
     testWidgets('submits the current value as an intent', (tester) async {
       final controller = _TestIntentController();
       final dispatcher = UiActionDispatcher(

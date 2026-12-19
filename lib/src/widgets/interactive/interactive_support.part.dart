@@ -51,6 +51,7 @@ class _EnabledWhen extends StatefulWidget {
 class _EnabledWhenState extends State<_EnabledWhen> {
   final Map<String, ZfaBoundSignal> _references = <String, ZfaBoundSignal>{};
   ZfaEffect? _effect;
+  UiExpression? _expression;
   bool _expressionValue = true;
 
   @override
@@ -86,6 +87,7 @@ class _EnabledWhenState extends State<_EnabledWhen> {
       owner: this,
       resolve: _resolve,
     ).compile(source);
+    _expression = expression;
     _expressionValue = expression.value.value;
     _effect = ZfaEffect(this, () {
       final next = expression.value.value;
@@ -98,6 +100,8 @@ class _EnabledWhenState extends State<_EnabledWhen> {
   void _detach() {
     _effect?.dispose();
     _effect = null;
+    _expression?.dispose();
+    _expression = null;
     for (final reference in _references.values) {
       reference.dispose();
     }

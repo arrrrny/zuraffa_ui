@@ -139,9 +139,15 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
   }
 
   void _onChanged(String text) {
-    _violation = null;
     final binding = widget.binding;
-    if (binding == null) return;
+    if (binding == null) {
+      // The field is not bound, so nothing below rebuilds: clear the
+      // violation through setState or a stale localized message stays on
+      // screen while the user edits.
+      if (_violation != null) setState(() => _violation = null);
+      return;
+    }
+    _violation = null;
     final twoWay = _twoWay;
     if (twoWay != null) {
       // The controller's own listener already wrote (or rejected) the edit.
