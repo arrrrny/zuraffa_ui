@@ -257,7 +257,7 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
 
     final newToastsLength = _toasts.length + 1;
     if (newToastsLength > visibleToastsAmount && _toasts.isNotEmpty) {
-      hideTemporarely(_toasts.first.id);
+      unawaited(hideTemporarely(_toasts.first.id));
     }
     setState(() {
       append ? _toasts.add(toastInfo) : _toasts.insert(0, toastInfo);
