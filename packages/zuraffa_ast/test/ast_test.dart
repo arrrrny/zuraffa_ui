@@ -104,10 +104,29 @@ void main() {
       );
     });
 
+    Matcher violatesWith(String reason) => throwsA(
+      isA<ProjectionViolation>().having(
+        (violation) => violation.reason,
+        'reason',
+        reason,
+      ),
+    );
+
     test('audit rejects a cyclic wire document instead of hanging', () {
       final cyclic = <String, Object?>{'text': 'ok'};
       cyclic['self'] = cyclic;
-      expect(() => guard.audit(cyclic), throwsA(isA<ProjectionViolation>()));
+      expect(
+        () => guard.audit(cyclic),
+        violatesWith('cyclic document structure'),
+      );
+    });
+
+    test('audit accepts a shared subtree that is not a cycle', () {
+      final shared = <String, Object?>{'text': 'ok'};
+      expect(
+        () => guard.audit(<String, Object?>{'first': shared, 'second': shared}),
+        returnsNormally,
+      );
     });
 
     test('audit enforces a maximum nesting depth', () {
@@ -117,7 +136,7 @@ void main() {
       }
       expect(
         () => guard.audit(<String, Object?>{'root': deep}),
-        throwsA(isA<ProjectionViolation>()),
+        violatesWith('document nesting exceeds the audit depth limit'),
       );
     });
 
@@ -127,6 +146,7 @@ void main() {
         guard.audit(<String, Object?>{'text': secret});
         fail('expected the audit to reject the secret');
       } on ProjectionViolation catch (violation) {
+        expect(violation.reason, 'forbidden content: a secret assignment');
         expect(violation.reason, isNot(contains('hunter2')));
         expect(violation.toString(), isNot(contains('hunter2')));
       }
@@ -135,7 +155,16 @@ void main() {
     test('audit rejects a secret assignment', () {
       expect(
         () => guard.audit(<String, Object?>{'text': 'api_key=sk-live-123'}),
-        throwsA(isA<ProjectionViolation>()),
+        violatesWith('forbidden content: a secret assignment'),
+      );
+    });
+
+    test('text and audit accept words that merely start with on', () {
+      expect(guard.text('online=true', field: 'title'), 'online=true');
+      expect(guard.text('One = two', field: 'title'), 'One = two');
+      expect(
+        () => guard.audit(<String, Object?>{'x': 'online=true', 'y': 'one=1'}),
+        returnsNormally,
       );
     });
 

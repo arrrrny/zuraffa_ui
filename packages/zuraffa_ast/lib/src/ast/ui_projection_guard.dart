@@ -74,7 +74,7 @@ final class ProjectionGuard {
   // tag stripper would have removed them: a nested `<scr<script>ipt>` must
   // never be reassembled into a live tag.
   static const String _htmlMarkerSource =
-      r'<script|<iframe|<svg|<!doctype|<html|\bon\w+\s*=';
+      r'<script|<iframe|<svg|<!doctype|<html|\bon(?:click|error|load|mouse\w+|focus|blur|submit|change|input|key\w+|touch\w+|drag\w*|drop|wheel|scroll|pointer\w+|animation\w*|transition\w*|toggle|play|pause|paste|copy|cut)\s*=';
   static final RegExp _rawHtmlMarker = RegExp(
     _htmlMarkerSource,
     caseSensitive: false,
@@ -115,7 +115,12 @@ final class ProjectionGuard {
   /// How many tag-stripping passes [text] runs before it accepts the result.
   static const int _maxStripPasses = 3;
 
-  /// Cleans free text: strips HTML markup and redacts PII and credentials.
+  /// Cleans free text: refuses scripting markup and inline event handlers
+  /// (`<script`, `<iframe`, `<svg`, `<html`, `<!doctype`, `on…=`), strips the
+  /// remaining HTML markup, and redacts PII and credentials.
+  ///
+  /// Throws [ProjectionViolation] when the value carries refused markup or a
+  /// credential that survives redaction.
   String text(String value, {required String field}) {
     if (_rawHtmlMarker.hasMatch(value)) {
       throw ProjectionViolation(
