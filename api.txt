@@ -320,6 +320,8 @@ package:zuraffa_ui/ast.dart:
   encodeJsonPointer (function: String Function(String))
   isJsonSafe (function: bool Function(Object?, {int maxDepth = 64}))
   isValidJsonPointer (function: bool Function(String))
+  jsonValueEquals (function: bool Function(Object?, Object?, {int maxDepth = 64}))
+  jsonValueHash (function: int Function(Object?, {int maxDepth = 64}))
   normalizeJsonPointer (function: String Function(String))
   $AsyncBoundaryUiNode (class extends Object implements $UiNode, sealed):
     bind (getter: String)
@@ -3154,6 +3156,8 @@ package:zuraffa_ui/zfa.dart:
   isJsonSafe (see above)
   isNodeVisible (see above)
   isValidJsonPointer (see above)
+  jsonValueEquals (see above)
+  jsonValueHash (see above)
   layoutChildren (see above)
   normalizeJsonPointer (see above)
   plainCollectionItems (see above)
@@ -15840,6 +15844,8 @@ package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.51):
   UiStyleMockData (see above)
 package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.51):
   isJsonSafe (see above)
+  jsonValueEquals (see above)
+  jsonValueHash (see above)
   WireErr (see above)
   WireOk (see above)
   WireResult (see above)

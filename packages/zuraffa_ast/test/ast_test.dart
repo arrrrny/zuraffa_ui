@@ -249,15 +249,15 @@ void main() {
   // over nested lists and maps, not identity-based.
   group('UiPatchOp equality', () {
     test('equal list values are equal and hash equal', () {
-      const a = UiPatchOp.set(
+      final a = UiPatchOp.set(
         contractId: 'id',
         field: 'items',
-        value: [1, 2],
+        value: List<Object?>.of(const [1, 2]),
       );
-      const b = UiPatchOp.set(
+      final b = UiPatchOp.set(
         contractId: 'id',
         field: 'items',
-        value: [1, 2],
+        value: List<Object?>.of(const [1, 2]),
       );
       expect(a, b);
       expect(a.hashCode, b.hashCode);
