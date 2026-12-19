@@ -1,3 +1,13 @@
+## 8.0.0-dev.51 - 2026-12-19
+
+- Mono-version fleet alignment to 8.0.0-dev.51: the root package and every workspace member (`packages/zuraffa_ast`, `packages/zuraffa_ui_testing`) ship one version.
+- **FIX**: the workspace-root `.pubignore` no longer hides workspace members from their own `dart pub publish` (#211).
+- **FIX**: price-tag and button rows shrink at narrow widths (#217).
+- **FIX**: the committed `api.txt` golden is refreshed to the dev.47 dependency family.
+- **CHORE**: take the upgrades held at 8.0.0-dev.47 (zorphy `^3.9.6`, `zuraffa_mutation_gate ^0.12.0`).
+- **CI**: the API job runs `zci api-golden check` (#207).
+- **DOCS**: point the AST ownership prose and the v8 migration doc at `zuraffa_ast` (#209).
+
 ## 8.0.0-dev.47 - 2026-12-17
 
 8.0.0-dev.47: zorphy 3.9.6 line alignment
