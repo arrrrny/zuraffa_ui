@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/app.dart';
@@ -45,6 +46,7 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
     this.themeMode,
     this.locale,
     this.supportedLocales = const [Locale('en', 'US')],
+    this.market,
     this.debugShowCheckedModeBanner = false,
     this.navigatorObservers = const [],
     this.builder,
@@ -109,6 +111,7 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
     this.themeMode,
     this.locale,
     this.supportedLocales = const [Locale('en', 'US')],
+    this.market,
     this.debugShowCheckedModeBanner = false,
     this.builder,
     this.materialThemeBuilder,
@@ -185,6 +188,21 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
 
   /// The supported locales of the app.
   final Iterable<Locale> supportedLocales;
+
+  /// The market the app renders for, scoped for the whole subtree.
+  ///
+  /// When supplied, a [ZfaMarketScope] is mounted above the boot slots and
+  /// the shell, so the loading and error surfaces plus every screen resolve
+  /// the same [ZfaMarketContext] through [ZfaMarketScope.of] /
+  /// [ZfaMarketScope.maybeOf].
+  /// The market is also the direction source for surfaces that render above
+  /// the app's own [Directionality]: an RTL market boots RTL instead of a
+  /// pinned LTR. When [locale] is null it directs the shell subtree too;
+  /// an explicit [locale] keeps the direction it resolves to.
+  ///
+  /// Null leaves the subtree on an ambient [ZfaMarketScope], when the host
+  /// mounts one.
+  final ZfaMarketContext? market;
 
   /// Whether to show the debug checked mode banner.
   final bool debugShowCheckedModeBanner;
@@ -304,32 +322,52 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
   Widget build(BuildContext context) {
     final shell = _buildShell();
     final bootstrap = widget.bootstrap;
+    final Widget app;
     if (bootstrap == null) {
-      return shell;
-    }
-    return ZuraffaAppRunner(
-      bootstrap: bootstrap,
-      // The slots mount above the shell, so the app supplies the one ambient
-      // widget plain content needs before a WidgetsApp exists.
-      loading: widget.loadingBuilder == null
-          ? null
-          : (context) => Directionality(
-              textDirection: TextDirection.ltr,
-              child: widget.loadingBuilder!(context),
-            ),
-      error: widget.errorBuilder == null
-          ? null
-          : (context, failure, retry) => Directionality(
-              textDirection: TextDirection.ltr,
-              child: widget.errorBuilder!(context, failure, retry),
-            ),
-      builder: (context, bootstrap) => ZfaScope<ZuraffaBootstrap>(
-        value: bootstrap,
-        child: ZfaScope<ZfaContainer>(
-          value: bootstrap.container,
-          child: shell,
+      app = shell;
+    } else {
+      app = ZuraffaAppRunner(
+        bootstrap: bootstrap,
+        // The slots mount above the shell, so the app supplies the one
+        // ambient widget plain content needs before a WidgetsApp exists.
+        loading: widget.loadingBuilder == null
+            ? null
+            : (context) => Directionality(
+                textDirection: _textDirection(context),
+                child: widget.loadingBuilder!(context),
+              ),
+        error: widget.errorBuilder == null
+            ? null
+            : (context, failure, retry) => Directionality(
+                textDirection: _textDirection(context),
+                child: widget.errorBuilder!(context, failure, retry),
+              ),
+        builder: (context, bootstrap) => ZfaScope<ZuraffaBootstrap>(
+          value: bootstrap,
+          child: ZfaScope<ZfaContainer>(
+            value: bootstrap.container,
+            child: shell,
+          ),
         ),
-      ),
+      );
+    }
+    final market = widget.market;
+    if (market == null) {
+      return app;
+    }
+    return ZfaMarketScope(market: market, child: app);
+  }
+
+  /// The text direction a boot slot renders in.
+  ///
+  /// The slots sit above the shell's own [Directionality], so the ambient one
+  /// is usually absent there: the market (scoped or given) decides, then the
+  /// locale language.
+  TextDirection _textDirection(BuildContext context) {
+    return _textDirectionFor(
+      context,
+      market: widget.market,
+      locale: widget.locale,
     );
   }
 
@@ -362,16 +400,7 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
           scrollBehavior: widget.scrollBehavior ?? const ShadScrollBehavior(),
           restorationScopeId: widget.restorationScopeId,
           backgroundColor: widget.backgroundColor,
-          builder: (context, child) {
-            final inner = widget.builder?.call(context, child) ?? child;
-            return ScaffoldMessenger(
-              child: ZfaViolationChrome(
-                bus: _bus,
-                enabled: widget.showViolationChrome,
-                child: inner ?? const SizedBox.shrink(),
-              ),
-            );
-          },
+          builder: _shellBuilder,
         ),
       );
     }
@@ -398,17 +427,42 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
         restorationScopeId: widget.restorationScopeId,
         backgroundColor: widget.backgroundColor,
         navigatorObservers: [...widget.navigatorObservers, _observer],
-        builder: (context, child) {
-          final inner = widget.builder?.call(context, child) ?? child;
-          return ScaffoldMessenger(
-            child: ZfaViolationChrome(
-              bus: _bus,
-              enabled: widget.showViolationChrome,
-              child: inner ?? const SizedBox.shrink(),
-            ),
-          );
-        },
+        builder: _shellBuilder,
       ),
+    );
+  }
+
+  /// Wraps the shell's navigator content in the messenger and the chrome.
+  Widget _shellBuilder(BuildContext context, Widget? child) {
+    final inner = widget.builder?.call(context, child) ?? child;
+    return ScaffoldMessenger(
+      child: _marketDirection(
+        ZfaViolationChrome(
+          bus: _bus,
+          enabled: widget.showViolationChrome,
+          child: inner ?? const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+
+  /// Applies the market's direction to the shell subtree.
+  ///
+  /// The wrapped [ShadApp] resolves its own [Directionality] from
+  /// [ZuraffaApp.locale]/[ZuraffaApp.supportedLocales], so a market alone never
+  /// reaches the content.
+  /// When the app supplies a market and no explicit locale, the market is the
+  /// app's declared rendering market and owns the direction. An explicit
+  /// locale is the app's own language decision and keeps the direction it
+  /// resolves to.
+  Widget _marketDirection(Widget child) {
+    final market = widget.market;
+    if (market == null || widget.locale != null) {
+      return child;
+    }
+    return Directionality(
+      textDirection: market.isRtl ? TextDirection.rtl : TextDirection.ltr,
+      child: child,
     );
   }
 
@@ -466,7 +520,7 @@ class ZfaViolationChrome extends StatelessWidget {
         if (!enabled || violations.isEmpty) {
           return child;
         }
-        return Stack(
+        final chrome = Stack(
           children: [
             Positioned.fill(child: child),
             Positioned(
@@ -476,6 +530,15 @@ class ZfaViolationChrome extends StatelessWidget {
               child: _ZfaViolationBanner(violations: violations),
             ),
           ],
+        );
+        if (Directionality.maybeOf(context) != null) {
+          return chrome;
+        }
+        // The chrome may sit above any Directionality; resolve one from the
+        // market or the locale so the banner renders in the right direction.
+        return Directionality(
+          textDirection: _textDirectionFor(context),
+          child: chrome,
         );
       },
     );
@@ -517,10 +580,41 @@ class _ZfaViolationBanner extends StatelessWidget {
       ),
     );
     if (directionality == null) {
-      // The chrome may sit above any Directionality (e.g. when the user's
-      // builder introduces its own); default to LTR for the banner itself.
-      banner = Directionality(textDirection: TextDirection.ltr, child: banner);
+      // The chrome normally supplies a Directionality; keep the banner safe
+      // when it is built on its own by resolving the same sources.
+      banner = Directionality(
+        textDirection: _textDirectionFor(context),
+        child: banner,
+      );
     }
     return banner;
   }
+}
+
+/// Resolves the text direction for a surface that may render above the app's
+/// own [Directionality].
+///
+/// Priority: the ambient [Directionality] (the app's resolved direction),
+/// then the scoped or explicitly given [ZfaMarketContext], then the locale
+/// language via [Bidi.isRtlLanguage], and LTR only when nothing declares a
+/// direction.
+TextDirection _textDirectionFor(
+  BuildContext context, {
+  ZfaMarketContext? market,
+  Locale? locale,
+}) {
+  final ambient = Directionality.maybeOf(context);
+  if (ambient != null) {
+    return ambient;
+  }
+  final resolvedMarket = ZfaMarketScope.maybeOf(context) ?? market;
+  if (resolvedMarket != null) {
+    return resolvedMarket.isRtl ? TextDirection.rtl : TextDirection.ltr;
+  }
+  final resolvedLocale = locale ?? Localizations.maybeLocaleOf(context);
+  if (resolvedLocale != null &&
+      Bidi.isRtlLanguage(resolvedLocale.languageCode)) {
+    return TextDirection.rtl;
+  }
+  return TextDirection.ltr;
 }
