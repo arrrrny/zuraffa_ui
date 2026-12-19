@@ -2,7 +2,7 @@ environment:
   flutter: >=3.47.0
   sdk: ^3.11.0
 dependencies:
-  zuraffa_flutter: ^8.0.0-dev.47
+  zuraffa_flutter: ^8.0.0-dev.51
 package:zuraffa_ui/zuraffa_ui.dart:
   SkinContractKit (class extends Object):
     certifiedIds (static const getter: List<String> = ['zfa.app', 'zfa.button', 'zfa.input', 'zfa.card', 'zfa.sheet', 'zfa.dialog', 'zfa.toaster'])
@@ -266,8 +266,8 @@ package:zuraffa_ui/zuraffa_ui.dart:
     enabled (getter: bool)
     build (method: Widget Function(BuildContext))
   ZuraffaApp (class extends StatefulWidget with ZfaContract):
-    new (const constructor: ZuraffaApp Function({Map<Type, Action<Intent>>? actions, ZfaAuditBus? auditBus, Color? backgroundColor, Future<Result<ZuraffaBootstrap, AppFailure>> Function()? bootstrap, Widget Function(BuildContext, Widget?)? builder, bool contractEnabled = true, ShadThemeData? darkTheme, bool debugShowCheckedModeBanner = false, Widget Function(BuildContext, AppFailure, void Function())? errorBuilder, Widget? home, String? initialRoute, Key? key, Widget Function(BuildContext)? loadingBuilder, Locale? locale, Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates, ThemeData Function(BuildContext, ThemeData)? materialThemeBuilder, ZfaNavigationPort? navigation, GlobalKey<NavigatorState>? navigatorKey, List<NavigatorObserver> navigatorObservers = [], Route<dynamic>? Function(RouteSettings)? onGenerateRoute, Route<dynamic>? Function(RouteSettings)? onUnknownRoute, String? restorationScopeId, Map<String, Widget Function(BuildContext)> routes = {}, ZfaContainer? runtime, ScrollBehavior? scrollBehavior, Map<ShortcutActivator, Intent>? shortcuts, bool showViolationChrome = true, Iterable<Locale> supportedLocales = [Locale('en', 'US')], ShadThemeData? theme, ThemeMode? themeMode, String title = ''}))
-    router (const constructor: ZuraffaApp Function({Map<Type, Action<Intent>>? actions, ZfaAuditBus? auditBus, BackButtonDispatcher? backButtonDispatcher, Color? backgroundColor, Future<Result<ZuraffaBootstrap, AppFailure>> Function()? bootstrap, Widget Function(BuildContext, Widget?)? builder, bool contractEnabled = true, ShadThemeData? darkTheme, bool debugShowCheckedModeBanner = false, Widget Function(BuildContext, AppFailure, void Function())? errorBuilder, Key? key, Widget Function(BuildContext)? loadingBuilder, Locale? locale, Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates, ThemeData Function(BuildContext, ThemeData)? materialThemeBuilder, ZfaNavigationPort? navigation, String? restorationScopeId, RouteInformationParser<Object>? routeInformationParser, RouteInformationProvider? routeInformationProvider, RouterConfig<Object>? routerConfig, RouterDelegate<Object>? routerDelegate, ZfaContainer? runtime, ScrollBehavior? scrollBehavior, Map<ShortcutActivator, Intent>? shortcuts, bool showViolationChrome = true, Iterable<Locale> supportedLocales = [Locale('en', 'US')], ShadThemeData? theme, ThemeMode? themeMode, String title = ''}))
+    new (const constructor: ZuraffaApp Function({Map<Type, Action<Intent>>? actions, ZfaAuditBus? auditBus, Color? backgroundColor, Future<Result<ZuraffaBootstrap, AppFailure>> Function()? bootstrap, Widget Function(BuildContext, Widget?)? builder, bool contractEnabled = true, ShadThemeData? darkTheme, bool debugShowCheckedModeBanner = false, Widget Function(BuildContext, AppFailure, void Function())? errorBuilder, Widget? home, String? initialRoute, Key? key, Widget Function(BuildContext)? loadingBuilder, Locale? locale, Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates, ZfaMarketContext? market, ThemeData Function(BuildContext, ThemeData)? materialThemeBuilder, ZfaNavigationPort? navigation, GlobalKey<NavigatorState>? navigatorKey, List<NavigatorObserver> navigatorObservers = [], Route<dynamic>? Function(RouteSettings)? onGenerateRoute, Route<dynamic>? Function(RouteSettings)? onUnknownRoute, String? restorationScopeId, Map<String, Widget Function(BuildContext)> routes = {}, ZfaContainer? runtime, ScrollBehavior? scrollBehavior, Map<ShortcutActivator, Intent>? shortcuts, bool showViolationChrome = true, Iterable<Locale> supportedLocales = [Locale('en', 'US')], ShadThemeData? theme, ThemeMode? themeMode, String title = ''}))
+    router (const constructor: ZuraffaApp Function({Map<Type, Action<Intent>>? actions, ZfaAuditBus? auditBus, BackButtonDispatcher? backButtonDispatcher, Color? backgroundColor, Future<Result<ZuraffaBootstrap, AppFailure>> Function()? bootstrap, Widget Function(BuildContext, Widget?)? builder, bool contractEnabled = true, ShadThemeData? darkTheme, bool debugShowCheckedModeBanner = false, Widget Function(BuildContext, AppFailure, void Function())? errorBuilder, Key? key, Widget Function(BuildContext)? loadingBuilder, Locale? locale, Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates, ZfaMarketContext? market, ThemeData Function(BuildContext, ThemeData)? materialThemeBuilder, ZfaNavigationPort? navigation, String? restorationScopeId, RouteInformationParser<Object>? routeInformationParser, RouteInformationProvider? routeInformationProvider, RouterConfig<Object>? routerConfig, RouterDelegate<Object>? routerDelegate, ZfaContainer? runtime, ScrollBehavior? scrollBehavior, Map<ShortcutActivator, Intent>? shortcuts, bool showViolationChrome = true, Iterable<Locale> supportedLocales = [Locale('en', 'US')], ShadThemeData? theme, ThemeMode? themeMode, String title = ''}))
     actions (getter: Map<Type, Action<Intent>>?)
     auditBus (getter: ZfaAuditBus?)
     backButtonDispatcher (getter: BackButtonDispatcher?)
@@ -284,6 +284,7 @@ package:zuraffa_ui/zuraffa_ui.dart:
     loadingBuilder (getter: Widget Function(BuildContext)?)
     locale (getter: Locale?)
     localizationsDelegates (getter: Iterable<LocalizationsDelegate<dynamic>>?)
+    market (getter: ZfaMarketContext?)
     materialThemeBuilder (getter: ThemeData Function(BuildContext, ThemeData)?)
     navigation (getter: ZfaNavigationPort?)
     navigatorKey (getter: GlobalKey<NavigatorState>?)
@@ -15665,19 +15666,19 @@ package:zuraffa/src/di/zfa_container.dart:
   ZfaContainer (referenced)
 package:zuraffa/src/di/zuraffa_bootstrap.dart:
   ZuraffaBootstrap (referenced)
-package:zuraffa_ast/src/ast/ui_contract_id.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/ast/ui_contract_id.dart (^8.0.0-dev.51):
   ContractId (see above)
-package:zuraffa_ast/src/ast/ui_contract_patch_frame.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/ast/ui_contract_patch_frame.dart (^8.0.0-dev.51):
   UiPatchFieldNotSettable (see above)
   UiPatchOp (see above)
   UiPatchTargetMissing (see above)
   UiScreenPatchFrame (see above)
-package:zuraffa_ast/src/ast/ui_intent_template.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/ast/ui_intent_template.dart (^8.0.0-dev.51):
   IntentTemplate (see above)
-package:zuraffa_ast/src/ast/ui_localization.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/ast/ui_localization.dart (^8.0.0-dev.51):
   LocalizationCatalog (see above)
   LocalizationKey (see above)
-package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.51):
   $AsyncBoundaryUiNode (see above)
   $CollectionUiNode (see above)
   $DisplayUiNode (see above)
@@ -15806,10 +15807,10 @@ package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.47):
   ZfaScrollNodeMorphing (see above)
   ZfaStackNodeMorphing (see above)
   ZfaTextNodeMorphing (see above)
-package:zuraffa_ast/src/ast/ui_projection_guard.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/ast/ui_projection_guard.dart (^8.0.0-dev.51):
   ProjectionGuard (see above)
   ProjectionViolation (see above)
-package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.51):
   $UiScreenDocument (see above)
   UiScreenDocument (see above)
   UiScreenDocumentCopyWith (see above)
@@ -15818,9 +15819,9 @@ package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.47):
   UiScreenDocumentMockData (see above)
   UiScreenDocumentPatch (see above)
   UiScreenDocumentWireFixtures (see above)
-package:zuraffa_ast/src/ast/ui_screen_live_patch_frame.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/ast/ui_screen_live_patch_frame.dart (^8.0.0-dev.51):
   UiScreenLivePatchFrame (see above)
-package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.51):
   $UiBreakpointStyles (see above)
   $UiStyle (see above)
   UiBreakpointStyles (see above)
@@ -15833,15 +15834,15 @@ package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.47):
   UiStyleFields (see above)
   UiStyleLenses (see above)
   UiStyleMockData (see above)
-package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.51):
   isJsonSafe (see above)
   WireErr (see above)
   WireOk (see above)
   WireResult (see above)
   WireViolation (see above)
-package:zuraffa_ast/src/ast/zfa_breakpoint.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/ast/zfa_breakpoint.dart (^8.0.0-dev.51):
   ZfaBreakpoint (see above)
-package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.51):
   encodeJsonPointer (see above)
   isValidJsonPointer (see above)
   normalizeJsonPointer (see above)
@@ -15851,39 +15852,39 @@ package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.47):
   ZfaStoreBindingUri (see above)
   ZfaStoreQueryBindingUri (see above)
   ZfaUiBindingUri (see above)
-package:zuraffa_ast/src/boundary/ui_screen_boundary_parser.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/boundary/ui_screen_boundary_parser.dart (^8.0.0-dev.51):
   UiScreenBoundaryParser (see above)
-package:zuraffa_ast/src/dispatch/ui_action_template.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/dispatch/ui_action_template.dart (^8.0.0-dev.51):
   UiActionContext (see above)
   UiActionTemplate (see above)
   UiActionTemplateOk (see above)
   UiActionTemplateResult (see above)
   UiActionTemplateViolations (see above)
-package:zuraffa_ast/src/migration/ui_schema_version.dart (^8.0.0-dev.47):
+package:zuraffa_ast/src/migration/ui_schema_version.dart (^8.0.0-dev.51):
   UiScreenSchemaVersion (see above)
-package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.51):
   ZfaDocument (referenced)
-package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.51):
   ZfaStore (referenced)
   ZfaWatch (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.51):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/context/zfa_market_context.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/context/zfa_market_context.dart (^8.0.0-dev.51):
   ZfaMarketContext (referenced)
-package:zuraffa_core/src/runtime/controller/zfa_controller.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/controller/zfa_controller.dart (^8.0.0-dev.51):
   ZfaController (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
   Result (referenced)
-package:zuraffa_core/src/runtime/link/zfa_link.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/link/zfa_link.dart (^8.0.0-dev.51):
   ZfaLink (referenced)
-package:zuraffa_core/src/runtime/money/zfa_money.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/money/zfa_money.dart (^8.0.0-dev.51):
   ZfaMoney (referenced)
-package:zuraffa_core/src/runtime/route/zfa_navigation_port.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/route/zfa_navigation_port.dart (^8.0.0-dev.51):
   ZfaNavigationPort (referenced)
-package:zuraffa_core/src/runtime/signals/zfa_signals.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/signals/zfa_signals.dart (^8.0.0-dev.51):
   ZfaComputed (referenced)
   ZfaSignal (referenced)
-package:zuraffa_core/src/runtime/state/async_slice.dart (^8.0.0-dev.45):
+package:zuraffa_core/src/runtime/state/async_slice.dart (^8.0.0-dev.51):
   AsyncSlice (referenced)
