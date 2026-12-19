@@ -61,7 +61,8 @@ class ShadSonner extends StatefulWidget {
   /// {@template ShadSonner.visible_toasts_amount}
   /// The maximum number of toasts that can be displayed at once.
   ///
-  /// Defaults to 3 if not provided.
+  /// Defaults to 3 if not provided. Non-positive values are tolerated:
+  /// showing a toast never reads an empty list.
   /// {@endtemplate}
   final int? visibleToastsAmount;
 
@@ -255,8 +256,8 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
     );
 
     final newToastsLength = _toasts.length + 1;
-    if (newToastsLength > visibleToastsAmount) {
-      unawaited(hideTemporarely(_toasts.first.id));
+    if (newToastsLength > visibleToastsAmount && _toasts.isNotEmpty) {
+      hideTemporarely(_toasts.first.id);
     }
     setState(() {
       append ? _toasts.add(toastInfo) : _toasts.insert(0, toastInfo);
@@ -274,7 +275,9 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
   /// Hides the toast with the provided [id]entifier.
   Future<void> hide(Object? id) async {
     final toastInfo = _toasts.firstWhereOrNull((toast) => toast.id == id);
-    if (toastInfo == null) return;
+    // `visible` is cleared synchronously below, so a second, overlapping
+    // hide(id) returns here instead of disposing the same controller twice.
+    if (toastInfo == null || !toastInfo.visible) return;
     setState(() {
       toastInfo.visible = false;
     });
@@ -282,6 +285,9 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
     toastInfo.timer = null;
 
     await toastInfo.controller.reverse();
+    // A temporary hide resets this controller, which cancels the reverse
+    // future and leaves this continuation suspended; only an unmount during
+    // a completed reverse can still reach here.
     if (!mounted) return;
     toastInfo.controller.dispose();
 
@@ -302,6 +308,7 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
   /// the hidden entry still owns.
   void _reshow(ToastInfo toastInfo) {
     toastInfo.temporarelyHide = false;
+    toastInfo.visible = true;
     toastInfo.controller.reset();
     setState(() {
       _toasts.insert(0, toastInfo);
@@ -344,6 +351,10 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
     if (!hovered.value) return;
     hovered.value = false;
     for (final toast in _toasts) {
+      // A toast already hiding owns its reverse animation and its timer is
+      // gone; re-arming one here would leak it past dispose().
+      if (!toast.visible) continue;
+      toast.timer?.cancel();
       final effectiveDuration = toast.toast.duration ?? kDefaultToastDuration;
       toast.timer = Timer(effectiveDuration, () {
         unawaited(hide(toast.id));
