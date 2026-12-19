@@ -182,6 +182,14 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   /// [_revision] backwards and install an older snapshot over a newer one.
   Future<void>? _resyncInFlight;
 
+  /// Whether the store effect has already run once.
+  ///
+  /// [ZfaEffect] runs its callback synchronously when it is created, which is
+  /// inside [initState] or [didUpdateWidget]: a `setState` there would mark
+  /// this element while it is being built. The first run only subscribes; runs
+  /// after it rebuild the screen. Same guard as `ZfaSignalBuilder`.
+  bool _started = false;
+
   /// Bumped whenever the store or link is re-attached.
   ///
   /// An in-flight resync captures it and drops its snapshot when it no longer
@@ -242,9 +250,12 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     // The watch is key-scoped: reading it inside the effect subscribes to this
     // screen's revision only, so a patch to another screen never rebuilds it.
     _watch = _document.signal;
+    _started = false;
     _effect = ZfaEffect(this, () {
       _watch?.value;
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      if (_started) setState(() {});
+      _started = true;
     });
   }
 
@@ -353,7 +364,20 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       return;
     }
     final generation = _generation;
-    final snapshot = await resync();
+    final UiScreenDocument? snapshot;
+    try {
+      snapshot = await resync();
+    } on Object catch (error) {
+      // The resync callback is host code: a throw from it must be reported as
+      // a gap, never escape as an unhandled async error.
+      if (mounted && generation == _generation) {
+        _report(
+          UiScreenLiveIssueKind.revisionGap,
+          'resync failed at revision ${frame.revision}: $error',
+        );
+      }
+      return;
+    }
     if (!mounted || generation != _generation) return;
     if (snapshot == null) {
       _report(
@@ -391,7 +415,19 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   void _apply(ZorphyPatch<UiScreenDocument> patch, {int? revision}) {
     final current = _document.value;
     if (current == null) return;
-    final next = patch.apply(current);
+    final UiScreenDocument next;
+    try {
+      next = patch.apply(current);
+    } on Object catch (error) {
+      // A malformed or incompatible delta must be a reported rejection: the
+      // current screen stays on screen instead of the throw breaking the
+      // stream listener.
+      _report(
+        UiScreenLiveIssueKind.invalidDocument,
+        'patch could not be applied: $error',
+      );
+      return;
+    }
     // A live delta never re-identifies the row: the store addresses it by the
     // principal key it was read with, so a patch that moves it is rejected.
     if (next.screenId != widget.screenId) {
