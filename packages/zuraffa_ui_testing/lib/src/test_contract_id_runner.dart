@@ -106,20 +106,51 @@ void emitContractReceipt(ContractReceipt receipt) {
   contractReceiptSink(receipt);
 }
 
+/// The scopes [runWithContractReceiptSink] has entered, in entry order.
+///
+/// A stack rather than one captured previous sink: scopes may overlap when a
+/// body is started without awaiting it, and the restore must then fall back to
+/// the sink of the scope still running.
+final List<_ContractReceiptSinkScope> _contractReceiptSinkScopes =
+    <_ContractReceiptSinkScope>[];
+
+/// The sink installed before the outermost scope entered.
+ContractReceiptSink? _baseContractReceiptSink;
+
+/// One entered [runWithContractReceiptSink] scope.
+final class _ContractReceiptSinkScope {
+  _ContractReceiptSinkScope(this.sink);
+
+  final ContractReceiptSink sink;
+}
+
 /// Runs [body] with [sink] as the active [contractReceiptSink].
 ///
 /// The previous sink is restored in a `finally`, so a body that throws cannot
-/// leak the scoped sink into the next test.
+/// leak the scoped sink into the next test. Overlapping scopes (a body started
+/// without awaiting it) restore correctly too: exiting one re-installs the
+/// most recently entered scope still running, and the outermost predecessor
+/// once none is left.
 Future<T> runWithContractReceiptSink<T>(
   ContractReceiptSink sink,
   Future<T> Function() body,
 ) async {
-  final previous = contractReceiptSink;
+  final scope = _ContractReceiptSinkScope(sink);
+  if (_contractReceiptSinkScopes.isEmpty) {
+    _baseContractReceiptSink = contractReceiptSink;
+  }
+  _contractReceiptSinkScopes.add(scope);
   contractReceiptSink = sink;
   try {
     return await body();
   } finally {
-    contractReceiptSink = previous;
+    _contractReceiptSinkScopes.remove(scope);
+    if (_contractReceiptSinkScopes.isEmpty) {
+      contractReceiptSink = _baseContractReceiptSink!;
+      _baseContractReceiptSink = null;
+    } else {
+      contractReceiptSink = _contractReceiptSinkScopes.last.sink;
+    }
   }
 }
 

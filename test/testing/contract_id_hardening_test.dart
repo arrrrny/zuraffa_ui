@@ -1,6 +1,8 @@
 // ZUI-016 harness hardening (issue #237): descriptive marker resolution
 // failures, stack-trace preservation across the receipt-emitting catches, and
 // the scoped receipt sink helper.
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
@@ -80,6 +82,41 @@ void main() {
       expect(outer, <ContractReceipt>[_receipt]);
       expect(inner, isEmpty);
     });
+
+    test(
+      'overlapping scopes restore the scope that is still running',
+      () async {
+        final outer = <ContractReceipt>[];
+        final first = <ContractReceipt>[];
+        final second = <ContractReceipt>[];
+        contractReceiptSink = outer.add;
+
+        final firstBody = Completer<void>();
+        final secondBody = Completer<void>();
+        final firstDone = runWithContractReceiptSink(
+          first.add,
+          () => firstBody.future,
+        );
+        final secondDone = runWithContractReceiptSink(
+          second.add,
+          () => secondBody.future,
+        );
+
+        // The first scope exits while the second is still running: the restore
+        // must reinstall the second sink, not the one first captured on entry.
+        firstBody.complete();
+        await firstDone;
+        emitContractReceipt(_receipt);
+        expect(second, <ContractReceipt>[_receipt]);
+        expect(first, isEmpty);
+        expect(outer, isEmpty);
+
+        secondBody.complete();
+        await secondDone;
+        emitContractReceipt(_receipt);
+        expect(outer, <ContractReceipt>[_receipt]);
+      },
+    );
   });
 
   group('marker resolution', () {
