@@ -137,11 +137,6 @@ class ShadFormBuilderField<T> extends FormField<T> {
   /// {@endtemplate}
   final FromValueTransformer<T?>? fromValueTransformer;
 
-  /// {@template ShadFormBuilderField.onReset}
-  /// Callback invoked when the field is reset to its initial value.
-  /// Allows additional reset logic; defaults to null.
-  /// {@endtemplate}
-
   /// {@template ShadFormBuilderField.decorationBuilder}
   /// A function that builds a custom [ShadDecoration] for the field.
   /// Overrides the default decoration; merged with error state if provided.
