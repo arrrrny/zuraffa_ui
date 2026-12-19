@@ -277,4 +277,123 @@ void main() {
       expect(decoded.valueOrNull!.revision, 2);
     });
   });
+
+  // #231: the JSON-safety walk is bounded, so hostile input answers `false`
+  // instead of exhausting the stack, and it still accepts shared acyclic
+  // references (only a container on the current path is a cycle).
+  group('isJsonSafe (bounded walk)', () {
+    test('accepts nested JSON values and shared acyclic references', () {
+      final shared = <Object?>[1, 'x'];
+      expect(
+        isJsonSafe({
+          'a': shared,
+          'b': shared,
+          'c': [true, null],
+        }),
+        isTrue,
+      );
+    });
+
+    test('rejects a cyclic list without overflowing the stack', () {
+      final cyclic = <Object?>[];
+      cyclic.add(cyclic);
+      expect(isJsonSafe(cyclic), isFalse);
+    });
+
+    test('rejects a cyclic map without overflowing the stack', () {
+      final cyclic = <String, Object?>{};
+      cyclic['self'] = cyclic;
+      expect(isJsonSafe(cyclic), isFalse);
+    });
+
+    test('rejects a payload nested past maxDepth', () {
+      Object? deep = 'leaf';
+      for (var i = 0; i < 4000; i++) {
+        deep = <Object?>[deep];
+      }
+      expect(isJsonSafe(deep), isFalse);
+      expect(isJsonSafe(deep, maxDepth: 5000), isTrue);
+    });
+
+    test('keeps the scalar and key checks', () {
+      expect(isJsonSafe(double.nan), isFalse);
+      expect(isJsonSafe(Object()), isFalse);
+      expect(isJsonSafe({1: 'non-string key'}), isFalse);
+      expect(
+        isJsonSafe([
+          {
+            'a': {1: 'nested non-string key'},
+          },
+        ]),
+        isFalse,
+      );
+    });
+  });
+
+  // #231: `value` is a JSON value, so equality and hashing are structural
+  // over nested lists and maps, not identity-based.
+  group('UiPatchOp equality', () {
+    test('equal list values are equal and hash equal', () {
+      final a = UiPatchOp.set(
+        contractId: 'id',
+        field: 'items',
+        value: List<Object?>.of(const [1, 2]),
+      );
+      final b = UiPatchOp.set(
+        contractId: 'id',
+        field: 'items',
+        value: List<Object?>.of(const [1, 2]),
+      );
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+    });
+
+    test('nested maps and lists compare structurally, map order aside', () {
+      const a = UiPatchOp.set(
+        contractId: 'id',
+        field: 'props',
+        value: {
+          'a': 1,
+          'b': [
+            2,
+            {'c': true},
+          ],
+        },
+      );
+      const b = UiPatchOp.set(
+        contractId: 'id',
+        field: 'props',
+        value: {
+          'b': [
+            2,
+            {'c': true},
+          ],
+          'a': 1,
+        },
+      );
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+    });
+
+    test('different deep values are unequal', () {
+      const a = UiPatchOp.set(
+        contractId: 'id',
+        field: 'items',
+        value: [1, 2],
+      );
+      const b = UiPatchOp.set(
+        contractId: 'id',
+        field: 'items',
+        value: [1, 3],
+      );
+      expect(a, isNot(b));
+      // A list and a map holding the same numbers are never equal.
+      expect(
+        const UiPatchOp.set(contractId: 'id', field: 'f', value: [1]),
+        isNot(
+          const UiPatchOp.set(contractId: 'id', field: 'f', value: {'0': 1}),
+        ),
+      );
+    });
+  });
 }
