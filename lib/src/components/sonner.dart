@@ -61,9 +61,8 @@ class ShadSonner extends StatefulWidget {
   /// {@template ShadSonner.visible_toasts_amount}
   /// The maximum number of toasts that can be displayed at once.
   ///
-  /// Defaults to 3 if not provided. Non-positive values are tolerated: no
-  /// toast is ever temporarily hidden, so showing a toast never reads an
-  /// empty list.
+  /// Defaults to 3 if not provided. Non-positive values are tolerated:
+  /// showing a toast never reads an empty list.
   /// {@endtemplate}
   final int? visibleToastsAmount;
 
@@ -286,9 +285,10 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
     toastInfo.timer = null;
 
     await toastInfo.controller.reverse();
-    // The toast may have been temporarily hidden (and thus no longer own the
-    // controller this hide started for) while the reverse animation ran.
-    if (!mounted || !_toasts.contains(toastInfo)) return;
+    // A temporary hide resets this controller, which cancels the reverse
+    // future and leaves this continuation suspended; only an unmount during
+    // a completed reverse can still reach here.
+    if (!mounted) return;
     toastInfo.controller.dispose();
 
     final hiddenToast =

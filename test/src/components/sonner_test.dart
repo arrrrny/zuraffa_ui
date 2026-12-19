@@ -127,4 +127,35 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('reshown toast stays hideable after an interrupted hide', (
+    tester,
+  ) async {
+    final state = await _pumpSonner(tester, visibleToastsAmount: 1);
+    final first = state.show(
+      const ShadToast(title: Text('one'), duration: Duration(seconds: 30)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350)); // fully shown
+
+    // ignore: unawaited_futures
+    state.hide(first); // visible=false, reverse in flight
+    await tester.pump(const Duration(milliseconds: 50));
+
+    final second = state.show(
+      const ShadToast(title: Text('two'), duration: Duration(seconds: 30)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400)); // first is hidden
+
+    final hideSecond = state.hide(second); // reshows first
+    await tester.pumpAndSettle();
+    await hideSecond;
+    expect(find.text('one'), findsOneWidget);
+
+    final hideFirst = state.hide(first); // must actually hide
+    await tester.pumpAndSettle();
+    await hideFirst;
+    expect(find.text('one'), findsNothing);
+  });
 }
