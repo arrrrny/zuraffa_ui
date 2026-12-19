@@ -831,7 +831,8 @@ void main() {
       expect(find.text('Hello'), findsOneWidget);
     });
 
-    testWidgets('the initial store effect never schedules a rebuild', (
+    testWidgets('the initial store effect never schedules a rebuild '
+        '(documentation only: initState is dirty, so this cannot regress)', (
       tester,
     ) async {
       final scheduled = await _scheduledBuildsOfRenderer(() async {
