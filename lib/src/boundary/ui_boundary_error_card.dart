@@ -3,6 +3,15 @@ import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 
+final RegExp _bearerPattern = RegExp(r'Bearer\s+\S+', caseSensitive: false);
+final RegExp _secretPairPattern = RegExp(
+  r'''\b(password|passwd|secret|token|api[_-]?key|authorization|credential)\b\s*[=:]\s*("[^"]*"|'[^']*'|\S+)''',
+  caseSensitive: false,
+);
+final RegExp _tokenRunPattern = RegExp(r'[A-Za-z0-9_\-+/=]{16,}');
+final RegExp _quotedDoublePattern = RegExp(r'"[^"\s]{16,}"');
+final RegExp _quotedSinglePattern = RegExp(r"'[^'\s]{16,}'");
+
 /// Redacts a [FieldViolation.actual] before it is rendered.
 ///
 /// The actual value is raw wire content, so it can echo whatever the payload
@@ -13,17 +22,11 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 String redactBoundaryActual(String actual, {int maxLength = 160}) {
   final limit = maxLength < 0 ? 0 : maxLength;
   var redacted = actual
-      .replaceAll(RegExp(r'Bearer\s+\S+', caseSensitive: false), 'Bearer ***')
-      .replaceAllMapped(
-        RegExp(
-          r'''\b(password|passwd|secret|token|api[_-]?key|authorization|credential)\b\s*[=:]\s*("[^"]*"|'[^']*'|\S+)''',
-          caseSensitive: false,
-        ),
-        (match) => '${match[1]}=***',
-      )
-      .replaceAll(RegExp(r'[A-Za-z0-9_\-+/=]{16,}'), '***')
-      .replaceAll(RegExp(r'"[^"\s]{16,}"'), '***')
-      .replaceAll(RegExp(r"'[^'\s]{16,}'"), '***');
+      .replaceAll(_bearerPattern, 'Bearer ***')
+      .replaceAllMapped(_secretPairPattern, (match) => '${match[1]}=***')
+      .replaceAll(_tokenRunPattern, '***')
+      .replaceAll(_quotedDoublePattern, '***')
+      .replaceAll(_quotedSinglePattern, '***');
   if (redacted.length > limit) {
     redacted = '${redacted.substring(0, limit)}…';
   }

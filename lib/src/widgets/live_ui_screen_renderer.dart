@@ -207,7 +207,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       _attachStore();
     }
     if (oldWidget.link != widget.link) {
-      _patchSubscription?.cancel();
+      unawaited(_patchSubscription?.cancel());
       _resetStreamState();
       _attachLink();
     }
@@ -230,7 +230,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   void dispose() {
     _context?.dispose();
     _detachStore();
-    _patchSubscription?.cancel();
+    unawaited(_patchSubscription?.cancel());
     super.dispose();
   }
 

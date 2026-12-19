@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:zuraffa_ui/src/components/popover.dart';
@@ -251,7 +253,7 @@ class _ShadTooltipState extends State<ShadTooltip>
     final effectiveHoverStrategies = hoverStrategies.copyWith(
       onHoverChange: (value) {
         hoverStrategies.onHoverChange?.call(value);
-        onHoverChange(value);
+        unawaited(onHoverChange(value));
       },
       longPressDuration: effectiveLongPressDuration,
     );
