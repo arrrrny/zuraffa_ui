@@ -414,6 +414,42 @@ void main() {
       },
     );
 
+    test('a decoupled locale tag falls back to a supported base', () {
+      // intl ships language-level number locales: `en-TR` reads as `en`,
+      // `ar-DE` as `ar`, `es-419` as `es`, and `und` (no language at all)
+      // as `en`. Handing the tag to NumberFormat verbatim made `und` throw
+      // an ArgumentError; the fallback chain must absorb every one of them.
+      final cases = <Locale, String>{
+        const Locale('en', 'TR'): 'en',
+        const Locale('ar', 'DE'): 'ar',
+        const Locale('ar', 'TR'): 'ar',
+        const Locale('es', '419'): 'es',
+        const Locale('und'): 'en',
+      };
+      cases.forEach((locale, base) {
+        expect(
+          formatZfaMoney(usd, locale: locale),
+          formatZfaMoney(usd, locale: Locale(base)),
+          reason: locale.toLanguageTag(),
+        );
+      });
+    });
+
+    test('keeps cent precision past 2^53 under a fallback locale', () {
+      // `en-TR` has no intl number locale of its own; the exact BigInt
+      // major/minor split must survive the fallback to `en` unchanged.
+      expect(
+        formatZfaMoney(
+          // The literal is deliberately past 2^53, which the web's
+          // double-backed int cannot represent.
+          // ignore: avoid_js_rounded_ints
+          const ZfaMoney(amountMinor: 9007199254740993, currencyCode: 'USD'),
+          locale: const Locale('en', 'TR'),
+        ),
+        r'$90,071,992,547,409.93',
+      );
+    });
+
     testWidgets('a bound ZfaMoney renders its exact minor units', (
       tester,
     ) async {
@@ -457,6 +493,36 @@ void main() {
                   currencyCode: 'TRY',
                   timeZoneId: 'Europe/Istanbul',
                   isRtl: false,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('₺1.234,50'), findsOneWidget);
+    });
+
+    testWidgets('a price tag reads the ambient market scope', (tester) async {
+      await tester.pumpWidget(
+        ShadTheme(
+          data: ShadThemeData(),
+          child: const Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: MediaQueryData(),
+              child: ZfaMarketScope(
+                market: ZfaMarketContext(
+                  languageTag: 'tr-TR',
+                  countryCode: 'TR',
+                  currencyCode: 'TRY',
+                  timeZoneId: 'Europe/Istanbul',
+                  isRtl: false,
+                ),
+                child: ZfaPriceTagDisplay(
+                  node: ZfaPriceTagNode.fromTrusted(
+                    contractId: 'display.priceTag',
+                    price: 1234.5,
+                  ),
                 ),
               ),
             ),

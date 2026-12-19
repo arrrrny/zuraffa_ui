@@ -190,10 +190,11 @@ class ZfaPriceTagDisplay extends StatelessWidget {
   /// The market that selects the number locale and supplies the currency of
   /// a currency-less amount, when the host knows it.
   ///
-  /// Without one the ambient [Localizations] locale formats the amount, and
-  /// the node's [ZfaPriceTagNode.currency] (or the locale's own currency)
-  /// supplies the code. The SDUI path ([buildDisplayNode]) does not supply a
-  /// market today; only a host that constructs this widget directly can.
+  /// When null the ambient [ZfaMarketScope] is read, so a screen mounted
+  /// inside one inherits its market without threading it through every node.
+  /// Without either the ambient [Localizations] locale formats the amount,
+  /// and the node's [ZfaPriceTagNode.currency] (or the locale's own currency)
+  /// supplies the code.
   final ZfaMarketContext? market;
 
   @override
@@ -201,9 +202,10 @@ class ZfaPriceTagDisplay extends StatelessWidget {
     // Format through the ambient locale, not Intl's process default: the
     // app's locale is what the user reads, and the default never follows it.
     final locale = Localizations.maybeLocaleOf(context);
+    final effectiveMarket = market ?? ZfaMarketScope.maybeOf(context);
     final currency =
         node.currency ??
-        market?.currencyCode ??
+        effectiveMarket?.currencyCode ??
         NumberFormat.simpleCurrency(
           locale: locale?.toLanguageTag(),
         ).currencyName ??
@@ -213,7 +215,7 @@ class ZfaPriceTagDisplay extends StatelessWidget {
       final money = _asMoney(value, currencyCode: currency);
       return money == null
           ? null
-          : formatZfaMoney(money, locale: locale, market: market);
+          : formatZfaMoney(money, locale: locale, market: effectiveMarket);
     }
 
     // `ZfaStyledNode` applies `UiNode.style` (typography + foreground), so the
@@ -285,7 +287,9 @@ String formatZfaMoney(
   Locale? locale,
   ZfaMarketContext? market,
 }) {
-  final languageTag = market?.languageTag ?? locale?.toLanguageTag();
+  final languageTag = _numberLocale(
+    market?.languageTag ?? locale?.toLanguageTag(),
+  );
   final digits = money.minorUnitDigits;
   final layout = NumberFormat.currency(
     locale: languageTag,
@@ -317,6 +321,25 @@ String formatZfaMoney(
   return '${negative ? layout.negativePrefix : layout.positivePrefix}'
       '$major$fraction'
       '${negative ? layout.negativeSuffix : layout.positiveSuffix}';
+}
+
+/// Resolves [languageTag] to a locale intl can actually format.
+///
+/// intl ships language-level number locales only, so a decoupled tag such as
+/// `en-TR` has no data of its own and `und` has none at all. Walking the
+/// deterministic BCP-47 chain ([I18nService.fallbackChainFor]) to the first
+/// tag intl knows, ending at [defaultLocale], replaces intl's internal
+/// guessing (which silently dropped `es-419` to `en`) and never hands
+/// `NumberFormat` an unsupported tag.
+String _numberLocale(String? languageTag, {String defaultLocale = 'en'}) {
+  if (languageTag == null || languageTag.isEmpty) return defaultLocale;
+  for (final candidate in I18nService.fallbackChainFor(
+    languageTag,
+    defaultLocale: defaultLocale,
+  )) {
+    if (NumberFormat.localeExists(candidate)) return candidate;
+  }
+  return defaultLocale;
 }
 
 /// An icon renderer over the curated Lucide vocabulary.
