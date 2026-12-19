@@ -103,6 +103,91 @@ void main() {
         {'brand': 'Acme'},
       );
     });
+
+    Matcher violatesWith(String reason) => throwsA(
+      isA<ProjectionViolation>().having(
+        (violation) => violation.reason,
+        'reason',
+        reason,
+      ),
+    );
+
+    test('audit rejects a cyclic wire document instead of hanging', () {
+      final cyclic = <String, Object?>{'text': 'ok'};
+      cyclic['self'] = cyclic;
+      expect(
+        () => guard.audit(cyclic),
+        violatesWith('cyclic document structure'),
+      );
+    });
+
+    test('audit accepts a shared subtree that is not a cycle', () {
+      final shared = <String, Object?>{'text': 'ok'};
+      expect(
+        () => guard.audit(<String, Object?>{'first': shared, 'second': shared}),
+        returnsNormally,
+      );
+    });
+
+    test('audit enforces a maximum nesting depth', () {
+      Object? deep = 'leaf';
+      for (var i = 0; i < 1000; i++) {
+        deep = <String, Object?>{'child': deep};
+      }
+      expect(
+        () => guard.audit(<String, Object?>{'root': deep}),
+        violatesWith('document nesting exceeds the audit depth limit'),
+      );
+    });
+
+    test('a violation never echoes the rejected secret', () {
+      const secret = 'password=hunter2';
+      try {
+        guard.audit(<String, Object?>{'text': secret});
+        fail('expected the audit to reject the secret');
+      } on ProjectionViolation catch (violation) {
+        expect(violation.reason, 'forbidden content: a secret assignment');
+        expect(violation.reason, isNot(contains('hunter2')));
+        expect(violation.toString(), isNot(contains('hunter2')));
+      }
+    });
+
+    test('audit rejects a secret assignment', () {
+      expect(
+        () => guard.audit(<String, Object?>{'text': 'api_key=sk-live-123'}),
+        violatesWith('forbidden content: a secret assignment'),
+      );
+    });
+
+    test('text and audit accept words that merely start with on', () {
+      expect(guard.text('online=true', field: 'title'), 'online=true');
+      expect(guard.text('One = two', field: 'title'), 'One = two');
+      expect(
+        () => guard.audit(<String, Object?>{'x': 'online=true', 'y': 'one=1'}),
+        returnsNormally,
+      );
+    });
+
+    test('text rejects nested scripting markup', () {
+      expect(
+        () => guard.text('<scr<script>ipt>alert(1)', field: 'title'),
+        throwsA(isA<ProjectionViolation>()),
+      );
+    });
+
+    test('text rejects iframe, svg and inline event handlers', () {
+      for (final payload in <String>[
+        '<iframe src="https://evil.test">',
+        '<svg onload="alert(1)">',
+        'onerror=alert(1)',
+      ]) {
+        expect(
+          () => guard.text(payload, field: 'title'),
+          throwsA(isA<ProjectionViolation>()),
+          reason: payload,
+        );
+      }
+    });
   });
 
   group('WireResult', () {
