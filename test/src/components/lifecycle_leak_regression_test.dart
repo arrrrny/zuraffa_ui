@@ -350,6 +350,63 @@ void main() {
       external.dispose();
     });
 
+    testWidgets('keeps propagating edits after a controller swap', (
+      tester,
+    ) async {
+      final external = ShadTimePickerController(hour: 1, minute: 2, second: 3);
+      final changes = <ShadTimeOfDay?>[];
+
+      Widget buildWith({ShadTimePickerController? controller}) => _host(
+        ShadTimePickerFormField(
+          controller: controller,
+          initialValue: initialValue,
+          onChanged: changes.add,
+        ),
+      );
+
+      await tester.pumpWidget(buildWith(controller: external));
+      // external -> internal: the descendant picker has to re-subscribe to
+      // the new controller, otherwise edits mutate it with nobody listening.
+      await tester.pumpWidget(buildWith());
+
+      await tester.enterText(find.byType(ShadTimePickerField).first, '10');
+      await tester.pump();
+
+      expect(changes, isNotEmpty);
+      expect(changes.last?.hour, 10);
+      expect(tester.takeException(), isNull);
+      external.dispose();
+    });
+
+    testWidgets('recreates the internal controller from the current value, '
+        'normalized like initState', (tester) async {
+      final external = ShadTimePickerController(hour: 1, minute: 2, second: 3);
+
+      Widget buildWith({ShadTimePickerController? controller}) => _host(
+        ShadTimePickerFormField(
+          controller: controller,
+          initialValue: initialValue,
+          showSeconds: false,
+        ),
+      );
+
+      await tester.pumpWidget(buildWith());
+      await tester.enterText(find.byType(ShadTimePickerField).first, '11');
+      await tester.pump();
+
+      // Drop the internal controller and come back to it.
+      await tester.pumpWidget(buildWith(controller: external));
+      await tester.pumpWidget(buildWith());
+
+      final internal = pickerController(tester);
+      // The current value (11) wins over `initialValue` (5)...
+      expect(internal.hour, 11);
+      // ...and the hidden component is zeroed exactly as `initState` does.
+      expect(internal.second, 0);
+      expect(tester.takeException(), isNull);
+      external.dispose();
+    });
+
     testWidgets('post-frame callbacks leave the controller alone after '
         'unmount', (tester) async {
       await tester.pumpWidget(

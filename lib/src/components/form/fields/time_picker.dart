@@ -124,6 +124,7 @@ class ShadTimePickerFormField extends ShadFormBuilderField<ShadTimeOfDay> {
          builder: (state) {
            state as ShadFormBuilderTimePickerState;
            return ShadTimePicker(
+             key: ValueKey(state.controller),
              controller: state.controller,
              onChanged: state.didChange,
              enabled: state.enabled,
@@ -301,6 +302,7 @@ class ShadTimePickerFormField extends ShadFormBuilderField<ShadTimeOfDay> {
          builder: (state) {
            state as ShadFormBuilderTimePickerState;
            return ShadTimePicker.period(
+             key: ValueKey(state.controller),
              controller: state.controller,
              onChanged: state.didChange,
              enabled: state.enabled,
@@ -485,6 +487,7 @@ class ShadTimePickerFormField extends ShadFormBuilderField<ShadTimeOfDay> {
          builder: (state) {
            state as ShadFormBuilderTimePickerState;
            return ShadTimePicker.raw(
+             key: ValueKey(state.controller),
              variant: variant,
              controller: state.controller,
              onChanged: state.didChange,
@@ -561,8 +564,15 @@ class ShadFormBuilderTimePickerState
   void initState() {
     super.initState();
     if (widget.controller == null) {
-      _controller = ShadTimePickerController.fromTimeOfDay(widget.initialValue);
+      _controller = _createInternalController();
     }
+    _normalizeController(controller);
+  }
+
+  ShadTimePickerController _createInternalController() =>
+      ShadTimePickerController.fromTimeOfDay(value ?? widget.initialValue);
+
+  void _normalizeController(ShadTimePickerController controller) {
     controller.setHour(showHours ? controller.hour : 0);
     controller.setMinute(showMinutes ? controller.minute : 0);
     controller.setSecond(showSeconds ? controller.second : 0);
@@ -581,13 +591,13 @@ class ShadFormBuilderTimePickerState
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
       // The widget now supplies its own controller: drop the internal one.
-      // Switching back to null allocates a fresh internal controller.
+      // Switching back to null allocates a fresh internal controller, seeded
+      // from the current value and normalized exactly like `initState`.
       _controller?.dispose();
       _controller = null;
       if (widget.controller == null) {
-        _controller = ShadTimePickerController.fromTimeOfDay(
-          widget.initialValue,
-        );
+        _controller = _createInternalController();
+        _normalizeController(_controller!);
       }
     }
     if (oldWidget.showHours != widget.showHours) {
