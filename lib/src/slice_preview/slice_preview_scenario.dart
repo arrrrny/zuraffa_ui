@@ -6,10 +6,6 @@
 // the settle bound a slow scenario needs and a hash input so two receipts can
 // prove they ran the same scenario.
 
-// The generated `AsyncSlice` factories are not const constructors, so the
-// outer state cannot be const even when its fields are.
-// ignore_for_file: prefer_const_constructors
-
 import 'package:flutter/foundation.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
@@ -62,16 +58,16 @@ final class SlicePreviewScenarioState {
       switch (scenario) {
         SliceScenario.idle => SlicePreviewScenarioState(
           scenario: scenario,
-          items: AsyncSlice<List<String>>.idle(),
+          items: const AsyncSlice<List<String>>.idle(),
         ),
         SliceScenario.loading => SlicePreviewScenarioState(
           scenario: scenario,
-          items: AsyncSlice<List<String>>.loading(),
+          items: const AsyncSlice<List<String>>.loading(),
         ),
         SliceScenario.ready => SlicePreviewScenarioState(
           scenario: scenario,
-          items: AsyncSlice<List<String>>.ready(
-            data: const <String>['alpha', 'beta'],
+          items: const AsyncSlice<List<String>>.ready(
+            data: <String>['alpha', 'beta'],
             // AsyncSlice.ready requires isRefreshing; the redirect target
             // defaults it, so avoid_redundant_argument_values misfires here.
             // ignore: avoid_redundant_argument_values
@@ -80,8 +76,8 @@ final class SlicePreviewScenarioState {
         ),
         SliceScenario.refreshing => SlicePreviewScenarioState(
           scenario: scenario,
-          items: AsyncSlice<List<String>>.ready(
-            data: const <String>['alpha', 'beta'],
+          items: const AsyncSlice<List<String>>.ready(
+            data: <String>['alpha', 'beta'],
             isRefreshing: true,
           ),
         ),
@@ -100,8 +96,8 @@ final class SlicePreviewScenarioState {
         ),
         SliceScenario.empty => SlicePreviewScenarioState(
           scenario: scenario,
-          items: AsyncSlice<List<String>>.ready(
-            data: const <String>[],
+          items: const AsyncSlice<List<String>>.ready(
+            data: <String>[],
             // AsyncSlice.ready requires isRefreshing; the redirect target
             // defaults it, so avoid_redundant_argument_values misfires here.
             // ignore: avoid_redundant_argument_values
@@ -110,13 +106,13 @@ final class SlicePreviewScenarioState {
         ),
         SliceScenario.slow => SlicePreviewScenarioState(
           scenario: scenario,
-          items: AsyncSlice<List<String>>.loading(),
+          items: const AsyncSlice<List<String>>.loading(),
           settle: const Duration(seconds: 2),
         ),
         SliceScenario.corruptBoundary => SlicePreviewScenarioState(
           scenario: scenario,
-          items: AsyncSlice<List<String>>.ready(
-            data: const <String>['alpha'],
+          items: const AsyncSlice<List<String>>.ready(
+            data: <String>['alpha'],
             // AsyncSlice.ready requires isRefreshing; the redirect target
             // defaults it, so avoid_redundant_argument_values misfires here.
             // ignore: avoid_redundant_argument_values

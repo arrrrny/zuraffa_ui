@@ -139,9 +139,13 @@ class ShadFormState extends State<ShadForm> {
   Map<String, dynamic> get value {
     final base = Map<String, dynamic>.from(initialValue.deepCopy());
     final transformedValue = _value.map(
-      (key, value) =>
-          // ignore: avoid_dynamic_calls
-          MapEntry(key, _toValueTransformers[key]?.call(value) ?? value),
+      (key, value) => MapEntry(
+        key,
+        // Transformers are user-supplied untyped Function values; casting to
+        // a callable type throws for signatures like (String?) => String?.
+        // ignore: avoid_dynamic_calls
+        _toValueTransformers[key]?.call(value) ?? value,
+      ),
     );
     final result = widget.fieldIdSeparator != null
         ? base.deepMerge(
@@ -210,8 +214,11 @@ class ShadFormState extends State<ShadForm> {
   void setFieldValue<T>(String id, T? value, {bool notifyField = true}) {
     _value[id] = value;
     if (notifyField) {
-      // ignore: avoid_dynamic_calls
-      _fields[id]?.didChange(_fromValueTransformers[id]?.call(value) ?? value);
+      _fields[id]?.didChange(
+        // Same untyped user callback as above.
+        // ignore: avoid_dynamic_calls
+        _fromValueTransformers[id]?.call(value) ?? value,
+      );
     }
   }
 
@@ -357,8 +364,8 @@ class ShadFormState extends State<ShadForm> {
         return Form(
           key: _formKey,
           autovalidateMode: mode,
-          // ignore: deprecated_member_use_from_same_package, deprecated_member_use
-          onPopInvoked: widget.onPopInvoked,
+          // ignore: deprecated_member_use_from_same_package
+          onPopInvoked: widget.onPopInvoked, // ignore: deprecated_member_use
           onPopInvokedWithResult: widget.onPopInvokedWithResult,
           canPop: widget.canPop,
           onChanged: widget.onChanged,

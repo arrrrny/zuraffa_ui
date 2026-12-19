@@ -17,8 +17,7 @@
 library;
 
 // App
-// ignore: no_leading_underscores_for_library_prefixes
-import 'package:flutter_animate/flutter_animate.dart' as _animate show Effect;
+import 'package:flutter_animate/flutter_animate.dart' as animate show Effect;
 import 'package:intl/intl.dart' as intl show TextDirection;
 
 export 'package:boxy/boxy.dart';
@@ -205,5 +204,5 @@ export 'src/utils/text_editing_controller.dart';
 // vocabulary both.
 export 'zuraffa_ui.dart';
 
-typedef AnimateEffect<T> = _animate.Effect<T>;
+typedef AnimateEffect<T> = animate.Effect<T>;
 typedef IntlTextDirection = intl.TextDirection;

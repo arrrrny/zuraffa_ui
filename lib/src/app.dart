@@ -1,5 +1,3 @@
-// ignore_for_file: lines_longer_than_80_chars
-
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     as sdk_localizations;
@@ -154,7 +152,8 @@ class ShadApp extends StatefulWidget {
   /// The type of app to use.
   ///
   /// If you are going to use only Shad components, use [ShadAppType.shadcn].
-  /// If you are going to use also Material or Cupertino components, use [ShadAppType.custom].
+  /// If you are going to use also Material or Cupertino components, use
+  /// [ShadAppType.custom].
   final ShadAppType type;
 
   /// Default visual properties, like colors fonts and shapes, for this app's
@@ -269,9 +268,11 @@ class ShadApp extends StatefulWidget {
   /// start of the closure):
   ///
   /// ```dart
-  /// pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) => PageRouteBuilder<T>(
+  /// pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
+  ///   PageRouteBuilder<T>(
   ///   settings: settings,
-  ///   pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) => builder(context),
+  ///   pageBuilder: (BuildContext context, Animation<double> animation,
+  ///     Animation<double> secondaryAnimation) => builder(context),
   /// ),
   /// ```
   final PageRouteFactory? pageRouteBuilder;
@@ -454,6 +455,8 @@ class _ShadAppState extends State<ShadApp> {
     // ShadApp. The SDK's GlobalMaterialLocalizations, not the English-only
     // DefaultMaterialLocalizations: the Localizations status check requires a
     // delegate for this type to support EVERY declared locale.
+    // The SDK's MaterialLocalizations type is still what package:flutter/material
+    // widgets look up; material_ui's delegate is a different type.
     // ignore: deprecated_member_use
     yield sdk_localizations.GlobalMaterialLocalizations.delegate;
   }
@@ -764,7 +767,8 @@ class ShadAppBuilder extends StatelessWidget {
   final Widget? child;
 
   /// {@template ShadAppBuilder.backgroundColor}
-  /// The background color of the page, defaults to `ShadTheme.of(context).colorScheme.background`.
+  /// The background color of the page, defaults to
+  /// `ShadTheme.of(context).colorScheme.background`.
   /// {@endtemplate}
   final Color? backgroundColor;
 
@@ -783,7 +787,8 @@ class ShadAppBuilder extends StatelessWidget {
     // resolves to the theme we passed to AnimatedTheme.
     return Builder(
       builder: (BuildContext context) {
-        // The reason for wrapping the [child] with `ShadToaster` and `ShadSonner`
+        // The reason for wrapping the [child] with `ShadToaster` and
+        // `ShadSonner`
         // is to ensures that any `InheritedWidget`s introduced by the [builder]
         // (such as `Directionality`) are inherited by the toaster and sonner.
         final effectiveChild = child != null

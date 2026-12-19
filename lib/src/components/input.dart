@@ -1,5 +1,3 @@
-// ignore_for_file: lines_longer_than_80_chars
-
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -40,7 +38,8 @@ String? _localizedLabel(
 /// A customizable text input field with optional leading and trailing widgets.
 ///
 /// The [ShadInput] widget provides a styled text field with support for
-/// placeholders, leading/trailing decorations, and extensive text editing features. It integrates
+/// placeholders, leading/trailing decorations, and extensive text editing
+/// features. It integrates
 /// with [ShadTheme] for consistent styling and supports advanced interactions
 /// like selection, context menus, and autofill.
 class ShadInput extends StatefulWidget {
@@ -610,7 +609,8 @@ class ShadInput extends StatefulWidget {
   /// The callback that is called when the line count changes.
   /// The current line count is passed as an argument.
   ///
-  /// **NOTE**: If the input doesn't get an higher height, this callback won't be called.
+  /// **NOTE**: If the input doesn't get an higher height, this callback
+  /// won't be called.
   /// For example, if the [maxLines] limit has been reached.
   /// {@endtemplate}
   final ValueChanged<int>? onLineCountChange;
@@ -913,8 +913,7 @@ class ShadInputState extends State<ShadInput>
     }
 
     if (cause == SelectionChangedCause.longPress ||
-        // ignore: deprecated_member_use
-        cause == SelectionChangedCause.scribble) {
+        cause == SelectionChangedCause.stylusHandwriting) {
       return true;
     }
 
@@ -1068,7 +1067,7 @@ class ShadInputState extends State<ShadInput>
     final effectiveInputPadding =
         widget.inputPadding ?? theme.inputTheme.inputPadding ?? EdgeInsets.zero;
 
-    final effectivePlaceholderStyle = theme.textTheme.muted
+    final placeholderStyle = theme.textTheme.muted
         .merge(theme.inputTheme.placeholderStyle)
         .merge(widget.placeholderStyle)
         .fallback(color: theme.colorScheme.mutedForeground);
@@ -1077,7 +1076,7 @@ class ShadInputState extends State<ShadInput>
         ? Alignment.topRight
         : Alignment.topLeft;
 
-    final effectivePlaceholderAlignment =
+    final placeholderAlignment =
         widget.placeholderAlignment ??
         theme.inputTheme.placeholderAlignment ??
         defaultAlignment;
@@ -1117,8 +1116,7 @@ class ShadInputState extends State<ShadInput>
     final textScaler = MediaQuery.textScalerOf(context);
 
     final maxFontSize = max(
-      (effectivePlaceholderStyle.fontSize ?? 0) *
-          (effectivePlaceholderStyle.height ?? 0),
+      (placeholderStyle.fontSize ?? 0) * (placeholderStyle.height ?? 0),
       (effectiveTextStyle.fontSize ?? 0) * (effectiveTextStyle.height ?? 0),
     );
     final maxFontSizeScaled = textScaler.scale(maxFontSize);
@@ -1234,10 +1232,12 @@ class ShadInputState extends State<ShadInput>
                         autofillHints: widget.autofillHints,
                         clipBehavior: widget.clipBehavior,
                         restorationId: 'editable',
-                        // ignore: deprecated_member_use
-                        scribbleEnabled: widget.scribbleEnabled,
+                        // scribbleEnabled is the deprecated predecessor of
+                        // stylusHandwritingEnabled; an opt-out through either
+                        // flag still disables handwriting.
                         stylusHandwritingEnabled:
-                            widget.stylusHandwritingEnabled,
+                            widget.stylusHandwritingEnabled &&
+                            widget.scribbleEnabled,
                         enableIMEPersonalizedLearning:
                             widget.enableIMEPersonalizedLearning,
                         contentInsertionConfiguration:
@@ -1260,7 +1260,8 @@ class ShadInputState extends State<ShadInput>
                       editableText = LayoutBuilder(
                         builder: (context, constraints) {
                           /// Fire onLineCountChange after the frame is rendered
-                          /// This ensures that the line count is accurate, even for
+                          /// This ensures that the line count is accurate,
+                          /// even for
                           /// resizes that happen outside of text changes.
                           WidgetsBinding.instance.addPostFrameCallback((
                             _,
@@ -1305,9 +1306,9 @@ class ShadInputState extends State<ShadInput>
                                   if (widget.leading != null) widget.leading!,
                                   Flexible(
                                     child: AbsorbPointer(
-                                      // AbsorbPointer is needed when the input is
-                                      // readOnly so the onTap callback is fired on
-                                      // each part of the input
+                                      // AbsorbPointer is needed when the input
+                                      // is readOnly so the onTap callback is
+                                      // fired on each part of the input
                                       absorbing: widget.readOnly,
                                       child: Padding(
                                         padding: effectiveInputPadding,
@@ -1319,10 +1320,9 @@ class ShadInputState extends State<ShadInput>
                                               Positioned.fill(
                                                 child: Align(
                                                   alignment:
-                                                      effectivePlaceholderAlignment,
+                                                      placeholderAlignment,
                                                   child: DefaultTextStyle(
-                                                    style:
-                                                        effectivePlaceholderStyle,
+                                                    style: placeholderStyle,
                                                     child: widget.placeholder!,
                                                   ),
                                                 ),
@@ -1416,7 +1416,10 @@ class _InputSelectionGestureDetectorBuilder
   'This widget will be removed in a future release.',
 )
 class ShadTextSelectionToolbar extends StatelessWidget {
-  // ignore: deprecated_consistency
+  @Deprecated(
+    'Use ShadContextMenu with ShadContextMenuItem instead. '
+    'This widget will be removed in a future release.',
+  )
   const ShadTextSelectionToolbar({
     super.key,
     required this.anchor,
@@ -1433,7 +1436,8 @@ class ShadTextSelectionToolbar extends StatelessWidget {
   /// Background color of the toolbar. Defaults to [ShadColorScheme.popover].
   final Color? backgroundColor;
 
-  /// Border of the toolbar. Defaults to a 1-px border using [ShadColorScheme.border].
+  /// Border of the toolbar. Defaults to a 1-px border using
+  /// [ShadColorScheme.border].
   final BoxBorder? border;
 
   /// Border radius of the toolbar. Defaults to [ShadThemeData.radius].
@@ -1494,7 +1498,10 @@ class ShadTextSelectionToolbar extends StatelessWidget {
   'This widget will be removed in a future release.',
 )
 class ShadToolbarButton extends StatefulWidget {
-  // ignore: deprecated_consistency
+  @Deprecated(
+    'Use ShadContextMenu with ShadContextMenuItem instead. '
+    'This widget will be removed in a future release.',
+  )
   const ShadToolbarButton({
     super.key,
     required this.label,
@@ -1531,6 +1538,7 @@ class ShadToolbarButton extends StatefulWidget {
   State<ShadToolbarButton> createState() => _ShadToolbarButtonState();
 }
 
+// State class of the deprecated ShadToolbarButton; it goes away with it.
 // ignore: deprecated_member_use_from_same_package
 class _ShadToolbarButtonState extends State<ShadToolbarButton> {
   bool _hovered = false;
