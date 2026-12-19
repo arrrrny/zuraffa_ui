@@ -69,6 +69,7 @@ class ShadToasterState extends State<ShadToaster>
   final _visibleToast = ValueNotifier<ShadToast?>(null);
   final _shown = ValueNotifier(false);
   Timer? _timer;
+  int _showGeneration = 0;
 
   @override
   void dispose() {
@@ -80,6 +81,8 @@ class ShadToasterState extends State<ShadToaster>
   }
 
   void show(ShadToast toast) {
+    if (!mounted) return;
+    _showGeneration++;
     _timer?.cancel();
     _shown.value = true;
     _visibleToast.value = toast;
@@ -89,9 +92,21 @@ class ShadToasterState extends State<ShadToaster>
   }
 
   Future<void> hide({bool animate = true}) async {
+    if (!mounted) return;
+    final generation = ++_showGeneration;
     _timer?.cancel();
     _shown.value = false;
-    if (animate) await _controller.forward(from: 0);
+    if (animate) {
+      // A canceled TickerFuture never completes, so a plain await would leak
+      // this call forever when the animation is restarted or the toaster is
+      // disposed mid-flight.
+      try {
+        await _controller.forward(from: 0).orCancel;
+      } on TickerCanceled {
+        return;
+      }
+    }
+    if (!mounted || generation != _showGeneration) return;
     _visibleToast.value = null;
   }
 
