@@ -1879,10 +1879,10 @@ package:zuraffa_ui/ast.dart:
     principalKeyValue (getter: Object)
     toString (method: String Function())
   ZfaStoreQueryBindingUri (class extends ZfaBindingUri, final):
-    new (const constructor: ZfaStoreQueryBindingUri Function({required String entityType, required String raw, required List<Map<String, dynamic>> sorts, required Map<String, dynamic>? where}))
+    new (const constructor: ZfaStoreQueryBindingUri Function({required String entityType, required String raw, required List<Map<String, Object?>> sorts, required Map<String, Object?>? where}))
     entityType (getter: String)
-    sorts (getter: List<Map<String, dynamic>>)
-    where (getter: Map<String, dynamic>?)
+    sorts (getter: List<Map<String, Object?>>)
+    where (getter: Map<String, Object?>?)
     toString (method: String Function())
   ZfaTextNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
