@@ -216,10 +216,21 @@ final class UiRenderContext {
     return expression.value.value;
   }
 
+  /// The compiled `visibleWhen` expressions currently cached.
+  ///
+  /// Exposed for the dispose regression test: a disposed context must have
+  /// torn down every computed it minted, so reading one throws.
+  @visibleForTesting
+  List<UiExpression> get cachedVisibilityExpressions =>
+      List<UiExpression>.unmodifiable(
+        _visibility.values.map((cached) => cached.expression),
+      );
+
   /// Releases the nodes this context minted into the reactive graph.
   ///
-  /// Drops the cached visibility bindings and the fallback resolver it owns.
-  /// A host-supplied [resolver] is left alone: its owner disposes it.
+  /// Drops the cached visibility bindings and computeds, and the fallback
+  /// resolver it owns. A host-supplied [resolver] is left alone: its owner
+  /// disposes it.
   void dispose() {
     for (final cached in _visibility.values) {
       cached.dispose();
@@ -239,12 +250,19 @@ final class _CachedVisibility {
 
   final UiExpression expression;
   final List<ZfaBoundSignal> bindings;
+  bool _disposed = false;
 
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
     for (final bound in bindings) {
       bound.dispose();
     }
     bindings.clear();
+    // The expression is minted here (UiExpressionEvaluator.compile), so this
+    // owner disposes it. Both disposals are idempotent, so a caller that
+    // already disposed one of them is not double-disposed.
+    expression.dispose();
   }
 }
 

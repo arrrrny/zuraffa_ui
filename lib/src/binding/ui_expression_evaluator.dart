@@ -155,6 +155,13 @@ final class UiExpression {
   UiExpressionDiagnostic? get diagnostic =>
       _latestDiagnostic ?? _parseDiagnostic;
 
+  /// Releases the reactive boolean this expression owns.
+  ///
+  /// Idempotent ([ZfaComputed.dispose] is): a caller that already disposed
+  /// [value] itself is not double-disposed. After this call [value] throws a
+  /// [StateError] on read, so only call it once every reader is gone.
+  void dispose() => value.dispose();
+
   /// Reads [value] and returns it together with the diagnostic of that read.
   UiExpressionEvaluation evaluate() {
     final current = value.value;

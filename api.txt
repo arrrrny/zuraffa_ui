@@ -2441,6 +2441,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     fromContainer (constructor: UiRenderContext Function(ZfaContainer, {UiActionDispatcher? actions, required ZfaController<Object, ZorphyIntentBase, Object> controller, UiScreenDocument? document, ZfaNavigationPort? navigation, required ZfaWidgetRegistry registry, ZfaBindingResolver? resolver, ZfaUiStateBinder? uiState}))
     actions (getter: UiActionDispatcher?)
     bindingResolver (getter: ZfaBindingResolver)
+    cachedVisibilityExpressions (getter: List<UiExpression>, visible for testing)
     controller (getter: ZfaController<Object, ZorphyIntentBase, Object>)
     document (getter: UiScreenDocument?)
     localParams (getter: Map<String, Object?>)
@@ -11393,6 +11394,7 @@ package:zuraffa_ui/zfa.dart:
     internal (constructor: ShadLocalizationsData$input$en Function(ShadLocalizationsData))
     copy (getter: String)
     cut (getter: String)
+    invalidValue (getter: String)
     paste (getter: String)
     selectAll (getter: String)
   ShadLocalizationsData$keyboardToolbar$en (class extends Object):
@@ -13753,6 +13755,7 @@ package:zuraffa_ui/zfa.dart:
     source (getter: String)
     value (getter: ZfaComputed<bool>)
     value= (setter: ZfaComputed<bool>)
+    dispose (method: void Function())
     evaluate (method: UiExpressionEvaluation Function())
   UiExpressionDiagnostic (class extends Object, final):
     new (const constructor: UiExpressionDiagnostic Function({required UiExpressionFault fault, required String message, required int offset}))

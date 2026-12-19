@@ -69,6 +69,7 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
   late String _lastAcceptedText;
   Object? _lastValue;
   String? _error;
+  FieldViolation? _violation;
   ZfaEffect? _effect;
   ZfaTwoWayTextEditingController<Object?, Object?>? _twoWay;
   int _externalRevision = 0;
@@ -126,6 +127,7 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
         _controller.text = binding.format(next);
         _lastAcceptedText = _controller.text;
         _error = null;
+        _violation = null;
       }
       if (mounted) setState(() {});
     });
@@ -138,7 +140,14 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
 
   void _onChanged(String text) {
     final binding = widget.binding;
-    if (binding == null) return;
+    if (binding == null) {
+      // The field is not bound, so nothing below rebuilds: clear the
+      // violation through setState or a stale localized message stays on
+      // screen while the user edits.
+      if (_violation != null) setState(() => _violation = null);
+      return;
+    }
+    _violation = null;
     final twoWay = _twoWay;
     if (twoWay != null) {
       // The controller's own listener already wrote (or rejected) the edit.
@@ -169,10 +178,16 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
     final violations = actions.violationsFor(raw, context);
     if (violations.isNotEmpty) {
       final first = violations.first;
-      setState(
-        () => _error =
-            '${first.path}: expected ${first.expected}, got ${first.actual}',
-      );
+      // The technical detail belongs in the debug log, never in the UI: the
+      // field renders a localized message for the violation instead.
+      assert(() {
+        debugPrint(
+          'ZfaInputNode(${widget.node.contractId}): ${first.path}: '
+          'expected ${first.expected}, got ${first.actual}',
+        );
+        return true;
+      }());
+      setState(() => _violation = first);
       return;
     }
     actions.dispatch(
@@ -187,7 +202,13 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     final label = widget.node.label;
-    final helper = _error ?? widget.node.helperText;
+    final violation = _violation;
+    final error =
+        _error ??
+        (violation == null
+            ? null
+            : ShadLocalizations.of(context).input.invalidValue);
+    final helper = error ?? widget.node.helperText;
     return Semantics(
       label: label,
       textField: true,
@@ -218,7 +239,7 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
               Text(
                 helper,
                 style: theme.textTheme.small.copyWith(
-                  color: _error == null
+                  color: error == null
                       ? theme.colorScheme.mutedForeground
                       : theme.colorScheme.destructive,
                 ),

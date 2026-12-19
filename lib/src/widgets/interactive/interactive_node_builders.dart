@@ -24,6 +24,7 @@ import 'package:zuraffa_ui/src/components/slider.dart';
 import 'package:zuraffa_ui/src/components/switch.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
+import 'package:zuraffa_ui/src/i18n/localizations_delegate.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
