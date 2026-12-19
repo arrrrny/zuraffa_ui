@@ -6,6 +6,8 @@
 // the host's [ZfaUiStateBinder] (a [ZorphyLens] plus the root signal's patch),
 // and an action is a raw wire intent template submitted through the host's
 // [UiActionDispatcher] — never a closure carried by the node.
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';

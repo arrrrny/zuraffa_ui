@@ -1,7 +1,6 @@
 analyzer:
   errors:
     specify_nonobvious_property_types: ignore
-    discarded_futures: ignore
     cascade_invocations: ignore
   # ONE exclude list: a second mapping key would silently drop this one, and a
   # root-level `exclude:` is not read by the analyzer at all.

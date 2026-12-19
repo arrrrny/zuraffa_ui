@@ -190,11 +190,13 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
       setState(() => _violation = first);
       return;
     }
-    actions.dispatch(
-      raw,
-      context: context,
-      sourceContractId: widget.node.contractId,
-      navigation: widget.navigation,
+    unawaited(
+      actions.dispatch(
+        raw,
+        context: context,
+        sourceContractId: widget.node.contractId,
+        navigation: widget.navigation,
+      ),
     );
   }
 
