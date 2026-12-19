@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -1403,7 +1404,7 @@ class _InputSelectionGestureDetectorBuilder
         case TargetPlatform.fuchsia:
         case TargetPlatform.linux:
         case TargetPlatform.windows:
-          Feedback.forLongPress(_state.context);
+          unawaited(Feedback.forLongPress(_state.context));
       }
     }
   }

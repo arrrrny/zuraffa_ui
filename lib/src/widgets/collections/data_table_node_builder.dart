@@ -5,6 +5,7 @@
 // lens and dispatches the configured sort intent carrying the SortSpec
 // (`${sort.field}` / `${sort.direction}`); a row tap dispatches the row
 // selection intent scoped to that row.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
@@ -70,15 +71,17 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
     final actions = widget.context.actions;
     final raw = widget.node.sortIntent;
     if (actions == null || raw == null) return;
-    actions.dispatch(
-      raw,
-      context: UiActionContext(
-        ui: widget.context.uiState?.snapshot() ?? const <String, Object?>{},
-        param: widget.context.localParams,
-        sort: <String, Object?>{'field': path, 'direction': direction},
+    unawaited(
+      actions.dispatch(
+        raw,
+        context: UiActionContext(
+          ui: widget.context.uiState?.snapshot() ?? const <String, Object?>{},
+          param: widget.context.localParams,
+          sort: <String, Object?>{'field': path, 'direction': direction},
+        ),
+        sourceContractId: widget.node.contractId,
+        navigation: widget.context.navigation,
       ),
-      sourceContractId: widget.node.contractId,
-      navigation: widget.context.navigation,
     );
   }
 
@@ -86,15 +89,17 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
     final actions = widget.context.actions;
     final raw = widget.node.onRowTapIntent;
     if (actions == null || raw == null) return;
-    actions.dispatch(
-      raw,
-      context: UiActionContext(
-        item: data.item,
-        ui: widget.context.uiState?.snapshot() ?? const <String, Object?>{},
-        param: widget.context.localParams,
+    unawaited(
+      actions.dispatch(
+        raw,
+        context: UiActionContext(
+          item: data.item,
+          ui: widget.context.uiState?.snapshot() ?? const <String, Object?>{},
+          param: widget.context.localParams,
+        ),
+        sourceContractId: widget.node.contractId,
+        navigation: widget.context.navigation,
       ),
-      sourceContractId: widget.node.contractId,
-      navigation: widget.context.navigation,
     );
   }
 

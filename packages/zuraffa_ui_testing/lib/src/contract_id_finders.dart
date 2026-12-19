@@ -39,6 +39,27 @@ extension ContractIdFinders on CommonFinders {
     (widget) => widget is ZfaContractMarker && widget.contractId == contractId,
     description: 'contract id "$contractId"',
   );
+
+  /// Resolves the one rendered node marked with [contractId].
+  ///
+  /// Fails with a [TestFailure] that names [contractId] and the number of
+  /// nodes actually matched when the id is missing or duplicated, instead of
+  /// the raw `StateError` a bare `.single` throws.
+  Element contractElement(String contractId) =>
+      _singleMarkerElement(byContractId(contractId), contractId);
+}
+
+/// The single element [marker] resolves, or a [TestFailure] naming
+/// [contractId].
+Element _singleMarkerElement(Finder marker, String contractId) {
+  final elements = marker.evaluate();
+  if (elements.length != 1) {
+    throw TestFailure(
+      'contract id "$contractId" resolved to ${elements.length} widgets; '
+      'expected exactly one',
+    );
+  }
+  return elements.single;
 }
 
 /// Drives a rendered screen and asserts on it through contract ids.
@@ -102,14 +123,14 @@ extension ContractIdWidgetTester on WidgetTester {
     try {
       await tap(finder, warnIfMissed: warnIfMissed);
       _emit(contractId, ContractReceipt.roleTap);
-    } catch (error) {
+    } on Object catch (error, stackTrace) {
       _emit(
         contractId,
         ContractReceipt.roleTap,
         status: ContractReceipt.statusFailed,
         detail: error.toString(),
       );
-      rethrow;
+      Error.throwWithStackTrace(error, stackTrace);
     }
   }
 
@@ -119,14 +140,14 @@ extension ContractIdWidgetTester on WidgetTester {
     try {
       await enterText(finder, text);
       _emit(contractId, ContractReceipt.roleEnterText);
-    } catch (error) {
+    } on Object catch (error, stackTrace) {
       _emit(
         contractId,
         ContractReceipt.roleEnterText,
         status: ContractReceipt.statusFailed,
         detail: error.toString(),
       );
-      rethrow;
+      Error.throwWithStackTrace(error, stackTrace);
     }
   }
 
@@ -142,21 +163,21 @@ extension ContractIdWidgetTester on WidgetTester {
         findsOneWidget,
         reason: 'contract id "$contractId" is not rendered',
       );
-      final rendered = _textsUnder(marker);
+      final rendered = _textsUnder(contractId, marker);
       expect(
         rendered,
         contains(text),
         reason: 'contract id "$contractId" renders $rendered, not "$text"',
       );
       _emit(contractId, ContractReceipt.roleExpectText, detail: text);
-    } catch (error) {
+    } on Object catch (error, stackTrace) {
       _emit(
         contractId,
         ContractReceipt.roleExpectText,
         status: ContractReceipt.statusFailed,
         detail: error.toString(),
       );
-      rethrow;
+      Error.throwWithStackTrace(error, stackTrace);
     }
   }
 
@@ -172,7 +193,10 @@ extension ContractIdWidgetTester on WidgetTester {
         findsOneWidget,
         reason: 'contract id "$contractId" is not rendered',
       );
-      final renderObject = marker.evaluate().single.renderObject;
+      final renderObject = _singleMarkerElement(
+        marker,
+        contractId,
+      ).renderObject;
       expect(
         renderObject,
         isA<RenderBox>(),
@@ -185,19 +209,19 @@ extension ContractIdWidgetTester on WidgetTester {
         reason: 'contract id "$contractId" is rendered but has no size',
       );
       _emit(contractId, ContractReceipt.roleExpectVisible);
-    } catch (error) {
+    } on Object catch (error, stackTrace) {
       _emit(
         contractId,
         ContractReceipt.roleExpectVisible,
         status: ContractReceipt.statusFailed,
         detail: error.toString(),
       );
-      rethrow;
+      Error.throwWithStackTrace(error, stackTrace);
     }
   }
 
-  List<String> _textsUnder(Finder marker) {
-    final owner = marker.evaluate().single;
+  List<String> _textsUnder(String contractId, Finder marker) {
+    final owner = _singleMarkerElement(marker, contractId);
 
     // The nearest marker ancestor decides ownership: a text inside a nested
     // child contract belongs to that child, never to [owner], so a parent

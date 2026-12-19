@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
@@ -1256,7 +1257,7 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                             ? MouseRegion(
                                 onEnter: (_) {
                                   shouldAnimateToTop = true;
-                                  animateToTop();
+                                  unawaited(animateToTop());
                                 },
                                 onExit: (_) => shouldAnimateToTop = false,
                                 child: Container(
@@ -1287,7 +1288,7 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                             ? MouseRegion(
                                 onEnter: (_) {
                                   shouldAnimateToBottom = true;
-                                  animateToBottom();
+                                  unawaited(animateToBottom());
                                 },
                                 onExit: (_) => shouldAnimateToBottom = false,
                                 child: Container(

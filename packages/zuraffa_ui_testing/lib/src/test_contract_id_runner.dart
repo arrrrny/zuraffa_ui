@@ -106,6 +106,54 @@ void emitContractReceipt(ContractReceipt receipt) {
   contractReceiptSink(receipt);
 }
 
+/// The scopes [runWithContractReceiptSink] has entered, in entry order.
+///
+/// A stack rather than one captured previous sink: scopes may overlap when a
+/// body is started without awaiting it, and the restore must then fall back to
+/// the sink of the scope still running.
+final List<_ContractReceiptSinkScope> _contractReceiptSinkScopes =
+    <_ContractReceiptSinkScope>[];
+
+/// The sink installed before the outermost scope entered.
+ContractReceiptSink? _baseContractReceiptSink;
+
+/// One entered [runWithContractReceiptSink] scope.
+final class _ContractReceiptSinkScope {
+  _ContractReceiptSinkScope(this.sink);
+
+  final ContractReceiptSink sink;
+}
+
+/// Runs [body] with [sink] as the active [contractReceiptSink].
+///
+/// The previous sink is restored in a `finally`, so a body that throws cannot
+/// leak the scoped sink into the next test. Overlapping scopes (a body started
+/// without awaiting it) restore correctly too: exiting one re-installs the
+/// most recently entered scope still running, and the outermost predecessor
+/// once none is left.
+Future<T> runWithContractReceiptSink<T>(
+  ContractReceiptSink sink,
+  Future<T> Function() body,
+) async {
+  final scope = _ContractReceiptSinkScope(sink);
+  if (_contractReceiptSinkScopes.isEmpty) {
+    _baseContractReceiptSink = contractReceiptSink;
+  }
+  _contractReceiptSinkScopes.add(scope);
+  contractReceiptSink = sink;
+  try {
+    return await body();
+  } finally {
+    _contractReceiptSinkScopes.remove(scope);
+    if (_contractReceiptSinkScopes.isEmpty) {
+      contractReceiptSink = _baseContractReceiptSink!;
+      _baseContractReceiptSink = null;
+    } else {
+      contractReceiptSink = _contractReceiptSinkScopes.last.sink;
+    }
+  }
+}
+
 /// Registers a widget test whose contract is [contractId].
 ///
 /// The [body] drives the UI through the `WidgetTester` contract extensions
@@ -141,7 +189,7 @@ void testContractId(
             status: ContractReceipt.statusPassed,
           ),
         );
-      } catch (error, stackTrace) {
+      } on Object catch (error, stackTrace) {
         emitContractReceipt(
           ContractReceipt(
             contractId: contractId,

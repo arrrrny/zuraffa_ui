@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:js_interop';
 
 import 'package:web/web.dart' as web;
@@ -22,19 +23,21 @@ void _onPaste(web.Event event) {
   final data = clipboardEvent.clipboardData;
   if (data == null) return;
 
-  _extractFiles(data).then(
-    (files) {
-      if (files.isNotEmpty) {
-        for (final listener in [..._listeners]) {
-          listener(files);
+  unawaited(
+    _extractFiles(data).then(
+      (files) {
+        if (files.isNotEmpty) {
+          for (final listener in [..._listeners]) {
+            listener(files);
+          }
         }
-      }
-    },
-    onError: (Object error) {
-      for (final listener in [..._errorListeners]) {
-        listener(error);
-      }
-    },
+      },
+      onError: (Object error) {
+        for (final listener in [..._errorListeners]) {
+          listener(error);
+        }
+      },
+    ),
   );
 }
 

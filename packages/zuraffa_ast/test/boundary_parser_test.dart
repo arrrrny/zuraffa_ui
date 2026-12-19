@@ -237,6 +237,32 @@ void main() {
       },
     );
 
+    test('malformed percent escapes in a store-query binding are rejected', () {
+      for (final expression in <String>[
+        'store-query:Product?%ZZ=1',
+        'store-query:Product?where=%ZZ',
+        'store-query:Product?sort=%ZZ',
+      ]) {
+        final result = _parser.parse(
+          _raw(
+            root: ZfaTextNode.fromTrusted(
+              contractId: 'display.text',
+              visibleWhen: expression,
+            ),
+          ),
+        );
+
+        expect(result.isOk, isFalse, reason: expression);
+        expect(
+          _violations(
+            result,
+          ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
+          contains('/root/visibleWhen'),
+          reason: expression,
+        );
+      }
+    });
+
     test('a malformed bind is rejected', () {
       final result = _parser.parse(
         _raw(
@@ -427,6 +453,48 @@ void main() {
       expect(
         _violations(result).map((v) => v.code),
         contains('max_collection_size_exceeded'),
+      );
+    });
+
+    // #231: maxNodes counts only maps carrying 'nodeType'; a hostile payload
+    // of nested non-nodeType containers multiplies past that counter, so the
+    // guard also carries a total-visited budget. 200 maps x 200 entries x
+    // (list + 2 leaves) is ~120k visited values, well over the default cap.
+    test('a non-nodeType payload bomb hits the total-visited cap', () {
+      final result = _parser.parse(
+        _raw(
+          initialLocalParams: <String, Object?>{
+            'props': <Object?>[
+              for (var i = 0; i < 200; i++)
+                <String, Object?>{
+                  for (var j = 0; j < 200; j++) 'k$j': <Object?>[j, j + 1],
+                },
+            ],
+          },
+        ),
+      );
+
+      expect(result.isOk, isFalse);
+      expect(
+        _violations(result).map((v) => v.code),
+        contains('max_payload_size_exceeded'),
+      );
+    });
+
+    test('the total-visited cap is configurable', () {
+      const parser = UiScreenBoundaryParser(maxVisitedValues: 20);
+      final result = parser.parse(
+        _raw(
+          initialLocalParams: <String, Object?>{
+            for (var i = 0; i < 30; i++) 'k$i': i,
+          },
+        ),
+      );
+
+      expect(result.isOk, isFalse);
+      expect(
+        _violations(result).map((v) => v.code),
+        contains('max_payload_size_exceeded'),
       );
     });
 
