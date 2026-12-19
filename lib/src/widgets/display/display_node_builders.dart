@@ -207,7 +207,7 @@ class ZfaPriceTagDisplay extends StatelessWidget {
         node.currency ??
         effectiveMarket?.currencyCode ??
         NumberFormat.simpleCurrency(
-          locale: locale?.toLanguageTag(),
+          locale: _numberLocale(locale?.toLanguageTag()),
         ).currencyName ??
         'USD';
     final muted = ShadTheme.maybeOf(context)?.colorScheme.mutedForeground;
@@ -325,19 +325,22 @@ String formatZfaMoney(
 
 /// Resolves [languageTag] to a locale intl can actually format.
 ///
-/// intl ships language-level number locales only, so a decoupled tag such as
-/// `en-TR` has no data of its own and `und` has none at all. Walking the
-/// deterministic BCP-47 chain ([I18nService.fallbackChainFor]) to the first
-/// tag intl knows, ending at [defaultLocale], replaces intl's internal
-/// guessing (which silently dropped `es-419` to `en`) and never hands
-/// `NumberFormat` an unsupported tag.
+/// intl keys its number data by canonical locale names (underscore
+/// separator, upper-case region: `es_419`, `en_US`), while a BCP-47 tag is
+/// hyphenated (`es-419`, `en-US`). Each candidate is canonicalized before
+/// the existence check, so a region variant keeps its regional data instead
+/// of silently resolving to the bare language, and a decoupled tag such as
+/// `en-TR` or `und` walks the deterministic chain
+/// ([I18nService.fallbackChainFor]) to the first locale intl knows, ending
+/// at [defaultLocale]. `NumberFormat` never receives an unsupported tag.
 String _numberLocale(String? languageTag, {String defaultLocale = 'en'}) {
   if (languageTag == null || languageTag.isEmpty) return defaultLocale;
   for (final candidate in I18nService.fallbackChainFor(
     languageTag,
     defaultLocale: defaultLocale,
   )) {
-    if (NumberFormat.localeExists(candidate)) return candidate;
+    final canonical = Intl.canonicalizedLocale(candidate);
+    if (NumberFormat.localeExists(canonical)) return canonical;
   }
   return defaultLocale;
 }

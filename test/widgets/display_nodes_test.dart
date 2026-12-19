@@ -415,15 +415,15 @@ void main() {
     );
 
     test('a decoupled locale tag falls back to a supported base', () {
-      // intl ships language-level number locales: `en-TR` reads as `en`,
-      // `ar-DE` as `ar`, `es-419` as `es`, and `und` (no language at all)
+      // intl keys its number data by canonical locale names (underscore,
+      // upper-case region): `en-TR` and `ar-DE` have no data of their own
+      // and read as their language, and `und` (no language at all) reads
       // as `en`. Handing the tag to NumberFormat verbatim made `und` throw
       // an ArgumentError; the fallback chain must absorb every one of them.
       final cases = <Locale, String>{
         const Locale('en', 'TR'): 'en',
         const Locale('ar', 'DE'): 'ar',
         const Locale('ar', 'TR'): 'ar',
-        const Locale('es', '419'): 'es',
         const Locale('und'): 'en',
       };
       cases.forEach((locale, base) {
@@ -433,6 +433,12 @@ void main() {
           reason: locale.toLanguageTag(),
         );
       });
+      // A region variant keeps its regional data: `es-419` canonicalizes
+      // to intl's `es_419` and must not collapse to the bare `es`.
+      expect(
+        formatZfaMoney(usd, locale: const Locale('es', '419')),
+        r'$1,234,567.89',
+      );
     });
 
     test('keeps cent precision past 2^53 under a fallback locale', () {
@@ -530,6 +536,39 @@ void main() {
         ),
       );
       expect(find.text('₺1.234,50'), findsOneWidget);
+    });
+
+    testWidgets('a price tag under an und locale still renders', (
+      tester,
+    ) async {
+      // `und` has no intl number data: the currency fallback used to hand
+      // it to NumberFormat.simpleCurrency verbatim and throw before the
+      // guarded formatter ran.
+      await tester.pumpWidget(
+        ShadTheme(
+          data: ShadThemeData(),
+          child: Localizations(
+            locale: const Locale('und'),
+            delegates: const <LocalizationsDelegate<dynamic>>[
+              DefaultWidgetsLocalizations.delegate,
+            ],
+            child: const Directionality(
+              textDirection: TextDirection.ltr,
+              child: MediaQuery(
+                data: MediaQueryData(),
+                child: ZfaPriceTagDisplay(
+                  node: ZfaPriceTagNode.fromTrusted(
+                    contractId: 'display.priceTag',
+                    price: 1234.5,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text(r'$1,234.50'), findsOneWidget);
     });
 
     testWidgets('a non-finite legacy amount renders nothing', (tester) async {
