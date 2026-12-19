@@ -21,6 +21,9 @@ final class UiColorToken
 
   static const UiColorTokenLenses lenses = UiColorTokenLenses();
 
+  static const ZorphyValueDescriptor<UiColorToken> descriptor =
+      _UiColorTokenDescriptor._();
+
   static const String namePointer = '/name';
 
   static const String alphaPointer = '/alpha';
@@ -221,6 +224,9 @@ final class UiTypographyToken
 
   static const UiTypographyTokenLenses lenses = UiTypographyTokenLenses();
 
+  static const ZorphyValueDescriptor<UiTypographyToken> descriptor =
+      _UiTypographyTokenDescriptor._();
+
   static const String namePointer = '/name';
 
   UiTypographyTokenCopyWith get copyWith => _UiTypographyTokenCopyWith(this);
@@ -415,6 +421,9 @@ final class UiSpacing implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   final double? xxl;
 
   static const UiSpacingLenses lenses = UiSpacingLenses();
+
+  static const ZorphyValueDescriptor<UiSpacing> descriptor =
+      _UiSpacingDescriptor._();
 
   static const String xsPointer = '/xs';
 
@@ -1044,4 +1053,156 @@ abstract final class UiSpacingFields {
 
   static UiSpacing _setXxl(UiSpacing root, double? value) =>
       root.copyWith(xxl: value);
+}
+
+/// The reflection-free value descriptor for [UiColorToken] (arrrrny/zorphy#1167).
+final class _UiColorTokenDescriptor
+    implements ZorphyValueDescriptor<UiColorToken> {
+  const _UiColorTokenDescriptor._();
+
+  String get typeName {
+    return 'UiColorToken';
+  }
+
+  List<Field<UiColorToken, Object?>> get fields {
+    return [
+      Field<UiColorToken, Object?>(
+        'name',
+        (entity) => entity.name,
+        (entity, value) => entity.copyWith(name: value as String),
+      ),
+      Field<UiColorToken, Object?>(
+        'alpha',
+        (entity) => entity.alpha,
+        (entity, value) => entity.copyWith(alpha: value as int?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(UiColorToken entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<UiColorToken> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return UiColorToken.fromWire(raw, mode: mode);
+  }
+
+  Field<UiColorToken, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [UiTypographyToken] (arrrrny/zorphy#1167).
+final class _UiTypographyTokenDescriptor
+    implements ZorphyValueDescriptor<UiTypographyToken> {
+  const _UiTypographyTokenDescriptor._();
+
+  String get typeName {
+    return 'UiTypographyToken';
+  }
+
+  List<Field<UiTypographyToken, Object?>> get fields {
+    return [
+      Field<UiTypographyToken, Object?>(
+        'name',
+        (entity) => entity.name,
+        (entity, value) => entity.copyWith(name: value as String),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(UiTypographyToken entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<UiTypographyToken> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return UiTypographyToken.fromWire(raw, mode: mode);
+  }
+
+  Field<UiTypographyToken, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [UiSpacing] (arrrrny/zorphy#1167).
+final class _UiSpacingDescriptor implements ZorphyValueDescriptor<UiSpacing> {
+  const _UiSpacingDescriptor._();
+
+  String get typeName {
+    return 'UiSpacing';
+  }
+
+  List<Field<UiSpacing, Object?>> get fields {
+    return [
+      Field<UiSpacing, Object?>(
+        'xs',
+        (entity) => entity.xs,
+        (entity, value) => entity.copyWith(xs: value as double?),
+      ),
+      Field<UiSpacing, Object?>(
+        'sm',
+        (entity) => entity.sm,
+        (entity, value) => entity.copyWith(sm: value as double?),
+      ),
+      Field<UiSpacing, Object?>(
+        'md',
+        (entity) => entity.md,
+        (entity, value) => entity.copyWith(md: value as double?),
+      ),
+      Field<UiSpacing, Object?>(
+        'lg',
+        (entity) => entity.lg,
+        (entity, value) => entity.copyWith(lg: value as double?),
+      ),
+      Field<UiSpacing, Object?>(
+        'xl',
+        (entity) => entity.xl,
+        (entity, value) => entity.copyWith(xl: value as double?),
+      ),
+      Field<UiSpacing, Object?>(
+        'xxl',
+        (entity) => entity.xxl,
+        (entity, value) => entity.copyWith(xxl: value as double?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(UiSpacing entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<UiSpacing> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return UiSpacing.fromWire(raw, mode: mode);
+  }
+
+  Field<UiSpacing, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }
