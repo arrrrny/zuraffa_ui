@@ -257,7 +257,8 @@ sealed class ZfaBindingUri {
     );
   }
 
-  /// The decoded `name`/`value` pairs of [query].
+  /// The pairs of [query] with each name decoded; values stay raw for
+  /// `_decodeWire`.
   ///
   /// Null when a name is not valid percent-encoded text: a malformed escape
   /// is a parse failure, never a crash.

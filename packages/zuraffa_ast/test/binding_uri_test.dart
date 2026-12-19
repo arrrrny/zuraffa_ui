@@ -98,7 +98,7 @@ void main() {
                 ),
               )
               as ZfaStoreQueryBindingUri;
-      // The explicit annotations pin the public field types.
+      // Exercises the retyped public fields; api.txt pins their types.
       // ignore: omit_local_variable_types
       final Map<String, Object?>? where = uri.where;
       // ignore: omit_local_variable_types
