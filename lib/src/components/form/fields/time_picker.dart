@@ -579,20 +579,43 @@ class ShadFormBuilderTimePickerState
     covariant ShadTimePickerFormField oldWidget,
   ) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      // The widget now supplies its own controller: drop the internal one.
+      // Switching back to null allocates a fresh internal controller.
+      _controller?.dispose();
+      _controller = null;
+      if (widget.controller == null) {
+        _controller = ShadTimePickerController.fromTimeOfDay(
+          widget.initialValue,
+        );
+      }
+    }
     if (oldWidget.showHours != widget.showHours) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         controller.setHour(showHours ? null : 0);
       });
     }
     if (oldWidget.showMinutes != widget.showMinutes) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         controller.setMinute(showMinutes ? null : 0);
       });
     }
     if (oldWidget.showSeconds != widget.showSeconds) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         controller.setSecond(showSeconds ? null : 0);
       });
     }
+  }
+
+  @override
+  void dispose() {
+    // Only the controller this state created is owned here; a controller
+    // passed in by the widget belongs to the caller.
+    _controller?.dispose();
+    _controller = null;
+    super.dispose();
   }
 }
