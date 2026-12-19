@@ -144,6 +144,52 @@ void main() {
     });
   });
 
+  group('UiRenderContext.dispose', () {
+    const node = ZfaTextNode.fromTrusted(
+      contractId: 'display.visible',
+      text: 'visible',
+      visibleWhen: 'ui:/show == true',
+    );
+
+    UiRenderContext context() => UiRenderContext(
+      controller: _TestController(),
+      store: _store(),
+      registry: ZfaWidgetRegistry.defaultRegistry(),
+      document: _document(initialLocalParams: {'show': true}),
+    );
+
+    test('tears down the ZfaComputed of every cached visibility', () {
+      final render = context();
+      expect(render.isNodeVisible(node), isTrue);
+      final expression = render.cachedVisibilityExpressions.single;
+
+      render.dispose();
+
+      expect(
+        () => expression.value.value,
+        throwsStateError,
+        reason: 'a disposed context must dispose the computed it minted',
+      );
+    });
+
+    test('repeated lifecycles leave no live computed behind', () {
+      for (var lifecycle = 0; lifecycle < 3; lifecycle++) {
+        final render = context();
+        expect(render.isNodeVisible(node), isTrue);
+        final expression = render.cachedVisibilityExpressions.single;
+
+        render.dispose();
+        render.dispose(); // idempotent
+
+        expect(
+          () => expression.value.value,
+          throwsStateError,
+          reason: 'lifecycle $lifecycle leaked its ZfaComputed',
+        );
+      }
+    });
+  });
+
   group('ZfaBindingResolver', () {
     test('dispose drops every cache and is idempotent', () {
       final store = _store();

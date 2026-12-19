@@ -429,6 +429,53 @@ void main() {
       expect(controller.selection.baseOffset, 2);
     });
 
+    testWidgets('localizes a form violation instead of showing its detail', (
+      tester,
+    ) async {
+      final logs = <String>[];
+      final previousDebugPrint = debugPrint;
+      debugPrint = (message, {wrapWidth}) {
+        if (message != null) logs.add(message);
+      };
+      addTearDown(() => debugPrint = previousDebugPrint);
+
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry(
+          decoders: <String, ZfaIntentDecoder>{
+            'test_intent': _testDecoder,
+          },
+        ),
+        controller: _TestIntentController(),
+      );
+      await pump(
+        tester,
+        _node(
+          interactiveType: 'input',
+          label: 'Price',
+          bind: 'ui:/editDraft/price',
+          valueType: 'double',
+          onSubmittedIntent: <String, Object?>{
+            'kind': 'test_intent',
+            'id': 42,
+          },
+        ),
+        uiState: binder,
+        actions: dispatcher,
+      );
+      await tester.enterText(find.byType(ShadInput), '7.5');
+      await tester.pump();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+
+      expect(find.text('Please enter a valid value.'), findsOneWidget);
+      expect(find.textContaining('/id: expected String'), findsNothing);
+      expect(
+        logs.join('\n'),
+        contains('/id: expected String, got int'),
+        reason: 'the technical detail stays available to debug/X-Ray logs',
+      );
+    });
+
     testWidgets('submits the current value as an intent', (tester) async {
       final controller = _TestIntentController();
       final dispatcher = UiActionDispatcher(

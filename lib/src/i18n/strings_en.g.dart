@@ -85,6 +85,9 @@ class ShadLocalizationsData$input$en {
 
 	// Translations
 
+	/// en: 'Please enter a valid value.'
+	String get invalidValue => 'Please enter a valid value.';
+
 	/// en: 'Cut'
 	String get cut => 'Cut';
 
@@ -124,6 +127,7 @@ extension on ShadLocalizationsData {
 			'timePicker.period' => 'Period',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'Select date',
+			'input.invalidValue' => 'Please enter a valid value.',
 			'input.cut' => 'Cut',
 			'input.copy' => 'Copy',
 			'input.paste' => 'Paste',
