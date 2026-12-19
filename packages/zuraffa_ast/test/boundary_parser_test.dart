@@ -237,6 +237,32 @@ void main() {
       },
     );
 
+    test('malformed percent escapes in a store-query binding are rejected', () {
+      for (final expression in <String>[
+        'store-query:Product?%ZZ=1',
+        'store-query:Product?where=%ZZ',
+        'store-query:Product?sort=%ZZ',
+      ]) {
+        final result = _parser.parse(
+          _raw(
+            root: ZfaTextNode.fromTrusted(
+              contractId: 'display.text',
+              visibleWhen: expression,
+            ),
+          ),
+        );
+
+        expect(result.isOk, isFalse, reason: expression);
+        expect(
+          _violations(
+            result,
+          ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
+          contains('/root/visibleWhen'),
+          reason: expression,
+        );
+      }
+    });
+
     test('a malformed bind is rejected', () {
       final result = _parser.parse(
         _raw(

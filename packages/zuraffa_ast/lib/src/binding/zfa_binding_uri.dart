@@ -187,14 +187,29 @@ sealed class ZfaBindingUri {
         reason: 'expected store-query:<EntityType>?where=…&sort=…',
       );
     }
-    Map<String, dynamic>? where;
-    final sorts = <Map<String, dynamic>>[];
-    for (final pair in _queryPairs(queryPart)) {
-      final value = pair.$2;
-      switch (pair.$1) {
+    final pairs = _queryPairs(queryPart);
+    if (pairs == null) {
+      return ZfaInvalidBindingUri(
+        raw: raw,
+        scheme: 'store-query',
+        reason: 'the query parameter names must be valid percent-encoded text',
+      );
+    }
+    Map<String, Object?>? where;
+    final sorts = <Map<String, Object?>>[];
+    for (final (name, value) in pairs) {
+      switch (name) {
         case 'where':
-          final decoded = _decodeWire(value);
-          if (decoded is! Map<String, dynamic>) {
+          final wire = _decodeWire(value);
+          if (wire.malformed) {
+            return ZfaInvalidBindingUri(
+              raw: raw,
+              scheme: 'store-query',
+              reason: 'where must be valid percent-encoded JSON',
+            );
+          }
+          final decoded = wire.json;
+          if (decoded is! Map<String, Object?>) {
             return ZfaInvalidBindingUri(
               raw: raw,
               scheme: 'store-query',
@@ -203,12 +218,20 @@ sealed class ZfaBindingUri {
           }
           where = decoded;
         case 'sort':
-          final decoded = _decodeWire(value);
-          if (decoded is Map<String, dynamic>) {
+          final wire = _decodeWire(value);
+          if (wire.malformed) {
+            return ZfaInvalidBindingUri(
+              raw: raw,
+              scheme: 'store-query',
+              reason: 'sort must be valid percent-encoded JSON',
+            );
+          }
+          final decoded = wire.json;
+          if (decoded is Map<String, Object?>) {
             sorts.add(decoded);
           } else if (decoded is List) {
             for (final entry in decoded) {
-              if (entry is! Map<String, dynamic>) {
+              if (entry is! Map<String, Object?>) {
                 return ZfaInvalidBindingUri(
                   raw: raw,
                   scheme: 'store-query',
@@ -230,26 +253,55 @@ sealed class ZfaBindingUri {
       raw: raw,
       entityType: entityType,
       where: where,
-      sorts: List<Map<String, dynamic>>.unmodifiable(sorts),
+      sorts: List<Map<String, Object?>>.unmodifiable(sorts),
     );
   }
 
-  static Iterable<(String, String)> _queryPairs(String query) sync* {
-    if (query.isEmpty) return;
+  /// The pairs of [query] with each name decoded; values stay raw for
+  /// `_decodeWire`.
+  ///
+  /// Null when a name is not valid percent-encoded text: a malformed escape
+  /// is a parse failure, never a crash.
+  static List<(String, String)>? _queryPairs(String query) {
+    if (query.isEmpty) return const <(String, String)>[];
+    final pairs = <(String, String)>[];
     for (final part in query.split('&')) {
       if (part.isEmpty) continue;
       final equals = part.indexOf('=');
       final name = equals < 0 ? part : part.substring(0, equals);
-      final value = equals < 0 ? '' : part.substring(equals + 1);
-      yield (Uri.decodeQueryComponent(name), value);
+      final decoded = _decodeQueryComponent(name);
+      if (decoded == null) return null;
+      pairs.add((decoded, equals < 0 ? '' : part.substring(equals + 1)));
+    }
+    return pairs;
+  }
+
+  /// [text] as a decoded query component, or null when it is not valid
+  /// percent-encoded text.
+  static String? _decodeQueryComponent(String text) {
+    try {
+      return Uri.decodeQueryComponent(text);
+      // ignore: avoid_catching_errors
+    } on ArgumentError {
+      // Uri reports malformed percent-encoding as an ArgumentError; a bad
+      // escape is a parse failure, not a crash.
+      return null;
+    } on FormatException {
+      return null;
     }
   }
 
-  static Object? _decodeWire(String value) {
+  /// The decoded wire of one query value.
+  ///
+  /// `malformed` is true when [text] is not valid percent-encoded text at
+  /// all; `json` is null when the decoded text is not JSON.
+  static ({Object? json, bool malformed}) _decodeWire(String text) {
+    final decoded = _decodeQueryComponent(text);
+    if (decoded == null) return (json: null, malformed: true);
     try {
-      return jsonDecode(Uri.decodeQueryComponent(value));
+      return (json: jsonDecode(decoded), malformed: false);
     } on FormatException {
-      return null;
+      return (json: null, malformed: false);
     }
   }
 
@@ -354,10 +406,10 @@ final class ZfaStoreQueryBindingUri extends ZfaBindingUri {
   final String entityType;
 
   /// The `ZorphyFilter.toWire` map, when the URI carried a `where`.
-  final Map<String, dynamic>? where;
+  final Map<String, Object?>? where;
 
   /// The `ZorphySort.toWire` maps, in URI order.
-  final List<Map<String, dynamic>> sorts;
+  final List<Map<String, Object?>> sorts;
 
   @override
   String toString() => 'ZfaStoreQueryBindingUri($raw)';
