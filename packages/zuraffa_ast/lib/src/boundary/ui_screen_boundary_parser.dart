@@ -37,6 +37,7 @@ class UiScreenBoundaryParser {
     this.maxDepth = 32,
     this.maxNodes = 500,
     this.maxCollectionSize = 200,
+    this.maxVisitedValues = 50000,
     this.currentSchemaVersion = UiScreenSchemaVersion.current,
     this.minimumSchemaVersion = UiScreenSchemaVersion.minimum,
     this.mode = ZorphyWireMode.tolerant,
@@ -62,6 +63,15 @@ class UiScreenBoundaryParser {
 
   /// Maximum entries of any raw map, or items of any raw list.
   final int maxCollectionSize;
+
+  /// Maximum total raw values (containers and leaves) the pre-decode guard
+  /// visits before aborting the walk.
+  ///
+  /// [maxNodes] only counts maps carrying `nodeType`, so a hostile payload of
+  /// nested non-`nodeType` containers could otherwise multiply up to
+  /// `maxCollectionSize^maxRawDepth` visited values. This budget bounds the
+  /// product the other limits cannot.
+  final int maxVisitedValues;
 
   /// The newest `schemaVersion` this runtime understands.
   final int currentSchemaVersion;
@@ -152,7 +162,8 @@ class UiScreenBoundaryParser {
   ///
   /// The walk is iterative and identity-tracked: a container already on the
   /// current path is a cycle, a container deeper than [maxDepth] is not
-  /// descended into, and the first breach of [maxNodes] aborts the walk.
+  /// descended into, and the first breach of [maxNodes] or
+  /// [maxVisitedValues] aborts the walk.
   List<FieldViolation> _guardRawPayload(Map<String, Object?> raw) {
     final violations = <FieldViolation>[];
 
@@ -187,11 +198,24 @@ class UiScreenBoundaryParser {
     final onPath = HashSet<Object>.identity();
     final stack = <_RawFrame>[_RawFrame(raw, '', 0)];
     var nodeCount = 0;
+    var visited = 0;
     while (stack.isNotEmpty) {
       final frame = stack.removeLast();
       if (frame.leaving) {
         onPath.remove(frame.value);
         continue;
+      }
+      visited++;
+      if (visited > maxVisitedValues) {
+        violations.add(
+          FieldViolation(
+            path: frame.path.isEmpty ? '/' : frame.path,
+            expected: 'visited values <= $maxVisitedValues',
+            actual: 'visited values $visited',
+            code: 'max_payload_size_exceeded',
+          ),
+        );
+        return violations;
       }
       final value = frame.value;
       final path = frame.path.isEmpty ? '/' : frame.path;

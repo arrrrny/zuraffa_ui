@@ -318,7 +318,7 @@ package:zuraffa_ui/zuraffa_ui.dart:
   ZfaThemeData (type alias for ShadThemeData)
 package:zuraffa_ui/ast.dart:
   encodeJsonPointer (function: String Function(String))
-  isJsonSafe (function: bool Function(Object?))
+  isJsonSafe (function: bool Function(Object?, {int maxDepth = 64}))
   isValidJsonPointer (function: bool Function(String))
   normalizeJsonPointer (function: String Function(String))
   $AsyncBoundaryUiNode (class extends Object implements $UiNode, sealed):
@@ -977,12 +977,13 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
   UiScreenBoundaryParser (class extends Object):
     bindingSchemes (static const getter: Set<String> = {'store', 'store-query', 'ui', 'domain'})
-    new (const constructor: UiScreenBoundaryParser Function({int currentSchemaVersion = 8, int maxCollectionSize = 200, int maxDepth = 32, int maxNodes = 500, int minimumSchemaVersion = 1, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    new (const constructor: UiScreenBoundaryParser Function({int currentSchemaVersion = 8, int maxCollectionSize = 200, int maxDepth = 32, int maxNodes = 500, int maxVisitedValues = 50000, int minimumSchemaVersion = 1, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     currentSchemaVersion (getter: int)
     maxCollectionSize (getter: int)
     maxDepth (getter: int)
     maxNodes (getter: int)
     maxRawDepth (getter: int)
+    maxVisitedValues (getter: int)
     minimumSchemaVersion (getter: int)
     mode (getter: ZorphyWireMode)
     parse (method: ZorphyBoundaryResult<UiScreenDocument> Function(Map<String, Object?>))

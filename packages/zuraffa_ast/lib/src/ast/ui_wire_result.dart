@@ -9,6 +9,8 @@
 /// with.
 library;
 
+import 'dart:collection';
+
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 /// One machine-readable defect found while reading an untrusted wire value.
@@ -94,14 +96,52 @@ final class WireErr<T> extends WireResult<T> {
 
 /// Whether [value] is JSON-safe: null, a finite number, a bool, a String, or
 /// a List/Map of JSON-safe values with String keys.
-bool isJsonSafe(Object? value) {
-  if (value == null || value is String || value is bool) return true;
-  if (value is num) return value is! double || value.isFinite;
-  if (value is List) return value.every(isJsonSafe);
-  if (value is Map) {
-    return value.entries.every(
-      (entry) => entry.key is String && isJsonSafe(entry.value),
-    );
+///
+/// The walk is iterative and bounded: a container nested deeper than
+/// [maxDepth] (the document root is depth 0), or one that is already on the
+/// current path (a cycle), answers `false` instead of recursing until the
+/// stack overflows. Shared acyclic references are not cycles and stay safe.
+bool isJsonSafe(Object? value, {int maxDepth = 64}) {
+  final onPath = HashSet<Object>.identity();
+  final stack = <_JsonFrame>[_JsonFrame(value, 0)];
+  while (stack.isNotEmpty) {
+    final frame = stack.removeLast();
+    if (frame.leaving) {
+      onPath.remove(frame.value);
+      continue;
+    }
+    final current = frame.value;
+    if (current is List || current is Map) {
+      if (frame.depth > maxDepth) return false;
+      final container = current!;
+      if (!onPath.add(container)) return false;
+      stack.add(_JsonFrame(container, frame.depth, leaving: true));
+      if (current is List) {
+        for (final item in current) {
+          stack.add(_JsonFrame(item, frame.depth + 1));
+        }
+      } else {
+        for (final entry in (current as Map).entries) {
+          if (entry.key is! String) return false;
+          stack.add(_JsonFrame(entry.value, frame.depth + 1));
+        }
+      }
+      continue;
+    }
+    if (current == null || current is String || current is bool) continue;
+    if (current is num) {
+      if (current is double && !current.isFinite) return false;
+      continue;
+    }
+    return false;
   }
-  return false;
+  return true;
+}
+
+class _JsonFrame {
+  const _JsonFrame(this.value, this.depth, {this.leaving = false});
+
+  final Object? value;
+  final int depth;
+  final bool leaving;
 }

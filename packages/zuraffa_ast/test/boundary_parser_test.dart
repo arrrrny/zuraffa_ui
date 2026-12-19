@@ -430,6 +430,48 @@ void main() {
       );
     });
 
+    // #231: maxNodes counts only maps carrying 'nodeType'; a hostile payload
+    // of nested non-nodeType containers multiplies past that counter, so the
+    // guard also carries a total-visited budget. 200 maps x 200 entries x
+    // (list + 2 leaves) is ~120k visited values, well over the default cap.
+    test('a non-nodeType payload bomb hits the total-visited cap', () {
+      final result = _parser.parse(
+        _raw(
+          initialLocalParams: <String, Object?>{
+            'props': <Object?>[
+              for (var i = 0; i < 200; i++)
+                <String, Object?>{
+                  for (var j = 0; j < 200; j++) 'k$j': <Object?>[j, j + 1],
+                },
+            ],
+          },
+        ),
+      );
+
+      expect(result.isOk, isFalse);
+      expect(
+        _violations(result).map((v) => v.code),
+        contains('max_payload_size_exceeded'),
+      );
+    });
+
+    test('the total-visited cap is configurable', () {
+      const parser = UiScreenBoundaryParser(maxVisitedValues: 20);
+      final result = parser.parse(
+        _raw(
+          initialLocalParams: <String, Object?>{
+            for (var i = 0; i < 30; i++) 'k$i': i,
+          },
+        ),
+      );
+
+      expect(result.isOk, isFalse);
+      expect(
+        _violations(result).map((v) => v.code),
+        contains('max_payload_size_exceeded'),
+      );
+    });
+
     test('a future schemaVersion is rejected before node construction', () {
       final result = _parser.parse(<String, Object?>{
         'screenId': 'home',
