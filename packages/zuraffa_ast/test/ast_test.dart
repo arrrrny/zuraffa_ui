@@ -103,6 +103,62 @@ void main() {
         {'brand': 'Acme'},
       );
     });
+
+    test('audit rejects a cyclic wire document instead of hanging', () {
+      final cyclic = <String, Object?>{'text': 'ok'};
+      cyclic['self'] = cyclic;
+      expect(() => guard.audit(cyclic), throwsA(isA<ProjectionViolation>()));
+    });
+
+    test('audit enforces a maximum nesting depth', () {
+      Object? deep = 'leaf';
+      for (var i = 0; i < 1000; i++) {
+        deep = <String, Object?>{'child': deep};
+      }
+      expect(
+        () => guard.audit(<String, Object?>{'root': deep}),
+        throwsA(isA<ProjectionViolation>()),
+      );
+    });
+
+    test('a violation never echoes the rejected secret', () {
+      const secret = 'password=hunter2';
+      try {
+        guard.audit(<String, Object?>{'text': secret});
+        fail('expected the audit to reject the secret');
+      } on ProjectionViolation catch (violation) {
+        expect(violation.reason, isNot(contains('hunter2')));
+        expect(violation.toString(), isNot(contains('hunter2')));
+      }
+    });
+
+    test('audit rejects a secret assignment', () {
+      expect(
+        () => guard.audit(<String, Object?>{'text': 'api_key=sk-live-123'}),
+        throwsA(isA<ProjectionViolation>()),
+      );
+    });
+
+    test('text rejects nested scripting markup', () {
+      expect(
+        () => guard.text('<scr<script>ipt>alert(1)', field: 'title'),
+        throwsA(isA<ProjectionViolation>()),
+      );
+    });
+
+    test('text rejects iframe, svg and inline event handlers', () {
+      for (final payload in <String>[
+        '<iframe src="https://evil.test">',
+        '<svg onload="alert(1)">',
+        'onerror=alert(1)',
+      ]) {
+        expect(
+          () => guard.text(payload, field: 'title'),
+          throwsA(isA<ProjectionViolation>()),
+          reason: payload,
+        );
+      }
+    });
   });
 
   group('WireResult', () {

@@ -14,6 +14,8 @@
 /// encoded identity rather than content, exempt from the PII scan.
 library;
 
+import 'dart:collection';
+
 /// A value that could not cross the projection boundary.
 final class ProjectionViolation implements Exception {
   /// Creates a violation for [field].
@@ -66,6 +68,17 @@ final class ProjectionGuard {
   };
 
   static final RegExp _htmlTag = RegExp('<[^>]*>');
+  static final RegExp _whitespace = RegExp(r'\s+');
+  static final RegExp _nonDigit = RegExp('[^0-9]');
+  // Scripting markup and inline handlers are refused outright, even when the
+  // tag stripper would have removed them: a nested `<scr<script>ipt>` must
+  // never be reassembled into a live tag.
+  static const String _htmlMarkerSource =
+      r'<script|<iframe|<svg|<!doctype|<html|\bon\w+\s*=';
+  static final RegExp _rawHtmlMarker = RegExp(
+    _htmlMarkerSource,
+    caseSensitive: false,
+  );
   static final RegExp _email = RegExp(
     r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',
   );
@@ -92,13 +105,32 @@ final class ProjectionGuard {
     caseSensitive: false,
   );
   static final RegExp _forbiddenMarker = RegExp(
-    r'(<script|<!doctype|<html|set-cookie\s*:|authorization\s*:|bearer\s+[A-Za-z0-9])',
+    '($_htmlMarkerSource|set-cookie\\s*:|authorization\\s*:|bearer\\s+[A-Za-z0-9])',
     caseSensitive: false,
   );
 
+  /// The deepest wire nesting [audit] walks before refusing the document.
+  static const int _maxAuditDepth = 64;
+
+  /// How many tag-stripping passes [text] runs before it accepts the result.
+  static const int _maxStripPasses = 3;
+
   /// Cleans free text: strips HTML markup and redacts PII and credentials.
   String text(String value, {required String field}) {
-    var clean = value.replaceAll(_htmlTag, ' ');
+    if (_rawHtmlMarker.hasMatch(value)) {
+      throw ProjectionViolation(
+        field: field,
+        reason: 'raw HTML or an inline event handler in the value',
+      );
+    }
+    var clean = value;
+    // Strip to a fixed point: a single pass over nested markup can leave a
+    // tag behind once the inner one is removed.
+    for (var pass = 0; pass < _maxStripPasses; pass++) {
+      final stripped = clean.replaceAll(_htmlTag, ' ');
+      if (stripped == clean) break;
+      clean = stripped;
+    }
     // The credential value is redacted before the header that names it, so
     // `Authorization: Bearer <token>` cannot leave the token behind.
     clean = clean.replaceAll(_bearer, '[redacted-credential]');
@@ -106,7 +138,7 @@ final class ProjectionGuard {
     clean = clean.replaceAll(_credentialHeader, '[redacted-credential]');
     clean = clean.replaceAll(_email, '[redacted-email]');
     clean = _redactNumbers(clean);
-    clean = clean.replaceAll(RegExp(r'\s+'), ' ').trim();
+    clean = clean.replaceAll(_whitespace, ' ').trim();
     if (_forbiddenMarker.hasMatch(clean)) {
       throw ProjectionViolation(
         field: field,
@@ -158,11 +190,33 @@ final class ProjectionGuard {
   /// It is the second gate, run on the finished document: it walks every
   /// value, skips the [structuralKeys] whose text is encoded identity, and
   /// checks both keys and content for credentials, raw HTML and PII.
+  ///
+  /// The walk is bounded: a container already on the current path is a cycle
+  /// and is refused, and nesting deeper than [_maxAuditDepth] is refused, so a
+  /// hostile document can neither loop forever nor spend unbounded work.
   void audit(Map<String, Object?> wire) {
-    final stack = <Object?>[wire];
+    final stack = <(Object?, int, bool)>[(wire, 0, false)];
+    final active = HashSet<Object>.identity();
     while (stack.isNotEmpty) {
-      final value = stack.removeLast();
+      final (value, depth, leaving) = stack.removeLast();
+      if (leaving) {
+        active.remove(value);
+        continue;
+      }
+      if (depth > _maxAuditDepth) {
+        throw const ProjectionViolation(
+          field: 'document',
+          reason: 'document nesting exceeds the audit depth limit',
+        );
+      }
       if (value is Map) {
+        if (!active.add(value)) {
+          throw const ProjectionViolation(
+            field: 'document',
+            reason: 'cyclic document structure',
+          );
+        }
+        stack.add((value, depth, true));
         for (final entry in value.entries) {
           final key = '${entry.key}';
           if (_forbiddenKey(key)) {
@@ -172,21 +226,43 @@ final class ProjectionGuard {
             );
           }
           if (structuralKeys.contains(key)) continue;
-          stack.add(entry.value);
+          stack.add((entry.value, depth + 1, false));
         }
       } else if (value is List) {
-        stack.addAll(value);
+        if (!active.add(value)) {
+          throw const ProjectionViolation(
+            field: 'document',
+            reason: 'cyclic document structure',
+          );
+        }
+        stack.add((value, depth, true));
+        for (final item in value) {
+          stack.add((item, depth + 1, false));
+        }
       } else if (value is String) {
-        if (_forbiddenMarker.hasMatch(value) ||
-            _email.hasMatch(value) ||
-            _hasSensitiveNumber(value)) {
+        final category = _forbiddenContent(value);
+        if (category != null) {
+          // The reason names the rule, never the offending value: a violation
+          // flows into logs and crash reports, so echoing the secret there
+          // would leak exactly what the guard exists to keep in.
           throw ProjectionViolation(
             field: 'document',
-            reason: 'forbidden content in "$value"',
+            reason: 'forbidden content: $category',
           );
         }
       }
     }
+  }
+
+  /// The rule [value] breaks, or `null` when it is clean.
+  static String? _forbiddenContent(String value) {
+    if (_forbiddenMarker.hasMatch(value)) {
+      return 'raw HTML or a credential header';
+    }
+    if (_secretAssignment.hasMatch(value)) return 'a secret assignment';
+    if (_email.hasMatch(value)) return 'an email address';
+    if (_hasSensitiveNumber(value)) return 'a phone or card number';
+    return null;
   }
 
   static String _redactNumbers(String value) {
@@ -206,7 +282,7 @@ final class ProjectionGuard {
   /// A 15–19-digit run passing Luhn. GTIN (8/12/13/14), MPN and model numbers
   /// stay below the length floor, so allowlisted identifiers survive.
   static bool _looksLikeCard(String candidate) {
-    final digits = candidate.replaceAll(RegExp('[^0-9]'), '');
+    final digits = candidate.replaceAll(_nonDigit, '');
     if (digits.length < 15 || digits.length > 19) return false;
     var sum = 0;
     var doubling = false;
