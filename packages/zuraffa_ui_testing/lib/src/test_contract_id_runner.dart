@@ -106,6 +106,23 @@ void emitContractReceipt(ContractReceipt receipt) {
   contractReceiptSink(receipt);
 }
 
+/// Runs [body] with [sink] as the active [contractReceiptSink].
+///
+/// The previous sink is restored in a `finally`, so a body that throws cannot
+/// leak the scoped sink into the next test.
+Future<T> runWithContractReceiptSink<T>(
+  ContractReceiptSink sink,
+  Future<T> Function() body,
+) async {
+  final previous = contractReceiptSink;
+  contractReceiptSink = sink;
+  try {
+    return await body();
+  } finally {
+    contractReceiptSink = previous;
+  }
+}
+
 /// Registers a widget test whose contract is [contractId].
 ///
 /// The [body] drives the UI through the `WidgetTester` contract extensions
@@ -141,7 +158,7 @@ void testContractId(
             status: ContractReceipt.statusPassed,
           ),
         );
-      } catch (error, stackTrace) {
+      } on Object catch (error, stackTrace) {
         emitContractReceipt(
           ContractReceipt(
             contractId: contractId,
