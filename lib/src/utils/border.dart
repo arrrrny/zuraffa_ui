@@ -357,7 +357,6 @@ class ShadBorderSide with Diagnosticable {
         ),
       );
 
-    // ignore: cascade_invocations
     properties
       ..add(DoubleProperty('width', width, defaultValue: 1.0))
       ..add(

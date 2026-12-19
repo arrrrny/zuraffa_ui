@@ -49,6 +49,8 @@ String intentDigestOf(Object? intent) {
       // dispatch to; the extension reports that as a named UnsupportedError
       // (an Error, not an Exception), and the identity fallback below keeps
       // this total.
+      // A missing generated digest reports UnsupportedError; the identity
+      // fallback below is the intended behavior for it.
       // ignore: avoid_catching_errors
     } on UnsupportedError {
       // No generated digest: fall through to the identity fallback.

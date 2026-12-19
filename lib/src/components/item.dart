@@ -715,6 +715,7 @@ class _RenderShadItemRow extends RenderBox
             height ?? double.infinity,
           ),
         );
+        // A FlutterError from the callback counts as 0, like in release mode.
         // ignore: avoid_catching_errors
       } on FlutterError {
         // Counts as 0, like in release mode.

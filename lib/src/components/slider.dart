@@ -427,6 +427,10 @@ class _ShadSliderState extends State<ShadSlider> {
         theme.sliderTheme.disabledThumbBorderColor ??
         theme.colorScheme.primary.withValues(alpha: .5);
 
+    final effectiveThumbBorder = widget.enabled
+        ? effectiveThumbBorderColor
+        : effectiveDisabledThumbBorderColor;
+
     final effectiveActiveTrackColor =
         widget.activeTrackColor ??
         theme.sliderTheme.activeTrackColor ??
@@ -697,10 +701,7 @@ class _ShadSliderState extends State<ShadSlider> {
                                             ? effectiveThumbColor
                                             : effectiveDisabledThumbColor,
                                         border: Border.all(
-                                          color: widget.enabled
-                                              ? effectiveThumbBorderColor
-                                              // ignore: lines_longer_than_80_chars
-                                              : effectiveDisabledThumbBorderColor,
+                                          color: effectiveThumbBorder,
                                           width: thumbBorderWidth,
                                         ),
                                       ),
@@ -713,9 +714,7 @@ class _ShadSliderState extends State<ShadSlider> {
                                           ? effectiveThumbColor
                                           : effectiveDisabledThumbColor,
                                       border: Border.all(
-                                        color: widget.enabled
-                                            ? effectiveThumbBorderColor
-                                            : effectiveDisabledThumbBorderColor,
+                                        color: effectiveThumbBorder,
                                         width: thumbBorderWidth,
                                       ),
                                     ),

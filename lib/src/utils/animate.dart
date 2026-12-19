@@ -47,6 +47,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 /// ```
 ///
 /// See [SwapEffect] for one approach to work around this.
+// Animate accumulates effects in mutable fields by design; this subclass
+// is an effect builder, not an immutable value.
 // ignore: must_be_immutable
 class ShadAnimate extends Animate {
   ShadAnimate({

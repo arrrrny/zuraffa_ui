@@ -462,97 +462,97 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
                                     toast.alignment ??
                                     effectiveToastTheme.alignment ??
                                     Alignment.bottomRight;
-                                // ignore: omit_local_variable_types
-                                final List<Effect<dynamic>> defaultAnimateIn =
-                                    switch (effectiveToastAlignment) {
-                                      Alignment.bottomRight ||
-                                      Alignment.bottomLeft ||
-                                      Alignment.bottomCenter => [
-                                        const FadeEffect(),
-                                        const SlideEffect(
-                                          begin: Offset(0, 1),
-                                          end: Offset.zero,
-                                        ),
-                                      ],
-                                      Alignment.topRight ||
-                                      Alignment.topLeft ||
-                                      Alignment.topCenter => [
-                                        const FadeEffect(),
-                                        const SlideEffect(
-                                          begin: Offset(0, -1),
-                                          end: Offset.zero,
-                                        ),
-                                      ],
-                                      Alignment.centerRight ||
-                                      Alignment.topRight ||
-                                      Alignment.bottomRight => [
-                                        const FadeEffect(),
-                                        const SlideEffect(
-                                          begin: Offset(1, 0),
-                                          end: Offset.zero,
-                                        ),
-                                      ],
-                                      Alignment.centerLeft ||
-                                      Alignment.topLeft ||
-                                      Alignment.bottomLeft => [
-                                        const FadeEffect(),
-                                        const SlideEffect(
-                                          begin: Offset(-1, 0),
-                                          end: Offset.zero,
-                                        ),
-                                      ],
-                                      Alignment.center || Alignment() => [
-                                        const FadeEffect(),
-                                        const ScaleEffect(
-                                          begin: Offset(.95, .95),
-                                          end: Offset(1, 1),
-                                        ),
-                                      ],
-                                    };
+                                final defaultAnimateIn = <Effect<dynamic>>[
+                                  ...switch (effectiveToastAlignment) {
+                                    Alignment.bottomRight ||
+                                    Alignment.bottomLeft ||
+                                    Alignment.bottomCenter => [
+                                      const FadeEffect(),
+                                      const SlideEffect(
+                                        begin: Offset(0, 1),
+                                        end: Offset.zero,
+                                      ),
+                                    ],
+                                    Alignment.topRight ||
+                                    Alignment.topLeft ||
+                                    Alignment.topCenter => [
+                                      const FadeEffect(),
+                                      const SlideEffect(
+                                        begin: Offset(0, -1),
+                                        end: Offset.zero,
+                                      ),
+                                    ],
+                                    Alignment.centerRight ||
+                                    Alignment.topRight ||
+                                    Alignment.bottomRight => [
+                                      const FadeEffect(),
+                                      const SlideEffect(
+                                        begin: Offset(1, 0),
+                                        end: Offset.zero,
+                                      ),
+                                    ],
+                                    Alignment.centerLeft ||
+                                    Alignment.topLeft ||
+                                    Alignment.bottomLeft => [
+                                      const FadeEffect(),
+                                      const SlideEffect(
+                                        begin: Offset(-1, 0),
+                                        end: Offset.zero,
+                                      ),
+                                    ],
+                                    Alignment.center || Alignment() => [
+                                      const FadeEffect(),
+                                      const ScaleEffect(
+                                        begin: Offset(.95, .95),
+                                        end: Offset(1, 1),
+                                      ),
+                                    ],
+                                  },
+                                ];
 
-                                // ignore: omit_local_variable_types
-                                final List<Effect<dynamic>> defaultAnimateOut =
-                                    switch (effectiveToastAlignment) {
-                                      Alignment.bottomRight ||
-                                      Alignment.topRight ||
-                                      Alignment.centerRight => const [
-                                        SlideEffect(
-                                          begin: Offset.zero,
-                                          end: Offset(0, -0.10),
-                                        ),
-                                        FadeEffect(
-                                          begin: 1,
-                                          end: 0,
-                                        ),
-                                      ],
-                                      Alignment.topLeft ||
-                                      Alignment.centerLeft ||
-                                      Alignment.bottomLeft => const [
-                                        SlideEffect(
-                                          begin: Offset.zero,
-                                          end: Offset(-1, 0),
-                                        ),
-                                      ],
-                                      Alignment.topCenter => [
-                                        const SlideEffect(
-                                          begin: Offset.zero,
-                                          end: Offset(0, -1),
-                                        ),
-                                      ],
-                                      Alignment.bottomCenter => [
-                                        const SlideEffect(
-                                          begin: Offset.zero,
-                                          end: Offset(0, 1),
-                                        ),
-                                      ],
-                                      Alignment.center || Alignment() => [
-                                        const FadeEffect(begin: 1, end: 0),
-                                        const ScaleEffect(
-                                          begin: Offset(1, 1),
-                                          end: Offset(.95, .95),
-                                        ),
-                                      ],
-                                    };
+                                final defaultAnimateOut = <Effect<dynamic>>[
+                                  ...switch (effectiveToastAlignment) {
+                                    Alignment.bottomRight ||
+                                    Alignment.topRight ||
+                                    Alignment.centerRight => const [
+                                      SlideEffect(
+                                        begin: Offset.zero,
+                                        end: Offset(0, -0.10),
+                                      ),
+                                      FadeEffect(
+                                        begin: 1,
+                                        end: 0,
+                                      ),
+                                    ],
+                                    Alignment.topLeft ||
+                                    Alignment.centerLeft ||
+                                    Alignment.bottomLeft => const [
+                                      SlideEffect(
+                                        begin: Offset.zero,
+                                        end: Offset(-1, 0),
+                                      ),
+                                    ],
+                                    Alignment.topCenter => [
+                                      const SlideEffect(
+                                        begin: Offset.zero,
+                                        end: Offset(0, -1),
+                                      ),
+                                    ],
+                                    Alignment.bottomCenter => [
+                                      const SlideEffect(
+                                        begin: Offset.zero,
+                                        end: Offset(0, 1),
+                                      ),
+                                    ],
+                                    Alignment.center || Alignment() => [
+                                      const FadeEffect(begin: 1, end: 0),
+                                      const ScaleEffect(
+                                        begin: Offset(1, 1),
+                                        end: Offset(.95, .95),
+                                      ),
+                                    ],
+                                  },
+                                ];
 
                                 final effectiveAnimateIn =
                                     toast.animateIn ??

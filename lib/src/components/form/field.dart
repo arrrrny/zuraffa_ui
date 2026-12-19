@@ -48,7 +48,7 @@ class ShadFormBuilderField<T> extends FormField<T> {
     @Deprecated('Use toValueTransformer instead') this.valueTransformer,
     this.toValueTransformer,
     this.fromValueTransformer,
-    this.onReset,
+    super.onReset,
     this.decorationBuilder,
     super.forceErrorText,
   }) : super(
@@ -68,7 +68,6 @@ class ShadFormBuilderField<T> extends FormField<T> {
              child: builder(state),
            );
          },
-         onReset: onReset,
        ) {
     final effectiveId = id;
     if (effectiveId != null && effectiveId.startsWith(_internalIdPrefix)) {
@@ -137,14 +136,6 @@ class ShadFormBuilderField<T> extends FormField<T> {
   /// (no transformation).
   /// {@endtemplate}
   final FromValueTransformer<T?>? fromValueTransformer;
-
-  /// {@template ShadFormBuilderField.onReset}
-  /// Callback invoked when the field is reset to its initial value.
-  /// Allows additional reset logic; defaults to null.
-  /// {@endtemplate}
-  @override
-  // ignore: overridden_fields
-  final VoidCallback? onReset;
 
   /// {@template ShadFormBuilderField.decorationBuilder}
   /// A function that builds a custom [ShadDecoration] for the field.
@@ -315,6 +306,8 @@ class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
 
   /// Registers the field’s value transformer with the provided map.
   void registerToValueTransformer(Map<String, Function> map) {
+    // Read only as the fallback of its replacement, for callers still using
+    // the deprecated valueTransformer.
     // ignore: deprecated_member_use_from_same_package
     final fun = widget.valueTransformer ?? widget.toValueTransformer;
     if (fun != null) map[effectiveId] = fun;
