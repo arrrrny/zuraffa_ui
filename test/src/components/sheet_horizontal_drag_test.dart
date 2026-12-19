@@ -1,5 +1,7 @@
 // A left/right sheet travels along its WIDTH: the dismiss drag must divide by
 // the width and read the horizontal fling velocity, not the height and `dy`.
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_ui/zfa.dart';
@@ -22,13 +24,15 @@ void main() {
         home: Builder(
           builder: (context) => ShadButton(
             onPressed: () {
-              showShadSheet<void>(
-                context: context,
-                side: ShadSheetSide.left,
-                builder: (_) => ShadSheet(
-                  draggable: true,
-                  animationController: controller,
-                  child: const SizedBox(width: 400, height: 200),
+              unawaited(
+                showShadSheet<void>(
+                  context: context,
+                  side: ShadSheetSide.left,
+                  builder: (_) => ShadSheet(
+                    draggable: true,
+                    animationController: controller,
+                    child: const SizedBox(width: 400, height: 200),
+                  ),
                 ),
               );
             },

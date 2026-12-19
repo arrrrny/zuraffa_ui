@@ -118,50 +118,11 @@ final class IntentTemplate {
   bool operator ==(Object other) =>
       other is IntentTemplate &&
       other.name == name &&
-      _valueEquals(other.arguments, arguments);
+      jsonValueEquals(other.arguments, arguments);
 
   @override
-  int get hashCode => Object.hash(name, _valueHash(arguments));
+  int get hashCode => Object.hash(name, jsonValueHash(arguments));
 
   @override
   String toString() => 'IntentTemplate($name, $arguments)';
-
-  /// Structural equality over JSON-safe values, so a nested map or list
-  /// compares by content instead of identity.
-  static bool _valueEquals(Object? a, Object? b) {
-    if (identical(a, b)) return true;
-    if (a is Map && b is Map) {
-      if (a.length != b.length) return false;
-      for (final entry in a.entries) {
-        if (!b.containsKey(entry.key)) return false;
-        if (!_valueEquals(entry.value, b[entry.key])) return false;
-      }
-      return true;
-    }
-    if (a is List && b is List) {
-      if (a.length != b.length) return false;
-      for (var i = 0; i < a.length; i++) {
-        if (!_valueEquals(a[i], b[i])) return false;
-      }
-      return true;
-    }
-    return a == b;
-  }
-
-  /// A structural hash matching [_valueEquals].
-  static int _valueHash(Object? value) {
-    if (value is Map) {
-      final entries = value.entries.toList()
-        ..sort((a, b) => '${a.key}'.compareTo('${b.key}'));
-      return Object.hashAll(
-        entries.map(
-          (entry) => Object.hash('${entry.key}', _valueHash(entry.value)),
-        ),
-      );
-    }
-    if (value is List) {
-      return Object.hashAll(value.map(_valueHash));
-    }
-    return value.hashCode;
-  }
 }

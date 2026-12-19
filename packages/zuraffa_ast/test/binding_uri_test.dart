@@ -66,6 +66,47 @@ void main() {
       expect(query.sorts.single['descending'], isTrue);
     });
 
+    test('a malformed percent escape in the query is an invalid URI', () {
+      for (final raw in <String>[
+        'store-query:Product?%ZZ=1',
+        'store-query:Product?where=%ZZ',
+        'store-query:Product?sort=%ZZ',
+      ]) {
+        late ZfaBindingUri uri;
+        expect(
+          () => uri = ZfaBindingUri.parse(raw),
+          returnsNormally,
+          reason: raw,
+        );
+        expect(uri, isA<ZfaInvalidBindingUri>(), reason: raw);
+        expect(
+          (uri as ZfaInvalidBindingUri).reason,
+          isNotEmpty,
+          reason: raw,
+        );
+      }
+    });
+
+    test('where and sorts carry Object?-typed wire maps', () {
+      final uri =
+          ZfaBindingUri.parse(
+                queryUri(
+                  where: <String, dynamic>{'field': '/title', 'op': 'eq'},
+                  sorts: <Map<String, dynamic>>[
+                    <String, dynamic>{'field': '/schemaVersion'},
+                  ],
+                ),
+              )
+              as ZfaStoreQueryBindingUri;
+      // Exercises the retyped public fields; api.txt pins their types.
+      // ignore: omit_local_variable_types
+      final Map<String, Object?>? where = uri.where;
+      // ignore: omit_local_variable_types
+      final List<Map<String, Object?>> sorts = uri.sorts;
+      expect(where, <String, Object?>{'field': '/title', 'op': 'eq'});
+      expect(sorts.single, <String, Object?>{'field': '/schemaVersion'});
+    });
+
     test('parses and normalizes a domain pointer', () {
       final uri = ZfaBindingUri.parse('domain:listIds') as ZfaDomainBindingUri;
       expect(uri.jsonPointer, '/listIds');

@@ -267,7 +267,7 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
 
     final effectiveDuration = toast.duration ?? kDefaultToastDuration;
     toastInfo.timer = Timer(effectiveDuration, () {
-      hide(effectiveId);
+      unawaited(hide(effectiveId));
     });
     return effectiveId;
   }
@@ -316,7 +316,7 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
     toastInfo.controller.forward();
     final effectiveDuration = toastInfo.toast.duration ?? kDefaultToastDuration;
     toastInfo.timer = Timer(effectiveDuration, () {
-      hide(toastInfo.id);
+      unawaited(hide(toastInfo.id));
     });
   }
 
@@ -357,7 +357,7 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
       toast.timer?.cancel();
       final effectiveDuration = toast.toast.duration ?? kDefaultToastDuration;
       toast.timer = Timer(effectiveDuration, () {
-        hide(toast.id);
+        unawaited(hide(toast.id));
       });
     }
   }

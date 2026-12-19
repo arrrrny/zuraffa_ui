@@ -318,8 +318,10 @@ package:zuraffa_ui/zuraffa_ui.dart:
   ZfaThemeData (type alias for ShadThemeData)
 package:zuraffa_ui/ast.dart:
   encodeJsonPointer (function: String Function(String))
-  isJsonSafe (function: bool Function(Object?))
+  isJsonSafe (function: bool Function(Object?, {int maxDepth = 64}))
   isValidJsonPointer (function: bool Function(String))
+  jsonValueEquals (function: bool Function(Object?, Object?, {int maxDepth = 64}))
+  jsonValueHash (function: int Function(Object?, {int maxDepth = 64}))
   normalizeJsonPointer (function: String Function(String))
   $AsyncBoundaryUiNode (class extends Object implements $UiNode, sealed):
     bind (getter: String)
@@ -977,12 +979,13 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
   UiScreenBoundaryParser (class extends Object):
     bindingSchemes (static const getter: Set<String> = {'store', 'store-query', 'ui', 'domain'})
-    new (const constructor: UiScreenBoundaryParser Function({int currentSchemaVersion = 8, int maxCollectionSize = 200, int maxDepth = 32, int maxNodes = 500, int minimumSchemaVersion = 1, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    new (const constructor: UiScreenBoundaryParser Function({int currentSchemaVersion = 8, int maxCollectionSize = 200, int maxDepth = 32, int maxNodes = 500, int maxVisitedValues = 50000, int minimumSchemaVersion = 1, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     currentSchemaVersion (getter: int)
     maxCollectionSize (getter: int)
     maxDepth (getter: int)
     maxNodes (getter: int)
     maxRawDepth (getter: int)
+    maxVisitedValues (getter: int)
     minimumSchemaVersion (getter: int)
     mode (getter: ZorphyWireMode)
     parse (method: ZorphyBoundaryResult<UiScreenDocument> Function(Map<String, Object?>))
@@ -1879,10 +1882,10 @@ package:zuraffa_ui/ast.dart:
     principalKeyValue (getter: Object)
     toString (method: String Function())
   ZfaStoreQueryBindingUri (class extends ZfaBindingUri, final):
-    new (const constructor: ZfaStoreQueryBindingUri Function({required String entityType, required String raw, required List<Map<String, dynamic>> sorts, required Map<String, dynamic>? where}))
+    new (const constructor: ZfaStoreQueryBindingUri Function({required String entityType, required String raw, required List<Map<String, Object?>> sorts, required Map<String, Object?>? where}))
     entityType (getter: String)
-    sorts (getter: List<Map<String, dynamic>>)
-    where (getter: Map<String, dynamic>?)
+    sorts (getter: List<Map<String, Object?>>)
+    where (getter: Map<String, Object?>?)
     toString (method: String Function())
   ZfaTextNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
@@ -3153,6 +3156,8 @@ package:zuraffa_ui/zfa.dart:
   isJsonSafe (see above)
   isNodeVisible (see above)
   isValidJsonPointer (see above)
+  jsonValueEquals (see above)
+  jsonValueHash (see above)
   layoutChildren (see above)
   normalizeJsonPointer (see above)
   plainCollectionItems (see above)
@@ -15839,6 +15844,8 @@ package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.51):
   UiStyleMockData (see above)
 package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.51):
   isJsonSafe (see above)
+  jsonValueEquals (see above)
+  jsonValueHash (see above)
   WireErr (see above)
   WireOk (see above)
   WireResult (see above)

@@ -9,6 +9,8 @@
 /// with.
 library;
 
+import 'dart:collection';
+
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 /// One machine-readable defect found while reading an untrusted wire value.
@@ -94,14 +96,180 @@ final class WireErr<T> extends WireResult<T> {
 
 /// Whether [value] is JSON-safe: null, a finite number, a bool, a String, or
 /// a List/Map of JSON-safe values with String keys.
-bool isJsonSafe(Object? value) {
-  if (value == null || value is String || value is bool) return true;
-  if (value is num) return value is! double || value.isFinite;
-  if (value is List) return value.every(isJsonSafe);
-  if (value is Map) {
-    return value.entries.every(
-      (entry) => entry.key is String && isJsonSafe(entry.value),
-    );
+///
+/// The walk is iterative and bounded: a container nested deeper than
+/// [maxDepth] (the document root is depth 0), or one that is already on the
+/// current path (a cycle), answers `false` instead of recursing until the
+/// stack overflows. Shared acyclic references are not cycles and stay safe.
+bool isJsonSafe(Object? value, {int maxDepth = 64}) {
+  final onPath = HashSet<Object>.identity();
+  final stack = <_JsonFrame>[_JsonFrame(value, 0)];
+  while (stack.isNotEmpty) {
+    final frame = stack.removeLast();
+    if (frame.leaving) {
+      onPath.remove(frame.value);
+      continue;
+    }
+    final current = frame.value;
+    if (current is List || current is Map) {
+      if (frame.depth > maxDepth) return false;
+      final container = current!;
+      if (!onPath.add(container)) return false;
+      stack.add(_JsonFrame(container, frame.depth, leaving: true));
+      if (current is List) {
+        for (final item in current) {
+          stack.add(_JsonFrame(item, frame.depth + 1));
+        }
+      } else {
+        for (final entry in (current as Map).entries) {
+          if (entry.key is! String) return false;
+          stack.add(_JsonFrame(entry.value, frame.depth + 1));
+        }
+      }
+      continue;
+    }
+    if (current == null || current is String || current is bool) continue;
+    if (current is num) {
+      if (current is double && !current.isFinite) return false;
+      continue;
+    }
+    return false;
   }
-  return false;
+  return true;
+}
+
+/// Structural equality over JSON values: lists compare item by item, maps
+/// entry by entry (order aside), everything else with `==`.
+///
+/// Like [isJsonSafe] the walk is iterative and bounded: a container nested
+/// deeper than [maxDepth] answers `false`, so a cyclic or very deep value
+/// cannot hang the comparison or overflow the stack. A cyclic value is equal
+/// only to itself ([identical]); that restriction is what keeps
+/// [jsonValueHash] consistent with this equality.
+bool jsonValueEquals(Object? a, Object? b, {int maxDepth = 64}) {
+  final stack = <_EqualityFrame>[_EqualityFrame(a, b, 0)];
+  while (stack.isNotEmpty) {
+    final frame = stack.removeLast();
+    final left = frame.left;
+    final right = frame.right;
+    if (identical(left, right)) continue;
+    if (left is List && right is List) {
+      if (left.length != right.length || frame.depth > maxDepth) return false;
+      for (var i = 0; i < left.length; i++) {
+        stack.add(_EqualityFrame(left[i], right[i], frame.depth + 1));
+      }
+      continue;
+    }
+    if (left is Map && right is Map) {
+      if (left.length != right.length || frame.depth > maxDepth) return false;
+      for (final entry in left.entries) {
+        if (!right.containsKey(entry.key)) return false;
+        stack.add(
+          _EqualityFrame(entry.value, right[entry.key], frame.depth + 1),
+        );
+      }
+      continue;
+    }
+    if (left != right) return false;
+  }
+  return true;
+}
+
+/// The structural hash matching [jsonValueEquals]: equal JSON values hash
+/// equal, map order aside.
+///
+/// Bounded like [jsonValueEquals]: a container nested deeper than [maxDepth]
+/// hashes to a constant, which can only make unequal values collide, never
+/// make equal values disagree.
+int jsonValueHash(Object? value, {int maxDepth = 64}) {
+  final results = <int>[];
+  final stack = <_HashFrame>[_HashFrame.value(value, 0)];
+  while (stack.isNotEmpty) {
+    final frame = stack.removeLast();
+    switch (frame.kind) {
+      case _HashKind.value:
+        final current = frame.value;
+        if (current is List) {
+          if (frame.depth > maxDepth) {
+            results.add(0);
+            continue;
+          }
+          stack.add(_HashFrame.list(current.length));
+          for (var i = current.length - 1; i >= 0; i--) {
+            stack.add(_HashFrame.value(current[i], frame.depth + 1));
+          }
+          continue;
+        }
+        if (current is Map) {
+          if (frame.depth > maxDepth) {
+            results.add(0);
+            continue;
+          }
+          final keys = current.keys.toList(growable: false);
+          stack.add(_HashFrame.map(keys));
+          for (var i = keys.length - 1; i >= 0; i--) {
+            stack.add(_HashFrame.value(current[keys[i]], frame.depth + 1));
+          }
+          continue;
+        }
+        results.add(current.hashCode);
+      case _HashKind.list:
+        final start = results.length - frame.count;
+        final items = results.sublist(start);
+        results.length = start;
+        results.add(Object.hashAll(items));
+      case _HashKind.map:
+        final start = results.length - frame.keys.length;
+        var hash = 0;
+        for (var i = 0; i < frame.keys.length; i++) {
+          hash ^= Object.hash(frame.keys[i], results[start + i]);
+        }
+        results.length = start;
+        results.add(hash);
+    }
+  }
+  return results.single;
+}
+
+class _EqualityFrame {
+  const _EqualityFrame(this.left, this.right, this.depth);
+
+  final Object? left;
+  final Object? right;
+  final int depth;
+}
+
+enum _HashKind { value, list, map }
+
+class _HashFrame {
+  const _HashFrame.value(this.value, this.depth)
+    : kind = _HashKind.value,
+      count = 0,
+      keys = const [];
+
+  const _HashFrame.list(this.count)
+    : kind = _HashKind.list,
+      value = null,
+      depth = 0,
+      keys = const [];
+
+  _HashFrame.map(this.keys)
+    : kind = _HashKind.map,
+      value = null,
+      depth = 0,
+      count = 0;
+
+  final _HashKind kind;
+  final Object? value;
+  final int depth;
+  final int count;
+  final List<Object?> keys;
+}
+
+class _JsonFrame {
+  const _JsonFrame(this.value, this.depth, {this.leaving = false});
+
+  final Object? value;
+  final int depth;
+  final bool leaving;
 }

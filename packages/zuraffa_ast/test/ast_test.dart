@@ -103,6 +103,91 @@ void main() {
         {'brand': 'Acme'},
       );
     });
+
+    Matcher violatesWith(String reason) => throwsA(
+      isA<ProjectionViolation>().having(
+        (violation) => violation.reason,
+        'reason',
+        reason,
+      ),
+    );
+
+    test('audit rejects a cyclic wire document instead of hanging', () {
+      final cyclic = <String, Object?>{'text': 'ok'};
+      cyclic['self'] = cyclic;
+      expect(
+        () => guard.audit(cyclic),
+        violatesWith('cyclic document structure'),
+      );
+    });
+
+    test('audit accepts a shared subtree that is not a cycle', () {
+      final shared = <String, Object?>{'text': 'ok'};
+      expect(
+        () => guard.audit(<String, Object?>{'first': shared, 'second': shared}),
+        returnsNormally,
+      );
+    });
+
+    test('audit enforces a maximum nesting depth', () {
+      Object? deep = 'leaf';
+      for (var i = 0; i < 1000; i++) {
+        deep = <String, Object?>{'child': deep};
+      }
+      expect(
+        () => guard.audit(<String, Object?>{'root': deep}),
+        violatesWith('document nesting exceeds the audit depth limit'),
+      );
+    });
+
+    test('a violation never echoes the rejected secret', () {
+      const secret = 'password=hunter2';
+      try {
+        guard.audit(<String, Object?>{'text': secret});
+        fail('expected the audit to reject the secret');
+      } on ProjectionViolation catch (violation) {
+        expect(violation.reason, 'forbidden content: a secret assignment');
+        expect(violation.reason, isNot(contains('hunter2')));
+        expect(violation.toString(), isNot(contains('hunter2')));
+      }
+    });
+
+    test('audit rejects a secret assignment', () {
+      expect(
+        () => guard.audit(<String, Object?>{'text': 'api_key=sk-live-123'}),
+        violatesWith('forbidden content: a secret assignment'),
+      );
+    });
+
+    test('text and audit accept words that merely start with on', () {
+      expect(guard.text('online=true', field: 'title'), 'online=true');
+      expect(guard.text('One = two', field: 'title'), 'One = two');
+      expect(
+        () => guard.audit(<String, Object?>{'x': 'online=true', 'y': 'one=1'}),
+        returnsNormally,
+      );
+    });
+
+    test('text rejects nested scripting markup', () {
+      expect(
+        () => guard.text('<scr<script>ipt>alert(1)', field: 'title'),
+        throwsA(isA<ProjectionViolation>()),
+      );
+    });
+
+    test('text rejects iframe, svg and inline event handlers', () {
+      for (final payload in <String>[
+        '<iframe src="https://evil.test">',
+        '<svg onload="alert(1)">',
+        'onerror=alert(1)',
+      ]) {
+        expect(
+          () => guard.text(payload, field: 'title'),
+          throwsA(isA<ProjectionViolation>()),
+          reason: payload,
+        );
+      }
+    });
   });
 
   group('WireResult', () {
@@ -190,6 +275,125 @@ void main() {
       final decoded = UiScreenPatchFrame.fromWire(frame.toWire());
       expect(decoded, isA<WireOk<UiScreenPatchFrame>>());
       expect(decoded.valueOrNull!.revision, 2);
+    });
+  });
+
+  // #231: the JSON-safety walk is bounded, so hostile input answers `false`
+  // instead of exhausting the stack, and it still accepts shared acyclic
+  // references (only a container on the current path is a cycle).
+  group('isJsonSafe (bounded walk)', () {
+    test('accepts nested JSON values and shared acyclic references', () {
+      final shared = <Object?>[1, 'x'];
+      expect(
+        isJsonSafe({
+          'a': shared,
+          'b': shared,
+          'c': [true, null],
+        }),
+        isTrue,
+      );
+    });
+
+    test('rejects a cyclic list without overflowing the stack', () {
+      final cyclic = <Object?>[];
+      cyclic.add(cyclic);
+      expect(isJsonSafe(cyclic), isFalse);
+    });
+
+    test('rejects a cyclic map without overflowing the stack', () {
+      final cyclic = <String, Object?>{};
+      cyclic['self'] = cyclic;
+      expect(isJsonSafe(cyclic), isFalse);
+    });
+
+    test('rejects a payload nested past maxDepth', () {
+      Object? deep = 'leaf';
+      for (var i = 0; i < 4000; i++) {
+        deep = <Object?>[deep];
+      }
+      expect(isJsonSafe(deep), isFalse);
+      expect(isJsonSafe(deep, maxDepth: 5000), isTrue);
+    });
+
+    test('keeps the scalar and key checks', () {
+      expect(isJsonSafe(double.nan), isFalse);
+      expect(isJsonSafe(Object()), isFalse);
+      expect(isJsonSafe({1: 'non-string key'}), isFalse);
+      expect(
+        isJsonSafe([
+          {
+            'a': {1: 'nested non-string key'},
+          },
+        ]),
+        isFalse,
+      );
+    });
+  });
+
+  // #231: `value` is a JSON value, so equality and hashing are structural
+  // over nested lists and maps, not identity-based.
+  group('UiPatchOp equality', () {
+    test('equal list values are equal and hash equal', () {
+      final a = UiPatchOp.set(
+        contractId: 'id',
+        field: 'items',
+        value: List<Object?>.of(const [1, 2]),
+      );
+      final b = UiPatchOp.set(
+        contractId: 'id',
+        field: 'items',
+        value: List<Object?>.of(const [1, 2]),
+      );
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+    });
+
+    test('nested maps and lists compare structurally, map order aside', () {
+      const a = UiPatchOp.set(
+        contractId: 'id',
+        field: 'props',
+        value: {
+          'a': 1,
+          'b': [
+            2,
+            {'c': true},
+          ],
+        },
+      );
+      const b = UiPatchOp.set(
+        contractId: 'id',
+        field: 'props',
+        value: {
+          'b': [
+            2,
+            {'c': true},
+          ],
+          'a': 1,
+        },
+      );
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+    });
+
+    test('different deep values are unequal', () {
+      const a = UiPatchOp.set(
+        contractId: 'id',
+        field: 'items',
+        value: [1, 2],
+      );
+      const b = UiPatchOp.set(
+        contractId: 'id',
+        field: 'items',
+        value: [1, 3],
+      );
+      expect(a, isNot(b));
+      // A list and a map holding the same numbers are never equal.
+      expect(
+        const UiPatchOp.set(contractId: 'id', field: 'f', value: [1]),
+        isNot(
+          const UiPatchOp.set(contractId: 'id', field: 'f', value: {'0': 1}),
+        ),
+      );
     });
   });
 }

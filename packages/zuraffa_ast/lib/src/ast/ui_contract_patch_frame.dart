@@ -138,10 +138,10 @@ final class UiPatchOp {
       other is UiPatchOp &&
       other.contractId == contractId &&
       other.field == field &&
-      other.value == value;
+      jsonValueEquals(other.value, value);
 
   @override
-  int get hashCode => Object.hash(contractId, field, value);
+  int get hashCode => Object.hash(contractId, field, jsonValueHash(value));
 
   @override
   String toString() => 'UiPatchOp.set($contractId.$field = ${value ?? 'null'})';
