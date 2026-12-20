@@ -114,6 +114,47 @@ void main() {
     });
 
     test(
+      '--out-dir fails loudly when two roots share a relative path',
+      () async {
+        await writeV7('r1/a/home.json', 'A');
+        await writeV7('r2/a/home.json', 'B');
+        final out = Directory('${root.path}/out');
+
+        final result = await runCli(<String>[
+          '--apply',
+          '--out-dir',
+          out.path,
+          '${root.path}/r1',
+          '${root.path}/r2',
+        ]);
+
+        expect(result.exitCode, isNot(0));
+        expect(result.stderr, contains('collision'));
+        expect(
+          File('${out.path}/a/home.v8.json').existsSync(),
+          isFalse,
+          reason: 'a colliding batch must not write anything',
+        );
+      },
+    );
+
+    test('one document under two spellings is migrated once', () async {
+      final source = await writeV7('a/home.json', 'Once');
+      final out = Directory('${root.path}/out');
+
+      final result = await runCli(<String>[
+        '--apply',
+        '--out-dir',
+        out.path,
+        source.path,
+        '${root.path}/a/../a/home.json',
+      ]);
+
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      expect(File('${out.path}/home.v8.json').existsSync(), isTrue);
+    });
+
+    test(
       'a missing option value sets exitCode 64 instead of exiting',
       () async {
         final previous = exitCode;
@@ -157,14 +198,71 @@ void main() {
       expect(leftovers, isEmpty, reason: 'the sibling temp file must be gone');
     });
 
+    test(
+      '--in-place repairs a partial backup instead of trusting it',
+      () async {
+        final source = await writeV7('screen.json', 'Repair');
+        final original = await source.readAsString();
+        await File('${source.path}.v7.bak').writeAsString('{"partial":');
+
+        final result = await runCli(<String>[
+          '--apply',
+          '--in-place',
+          source.path,
+        ]);
+
+        expect(result.exitCode, 0, reason: '${result.stderr}');
+        expect(await File('${source.path}.v7.bak').readAsString(), original);
+      },
+    );
+
+    test('--in-place keeps the source file mode', () async {
+      final source = await writeV7('screen.json', 'Mode');
+      final chmod = await Process.run('chmod', <String>['600', source.path]);
+      expect(chmod.exitCode, 0, reason: '${chmod.stderr}');
+
+      final result = await runCli(<String>[
+        '--apply',
+        '--in-place',
+        source.path,
+      ]);
+
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+      final mode = source.statSync().mode & 0xfff;
+      expect(mode.toRadixString(8), '600');
+    });
+
+    test(
+      '--in-place on a symlink migrates its target and keeps the link',
+      () async {
+        final source = await writeV7('real/screen.json', 'Linked');
+        final original = await source.readAsString();
+        final link = Link('${root.path}/link.json');
+        await link.create(source.path);
+
+        final result = await runCli(<String>[
+          '--apply',
+          '--in-place',
+          link.path,
+        ]);
+
+        expect(result.exitCode, 0, reason: '${result.stderr}');
+        expect(
+          FileSystemEntity.typeSync(link.path, followLinks: false),
+          FileSystemEntityType.link,
+        );
+        expect(await source.readAsString(), isNot(original));
+        expect(await File('${link.path}.v7.bak').readAsString(), original);
+      },
+    );
+
     test('directory traversal never follows symlinks', () async {
       await writeV7('input/real/home.json', 'Real');
       await writeV7('outside/hidden.json', 'Hidden');
       await Link('${root.path}/input/linked').create('${root.path}/outside');
       await Link('${root.path}/input/loop').create('${root.path}/input');
-      await Link(
-        '${root.path}/input/broken',
-      ).create('${root.path}/missing.json');
+      await Link('${root.path}/input/broken')
+          .create('${root.path}/missing.json');
 
       final result = await runCli(<String>[
         '${root.path}/input',

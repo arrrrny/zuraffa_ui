@@ -152,14 +152,22 @@ Future<void> main(List<String> arguments) async {
     if (apply && result.isOk && result.changed) {
       final target = _targetFor(entry.file, inPlace: inPlace, outDir: outDir);
       if (inPlace) {
+        // The backup is the documented rollback: write it atomically and
+        // repair a partial one (crash, full disk) instead of trusting an
+        // existsSync() guard that would keep corrupt bytes forever.
         final backup = File('$file.v7.bak');
-        if (!backup.existsSync()) {
-          await backup.writeAsString(entry.source);
+        var needsBackup = true;
+        if (backup.existsSync()) {
+          try {
+            needsBackup = await backup.readAsString() != entry.source;
+          } on FileSystemException {
+            needsBackup = true;
+          }
         }
+        if (needsBackup) await _writeAtomically(backup, entry.source);
       }
-      final migrated = const JsonEncoder.withIndent(
-        '  ',
-      ).convert(result.migratedWire());
+      final migrated = const JsonEncoder.withIndent('  ')
+          .convert(result.migratedWire());
       await _writeAtomically(target, '$migrated\n');
       if (!asJson) stdout.writeln('WROTE   $file -> ${target.path}');
     } else if (!asJson) {
@@ -246,9 +254,8 @@ Future<List<_InputFile>> _collect(List<String> paths) async {
     // traversal below is the async, symlink-free one.
     final type = FileSystemEntity.typeSync(path);
     if (type == FileSystemEntityType.file) {
-      final file = File(path);
       byCanonicalPath.putIfAbsent(
-        file.absolute.path,
+        _canonicalPath(path),
         () => _InputFile(path, _basename(path)),
       );
     } else if (type == FileSystemEntityType.directory) {
@@ -261,7 +268,7 @@ Future<List<_InputFile>> _collect(List<String> paths) async {
       )) {
         if (entity is! File || !entity.path.endsWith('.json')) continue;
         byCanonicalPath.putIfAbsent(
-          entity.absolute.path,
+          _canonicalPath(entity.path),
           () => _InputFile(entity.path, _relativeTo(root.path, entity.path)),
         );
       }
@@ -276,6 +283,18 @@ Future<List<_InputFile>> _collect(List<String> paths) async {
 
 String _basename(String path) => path.split(Platform.pathSeparator).last;
 
+/// A canonical identity for [path]: absolute, with `.`/`..` collapsed and
+/// symlinks resolved. `File.absolute.path` only prefixes the cwd, so the same
+/// document reached through another spelling would otherwise be processed
+/// twice.
+String _canonicalPath(String path) {
+  try {
+    return File(path).resolveSymbolicLinksSync();
+  } on FileSystemException {
+    return File(path).absolute.path;
+  }
+}
+
 String _relativeTo(String root, String path) {
   final prefix = root.endsWith(Platform.pathSeparator)
       ? root
@@ -286,7 +305,16 @@ String _relativeTo(String root, String path) {
 }
 
 File _targetFor(_InputFile source, {required bool inPlace, String? outDir}) {
-  if (inPlace) return File(source.path);
+  if (inPlace) {
+    // Write THROUGH a symlinked source: `rename` replaces the directory
+    // entry itself, which would turn the link into a regular file and leave
+    // the real document at its v7 bytes. Resolving keeps the link intact.
+    if (FileSystemEntity.typeSync(source.path, followLinks: false) ==
+        FileSystemEntityType.link) {
+      return File(Link(source.path).resolveSymbolicLinksSync());
+    }
+    return File(source.path);
+  }
   if (outDir != null) {
     return File('$outDir/${_migratedName(source.relativePath)}');
   }
@@ -311,9 +339,26 @@ Future<void> _writeAtomically(File target, String contents) async {
   );
   try {
     await temp.writeAsString(contents, flush: true);
+    _preserveMode(target, temp);
     await temp.rename(target.path);
   } on FileSystemException {
     if (temp.existsSync()) await temp.delete();
     rethrow;
+  }
+}
+
+/// `rename` replaces the directory entry, so the target would inherit the
+/// temp file's umask-default mode. Copy an existing target's permission bits
+/// onto [temp] first; ownership stays with the process user, which the OS
+/// keeps on the renamed entry.
+void _preserveMode(File target, File temp) {
+  if (Platform.isWindows || !target.existsSync()) return;
+  final mode = target.statSync().mode & 0xfff;
+  final chmod = Process.runSync('chmod', <String>[
+    mode.toRadixString(8),
+    temp.path,
+  ]);
+  if (chmod.exitCode != 0) {
+    stderr.writeln('warning: could not preserve the mode of ${target.path}');
   }
 }
