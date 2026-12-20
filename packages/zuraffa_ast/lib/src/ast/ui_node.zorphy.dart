@@ -14,6 +14,8 @@ bool _zorphyCopyWithIdentical(Object? a, Object? b) {
 sealed class UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const UiNode();
 
+  static const ZorphyValueDescriptor<UiNode> descriptor = _UiNodeDescriptor._();
+
   static const String contractIdPointer = '/contractId';
 
   static const String visibleWhenPointer = '/visibleWhen';
@@ -382,7 +384,8 @@ sealed class UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable {
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node, zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, interactive_ui_node, collection_ui_node, slot_ui_node, async_boundary_ui_node)',
+          expected:
+              'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node, zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, interactive_ui_node, collection_ui_node, slot_ui_node, async_boundary_ui_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -1379,6 +1382,9 @@ sealed class LayoutUiNode extends UiNode
     implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const LayoutUiNode();
 
+  static const ZorphyValueDescriptor<LayoutUiNode> descriptor =
+      _LayoutUiNodeDescriptor._();
+
   static const String childrenPointer = '/children';
 
   static const String gapPointer = '/gap';
@@ -1534,7 +1540,8 @@ sealed class LayoutUiNode extends UiNode
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node)',
+          expected:
+              'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_scroll_node, zfa_responsive_scaffold_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -1925,6 +1932,9 @@ final class ZfaColumnNode extends LayoutUiNode
   final String? crossAxisAlignment;
 
   static const ZfaColumnNodeLenses lenses = ZfaColumnNodeLenses();
+
+  static const ZorphyValueDescriptor<ZfaColumnNode> descriptor =
+      _ZfaColumnNodeDescriptor._();
 
   static const String mainAxisAlignmentPointer = '/mainAxisAlignment';
 
@@ -2382,6 +2392,9 @@ final class ZfaRowNode extends LayoutUiNode
 
   static const ZfaRowNodeLenses lenses = ZfaRowNodeLenses();
 
+  static const ZorphyValueDescriptor<ZfaRowNode> descriptor =
+      _ZfaRowNodeDescriptor._();
+
   static const String mainAxisAlignmentPointer = '/mainAxisAlignment';
 
   static const String crossAxisAlignmentPointer = '/crossAxisAlignment';
@@ -2835,6 +2848,9 @@ final class ZfaStackNode extends LayoutUiNode
   final String? fit;
 
   static const ZfaStackNodeLenses lenses = ZfaStackNodeLenses();
+
+  static const ZorphyValueDescriptor<ZfaStackNode> descriptor =
+      _ZfaStackNodeDescriptor._();
 
   static const String alignmentPointer = '/alignment';
 
@@ -3290,6 +3306,9 @@ final class ZfaGridNode extends LayoutUiNode
   final double? childAspectRatio;
 
   static const ZfaGridNodeLenses lenses = ZfaGridNodeLenses();
+
+  static const ZorphyValueDescriptor<ZfaGridNode> descriptor =
+      _ZfaGridNodeDescriptor._();
 
   static const String crossAxisCountPointer = '/crossAxisCount';
 
@@ -3797,6 +3816,9 @@ final class ZfaCardNode extends LayoutUiNode
 
   static const ZfaCardNodeLenses lenses = ZfaCardNodeLenses();
 
+  static const ZorphyValueDescriptor<ZfaCardNode> descriptor =
+      _ZfaCardNodeDescriptor._();
+
   static const String elevationPointer = '/elevation';
 
   static const String childrenPointer = '/children';
@@ -4211,6 +4233,9 @@ final class ZfaScrollNode extends LayoutUiNode
   final String? axis;
 
   static const ZfaScrollNodeLenses lenses = ZfaScrollNodeLenses();
+
+  static const ZorphyValueDescriptor<ZfaScrollNode> descriptor =
+      _ZfaScrollNodeDescriptor._();
 
   static const String axisPointer = '/axis';
 
@@ -4641,6 +4666,9 @@ final class ZfaResponsiveScaffoldNode extends LayoutUiNode
 
   static const ZfaResponsiveScaffoldNodeLenses lenses =
       ZfaResponsiveScaffoldNodeLenses();
+
+  static const ZorphyValueDescriptor<ZfaResponsiveScaffoldNode> descriptor =
+      _ZfaResponsiveScaffoldNodeDescriptor._();
 
   static const String appBarPointer = '/appBar';
 
@@ -5209,6 +5237,9 @@ sealed class DisplayUiNode extends UiNode
     implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const DisplayUiNode();
 
+  static const ZorphyValueDescriptor<DisplayUiNode> descriptor =
+      _DisplayUiNodeDescriptor._();
+
   static const String bindPointer = '/bind';
 
   static const String contractIdPointer = '/contractId';
@@ -5344,7 +5375,8 @@ sealed class DisplayUiNode extends UiNode
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected: 'String (one of: zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node)',
+          expected:
+              'String (one of: zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -5665,6 +5697,9 @@ final class ZfaTextNode extends DisplayUiNode
   final String? template;
 
   static const ZfaTextNodeLenses lenses = ZfaTextNodeLenses();
+
+  static const ZorphyValueDescriptor<ZfaTextNode> descriptor =
+      _ZfaTextNodeDescriptor._();
 
   static const String textPointer = '/text';
 
@@ -5995,6 +6030,9 @@ final class ZfaBadgeNode extends DisplayUiNode
   final String? variant;
 
   static const ZfaBadgeNodeLenses lenses = ZfaBadgeNodeLenses();
+
+  static const ZorphyValueDescriptor<ZfaBadgeNode> descriptor =
+      _ZfaBadgeNodeDescriptor._();
 
   static const String textPointer = '/text';
 
@@ -6335,6 +6373,9 @@ final class ZfaImageNode extends DisplayUiNode
   final double? size;
 
   static const ZfaImageNodeLenses lenses = ZfaImageNodeLenses();
+
+  static const ZorphyValueDescriptor<ZfaImageNode> descriptor =
+      _ZfaImageNodeDescriptor._();
 
   static const String srcPointer = '/src';
 
@@ -6776,6 +6817,9 @@ final class ZfaPriceTagNode extends DisplayUiNode
 
   static const ZfaPriceTagNodeLenses lenses = ZfaPriceTagNodeLenses();
 
+  static const ZorphyValueDescriptor<ZfaPriceTagNode> descriptor =
+      _ZfaPriceTagNodeDescriptor._();
+
   static const String pricePointer = '/price';
 
   static const String compareAtPricePointer = '/compareAtPrice';
@@ -7180,6 +7224,9 @@ final class ZfaIconNode extends DisplayUiNode
   final String? alt;
 
   static const ZfaIconNodeLenses lenses = ZfaIconNodeLenses();
+
+  static const ZorphyValueDescriptor<ZfaIconNode> descriptor =
+      _ZfaIconNodeDescriptor._();
 
   static const String iconPointer = '/icon';
 
@@ -7591,6 +7638,9 @@ final class ZfaProgressNode extends DisplayUiNode
 
   static const ZfaProgressNodeLenses lenses = ZfaProgressNodeLenses();
 
+  static const ZorphyValueDescriptor<ZfaProgressNode> descriptor =
+      _ZfaProgressNodeDescriptor._();
+
   static const String valuePointer = '/value';
 
   static const String indeterminatePointer = '/indeterminate';
@@ -7994,6 +8044,9 @@ final class InteractiveUiNode extends UiNode
   final Map<String, Object?>? onSubmittedIntent;
 
   static const InteractiveUiNodeLenses lenses = InteractiveUiNodeLenses();
+
+  static const ZorphyValueDescriptor<InteractiveUiNode> descriptor =
+      _InteractiveUiNodeDescriptor._();
 
   static const String enabledPointer = '/enabled';
 
@@ -8742,6 +8795,9 @@ final class CollectionUiNode extends UiNode
 
   static const CollectionUiNodeLenses lenses = CollectionUiNodeLenses();
 
+  static const ZorphyValueDescriptor<CollectionUiNode> descriptor =
+      _CollectionUiNodeDescriptor._();
+
   static const String itemsPointer = '/items';
 
   static const String collectionTypePointer = '/collectionType';
@@ -9320,6 +9376,9 @@ final class SlotUiNode extends UiNode
 
   static const SlotUiNodeLenses lenses = SlotUiNodeLenses();
 
+  static const ZorphyValueDescriptor<SlotUiNode> descriptor =
+      _SlotUiNodeDescriptor._();
+
   static const String slotNamePointer = '/slotName';
 
   static const String slotParamsPointer = '/slotParams';
@@ -9654,6 +9713,9 @@ final class AsyncBoundaryUiNode extends UiNode
   final Map<String, Object?>? retryIntent;
 
   static const AsyncBoundaryUiNodeLenses lenses = AsyncBoundaryUiNodeLenses();
+
+  static const ZorphyValueDescriptor<AsyncBoundaryUiNode> descriptor =
+      _AsyncBoundaryUiNodeDescriptor._();
 
   static const String bindPointer = '/bind';
 
@@ -15638,6 +15700,1751 @@ abstract final class AsyncBoundaryUiNodeFields {
     AsyncBoundaryUiNode root,
     UiStyle? value,
   ) => root.copyWith(style: value);
+}
+
+/// The reflection-free value descriptor for [ZfaColumnNode] (arrrrny/zorphy#1167).
+final class _ZfaColumnNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaColumnNode> {
+  const _ZfaColumnNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaColumnNode';
+  }
+
+  List<Field<ZfaColumnNode, Object?>> get fields {
+    return [
+      Field<ZfaColumnNode, Object?>(
+        'mainAxisAlignment',
+        (entity) => entity.mainAxisAlignment,
+        (entity, value) => entity.copyWith(mainAxisAlignment: value as String?),
+      ),
+      Field<ZfaColumnNode, Object?>(
+        'crossAxisAlignment',
+        (entity) => entity.crossAxisAlignment,
+        (entity, value) =>
+            entity.copyWith(crossAxisAlignment: value as String?),
+      ),
+      Field<ZfaColumnNode, Object?>(
+        'children',
+        (entity) => entity.children,
+        (entity, value) => entity.copyWith(children: value as List<UiNode>),
+      ),
+      Field<ZfaColumnNode, Object?>(
+        'gap',
+        (entity) => entity.gap,
+        (entity, value) => entity.copyWith(gap: value as double?),
+      ),
+      Field<ZfaColumnNode, Object?>(
+        'flex',
+        (entity) => entity.flex,
+        (entity, value) => entity.copyWith(flex: value as int?),
+      ),
+      Field<ZfaColumnNode, Object?>(
+        'padding',
+        (entity) => entity.padding,
+        (entity, value) => entity.copyWith(padding: value as double?),
+      ),
+      Field<ZfaColumnNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaColumnNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaColumnNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaColumnNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaColumnNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaColumnNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaColumnNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaRowNode] (arrrrny/zorphy#1167).
+final class _ZfaRowNodeDescriptor implements ZorphyValueDescriptor<ZfaRowNode> {
+  const _ZfaRowNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaRowNode';
+  }
+
+  List<Field<ZfaRowNode, Object?>> get fields {
+    return [
+      Field<ZfaRowNode, Object?>(
+        'mainAxisAlignment',
+        (entity) => entity.mainAxisAlignment,
+        (entity, value) => entity.copyWith(mainAxisAlignment: value as String?),
+      ),
+      Field<ZfaRowNode, Object?>(
+        'crossAxisAlignment',
+        (entity) => entity.crossAxisAlignment,
+        (entity, value) =>
+            entity.copyWith(crossAxisAlignment: value as String?),
+      ),
+      Field<ZfaRowNode, Object?>(
+        'children',
+        (entity) => entity.children,
+        (entity, value) => entity.copyWith(children: value as List<UiNode>),
+      ),
+      Field<ZfaRowNode, Object?>(
+        'gap',
+        (entity) => entity.gap,
+        (entity, value) => entity.copyWith(gap: value as double?),
+      ),
+      Field<ZfaRowNode, Object?>(
+        'flex',
+        (entity) => entity.flex,
+        (entity, value) => entity.copyWith(flex: value as int?),
+      ),
+      Field<ZfaRowNode, Object?>(
+        'padding',
+        (entity) => entity.padding,
+        (entity, value) => entity.copyWith(padding: value as double?),
+      ),
+      Field<ZfaRowNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaRowNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaRowNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaRowNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaRowNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaRowNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaRowNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaStackNode] (arrrrny/zorphy#1167).
+final class _ZfaStackNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaStackNode> {
+  const _ZfaStackNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaStackNode';
+  }
+
+  List<Field<ZfaStackNode, Object?>> get fields {
+    return [
+      Field<ZfaStackNode, Object?>(
+        'alignment',
+        (entity) => entity.alignment,
+        (entity, value) => entity.copyWith(alignment: value as String?),
+      ),
+      Field<ZfaStackNode, Object?>(
+        'fit',
+        (entity) => entity.fit,
+        (entity, value) => entity.copyWith(fit: value as String?),
+      ),
+      Field<ZfaStackNode, Object?>(
+        'children',
+        (entity) => entity.children,
+        (entity, value) => entity.copyWith(children: value as List<UiNode>),
+      ),
+      Field<ZfaStackNode, Object?>(
+        'gap',
+        (entity) => entity.gap,
+        (entity, value) => entity.copyWith(gap: value as double?),
+      ),
+      Field<ZfaStackNode, Object?>(
+        'flex',
+        (entity) => entity.flex,
+        (entity, value) => entity.copyWith(flex: value as int?),
+      ),
+      Field<ZfaStackNode, Object?>(
+        'padding',
+        (entity) => entity.padding,
+        (entity, value) => entity.copyWith(padding: value as double?),
+      ),
+      Field<ZfaStackNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaStackNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaStackNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaStackNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaStackNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaStackNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaStackNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaGridNode] (arrrrny/zorphy#1167).
+final class _ZfaGridNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaGridNode> {
+  const _ZfaGridNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaGridNode';
+  }
+
+  List<Field<ZfaGridNode, Object?>> get fields {
+    return [
+      Field<ZfaGridNode, Object?>(
+        'crossAxisCount',
+        (entity) => entity.crossAxisCount,
+        (entity, value) => entity.copyWith(crossAxisCount: value as int?),
+      ),
+      Field<ZfaGridNode, Object?>(
+        'mainAxisSpacing',
+        (entity) => entity.mainAxisSpacing,
+        (entity, value) => entity.copyWith(mainAxisSpacing: value as double?),
+      ),
+      Field<ZfaGridNode, Object?>(
+        'crossAxisSpacing',
+        (entity) => entity.crossAxisSpacing,
+        (entity, value) => entity.copyWith(crossAxisSpacing: value as double?),
+      ),
+      Field<ZfaGridNode, Object?>(
+        'childAspectRatio',
+        (entity) => entity.childAspectRatio,
+        (entity, value) => entity.copyWith(childAspectRatio: value as double?),
+      ),
+      Field<ZfaGridNode, Object?>(
+        'children',
+        (entity) => entity.children,
+        (entity, value) => entity.copyWith(children: value as List<UiNode>),
+      ),
+      Field<ZfaGridNode, Object?>(
+        'gap',
+        (entity) => entity.gap,
+        (entity, value) => entity.copyWith(gap: value as double?),
+      ),
+      Field<ZfaGridNode, Object?>(
+        'flex',
+        (entity) => entity.flex,
+        (entity, value) => entity.copyWith(flex: value as int?),
+      ),
+      Field<ZfaGridNode, Object?>(
+        'padding',
+        (entity) => entity.padding,
+        (entity, value) => entity.copyWith(padding: value as double?),
+      ),
+      Field<ZfaGridNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaGridNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaGridNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaGridNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaGridNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaGridNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaGridNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaCardNode] (arrrrny/zorphy#1167).
+final class _ZfaCardNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaCardNode> {
+  const _ZfaCardNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaCardNode';
+  }
+
+  List<Field<ZfaCardNode, Object?>> get fields {
+    return [
+      Field<ZfaCardNode, Object?>(
+        'elevation',
+        (entity) => entity.elevation,
+        (entity, value) => entity.copyWith(elevation: value as double?),
+      ),
+      Field<ZfaCardNode, Object?>(
+        'children',
+        (entity) => entity.children,
+        (entity, value) => entity.copyWith(children: value as List<UiNode>),
+      ),
+      Field<ZfaCardNode, Object?>(
+        'gap',
+        (entity) => entity.gap,
+        (entity, value) => entity.copyWith(gap: value as double?),
+      ),
+      Field<ZfaCardNode, Object?>(
+        'flex',
+        (entity) => entity.flex,
+        (entity, value) => entity.copyWith(flex: value as int?),
+      ),
+      Field<ZfaCardNode, Object?>(
+        'padding',
+        (entity) => entity.padding,
+        (entity, value) => entity.copyWith(padding: value as double?),
+      ),
+      Field<ZfaCardNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaCardNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaCardNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaCardNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaCardNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaCardNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaCardNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaScrollNode] (arrrrny/zorphy#1167).
+final class _ZfaScrollNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaScrollNode> {
+  const _ZfaScrollNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaScrollNode';
+  }
+
+  List<Field<ZfaScrollNode, Object?>> get fields {
+    return [
+      Field<ZfaScrollNode, Object?>(
+        'axis',
+        (entity) => entity.axis,
+        (entity, value) => entity.copyWith(axis: value as String?),
+      ),
+      Field<ZfaScrollNode, Object?>(
+        'children',
+        (entity) => entity.children,
+        (entity, value) => entity.copyWith(children: value as List<UiNode>),
+      ),
+      Field<ZfaScrollNode, Object?>(
+        'gap',
+        (entity) => entity.gap,
+        (entity, value) => entity.copyWith(gap: value as double?),
+      ),
+      Field<ZfaScrollNode, Object?>(
+        'flex',
+        (entity) => entity.flex,
+        (entity, value) => entity.copyWith(flex: value as int?),
+      ),
+      Field<ZfaScrollNode, Object?>(
+        'padding',
+        (entity) => entity.padding,
+        (entity, value) => entity.copyWith(padding: value as double?),
+      ),
+      Field<ZfaScrollNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaScrollNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaScrollNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaScrollNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaScrollNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaScrollNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaScrollNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaResponsiveScaffoldNode] (arrrrny/zorphy#1167).
+final class _ZfaResponsiveScaffoldNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaResponsiveScaffoldNode> {
+  const _ZfaResponsiveScaffoldNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaResponsiveScaffoldNode';
+  }
+
+  List<Field<ZfaResponsiveScaffoldNode, Object?>> get fields {
+    return [
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'appBar',
+        (entity) => entity.appBar,
+        (entity, value) => entity.copyWith(appBar: value as UiNode?),
+      ),
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'body',
+        (entity) => entity.body,
+        (entity, value) => entity.copyWith(body: value as UiNode?),
+      ),
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'bottomBar',
+        (entity) => entity.bottomBar,
+        (entity, value) => entity.copyWith(bottomBar: value as UiNode?),
+      ),
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'drawer',
+        (entity) => entity.drawer,
+        (entity, value) => entity.copyWith(drawer: value as UiNode?),
+      ),
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'rail',
+        (entity) => entity.rail,
+        (entity, value) => entity.copyWith(rail: value as UiNode?),
+      ),
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'children',
+        (entity) => entity.children,
+        (entity, value) => entity.copyWith(children: value as List<UiNode>),
+      ),
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'gap',
+        (entity) => entity.gap,
+        (entity, value) => entity.copyWith(gap: value as double?),
+      ),
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'flex',
+        (entity) => entity.flex,
+        (entity, value) => entity.copyWith(flex: value as int?),
+      ),
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'padding',
+        (entity) => entity.padding,
+        (entity, value) => entity.copyWith(padding: value as double?),
+      ),
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaResponsiveScaffoldNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaResponsiveScaffoldNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaResponsiveScaffoldNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaResponsiveScaffoldNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaResponsiveScaffoldNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [LayoutUiNode] (arrrrny/zorphy#1167).
+final class _LayoutUiNodeDescriptor
+    implements ZorphyValueDescriptor<LayoutUiNode> {
+  const _LayoutUiNodeDescriptor._();
+
+  String get typeName {
+    return 'LayoutUiNode';
+  }
+
+  List<Field<LayoutUiNode, Object?>> get fields {
+    return [
+      Field<LayoutUiNode, Object?>(
+        'children',
+        (entity) => entity.children,
+        (entity, value) => switch (entity) {
+          ZfaColumnNode _node => _node.copyWith(
+            children: value as List<UiNode>,
+          ),
+          ZfaRowNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaStackNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaGridNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaCardNode _node => _node.copyWith(children: value as List<UiNode>),
+          ZfaScrollNode _node => _node.copyWith(
+            children: value as List<UiNode>,
+          ),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            children: value as List<UiNode>,
+          ),
+        },
+      ),
+      Field<LayoutUiNode, Object?>(
+        'gap',
+        (entity) => entity.gap,
+        (entity, value) => switch (entity) {
+          ZfaColumnNode _node => _node.copyWith(gap: value as double?),
+          ZfaRowNode _node => _node.copyWith(gap: value as double?),
+          ZfaStackNode _node => _node.copyWith(gap: value as double?),
+          ZfaGridNode _node => _node.copyWith(gap: value as double?),
+          ZfaCardNode _node => _node.copyWith(gap: value as double?),
+          ZfaScrollNode _node => _node.copyWith(gap: value as double?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            gap: value as double?,
+          ),
+        },
+      ),
+      Field<LayoutUiNode, Object?>(
+        'flex',
+        (entity) => entity.flex,
+        (entity, value) => switch (entity) {
+          ZfaColumnNode _node => _node.copyWith(flex: value as int?),
+          ZfaRowNode _node => _node.copyWith(flex: value as int?),
+          ZfaStackNode _node => _node.copyWith(flex: value as int?),
+          ZfaGridNode _node => _node.copyWith(flex: value as int?),
+          ZfaCardNode _node => _node.copyWith(flex: value as int?),
+          ZfaScrollNode _node => _node.copyWith(flex: value as int?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            flex: value as int?,
+          ),
+        },
+      ),
+      Field<LayoutUiNode, Object?>(
+        'padding',
+        (entity) => entity.padding,
+        (entity, value) => switch (entity) {
+          ZfaColumnNode _node => _node.copyWith(padding: value as double?),
+          ZfaRowNode _node => _node.copyWith(padding: value as double?),
+          ZfaStackNode _node => _node.copyWith(padding: value as double?),
+          ZfaGridNode _node => _node.copyWith(padding: value as double?),
+          ZfaCardNode _node => _node.copyWith(padding: value as double?),
+          ZfaScrollNode _node => _node.copyWith(padding: value as double?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            padding: value as double?,
+          ),
+        },
+      ),
+      Field<LayoutUiNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => switch (entity) {
+          ZfaColumnNode _node => _node.copyWith(contractId: value as String),
+          ZfaRowNode _node => _node.copyWith(contractId: value as String),
+          ZfaStackNode _node => _node.copyWith(contractId: value as String),
+          ZfaGridNode _node => _node.copyWith(contractId: value as String),
+          ZfaCardNode _node => _node.copyWith(contractId: value as String),
+          ZfaScrollNode _node => _node.copyWith(contractId: value as String),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            contractId: value as String,
+          ),
+        },
+      ),
+      Field<LayoutUiNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => switch (entity) {
+          ZfaColumnNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaRowNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaStackNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaGridNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaCardNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaScrollNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
+        },
+      ),
+      Field<LayoutUiNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => switch (entity) {
+          ZfaColumnNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaRowNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaStackNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaGridNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaCardNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaScrollNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            style: value as UiStyle?,
+          ),
+        },
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(LayoutUiNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<LayoutUiNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return LayoutUiNode.fromWire(raw, mode: mode);
+  }
+
+  Field<LayoutUiNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaTextNode] (arrrrny/zorphy#1167).
+final class _ZfaTextNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaTextNode> {
+  const _ZfaTextNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaTextNode';
+  }
+
+  List<Field<ZfaTextNode, Object?>> get fields {
+    return [
+      Field<ZfaTextNode, Object?>(
+        'text',
+        (entity) => entity.text,
+        (entity, value) => entity.copyWith(text: value as String?),
+      ),
+      Field<ZfaTextNode, Object?>(
+        'template',
+        (entity) => entity.template,
+        (entity, value) => entity.copyWith(template: value as String?),
+      ),
+      Field<ZfaTextNode, Object?>(
+        'bind',
+        (entity) => entity.bind,
+        (entity, value) => entity.copyWith(bind: value as String?),
+      ),
+      Field<ZfaTextNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaTextNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaTextNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaTextNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaTextNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaTextNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaTextNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaBadgeNode] (arrrrny/zorphy#1167).
+final class _ZfaBadgeNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaBadgeNode> {
+  const _ZfaBadgeNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaBadgeNode';
+  }
+
+  List<Field<ZfaBadgeNode, Object?>> get fields {
+    return [
+      Field<ZfaBadgeNode, Object?>(
+        'text',
+        (entity) => entity.text,
+        (entity, value) => entity.copyWith(text: value as String?),
+      ),
+      Field<ZfaBadgeNode, Object?>(
+        'variant',
+        (entity) => entity.variant,
+        (entity, value) => entity.copyWith(variant: value as String?),
+      ),
+      Field<ZfaBadgeNode, Object?>(
+        'bind',
+        (entity) => entity.bind,
+        (entity, value) => entity.copyWith(bind: value as String?),
+      ),
+      Field<ZfaBadgeNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaBadgeNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaBadgeNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaBadgeNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaBadgeNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaBadgeNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaBadgeNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaImageNode] (arrrrny/zorphy#1167).
+final class _ZfaImageNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaImageNode> {
+  const _ZfaImageNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaImageNode';
+  }
+
+  List<Field<ZfaImageNode, Object?>> get fields {
+    return [
+      Field<ZfaImageNode, Object?>(
+        'src',
+        (entity) => entity.src,
+        (entity, value) => entity.copyWith(src: value as String?),
+      ),
+      Field<ZfaImageNode, Object?>(
+        'alt',
+        (entity) => entity.alt,
+        (entity, value) => entity.copyWith(alt: value as String?),
+      ),
+      Field<ZfaImageNode, Object?>(
+        'fit',
+        (entity) => entity.fit,
+        (entity, value) => entity.copyWith(fit: value as String?),
+      ),
+      Field<ZfaImageNode, Object?>(
+        'width',
+        (entity) => entity.width,
+        (entity, value) => entity.copyWith(width: value as double?),
+      ),
+      Field<ZfaImageNode, Object?>(
+        'height',
+        (entity) => entity.height,
+        (entity, value) => entity.copyWith(height: value as double?),
+      ),
+      Field<ZfaImageNode, Object?>(
+        'size',
+        (entity) => entity.size,
+        (entity, value) => entity.copyWith(size: value as double?),
+      ),
+      Field<ZfaImageNode, Object?>(
+        'bind',
+        (entity) => entity.bind,
+        (entity, value) => entity.copyWith(bind: value as String?),
+      ),
+      Field<ZfaImageNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaImageNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaImageNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaImageNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaImageNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaImageNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaImageNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaPriceTagNode] (arrrrny/zorphy#1167).
+final class _ZfaPriceTagNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaPriceTagNode> {
+  const _ZfaPriceTagNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaPriceTagNode';
+  }
+
+  List<Field<ZfaPriceTagNode, Object?>> get fields {
+    return [
+      Field<ZfaPriceTagNode, Object?>(
+        'price',
+        (entity) => entity.price,
+        (entity, value) => entity.copyWith(price: value as double?),
+      ),
+      Field<ZfaPriceTagNode, Object?>(
+        'compareAtPrice',
+        (entity) => entity.compareAtPrice,
+        (entity, value) => entity.copyWith(compareAtPrice: value as double?),
+      ),
+      Field<ZfaPriceTagNode, Object?>(
+        'currency',
+        (entity) => entity.currency,
+        (entity, value) => entity.copyWith(currency: value as String?),
+      ),
+      Field<ZfaPriceTagNode, Object?>(
+        'compareAtBind',
+        (entity) => entity.compareAtBind,
+        (entity, value) => entity.copyWith(compareAtBind: value as String?),
+      ),
+      Field<ZfaPriceTagNode, Object?>(
+        'bind',
+        (entity) => entity.bind,
+        (entity, value) => entity.copyWith(bind: value as String?),
+      ),
+      Field<ZfaPriceTagNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaPriceTagNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaPriceTagNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaPriceTagNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaPriceTagNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaPriceTagNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaPriceTagNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaIconNode] (arrrrny/zorphy#1167).
+final class _ZfaIconNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaIconNode> {
+  const _ZfaIconNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaIconNode';
+  }
+
+  List<Field<ZfaIconNode, Object?>> get fields {
+    return [
+      Field<ZfaIconNode, Object?>(
+        'icon',
+        (entity) => entity.icon,
+        (entity, value) => entity.copyWith(icon: value as String?),
+      ),
+      Field<ZfaIconNode, Object?>(
+        'text',
+        (entity) => entity.text,
+        (entity, value) => entity.copyWith(text: value as String?),
+      ),
+      Field<ZfaIconNode, Object?>(
+        'variant',
+        (entity) => entity.variant,
+        (entity, value) => entity.copyWith(variant: value as String?),
+      ),
+      Field<ZfaIconNode, Object?>(
+        'size',
+        (entity) => entity.size,
+        (entity, value) => entity.copyWith(size: value as double?),
+      ),
+      Field<ZfaIconNode, Object?>(
+        'alt',
+        (entity) => entity.alt,
+        (entity, value) => entity.copyWith(alt: value as String?),
+      ),
+      Field<ZfaIconNode, Object?>(
+        'bind',
+        (entity) => entity.bind,
+        (entity, value) => entity.copyWith(bind: value as String?),
+      ),
+      Field<ZfaIconNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaIconNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaIconNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaIconNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaIconNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaIconNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaIconNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [ZfaProgressNode] (arrrrny/zorphy#1167).
+final class _ZfaProgressNodeDescriptor
+    implements ZorphyValueDescriptor<ZfaProgressNode> {
+  const _ZfaProgressNodeDescriptor._();
+
+  String get typeName {
+    return 'ZfaProgressNode';
+  }
+
+  List<Field<ZfaProgressNode, Object?>> get fields {
+    return [
+      Field<ZfaProgressNode, Object?>(
+        'value',
+        (entity) => entity.value,
+        (entity, value) => entity.copyWith(value: value as double?),
+      ),
+      Field<ZfaProgressNode, Object?>(
+        'indeterminate',
+        (entity) => entity.indeterminate,
+        (entity, value) => entity.copyWith(indeterminate: value as bool?),
+      ),
+      Field<ZfaProgressNode, Object?>(
+        'alt',
+        (entity) => entity.alt,
+        (entity, value) => entity.copyWith(alt: value as String?),
+      ),
+      Field<ZfaProgressNode, Object?>(
+        'bind',
+        (entity) => entity.bind,
+        (entity, value) => entity.copyWith(bind: value as String?),
+      ),
+      Field<ZfaProgressNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<ZfaProgressNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<ZfaProgressNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(ZfaProgressNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<ZfaProgressNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return ZfaProgressNode.fromWire(raw, mode: mode);
+  }
+
+  Field<ZfaProgressNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [DisplayUiNode] (arrrrny/zorphy#1167).
+final class _DisplayUiNodeDescriptor
+    implements ZorphyValueDescriptor<DisplayUiNode> {
+  const _DisplayUiNodeDescriptor._();
+
+  String get typeName {
+    return 'DisplayUiNode';
+  }
+
+  List<Field<DisplayUiNode, Object?>> get fields {
+    return [
+      Field<DisplayUiNode, Object?>(
+        'bind',
+        (entity) => entity.bind,
+        (entity, value) => switch (entity) {
+          ZfaTextNode _node => _node.copyWith(bind: value as String?),
+          ZfaBadgeNode _node => _node.copyWith(bind: value as String?),
+          ZfaImageNode _node => _node.copyWith(bind: value as String?),
+          ZfaPriceTagNode _node => _node.copyWith(bind: value as String?),
+          ZfaIconNode _node => _node.copyWith(bind: value as String?),
+          ZfaProgressNode _node => _node.copyWith(bind: value as String?),
+        },
+      ),
+      Field<DisplayUiNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => switch (entity) {
+          ZfaTextNode _node => _node.copyWith(contractId: value as String),
+          ZfaBadgeNode _node => _node.copyWith(contractId: value as String),
+          ZfaImageNode _node => _node.copyWith(contractId: value as String),
+          ZfaPriceTagNode _node => _node.copyWith(contractId: value as String),
+          ZfaIconNode _node => _node.copyWith(contractId: value as String),
+          ZfaProgressNode _node => _node.copyWith(contractId: value as String),
+        },
+      ),
+      Field<DisplayUiNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => switch (entity) {
+          ZfaTextNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaBadgeNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaImageNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaPriceTagNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
+          ZfaIconNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaProgressNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
+        },
+      ),
+      Field<DisplayUiNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => switch (entity) {
+          ZfaTextNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaBadgeNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaImageNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaPriceTagNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaIconNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaProgressNode _node => _node.copyWith(style: value as UiStyle?),
+        },
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(DisplayUiNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<DisplayUiNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return DisplayUiNode.fromWire(raw, mode: mode);
+  }
+
+  Field<DisplayUiNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [InteractiveUiNode] (arrrrny/zorphy#1167).
+final class _InteractiveUiNodeDescriptor
+    implements ZorphyValueDescriptor<InteractiveUiNode> {
+  const _InteractiveUiNodeDescriptor._();
+
+  String get typeName {
+    return 'InteractiveUiNode';
+  }
+
+  List<Field<InteractiveUiNode, Object?>> get fields {
+    return [
+      Field<InteractiveUiNode, Object?>(
+        'enabled',
+        (entity) => entity.enabled,
+        (entity, value) => entity.copyWith(enabled: value as bool),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'enabledWhen',
+        (entity) => entity.enabledWhen,
+        (entity, value) => entity.copyWith(enabledWhen: value as String?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'interactiveType',
+        (entity) => entity.interactiveType,
+        (entity, value) => entity.copyWith(interactiveType: value as String?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'label',
+        (entity) => entity.label,
+        (entity, value) => entity.copyWith(label: value as String?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'bind',
+        (entity) => entity.bind,
+        (entity, value) => entity.copyWith(bind: value as String?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'valueType',
+        (entity) => entity.valueType,
+        (entity, value) => entity.copyWith(valueType: value as String?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'variant',
+        (entity) => entity.variant,
+        (entity, value) => entity.copyWith(variant: value as String?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'placeholder',
+        (entity) => entity.placeholder,
+        (entity, value) => entity.copyWith(placeholder: value as String?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'helperText',
+        (entity) => entity.helperText,
+        (entity, value) => entity.copyWith(helperText: value as String?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'options',
+        (entity) => entity.options,
+        (entity, value) => entity.copyWith(options: value as List<String>?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'min',
+        (entity) => entity.min,
+        (entity, value) => entity.copyWith(min: value as double?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'max',
+        (entity) => entity.max,
+        (entity, value) => entity.copyWith(max: value as double?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'step',
+        (entity) => entity.step,
+        (entity, value) => entity.copyWith(step: value as double?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'onTapIntent',
+        (entity) => entity.onTapIntent,
+        (entity, value) =>
+            entity.copyWith(onTapIntent: value as Map<String, Object?>?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'onSubmittedIntent',
+        (entity) => entity.onSubmittedIntent,
+        (entity, value) =>
+            entity.copyWith(onSubmittedIntent: value as Map<String, Object?>?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<InteractiveUiNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(InteractiveUiNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<InteractiveUiNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return InteractiveUiNode.fromWire(raw, mode: mode);
+  }
+
+  Field<InteractiveUiNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [CollectionUiNode] (arrrrny/zorphy#1167).
+final class _CollectionUiNodeDescriptor
+    implements ZorphyValueDescriptor<CollectionUiNode> {
+  const _CollectionUiNodeDescriptor._();
+
+  String get typeName {
+    return 'CollectionUiNode';
+  }
+
+  List<Field<CollectionUiNode, Object?>> get fields {
+    return [
+      Field<CollectionUiNode, Object?>(
+        'items',
+        (entity) => entity.items,
+        (entity, value) => entity.copyWith(items: value as List<UiNode>),
+      ),
+      Field<CollectionUiNode, Object?>(
+        'collectionType',
+        (entity) => entity.collectionType,
+        (entity, value) => entity.copyWith(collectionType: value as String?),
+      ),
+      Field<CollectionUiNode, Object?>(
+        'bind',
+        (entity) => entity.bind,
+        (entity, value) => entity.copyWith(bind: value as String?),
+      ),
+      Field<CollectionUiNode, Object?>(
+        'entityType',
+        (entity) => entity.entityType,
+        (entity, value) => entity.copyWith(entityType: value as String?),
+      ),
+      Field<CollectionUiNode, Object?>(
+        'itemTemplate',
+        (entity) => entity.itemTemplate,
+        (entity, value) => entity.copyWith(itemTemplate: value as UiNode?),
+      ),
+      Field<CollectionUiNode, Object?>(
+        'columns',
+        (entity) => entity.columns,
+        (entity, value) => entity.copyWith(columns: value as List<String>?),
+      ),
+      Field<CollectionUiNode, Object?>(
+        'sortIntent',
+        (entity) => entity.sortIntent,
+        (entity, value) =>
+            entity.copyWith(sortIntent: value as Map<String, Object?>?),
+      ),
+      Field<CollectionUiNode, Object?>(
+        'onRowTapIntent',
+        (entity) => entity.onRowTapIntent,
+        (entity, value) =>
+            entity.copyWith(onRowTapIntent: value as Map<String, Object?>?),
+      ),
+      Field<CollectionUiNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<CollectionUiNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<CollectionUiNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(CollectionUiNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<CollectionUiNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return CollectionUiNode.fromWire(raw, mode: mode);
+  }
+
+  Field<CollectionUiNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [SlotUiNode] (arrrrny/zorphy#1167).
+final class _SlotUiNodeDescriptor implements ZorphyValueDescriptor<SlotUiNode> {
+  const _SlotUiNodeDescriptor._();
+
+  String get typeName {
+    return 'SlotUiNode';
+  }
+
+  List<Field<SlotUiNode, Object?>> get fields {
+    return [
+      Field<SlotUiNode, Object?>(
+        'slotName',
+        (entity) => entity.slotName,
+        (entity, value) => entity.copyWith(slotName: value as String),
+      ),
+      Field<SlotUiNode, Object?>(
+        'slotParams',
+        (entity) => entity.slotParams,
+        (entity, value) =>
+            entity.copyWith(slotParams: value as Map<String, Object?>?),
+      ),
+      Field<SlotUiNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<SlotUiNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<SlotUiNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(SlotUiNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<SlotUiNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return SlotUiNode.fromWire(raw, mode: mode);
+  }
+
+  Field<SlotUiNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [AsyncBoundaryUiNode] (arrrrny/zorphy#1167).
+final class _AsyncBoundaryUiNodeDescriptor
+    implements ZorphyValueDescriptor<AsyncBoundaryUiNode> {
+  const _AsyncBoundaryUiNodeDescriptor._();
+
+  String get typeName {
+    return 'AsyncBoundaryUiNode';
+  }
+
+  List<Field<AsyncBoundaryUiNode, Object?>> get fields {
+    return [
+      Field<AsyncBoundaryUiNode, Object?>(
+        'bind',
+        (entity) => entity.bind,
+        (entity, value) => entity.copyWith(bind: value as String),
+      ),
+      Field<AsyncBoundaryUiNode, Object?>(
+        'loadingNode',
+        (entity) => entity.loadingNode,
+        (entity, value) => entity.copyWith(loadingNode: value as UiNode?),
+      ),
+      Field<AsyncBoundaryUiNode, Object?>(
+        'errorNode',
+        (entity) => entity.errorNode,
+        (entity, value) => entity.copyWith(errorNode: value as UiNode?),
+      ),
+      Field<AsyncBoundaryUiNode, Object?>(
+        'contentNode',
+        (entity) => entity.contentNode,
+        (entity, value) => entity.copyWith(contentNode: value as UiNode?),
+      ),
+      Field<AsyncBoundaryUiNode, Object?>(
+        'retryIntent',
+        (entity) => entity.retryIntent,
+        (entity, value) =>
+            entity.copyWith(retryIntent: value as Map<String, Object?>?),
+      ),
+      Field<AsyncBoundaryUiNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => entity.copyWith(contractId: value as String),
+      ),
+      Field<AsyncBoundaryUiNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => entity.copyWith(visibleWhen: value as String?),
+      ),
+      Field<AsyncBoundaryUiNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => entity.copyWith(style: value as UiStyle?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(AsyncBoundaryUiNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<AsyncBoundaryUiNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return AsyncBoundaryUiNode.fromWire(raw, mode: mode);
+  }
+
+  Field<AsyncBoundaryUiNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
+}
+
+/// The reflection-free value descriptor for [UiNode] (arrrrny/zorphy#1167).
+final class _UiNodeDescriptor implements ZorphyValueDescriptor<UiNode> {
+  const _UiNodeDescriptor._();
+
+  String get typeName {
+    return 'UiNode';
+  }
+
+  List<Field<UiNode, Object?>> get fields {
+    return [
+      Field<UiNode, Object?>(
+        'contractId',
+        (entity) => entity.contractId,
+        (entity, value) => switch (entity) {
+          ZfaColumnNode _node => _node.copyWith(contractId: value as String),
+          ZfaRowNode _node => _node.copyWith(contractId: value as String),
+          ZfaStackNode _node => _node.copyWith(contractId: value as String),
+          ZfaGridNode _node => _node.copyWith(contractId: value as String),
+          ZfaCardNode _node => _node.copyWith(contractId: value as String),
+          ZfaScrollNode _node => _node.copyWith(contractId: value as String),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            contractId: value as String,
+          ),
+          ZfaTextNode _node => _node.copyWith(contractId: value as String),
+          ZfaBadgeNode _node => _node.copyWith(contractId: value as String),
+          ZfaImageNode _node => _node.copyWith(contractId: value as String),
+          ZfaPriceTagNode _node => _node.copyWith(contractId: value as String),
+          ZfaIconNode _node => _node.copyWith(contractId: value as String),
+          ZfaProgressNode _node => _node.copyWith(contractId: value as String),
+          InteractiveUiNode _node => _node.copyWith(
+            contractId: value as String,
+          ),
+          CollectionUiNode _node => _node.copyWith(contractId: value as String),
+          SlotUiNode _node => _node.copyWith(contractId: value as String),
+          AsyncBoundaryUiNode _node => _node.copyWith(
+            contractId: value as String,
+          ),
+        },
+      ),
+      Field<UiNode, Object?>(
+        'visibleWhen',
+        (entity) => entity.visibleWhen,
+        (entity, value) => switch (entity) {
+          ZfaColumnNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaRowNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaStackNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaGridNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaCardNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaScrollNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
+          ZfaTextNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaBadgeNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaImageNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaPriceTagNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
+          ZfaIconNode _node => _node.copyWith(visibleWhen: value as String?),
+          ZfaProgressNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
+          InteractiveUiNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
+          CollectionUiNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
+          SlotUiNode _node => _node.copyWith(visibleWhen: value as String?),
+          AsyncBoundaryUiNode _node => _node.copyWith(
+            visibleWhen: value as String?,
+          ),
+        },
+      ),
+      Field<UiNode, Object?>(
+        'style',
+        (entity) => entity.style,
+        (entity, value) => switch (entity) {
+          ZfaColumnNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaRowNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaStackNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaGridNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaCardNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaScrollNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaResponsiveScaffoldNode _node => _node.copyWith(
+            style: value as UiStyle?,
+          ),
+          ZfaTextNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaBadgeNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaImageNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaPriceTagNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaIconNode _node => _node.copyWith(style: value as UiStyle?),
+          ZfaProgressNode _node => _node.copyWith(style: value as UiStyle?),
+          InteractiveUiNode _node => _node.copyWith(style: value as UiStyle?),
+          CollectionUiNode _node => _node.copyWith(style: value as UiStyle?),
+          SlotUiNode _node => _node.copyWith(style: value as UiStyle?),
+          AsyncBoundaryUiNode _node => _node.copyWith(style: value as UiStyle?),
+        },
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(UiNode entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<UiNode> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return UiNode.fromWire(raw, mode: mode);
+  }
+
+  Field<UiNode, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }
 
 extension ZfaColumnNodeMorphing on ZfaColumnNode {

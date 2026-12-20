@@ -461,6 +461,7 @@ package:zuraffa_ui/ast.dart:
     bindPointer (static const getter: String = '/bind')
     contentNodePointer (static const getter: String = '/contentNode')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<AsyncBoundaryUiNode>)
     errorNodePointer (static const getter: String = '/errorNode')
     lenses (static const getter: AsyncBoundaryUiNodeLenses = AsyncBoundaryUiNodeLenses())
     loadingNodePointer (static const getter: String = '/loadingNode')
@@ -516,6 +517,7 @@ package:zuraffa_ui/ast.dart:
     collectionTypePointer (static const getter: String = '/collectionType')
     columnsPointer (static const getter: String = '/columns')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<CollectionUiNode>)
     entityTypePointer (static const getter: String = '/entityType')
     itemTemplatePointer (static const getter: String = '/itemTemplate')
     itemsPointer (static const getter: String = '/items')
@@ -597,6 +599,7 @@ package:zuraffa_ui/ast.dart:
     compareAtPricePointer (static const getter: String = '/compareAtPrice')
     contractIdPointer (static const getter: String = '/contractId')
     currencyPointer (static const getter: String = '/currency')
+    descriptor (static const getter: ZorphyValueDescriptor<DisplayUiNode>)
     fitPointer (static const getter: String = '/fit')
     heightPointer (static const getter: String = '/height')
     iconPointer (static const getter: String = '/icon')
@@ -633,6 +636,7 @@ package:zuraffa_ui/ast.dart:
   InteractiveUiNode (class extends UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<InteractiveUiNode>)
     enabledPointer (static const getter: String = '/enabled')
     enabledWhenPointer (static const getter: String = '/enabledWhen')
     helperTextPointer (static const getter: String = '/helperText')
@@ -736,6 +740,7 @@ package:zuraffa_ui/ast.dart:
     crossAxisAlignmentPointer (static const getter: String = '/crossAxisAlignment')
     crossAxisCountPointer (static const getter: String = '/crossAxisCount')
     crossAxisSpacingPointer (static const getter: String = '/crossAxisSpacing')
+    descriptor (static const getter: ZorphyValueDescriptor<LayoutUiNode>)
     drawerPointer (static const getter: String = '/drawer')
     elevationPointer (static const getter: String = '/elevation')
     fitPointer (static const getter: String = '/fit')
@@ -788,6 +793,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
   SlotUiNode (class extends UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<SlotUiNode>)
     lenses (static const getter: SlotUiNodeLenses = SlotUiNodeLenses())
     slotNamePointer (static const getter: String = '/slotName')
     slotParamsPointer (static const getter: String = '/slotParams')
@@ -851,6 +857,7 @@ package:zuraffa_ui/ast.dart:
     violations (getter: List<FieldViolation>)
   UiBreakpointStyles (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     compactPointer (static const getter: String = '/compact')
+    descriptor (static const getter: ZorphyValueDescriptor<UiBreakpointStyles>)
     expandedPointer (static const getter: String = '/expanded')
     lenses (static const getter: UiBreakpointStylesLenses = UiBreakpointStylesLenses())
     mediumPointer (static const getter: String = '/medium')
@@ -903,6 +910,7 @@ package:zuraffa_ui/ast.dart:
     crossAxisCountPointer (static const getter: String = '/crossAxisCount')
     crossAxisSpacingPointer (static const getter: String = '/crossAxisSpacing')
     currencyPointer (static const getter: String = '/currency')
+    descriptor (static const getter: ZorphyValueDescriptor<UiNode>)
     drawerPointer (static const getter: String = '/drawer')
     elevationPointer (static const getter: String = '/elevation')
     enabledPointer (static const getter: String = '/enabled')
@@ -1103,6 +1111,7 @@ package:zuraffa_ui/ast.dart:
     backgroundPointer (static const getter: String = '/background')
     borderPointer (static const getter: String = '/border')
     breakpointsPointer (static const getter: String = '/breakpoints')
+    descriptor (static const getter: ZorphyValueDescriptor<UiStyle>)
     foregroundPointer (static const getter: String = '/foreground')
     lenses (static const getter: UiStyleLenses = UiStyleLenses())
     radiusPointer (static const getter: String = '/radius')
@@ -1171,6 +1180,7 @@ package:zuraffa_ui/ast.dart:
   ZfaBadgeNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaBadgeNode>)
     lenses (static const getter: ZfaBadgeNodeLenses = ZfaBadgeNodeLenses())
     stylePointer (static const getter: String = '/style')
     textPointer (static const getter: String = '/text')
@@ -1229,6 +1239,7 @@ package:zuraffa_ui/ast.dart:
   ZfaCardNode (class extends LayoutUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     childrenPointer (static const getter: String = '/children')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaCardNode>)
     elevationPointer (static const getter: String = '/elevation')
     flexPointer (static const getter: String = '/flex')
     gapPointer (static const getter: String = '/gap')
@@ -1284,6 +1295,7 @@ package:zuraffa_ui/ast.dart:
     childrenPointer (static const getter: String = '/children')
     contractIdPointer (static const getter: String = '/contractId')
     crossAxisAlignmentPointer (static const getter: String = '/crossAxisAlignment')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaColumnNode>)
     flexPointer (static const getter: String = '/flex')
     gapPointer (static const getter: String = '/gap')
     lenses (static const getter: ZfaColumnNodeLenses = ZfaColumnNodeLenses())
@@ -1348,6 +1360,7 @@ package:zuraffa_ui/ast.dart:
     contractIdPointer (static const getter: String = '/contractId')
     crossAxisCountPointer (static const getter: String = '/crossAxisCount')
     crossAxisSpacingPointer (static const getter: String = '/crossAxisSpacing')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaGridNode>)
     flexPointer (static const getter: String = '/flex')
     gapPointer (static const getter: String = '/gap')
     lenses (static const getter: ZfaGridNodeLenses = ZfaGridNodeLenses())
@@ -1412,6 +1425,7 @@ package:zuraffa_ui/ast.dart:
     altPointer (static const getter: String = '/alt')
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaIconNode>)
     iconPointer (static const getter: String = '/icon')
     lenses (static const getter: ZfaIconNodeLenses = ZfaIconNodeLenses())
     sizePointer (static const getter: String = '/size')
@@ -1470,6 +1484,7 @@ package:zuraffa_ui/ast.dart:
     altPointer (static const getter: String = '/alt')
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaImageNode>)
     fitPointer (static const getter: String = '/fit')
     heightPointer (static const getter: String = '/height')
     lenses (static const getter: ZfaImageNodeLenses = ZfaImageNodeLenses())
@@ -1539,6 +1554,7 @@ package:zuraffa_ui/ast.dart:
     compareAtPricePointer (static const getter: String = '/compareAtPrice')
     contractIdPointer (static const getter: String = '/contractId')
     currencyPointer (static const getter: String = '/currency')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaPriceTagNode>)
     lenses (static const getter: ZfaPriceTagNodeLenses = ZfaPriceTagNodeLenses())
     pricePointer (static const getter: String = '/price')
     stylePointer (static const getter: String = '/style')
@@ -1591,6 +1607,7 @@ package:zuraffa_ui/ast.dart:
     altPointer (static const getter: String = '/alt')
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaProgressNode>)
     indeterminatePointer (static const getter: String = '/indeterminate')
     lenses (static const getter: ZfaProgressNodeLenses = ZfaProgressNodeLenses())
     stylePointer (static const getter: String = '/style')
@@ -1643,6 +1660,7 @@ package:zuraffa_ui/ast.dart:
     bottomBarPointer (static const getter: String = '/bottomBar')
     childrenPointer (static const getter: String = '/children')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaResponsiveScaffoldNode>)
     drawerPointer (static const getter: String = '/drawer')
     flexPointer (static const getter: String = '/flex')
     gapPointer (static const getter: String = '/gap')
@@ -1711,6 +1729,7 @@ package:zuraffa_ui/ast.dart:
     childrenPointer (static const getter: String = '/children')
     contractIdPointer (static const getter: String = '/contractId')
     crossAxisAlignmentPointer (static const getter: String = '/crossAxisAlignment')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaRowNode>)
     flexPointer (static const getter: String = '/flex')
     gapPointer (static const getter: String = '/gap')
     lenses (static const getter: ZfaRowNodeLenses = ZfaRowNodeLenses())
@@ -1769,6 +1788,7 @@ package:zuraffa_ui/ast.dart:
     axisPointer (static const getter: String = '/axis')
     childrenPointer (static const getter: String = '/children')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaScrollNode>)
     flexPointer (static const getter: String = '/flex')
     gapPointer (static const getter: String = '/gap')
     lenses (static const getter: ZfaScrollNodeLenses = ZfaScrollNodeLenses())
@@ -1823,6 +1843,7 @@ package:zuraffa_ui/ast.dart:
     alignmentPointer (static const getter: String = '/alignment')
     childrenPointer (static const getter: String = '/children')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaStackNode>)
     fitPointer (static const getter: String = '/fit')
     flexPointer (static const getter: String = '/flex')
     gapPointer (static const getter: String = '/gap')
@@ -1893,6 +1914,7 @@ package:zuraffa_ui/ast.dart:
   ZfaTextNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
+    descriptor (static const getter: ZorphyValueDescriptor<ZfaTextNode>)
     lenses (static const getter: ZfaTextNodeLenses = ZfaTextNodeLenses())
     stylePointer (static const getter: String = '/style')
     templatePointer (static const getter: String = '/template')
@@ -16014,29 +16036,29 @@ package:zuraffa_ast/src/dispatch/ui_action_template.dart (^8.0.0-dev.51):
   UiActionTemplateViolations (see above)
 package:zuraffa_ast/src/migration/ui_schema_version.dart (^8.0.0-dev.51):
   UiScreenSchemaVersion (see above)
-package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/durable/store/zfa_document.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ZfaDocument (referenced)
-package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/durable/store/zfa_store.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ZfaStore (referenced)
   ZfaWatch (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/context/zfa_market_context.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/context/zfa_market_context.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ZfaMarketContext (referenced)
-package:zuraffa_core/src/runtime/controller/zfa_controller.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/controller/zfa_controller.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ZfaController (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/failure/result.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   Result (referenced)
-package:zuraffa_core/src/runtime/link/zfa_link.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/link/zfa_link.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ZfaLink (referenced)
-package:zuraffa_core/src/runtime/money/zfa_money.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/money/zfa_money.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ZfaMoney (referenced)
-package:zuraffa_core/src/runtime/route/zfa_navigation_port.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/route/zfa_navigation_port.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ZfaNavigationPort (referenced)
-package:zuraffa_core/src/runtime/signals/zfa_signals.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/signals/zfa_signals.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   ZfaComputed (referenced)
   ZfaSignal (referenced)
-package:zuraffa_core/src/runtime/state/async_slice.dart (^8.0.0-dev.51):
+package:zuraffa_core/src/runtime/state/async_slice.dart (>=8.0.0-dev.51 <8.0.0-dev.52):
   AsyncSlice (referenced)

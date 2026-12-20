@@ -1,3 +1,7 @@
+## 8.0.0-dev.55 - 2026-12-20
+
+- Align the AST package to 8.0.0-dev.55 and Zorphy / Zorphy Annotation 3.10.1.
+
 ## 8.0.0-dev.47 - 2026-12-17
 
 8.0.0-dev.47: zorphy 3.9.6 line alignment
