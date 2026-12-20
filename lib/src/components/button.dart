@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:zuraffa_ui/src/presentation/controllers/states_controller.dart';
 import 'package:zuraffa_ui/src/raw_components/focusable.dart';
 import 'package:zuraffa_ui/src/theme/components/button.dart';
 import 'package:zuraffa_ui/src/theme/components/button_sizes.dart';
@@ -10,7 +11,6 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/separated_iterable.dart';
-import 'package:zuraffa_ui/src/utils/states_controller.dart';
 
 /// Variants available for the [ShadButton] widget.
 enum ShadButtonVariant {

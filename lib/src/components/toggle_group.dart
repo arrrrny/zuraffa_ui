@@ -14,12 +14,7 @@ import 'package:zuraffa_ui/src/utils/border.dart';
 import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
 import 'package:zuraffa_ui/src/utils/separated_iterable.dart';
-
-/// Controls the selected values of a [ShadToggleGroup].
-class ShadToggleGroupController<T> extends ValueNotifier<Set<T>> {
-  ShadToggleGroupController({Set<T>? initialValue})
-    : super(initialValue ?? <T>{});
-}
+part '../presentation/controllers/toggle_group_controller.dart';
 
 /// The selection type of a [ShadToggleGroup].
 enum ShadToggleGroupType { single, multiple }

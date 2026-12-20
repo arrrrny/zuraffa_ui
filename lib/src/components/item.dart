@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:universal_image/universal_image.dart';
 import 'package:zuraffa_ui/src/components/disabled.dart';
 import 'package:zuraffa_ui/src/components/separator.dart';
+import 'package:zuraffa_ui/src/presentation/controllers/states_controller.dart';
 import 'package:zuraffa_ui/src/raw_components/focusable.dart';
 import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 import 'package:zuraffa_ui/src/theme/components/item.dart';
@@ -14,7 +15,6 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
-import 'package:zuraffa_ui/src/utils/states_controller.dart';
 
 /// The variant of the [ShadItem].
 enum ShadItemVariant { primary, outline, muted }

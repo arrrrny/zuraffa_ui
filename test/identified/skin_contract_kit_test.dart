@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/zuraffa_ui.dart';
 
 // Contract-kit tests: the audit bus, the route observer, the typed contract
@@ -10,10 +11,16 @@ void main() {
   group('bus', () {
     test('reports, exposes unmodifiable history, notifies, clears', () {
       final bus = ZfaAuditBus();
+      addTearDown(bus.dispose);
       var notifications = 0;
-      bus.addListener(() => notifications++);
+      final effect = ZfaEffect(bus, () {
+        bus.violations.value;
+        notifications++;
+      });
+      addTearDown(effect.dispose);
 
-      expect(bus.violations, isEmpty);
+      expect(bus.violations.value, isEmpty);
+      expect(notifications, 1, reason: 'the effect subscribes on creation');
 
       bus.report(
         ZfaContractViolation(
@@ -21,17 +28,17 @@ void main() {
           message: 'Route pushed without contract identity',
         ),
       );
-      expect(bus.violations, hasLength(1));
-      expect(bus.violations.first.code, 'route.unidentified');
+      expect(bus.violations.value, hasLength(1));
+      expect(bus.violations.value.first.code, 'route.unidentified');
       expect(
-        bus.violations.first.message,
+        bus.violations.value.first.message,
         'Route pushed without contract identity',
       );
-      expect(bus.violations.first.timestamp, isNotNull);
-      expect(notifications, 1);
+      expect(bus.violations.value.first.timestamp, isNotNull);
+      expect(notifications, 2, reason: 'a report notifies the subscribers');
 
       expect(
-        () => bus.violations.add(
+        () => bus.violations.value.add(
           ZfaContractViolation(code: 'x', message: 'y'),
         ),
         throwsUnsupportedError,
@@ -39,8 +46,8 @@ void main() {
       );
 
       bus.clear();
-      expect(bus.violations, isEmpty);
-      expect(notifications, 2);
+      expect(bus.violations.value, isEmpty);
+      expect(notifications, 3);
     });
   });
 
@@ -54,8 +61,8 @@ void main() {
         null,
       );
 
-      expect(bus.violations, hasLength(1));
-      expect(bus.violations.first.code, 'route.unidentified');
+      expect(bus.violations.value, hasLength(1));
+      expect(bus.violations.value.first.code, 'route.unidentified');
     });
 
     test('named pushes are clean', () {
@@ -70,7 +77,7 @@ void main() {
         null,
       );
 
-      expect(bus.violations, isEmpty);
+      expect(bus.violations.value, isEmpty);
     });
 
     test('works without a bus attached (no crash)', () {
@@ -126,7 +133,7 @@ void main() {
         MaterialPageRoute<void>(builder: (_) => const SizedBox()),
         null,
       );
-      expect(kit.bus.violations, hasLength(1));
+      expect(kit.bus.violations.value, hasLength(1));
     });
   });
 

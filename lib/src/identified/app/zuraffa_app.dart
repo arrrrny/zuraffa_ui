@@ -513,10 +513,9 @@ class ZfaViolationChrome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: bus,
-      builder: (context, _) {
-        final violations = bus.violations;
+    return ZfaSignalBuilder<List<ZfaContractViolation>>(
+      signal: bus.violations,
+      builder: (context, violations) {
         if (!enabled || violations.isEmpty) {
           return child;
         }
