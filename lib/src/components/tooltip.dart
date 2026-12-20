@@ -83,7 +83,7 @@ class ShadTooltip extends StatefulWidget {
   /// Offset(1, 1)),
   /// MoveEffect(begin: Offset(0, 2), end: Offset(0, 0))].
   /// {@endtemplate}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@template ShadTooltip.padding}
   /// The padding of the tooltip content.

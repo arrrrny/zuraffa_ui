@@ -274,8 +274,8 @@ abstract interface class ZfaBindingType<T extends ZorphyEntityBase<Object?>> {
   /// Watches the query described by wire maps.
   ZfaWatch<List<T>> watchQuery(
     ZfaStore store,
-    Map<String, dynamic>? where,
-    List<Map<String, dynamic>> sorts,
+    Map<String, Object?>? where,
+    List<Map<String, Object?>> sorts,
   );
 }
 
@@ -377,8 +377,8 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
   @override
   ZfaWatch<List<T>> watchQuery(
     ZfaStore store,
-    Map<String, dynamic>? where,
-    List<Map<String, dynamic>> sorts,
+    Map<String, Object?>? where,
+    List<Map<String, Object?>> sorts,
   ) {
     // ZorphyFilter.fromWire casts with `as String?` / `as Map`, so a
     // structurally wrong wire escapes as a TypeError. Validate the shape
@@ -432,7 +432,7 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
   /// The decode documents [FormatException] for a bad wire; every shape it
   /// would instead cast blindly (`op` / `field` text, a nested filter map, the
   /// `and`/`or` filter list) is rejected here with that same exception.
-  static void _validateFilterWire(Map<String, dynamic> wire) {
+  static void _validateFilterWire(Map<String, Object?> wire) {
     final op = wire['op'];
     if (op != null && op is! String) {
       throw FormatException(
@@ -449,7 +449,7 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
       case 'nested':
       case 'not':
         final filter = wire['filter'];
-        if (filter is! Map<String, dynamic>) {
+        if (filter is! Map<String, Object?>) {
           throw FormatException(
             'Invalid ZorphyFilter wire (filter must be a map): $wire',
           );
@@ -464,7 +464,7 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
           );
         }
         for (final entry in filters) {
-          if (entry is! Map<String, dynamic>) {
+          if (entry is! Map<String, Object?>) {
             throw FormatException(
               'Invalid ZorphyFilter wire (every filter must be a map): $wire',
             );

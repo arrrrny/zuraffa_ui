@@ -87,18 +87,18 @@ class ZuraffaRouteObserver extends NavigatorObserver {
   static const String unidentifiedRouteCode = 'route.unidentified';
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+  void didPush(Route<Object?> route, Route<Object?>? previousRoute) {
     _audit(route);
   }
 
   @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+  void didReplace({Route<Object?>? newRoute, Route<Object?>? oldRoute}) {
     if (newRoute != null) {
       _audit(newRoute);
     }
   }
 
-  void _audit(Route<dynamic> route) {
+  void _audit(Route<Object?> route) {
     final name = route.settings.name;
     if (name == null || name.isEmpty) {
       bus?.report(

@@ -462,7 +462,7 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
                                     toast.alignment ??
                                     effectiveToastTheme.alignment ??
                                     Alignment.bottomRight;
-                                final defaultAnimateIn = <Effect<dynamic>>[
+                                final defaultAnimateIn = <Effect<Object?>>[
                                   ...switch (effectiveToastAlignment) {
                                     Alignment.bottomRight ||
                                     Alignment.bottomLeft ||
@@ -510,7 +510,7 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
                                   },
                                 ];
 
-                                final defaultAnimateOut = <Effect<dynamic>>[
+                                final defaultAnimateOut = <Effect<Object?>>[
                                   ...switch (effectiveToastAlignment) {
                                     Alignment.bottomRight ||
                                     Alignment.topRight ||

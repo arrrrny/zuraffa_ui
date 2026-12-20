@@ -297,7 +297,7 @@ class ShadApp extends StatefulWidget {
   final Locale? locale;
 
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
-  final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
+  final Iterable<LocalizationsDelegate<Object?>>? localizationsDelegates;
 
   /// {@macro flutter.widgets.widgetsApp.localeListResolutionCallback}
   ///
@@ -439,7 +439,7 @@ class _ShadAppState extends State<ShadApp> {
   ///  DefaultCupertinoLocalizations.delegate,
   ///  DefaultWidgetsLocalizations.delegate
   /// ```
-  Iterable<LocalizationsDelegate<dynamic>>
+  Iterable<LocalizationsDelegate<Object?>>
   get effectiveLocalizationsDelegates sync* {
     final localizationsDelegates = widget.localizationsDelegates;
     if (localizationsDelegates != null) {

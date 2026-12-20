@@ -138,7 +138,7 @@ class ShadToasterState extends State<ShadToaster>
                       toast?.alignment ??
                       effectiveToastTheme.alignment ??
                       Alignment.bottomRight;
-                  final defaultAnimateIn = <Effect<dynamic>>[
+                  final defaultAnimateIn = <Effect<Object?>>[
                     ...switch (effectiveAlignment) {
                       Alignment.bottomRight ||
                       Alignment.bottomLeft ||
@@ -182,7 +182,7 @@ class ShadToasterState extends State<ShadToaster>
                     },
                   ];
 
-                  final defaultAnimateOut = <Effect<dynamic>>[
+                  final defaultAnimateOut = <Effect<Object?>>[
                     ...switch (effectiveAlignment) {
                       Alignment.bottomRight ||
                       Alignment.topRight ||
@@ -259,7 +259,7 @@ class ShadToasterState extends State<ShadToaster>
                   return ShadAnimate(
                     controller: _controller,
                     effects: reduceMotion
-                        ? const <Effect<dynamic>>[]
+                        ? const <Effect<Object?>>[]
                         : visible
                         ? effectiveAnimateIn
                         : effectiveAnimateOut,
@@ -478,13 +478,13 @@ class ShadToast extends StatefulWidget {
   /// The animation effects when the toast appears.
   /// Defaults to alignment-specific slide or fade effects if not specified.
   /// {@endtemplate}
-  final List<Effect<dynamic>>? animateIn;
+  final List<Effect<Object?>>? animateIn;
 
   /// {@template ShadToast.animateOut}
   /// The animation effects when the toast disappears.
   /// Defaults to alignment-specific slide or fade effects if not specified.
   /// {@endtemplate}
-  final List<Effect<dynamic>>? animateOut;
+  final List<Effect<Object?>>? animateOut;
 
   /// {@template ShadToast.crossAxisAlignment}
   /// The cross-axis alignment of the toast’s content (vertical).

@@ -612,7 +612,7 @@ class ShadSelect<T> extends StatefulWidget {
   final bool? clearSearchOnClose;
 
   /// {@macro ShadPopover.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro ShadPopover.shadows}
   final List<BoxShadow>? shadows;
@@ -1310,7 +1310,7 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                 : null;
 
             return ShadProvider(
-              data: this as ShadSelectState<dynamic>,
+              data: this as ShadSelectState<Object?>,
               notifyUpdate: (_) => true,
               child: ShadPopover(
                 groupId: widget.groupId,
@@ -1443,7 +1443,7 @@ class _ShadOptionState<T> extends State<ShadOption<T>> {
     focusNode.addListener(onFocusChange);
 
     final inherited =
-        context.read<ShadSelectState<dynamic>>() as ShadSelectState<T>;
+        context.read<ShadSelectState<Object?>>() as ShadSelectState<T>;
     final selected = inherited.controller.value.contains(widget.value);
     if (selected && inherited.ensureSelectedVisible) {
       focusNode.requestFocus();
@@ -1474,7 +1474,7 @@ class _ShadOptionState<T> extends State<ShadOption<T>> {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     final inheritedSelect =
-        context.watch<ShadSelectState<dynamic>>() as ShadSelectState<T>;
+        context.watch<ShadSelectState<Object?>>() as ShadSelectState<T>;
     final selected = inheritedSelect.controller.value.contains(widget.value);
 
     final effectiveHoveredBackgroundColor =

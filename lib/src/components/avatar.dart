@@ -27,7 +27,7 @@ class ShadAvatar extends StatelessWidget {
   /// path, or other supported types.
   /// Handled by [UniversalImage] for rendering.
   /// {@endtemplate}
-  final dynamic src;
+  final Object? src;
 
   /// {@template ShadAvatar.placeholder}
   /// The widget to display while the image is loading or if it fails to load.

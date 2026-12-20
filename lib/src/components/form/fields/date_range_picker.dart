@@ -266,7 +266,7 @@ class ShadDateRangePickerFormField
     ShadAnchorBase? anchor,
 
     /// {@macro ShadPopover.effects}
-    List<Effect<dynamic>>? effects,
+    List<Effect<Object?>>? effects,
 
     /// {@macro ShadPopover.shadows}
     List<BoxShadow>? shadows,

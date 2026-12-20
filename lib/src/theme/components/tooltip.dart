@@ -37,7 +37,7 @@ class ShadTooltipTheme with _$ShadTooltipTheme {
   final Duration? showDuration;
 
   /// {@macro ShadTooltip.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro ShadTooltip.anchor}
   final ShadAnchorBase? anchor;

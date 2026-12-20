@@ -57,10 +57,10 @@ class ShadToastTheme with _$ShadToastTheme {
   final Duration? duration;
 
   /// {@macro ShadToast.animateIn}
-  final List<Effect<dynamic>>? animateIn;
+  final List<Effect<Object?>>? animateIn;
 
   /// {@macro ShadToast.animateOut}
-  final List<Effect<dynamic>>? animateOut;
+  final List<Effect<Object?>>? animateOut;
 
   /// {@macro ShadToast.textDirection}
   final TextDirection? textDirection;

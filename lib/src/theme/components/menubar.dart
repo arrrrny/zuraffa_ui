@@ -80,7 +80,7 @@ class ShadMenubarTheme with _$ShadMenubarTheme {
   final EdgeInsetsGeometry? contextMenuPadding;
 
   /// {@macro ShadPopover.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro ShadPopover.shadows}
   final List<BoxShadow>? shadows;

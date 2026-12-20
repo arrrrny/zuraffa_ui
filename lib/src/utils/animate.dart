@@ -47,8 +47,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 /// ```
 ///
 /// See [SwapEffect] for one approach to work around this.
-// Animate accumulates effects in mutable fields by design; this subclass
-// is an effect builder, not an immutable value.
+// Animate itself is @immutable with mutable chaining fields (flutter_animate
+// carries the same suppression on the base class), so the finding is inherited
+// and cannot be fixed from this subclass without dropping the fluent API.
 // ignore: must_be_immutable
 class ShadAnimate extends Animate {
   ShadAnimate({
@@ -67,18 +68,23 @@ class ShadAnimate extends Animate {
   });
 
   final List<EffectEntry> _entries = [];
-  EffectEntry? _lastEntry;
-  Duration _baseDelay = Duration.zero;
-  Duration _duration = Duration.zero;
+
+  /// The delay base left by the last [ThenEffect], derived from the chain.
+  Duration get _baseDelay {
+    for (final entry in _entries.reversed) {
+      if (entry.effect is ThenEffect) return entry.delay;
+    }
+    return Duration.zero;
+  }
 
   @override
-  Animate addEffect(Effect<dynamic> effect) {
-    final prior = _lastEntry;
+  Animate addEffect(Effect<Object?> effect) {
+    final prior = _entries.isEmpty ? null : _entries.last;
 
     const zero = Duration.zero;
     var delay = zero;
     if (effect is ThenEffect) {
-      delay = _baseDelay = (prior?.end ?? zero) + (effect.delay ?? zero);
+      delay = (prior?.end ?? zero) + (effect.delay ?? zero);
     } else if (effect.delay != null) {
       delay = _baseDelay + effect.delay!;
     } else {
@@ -96,8 +102,6 @@ class ShadAnimate extends Animate {
     );
 
     _entries.add(entry);
-    _lastEntry = entry;
-    if (entry.end > _duration && effect is! ThenEffect) _duration = entry.end;
     return super.addEffect(effect);
   }
 
@@ -229,7 +233,11 @@ class _ShadAnimateState extends State<ShadAnimate>
     final parent = child;
     final reparent =
         Animate.reparentTypes[child.runtimeType] as ReparentChildBuilder?;
-    if (reparent != null) child = (child as dynamic).child as Widget;
+    if (reparent != null) {
+      // reparentTypes entries are parent-data widgets (Flexible, Positioned,
+      // Expanded) whose `child` is the widget being reparented.
+      child = (child as ProxyWidget).child;
+    }
     for (final entry in widget._entries) {
       child = entry.effect.build(context, child, _controller, entry);
     }

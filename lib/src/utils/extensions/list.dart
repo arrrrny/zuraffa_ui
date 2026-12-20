@@ -2,19 +2,19 @@ import 'package:zuraffa_ui/src/utils/extensions/map.dart';
 import 'package:zuraffa_ui/src/utils/extensions/set.dart';
 
 /// Deep copy extension for List.
-extension ListDeepCopyExtension on List<dynamic> {
+extension ListDeepCopyExtension on List<Object?> {
   /// Creates a deep copy of the list, including nested maps, lists, and sets.
-  List<dynamic> deepCopy([List<dynamic>? list]) {
+  List<Object?> deepCopy([List<Object?>? list]) {
     final source = list ?? this;
-    final copy = <dynamic>[];
+    final copy = <Object?>[];
 
     for (final item in source) {
       switch (item) {
-        case final Map<dynamic, dynamic> value:
+        case final Map<Object?, Object?> value:
           copy.add(value.deepCopy(value));
-        case final List<dynamic> value:
+        case final List<Object?> value:
           copy.add(value.deepCopy(value));
-        case final Set<dynamic> value:
+        case final Set<Object?> value:
           copy.add(value.deepCopy(value));
         default:
           copy.add(item);

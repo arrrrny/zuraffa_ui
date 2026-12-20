@@ -187,7 +187,7 @@ class ShadAccordionState<T> extends State<ShadAccordion<T>> {
   @override
   Widget build(BuildContext context) {
     return ShadProvider(
-      data: this as ShadAccordionState<dynamic>,
+      data: this as ShadAccordionState<Object?>,
       notifyUpdate: (_) => true,
       child: FocusTraversalGroup(
         child: Column(
@@ -268,7 +268,7 @@ class ShadAccordionItem<T> extends StatefulWidget {
   /// collapses.
   /// Defaults to a rotation effect if not specified.
   /// {@endtemplate}
-  final List<Effect<dynamic>>? iconEffects;
+  final List<Effect<Object?>>? iconEffects;
 
   /// {@template ShadAccordionItem.padding}
   /// Padding around the header content, defaults to vertical padding of 16 if
@@ -313,7 +313,7 @@ class ShadAccordionItem<T> extends StatefulWidget {
   /// The animation effects applied to the content when expanding or collapsing.
   /// Defaults to padding, slide, and size effects if not specified.
   /// {@endtemplate}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   @override
   State<ShadAccordionItem<T>> createState() => _ShadAccordionItemState<T>();
@@ -367,7 +367,7 @@ class _ShadAccordionItemState<T> extends State<ShadAccordionItem<T>>
   @override
   Widget build(BuildContext context) {
     final inherited =
-        context.watch<ShadAccordionState<dynamic>>() as ShadAccordionState<T>;
+        context.watch<ShadAccordionState<Object?>>() as ShadAccordionState<T>;
 
     final keyboardTriggers = <ShortcutActivator>[
       const SingleActivator(LogicalKeyboardKey.enter),

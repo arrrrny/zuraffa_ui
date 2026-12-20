@@ -208,7 +208,7 @@ void main() {
         final result = flatMap.toNestedMap();
 
         expect(result['user'], isA<Map<String, dynamic>>());
-        final userMap = result['user'] as Map<String, dynamic>;
+        final userMap = result['user']! as Map<String, dynamic>;
         expect(userMap.keys, ['z', 'a', 'm']);
       });
     });

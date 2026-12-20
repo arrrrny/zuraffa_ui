@@ -138,13 +138,14 @@ class _ShadAnimatedThemeState
   ShadThemeDataTween? _data;
 
   @override
-  void forEachTween(TweenVisitor<dynamic> visitor) {
+  void forEachTween(TweenVisitor<Object?> visitor) {
     _data =
         visitor(
               _data,
               widget.data,
-              (dynamic value) =>
-                  ShadThemeDataTween(begin: value as ShadThemeData),
+              (Object? value) => ShadThemeDataTween(
+                begin: value is ShadThemeData ? value : throw TypeError(),
+              ),
             )!
             as ShadThemeDataTween;
   }
