@@ -61,6 +61,66 @@ final class _TestLink implements ZfaLink<UiScreenDocument> {
   }
 }
 
+/// A patch whose apply throws, standing in for a malformed or incompatible
+/// delta the sender should never have produced.
+final class _ThrowingPatch implements ZorphyPatch<UiScreenDocument> {
+  const _ThrowingPatch();
+
+  @override
+  bool get isEmpty => false;
+
+  @override
+  bool get isNotEmpty => true;
+
+  @override
+  UiScreenDocument apply(UiScreenDocument target) =>
+      throw StateError('malformed patch');
+
+  @override
+  ZorphyPatch<UiScreenDocument> compose(ZorphyPatch<UiScreenDocument> next) =>
+      this;
+
+  @override
+  ZorphyPatch<UiScreenDocument> invert(UiScreenDocument before) => this;
+
+  @override
+  Map<String, Object?> toWire() => const <String, Object?>{};
+
+  @override
+  Set<String> get changedPaths => const <String>{};
+}
+
+/// Runs [body] with Flutter's build-scheduling debug trace on, returning the
+/// lines that say the live renderer was scheduled for a rebuild.
+///
+/// A `setState` always goes through `BuildOwner.scheduleBuildFor`; the trace
+/// makes that call visible even when the offending run happens inside
+/// `initState`, before the element is reachable from a finder.
+Future<List<String>> _scheduledBuildsOfRenderer(
+  Future<void> Function() body,
+) async {
+  final messages = <String>[];
+  final previousPrint = debugPrint;
+  final previousFlag = debugPrintScheduleBuildForStacks;
+  debugPrint = (String? message, {int? wrapWidth}) {
+    if (message != null) messages.add(message);
+  };
+  debugPrintScheduleBuildForStacks = true;
+  try {
+    await body();
+  } finally {
+    debugPrintScheduleBuildForStacks = previousFlag;
+    debugPrint = previousPrint;
+  }
+  return messages
+      .where(
+        (message) =>
+            message.contains('scheduleBuildFor() called for') &&
+            message.contains('LiveUiScreenRenderer'),
+      )
+      .toList();
+}
+
 ZfaStore _store() => ZfaStore(
   registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
     UiScreenDocument.descriptor,
@@ -723,6 +783,115 @@ void main() {
       expect(issues.single.kind, UiScreenLiveIssueKind.invalidDocument);
       expect(issues.single.message, contains('principal key'));
       expect(find.text('Hello'), findsOneWidget);
+    });
+  });
+
+  group('live renderer resilience', () {
+    UiScreenDocumentPatch titlePatch(String title) => UiScreenDocumentPatch(
+      root: PatchValue.set(
+        _column(
+          children: <UiNode>[
+            ZfaTextNode.fromTrusted(
+              contractId: 'display.title',
+              text: title,
+            ),
+            _input(),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('a throwing resync is reported, not an unhandled error', (
+      tester,
+    ) async {
+      await pumpLive(
+        tester,
+        resync: () async => throw StateError('resync exploded'),
+      );
+
+      await link.send(
+        UiScreenLivePatchFrame(revision: 5, patch: titlePatch('Skipped')),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(issues.single.kind, UiScreenLiveIssueKind.revisionGap);
+      expect(issues.single.message, contains('resync exploded'));
+      expect(find.text('Hello'), findsOneWidget);
+    });
+
+    testWidgets('a patch that throws while applying is reported', (
+      tester,
+    ) async {
+      await pumpLive(tester);
+      await link.send(const _ThrowingPatch());
+      await tester.pump();
+
+      expect(issues.single.kind, UiScreenLiveIssueKind.invalidDocument);
+      expect(find.text('Hello'), findsOneWidget);
+    });
+
+    testWidgets('the initial store effect never schedules a rebuild '
+        '(documentation only: initState is dirty, so this cannot regress)', (
+      tester,
+    ) async {
+      final scheduled = await _scheduledBuildsOfRenderer(() async {
+        await tester.pumpWidget(
+          _plainHarness(
+            UiScreenRenderer.live(
+              screenId: 'catalog.home',
+              controller: _TestController(),
+              store: store,
+              link: link,
+              onIssue: issues.add,
+            ),
+          ),
+        );
+        await tester.pump();
+      });
+
+      expect(
+        scheduled,
+        isEmpty,
+        reason:
+            'the effect runs inside initState, where setState must not '
+            'be called',
+      );
+    });
+
+    testWidgets('re-attaching the store never schedules a rebuild', (
+      tester,
+    ) async {
+      Widget live(ZfaStore store) => _plainHarness(
+        UiScreenRenderer.live(
+          screenId: 'catalog.home',
+          controller: _TestController(),
+          store: store,
+          link: link,
+          onIssue: issues.add,
+        ),
+      );
+
+      await tester.pumpWidget(live(store));
+      await tester.pump();
+
+      final other = _store();
+      other.upsert(
+        UiScreenDocument.descriptor,
+        _document(_column(children: <UiNode>[_input()])),
+      );
+      final scheduled = await _scheduledBuildsOfRenderer(() async {
+        await tester.pumpWidget(live(other));
+        await tester.pump();
+      });
+
+      expect(
+        scheduled,
+        isEmpty,
+        reason:
+            'didUpdateWidget must not call setState: it is already '
+            'building',
+      );
     });
   });
 }
