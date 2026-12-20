@@ -309,3 +309,46 @@ This applies to every Dart/Flutter repo in the fleet. A repo whose publish
 flow already runs the lockfile dance (see each repo's `PUBLISH.md`) still owes
 the chore issue for whatever `pub outdated` reports.
 <!-- dependency-bump-rule:end -->
+
+<!-- screen-contracts:begin -->
+## Screen contracts and v8 UI state
+
+The v8 UI contract is dogfooded inside this package: `lib/src/screens/`
+ships one canonical `UiScreenDocument` together with the artifacts that must
+agree with it.
+
+- `lib/src/screens/catalog/product_catalog_screen.json` — the screen
+  document. Every node carries a unique `contractId`, and its
+  `bind`/`compareAtBind` fields use the four binding schemes (`store:`,
+  `store-query:`, `ui:`, `domain:`).
+- `lib/src/screens/catalog/product_catalog_ui_codec_registry.dart` — the
+  `contractId -> nodeType` registry; its key set must equal the document's
+  rendered contract ids.
+- `lib/src/screens/catalog/product/` and
+  `lib/src/screens/catalog/catalog_state/` — the Zorphy models the bindings
+  address: `Product` is a `@ZorphyEntity`, and `CatalogState` is a
+  `@ZorphyState` whose fields are `AsyncSlice<T>` (ZFA007: a state field is a
+  slice, never a bare value or a lifecycle boolean).
+
+`test/screens/product_catalog_screen_contract_test.dart` loads all three and
+fails on drift: a renamed model field, a stale codec entry, or a binding that
+names nothing. `zfa proof check` (ZFA008) audits the same artifacts, so a
+screen change is proven twice: by the tool and by the test.
+
+Reactive state follows the same layering. Widget-local controllers live in
+`lib/src/presentation/` (ZFA016 exempts a `presentation/` path because that
+state is genuinely widget-local), while app-scoped state is a
+`ZfaSignal`/`AsyncSlice`: `ZfaAuditBus` holds its violation history as a
+`ZfaSignal` and the violation chrome subscribes through
+`ZfaSignalBuilder`.
+
+`zfa make` atoms: none apply to this package. It is a component library, not
+a generated app, and the pinned CLI reports `dynamic_ui provides: (none)` in
+`zfa catalog`. Consumer apps generate their screens with the `dynamic_ui`
+plugin; this package ships the runtime and one canonical contract.
+
+**Skills sync:** checked `skills/zuraffa-ui-flutter` for
+`ZfaAuditBus`/`ChangeNotifier`/`UiScreenDocument`/screen-contract mentions;
+none of the changed surfaces is documented there, so no skill update and no
+`arrrrny/skills` PR is required for this change.
+<!-- screen-contracts:end -->

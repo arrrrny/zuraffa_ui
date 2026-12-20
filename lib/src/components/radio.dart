@@ -7,20 +7,7 @@ import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
-
-class ShadRadioController<T> extends ValueNotifier<T?> {
-  ShadRadioController({T? value, bool enabled = true})
-    : _enabled = enabled,
-      super(value);
-
-  late bool _enabled;
-  bool get enabled => _enabled;
-  set enabled(bool value) {
-    if (_enabled == value) return;
-    _enabled = value;
-    notifyListeners();
-  }
-}
+part '../presentation/controllers/radio_controller.dart';
 
 /// A customizable radio group widget that allows selection of one item from
 /// a list of options.

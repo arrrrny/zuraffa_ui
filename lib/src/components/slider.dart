@@ -4,6 +4,7 @@ import 'package:zuraffa_ui/src/raw_components/focusable.dart';
 
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
+part '../presentation/controllers/slider_controller.dart';
 
 /// Possible ways for a user to interact with a [ShadSlider].
 enum ShadSliderInteraction {
@@ -33,19 +34,6 @@ enum ShadSliderInteraction {
   ///
   /// Tapping and sliding interactions on the track are ignored.
   slideThumb,
-}
-
-/// {@template ShadSliderController}
-/// A controller for the [ShadSlider] widget, managing its value.
-///
-/// Extends [ValueNotifier] to provide reactive updates when the slider value
-/// changes.
-/// {@endtemplate}
-class ShadSliderController extends ValueNotifier<double> {
-  /// Creates a [ShadSliderController] with an initial value.
-  ShadSliderController({
-    required double initialValue,
-  }) : super(initialValue);
 }
 
 /// A customizable slider widget styled to match the Shadcn UI design system.

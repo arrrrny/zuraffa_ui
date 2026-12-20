@@ -18,10 +18,11 @@ package:zuraffa_ui/zuraffa_ui.dart:
     isDark (getter: bool)
     isLight (getter: bool)
     isSystem (getter: bool)
-  ZfaAuditBus (class extends ChangeNotifier):
+  ZfaAuditBus (class extends Object):
     new (constructor: ZfaAuditBus Function())
-    violations (getter: List<ZfaContractViolation>)
+    violations (getter: ZfaSignal<List<ZfaContractViolation>>)
     clear (method: void Function())
+    dispose (method: void Function())
     report (method: void Function(ZfaContractViolation))
   ZfaButton (class extends StatelessWidget with ZfaContract):
     new (const constructor: ZfaButton Function({bool autofocus = false, Widget? child, bool contractEnabled = true, bool enabled = true, FocusNode? focusNode, double? height, Key? key, Widget? leading, MainAxisAlignment? mainAxisAlignment, void Function()? onPressed, ShadButtonSize? size, Widget? trailing, double? width}))

@@ -20,6 +20,7 @@ import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
+part '../presentation/controllers/select_controller.dart';
 
 /// Builder for the selected option widget in [ShadSelect].
 typedef ShadSelectedOptionBuilder<T> =
@@ -27,14 +28,6 @@ typedef ShadSelectedOptionBuilder<T> =
       BuildContext context,
       T value,
     );
-
-/// Controls the selection state of a [ShadSelect] widget.
-///
-/// It extends [ValueNotifier] to provide reactive updates when the selected
-/// values change.
-class ShadSelectController<T> extends ValueNotifier<Set<T>> {
-  ShadSelectController({Set<T>? initialValue}) : super(initialValue ?? {});
-}
 
 /// Defines the different variants of the [ShadSelect] widget.
 enum ShadSelectVariant { primary, search, multiple, multipleWithSearch }

@@ -285,7 +285,7 @@ void main() {
       );
       // The contract outcome the bug was about, not just the mechanism.
       expect(
-        kit.bus.violations,
+        kit.bus.violations.value,
         isEmpty,
         reason: 'a named route must not violate route.unidentified',
       );
@@ -428,7 +428,7 @@ void main() {
         reason: 'the dialog route must carry the consumer-provided name',
       );
       expect(
-        kit.bus.violations,
+        kit.bus.violations.value,
         isEmpty,
         reason: 'a named route must not violate route.unidentified',
       );

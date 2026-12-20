@@ -7,6 +7,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:zuraffa_ui/src/components/button.dart';
 import 'package:zuraffa_ui/src/components/context_menu.dart';
 import 'package:zuraffa_ui/src/components/popover.dart';
+import 'package:zuraffa_ui/src/presentation/controllers/states_controller.dart';
 import 'package:zuraffa_ui/src/raw_components/portal.dart';
 import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
@@ -14,24 +15,7 @@ import 'package:zuraffa_ui/src/utils/border.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
 import 'package:zuraffa_ui/src/utils/provider_index.dart';
-import 'package:zuraffa_ui/src/utils/states_controller.dart';
-
-/// {@template ShadMenubarController}
-/// The controller for managing the selected item of the menubar
-/// {@endtemplate}
-class ShadMenubarController extends ChangeNotifier {
-  int? _selectedIndex;
-
-  /// Returns the selected index of the menubar
-  int? get selectedIndex => _selectedIndex;
-
-  /// Sets the selected index of the menubar
-  set selectedIndex(int? value) {
-    if (_selectedIndex == value) return;
-    _selectedIndex = value;
-    notifyListeners();
-  }
-}
+part '../presentation/controllers/menubar_controller.dart';
 
 /// A menubar that contains a list of items, typically a list of
 /// [ShadMenubarItem].
