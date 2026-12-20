@@ -34,6 +34,8 @@ class ZfaInput extends StatelessWidget with ZfaContract {
     this.focusNode,
     this.padding,
     this.leading,
+    this.onPressedOutside,
+    this.groupId,
     this.contractEnabled = true,
   });
 
@@ -89,6 +91,20 @@ class ZfaInput extends StatelessWidget with ZfaContract {
   /// The widget displayed before the input's text.
   final Widget? leading;
 
+  /// Callback invoked when tapping outside the input field.
+  ///
+  /// Forwarded to [ShadInput.onPressedOutside]; useful for handling focus
+  /// dismissal or other actions.
+  final TapRegionCallback? onPressedOutside;
+
+  /// The group identifier for the input's tap region.
+  ///
+  /// Forwarded to [ShadInput.groupId]: widgets wrapped in a
+  /// [TextFieldTapRegion] carrying the same group id (e.g. an associated
+  /// toolbar action) are treated as part of the input, so tapping them does
+  /// not trigger [onPressedOutside] or blur the field.
+  final Object? groupId;
+
   @override
   String get contractId => 'zfa.input';
 
@@ -113,6 +129,8 @@ class ZfaInput extends StatelessWidget with ZfaContract {
       focusNode: focusNode,
       padding: padding,
       leading: leading,
+      onPressedOutside: onPressedOutside,
+      groupId: groupId,
     );
   }
 }
