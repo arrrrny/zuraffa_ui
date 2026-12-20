@@ -144,7 +144,13 @@ class _ShadAnimatedThemeState
               _data,
               widget.data,
               (Object? value) => ShadThemeDataTween(
-                begin: value is ShadThemeData ? value : throw TypeError(),
+                begin: value is ShadThemeData
+                    ? value
+                    : throw ArgumentError.value(
+                        value,
+                        'value',
+                        'expected ShadThemeData',
+                      ),
               ),
             )!
             as ShadThemeDataTween;
