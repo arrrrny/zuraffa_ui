@@ -10,39 +10,7 @@ import 'package:zuraffa_ui/src/theme/themes/shadows.dart';
 import 'package:zuraffa_ui/src/utils/animate.dart';
 import 'package:zuraffa_ui/src/utils/border.dart';
 import 'package:zuraffa_ui/src/utils/mouse_area.dart';
-
-/// Controls the visibility of a [ShadPopover].
-class ShadPopoverController extends ChangeNotifier {
-  ShadPopoverController({bool isOpen = false}) : _isOpen = isOpen;
-
-  bool _isOpen = false;
-
-  /// Indicates if the popover is visible.
-  bool get isOpen => _isOpen;
-
-  /// Displays the popover.
-  void show() {
-    if (_isOpen) return;
-    _isOpen = true;
-    notifyListeners();
-  }
-
-  /// Hides the popover.
-  void hide() {
-    if (!_isOpen) return;
-    _isOpen = false;
-    notifyListeners();
-  }
-
-  void setOpen(bool open) {
-    if (_isOpen == open) return;
-    _isOpen = open;
-    notifyListeners();
-  }
-
-  /// Toggles the visibility of the popover.
-  void toggle() => _isOpen ? hide() : show();
-}
+part '../presentation/controllers/popover_controller.dart';
 
 class ShadPopover extends StatefulWidget {
   const ShadPopover({
@@ -111,7 +79,7 @@ class ShadPopover extends StatefulWidget {
   /// [FadeEffect(), ScaleEffect(begin: Offset(.95, .95), end: Offset(1, 1)),
   /// MoveEffect(begin: Offset(0, 2), end: Offset(0, 0))].
   /// {@endtemplate}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@template ShadPopover.shadows}
   /// The shadows applied to the [popover], defaults to
@@ -283,7 +251,7 @@ class _ShadPopoverState extends State<ShadPopover>
 
     // Reduced motion: an empty effect list makes the animation zero-length.
     final effectiveEffects = _disableAnimations
-        ? const <Effect<dynamic>>[]
+        ? const <Effect<Object?>>[]
         : widget.effects ?? theme.popoverTheme.effects ?? [];
 
     final effectivePadding =

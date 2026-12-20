@@ -7,20 +7,7 @@ import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
-
-class ShadRadioController<T> extends ValueNotifier<T?> {
-  ShadRadioController({T? value, bool enabled = true})
-    : _enabled = enabled,
-      super(value);
-
-  late bool _enabled;
-  bool get enabled => _enabled;
-  set enabled(bool value) {
-    if (_enabled == value) return;
-    _enabled = value;
-    notifyListeners();
-  }
-}
+part '../presentation/controllers/radio_controller.dart';
 
 /// A customizable radio group widget that allows selection of one item from
 /// a list of options.
@@ -192,7 +179,7 @@ class ShadRadioGroupState<T> extends State<ShadRadioGroup<T>> {
         WrapCrossAlignment.start;
 
     return ShadProvider(
-      data: effectiveController as ShadRadioController<dynamic>,
+      data: effectiveController as ShadRadioController<Object?>,
       child: Wrap(
         direction: effectiveAxis,
         spacing: effectiveSpacing,
@@ -330,7 +317,7 @@ class _ShadRadioState<T> extends State<ShadRadio<T>> {
     assert(debugCheckHasShadTheme(context));
     final theme = ShadTheme.of(context);
     final inheritedController =
-        context.watch<ShadRadioController<dynamic>>() as ShadRadioController<T>;
+        context.watch<ShadRadioController<Object?>>() as ShadRadioController<T>;
 
     void onTap() {
       inheritedController.value = widget.value;

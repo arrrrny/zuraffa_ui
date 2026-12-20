@@ -164,7 +164,6 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
   void Function()? _detach;
   List<ZfaCollectionRow> _rows = const <ZfaCollectionRow>[];
   List<Object> _identities = const <Object>[];
-  bool _ready = false;
 
   /// The listener is kept in a strong field: [ZfaBoundSignal.observe] holds it
   /// weakly, and an inline tear-off would be collected by the next GC,
@@ -175,7 +174,6 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
   void initState() {
     super.initState();
     _attach();
-    _ready = true;
   }
 
   @override
@@ -229,7 +227,7 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
     }
     _identities = identities;
     _rows = rows;
-    if (_ready && mounted && !initial) setState(() {});
+    if (mounted && !initial) setState(() {});
   }
 
   static bool _sameKeys(List<Object> next, List<Object> previous) {

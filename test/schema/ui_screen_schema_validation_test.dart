@@ -444,7 +444,7 @@ void _schemaTests() {
         );
         expect(result.isOk, isTrue, reason: '$file: ${result.error}');
         expect(
-          validator.validate(result.toWire(), schema),
+          validator.validate(result.migratedWire(), schema),
           isEmpty,
           reason: file,
         );
@@ -454,7 +454,7 @@ void _schemaTests() {
     test('the schema rejects invalid documents', () {
       final valid = _codemod
           .migrate(File(_corpusFiles().first).readAsStringSync())
-          .toWire()!;
+          .migratedWire()!;
 
       Map<String, Object?> mutate(void Function(Map<String, Object?>) change) {
         final copy = jsonDecode(jsonEncode(valid)) as Map<String, Object?>;

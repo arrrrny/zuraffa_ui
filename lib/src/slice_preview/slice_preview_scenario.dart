@@ -66,12 +66,8 @@ final class SlicePreviewScenarioState {
         ),
         SliceScenario.ready => SlicePreviewScenarioState(
           scenario: scenario,
-          items: const AsyncSlice<List<String>>.ready(
+          items: const AsyncSliceReady<List<String>>(
             data: <String>['alpha', 'beta'],
-            // AsyncSlice.ready requires isRefreshing; the redirect target
-            // defaults it, so avoid_redundant_argument_values misfires here.
-            // ignore: avoid_redundant_argument_values
-            isRefreshing: false,
           ),
         ),
         SliceScenario.refreshing => SlicePreviewScenarioState(
@@ -96,13 +92,7 @@ final class SlicePreviewScenarioState {
         ),
         SliceScenario.empty => SlicePreviewScenarioState(
           scenario: scenario,
-          items: const AsyncSlice<List<String>>.ready(
-            data: <String>[],
-            // AsyncSlice.ready requires isRefreshing; the redirect target
-            // defaults it, so avoid_redundant_argument_values misfires here.
-            // ignore: avoid_redundant_argument_values
-            isRefreshing: false,
-          ),
+          items: const AsyncSliceReady<List<String>>(data: <String>[]),
         ),
         SliceScenario.slow => SlicePreviewScenarioState(
           scenario: scenario,
@@ -111,13 +101,7 @@ final class SlicePreviewScenarioState {
         ),
         SliceScenario.corruptBoundary => SlicePreviewScenarioState(
           scenario: scenario,
-          items: const AsyncSlice<List<String>>.ready(
-            data: <String>['alpha'],
-            // AsyncSlice.ready requires isRefreshing; the redirect target
-            // defaults it, so avoid_redundant_argument_values misfires here.
-            // ignore: avoid_redundant_argument_values
-            isRefreshing: false,
-          ),
+          items: const AsyncSliceReady<List<String>>(data: <String>['alpha']),
           corruptDocument: true,
         ),
       };
@@ -148,12 +132,17 @@ final class SlicePreviewScenarioState {
   }
 
   /// The stable hash input for this scenario.
-  Map<String, Object?> toJson() => <String, Object?>{
+  ///
+  /// This is a canonical projection for hashing, not a boundary wire codec:
+  /// the state carries an [AsyncSlice] and a [Duration], which have no
+  /// persisted wire, so the digest binds the fields that must invalidate a
+  /// receipt.
+  Map<String, Object?> hashInput() => <String, Object?>{
     'scenario': scenario.name,
     'settleMs': settle.inMilliseconds,
     'corruptDocument': corruptDocument,
   };
 
-  /// The digest of [toJson], used to bind a receipt to its scenario.
-  String get hash => stableDigest(canonicalJson(toJson()));
+  /// The digest of [hashInput], used to bind a receipt to its scenario.
+  String get hash => stableDigest(canonicalJson(hashInput()));
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
 /// The typed contract protocol every identified Zfa component carries.
 ///
@@ -52,23 +53,39 @@ class ZfaContractViolation {
 /// The route-contract observer reports into it, the violation chrome listens
 /// to it, and skins may report their own violations through it. One bus is
 /// mounted per ZuraffaApp and shared by everything the app shell wires up.
-class ZfaAuditBus extends ChangeNotifier {
-  final List<ZfaContractViolation> _violations = [];
+///
+/// Reactive state is a [ZfaSignal], per the v8 UI contract: the violation
+/// history is read through [violations] and observed with a `ZfaEffect` /
+/// `ZfaSignalBuilder`, never through a `ChangeNotifier`.
+class ZfaAuditBus {
+  /// Creates an empty bus.
+  ZfaAuditBus() {
+    _violations = ZfaSignal<List<ZfaContractViolation>>(
+      this,
+      const <ZfaContractViolation>[],
+    );
+  }
 
-  /// The recorded violations, oldest first, unmodifiable.
-  List<ZfaContractViolation> get violations => List.unmodifiable(_violations);
+  late final ZfaSignal<List<ZfaContractViolation>> _violations;
 
-  /// Records [violation] and notifies the chrome and any listeners.
+  /// The recorded violations, oldest first, unmodifiable, as a reactive
+  /// signal.
+  ZfaSignal<List<ZfaContractViolation>> get violations => _violations;
+
+  /// Records [violation] and notifies the chrome and any subscribers.
   void report(ZfaContractViolation violation) {
-    _violations.add(violation);
-    notifyListeners();
+    violations.value = List<ZfaContractViolation>.unmodifiable(
+      <ZfaContractViolation>[...violations.value, violation],
+    );
   }
 
-  /// Clears the recorded violations and notifies the listeners.
+  /// Clears the recorded violations and notifies the subscribers.
   void clear() {
-    _violations.clear();
-    notifyListeners();
+    violations.value = const <ZfaContractViolation>[];
   }
+
+  /// Releases the reactive state; the bus answers nothing afterwards.
+  void dispose() => violations.dispose();
 }
 
 /// The route-contract observer mounted by ZuraffaApp by default.
@@ -87,18 +104,18 @@ class ZuraffaRouteObserver extends NavigatorObserver {
   static const String unidentifiedRouteCode = 'route.unidentified';
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+  void didPush(Route<Object?> route, Route<Object?>? previousRoute) {
     _audit(route);
   }
 
   @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+  void didReplace({Route<Object?>? newRoute, Route<Object?>? oldRoute}) {
     if (newRoute != null) {
       _audit(newRoute);
     }
   }
 
-  void _audit(Route<dynamic> route) {
+  void _audit(Route<Object?> route) {
     final name = route.settings.name;
     if (name == null || name.isEmpty) {
       bus?.report(

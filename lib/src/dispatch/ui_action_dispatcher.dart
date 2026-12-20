@@ -51,8 +51,8 @@ String intentDigestOf(Object? intent) {
       // this total.
       // A missing generated digest reports UnsupportedError; the identity
       // fallback below is the intended behavior for it.
-      // ignore: avoid_catching_errors
-    } on UnsupportedError {
+    } catch (error) {
+      if (error is! UnsupportedError) rethrow;
       // No generated digest: fall through to the identity fallback.
     }
   }

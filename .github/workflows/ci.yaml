@@ -1,0 +1,115 @@
+name: CI
+
+# The v8 proof chain, the TDD evidence gate and the coverage floor for this
+# package (issue #227, arrrrny/zuraffa#2508, arrrrny/zuraffa#2510).
+#
+# `flutter-test.yaml` stays the behavioural gate (analyze + the full suite +
+# the api.txt golden + the mutation sweep); this workflow is the contract gate
+# on top of it: the package must pass `zfa proof check`, every lib/ behaviour
+# must carry test-first evidence, and lib/ must stay above its coverage floor.
+
+on:
+  pull_request:
+    paths-ignore:
+      - "**.md"
+  push:
+    branches:
+      - master
+      - dev
+    paths-ignore:
+      - "**.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The engine pin the fleet's adapters resolve (the fleet activation
+  # contract): a caret so the latest 1.x carrying `coverage` activates.
+  ZURAFFA_CI_VERSION: ^1.0.0
+  # `zci coverage` ships in zuraffa_ci 1.4.0; the floor refuses (exit 2) and
+  # names the activation remedy instead of silently running another subcommand.
+  ZCI_MIN_VERSION: 1.4.0
+  # `zfa proof check` / `zfa tdd verify` are zuraffa_codegen dev-line commands.
+  ZURAFFA_CODEGEN_VERSION: 8.0.0-dev.52
+
+jobs:
+  proof:
+    name: zfa proof check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Activate zfa
+        run: dart pub global activate zuraffa_codegen "$ZURAFFA_CODEGEN_VERSION"
+      - name: Proof check
+        # TODO(arrrrny/zuraffa_codegen#1246): `zfa proof check` exits 2 on this
+        # repo today (the generated ZFA014 share and the ZFA010/ZFA012 slice are
+        # still open), so it is advisory until those land. A permanently red
+        # check on every PR and on master would train everyone to ignore it and
+        # mask a real regression later.
+        continue-on-error: true
+        run: |
+          # The activated executables live in the pub-cache bin.
+          export PATH="${PUB_CACHE:-$HOME/.pub-cache}/bin:$PATH"
+          zfa proof check
+
+  tdd:
+    name: TDD evidence
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The audit walks the branch's history for test-first evidence.
+          fetch-depth: 0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Activate zfa
+        run: dart pub global activate zuraffa_codegen "$ZURAFFA_CODEGEN_VERSION"
+      - name: Verify test-first evidence
+        # Advisory until the TDD backfill baseline exists: this package is
+        # brownfield, so `zfa tdd verify --branch` is red for most PRs today.
+        # A PR that cannot record a red test first (a type-level cleanup, a
+        # suppression removal) carries an explicit `test-after waiver:` line in
+        # its PR body and proceeds with this check red. Flip it to blocking
+        # once the baseline is recorded and the backfill clause has run.
+        continue-on-error: true
+        run: |
+          export PATH="${PUB_CACHE:-$HOME/.pub-cache}/bin:$PATH"
+          zfa tdd verify --branch
+
+  coverage:
+    name: Coverage floor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Activate the zci engine
+        run: dart pub global activate zuraffa_ci "$ZURAFFA_CI_VERSION"
+      - name: Coverage floor
+        run: |
+          export PATH="${PUB_CACHE:-$HOME/.pub-cache}/bin:$PATH"
+          # coverage-floor.txt is ratcheted to 62, just under the 62.14% of
+          # lib/ lines measured by the lcov run recorded in the PR body
+          # (80.30% excluding generated files). zci's completeness bootstrap
+          # could not run on the calibration host (the cached web 1.1.2 fails
+          # to compile on Dart 3.14); raise the floor again once a bootstrap-
+          # capable host calibrates it.
+          zci coverage --floor-file coverage-floor.txt

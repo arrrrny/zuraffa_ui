@@ -195,7 +195,10 @@ final class ZfaSlotDiagnostic {
   }
 
   /// The diagnostic as structured, loggable data.
-  Map<String, Object?> toJson() => <String, Object?>{
+  ///
+  /// A derived debug view (it stamps a `kind` discriminator over the fields),
+  /// not a persisted boundary wire codec.
+  Map<String, Object?> debugJson() => <String, Object?>{
     'kind': 'unknown-slot',
     'slotName': slotName,
     'contractId': contractId,

@@ -8,10 +8,10 @@ import 'package:zuraffa_ui/src/components/calendar.dart';
 import 'package:zuraffa_ui/src/components/date_picker.dart';
 import 'package:zuraffa_ui/src/components/form/field.dart';
 import 'package:zuraffa_ui/src/components/popover.dart';
+import 'package:zuraffa_ui/src/presentation/controllers/states_controller.dart';
 import 'package:zuraffa_ui/src/raw_components/portal.dart';
 import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
-import 'package:zuraffa_ui/src/utils/states_controller.dart';
 
 class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
   ShadDatePickerFormField({
@@ -259,7 +259,7 @@ class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
     ShadAnchorBase? anchor,
 
     /// {@macro ShadPopover.effects}
-    List<Effect<dynamic>>? effects,
+    List<Effect<Object?>>? effects,
 
     /// {@macro ShadPopover.shadows}
     List<BoxShadow>? shadows,

@@ -28,6 +28,8 @@ import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
 import 'package:zuraffa_ui/src/migration/ui_schema_version.dart';
 
+part 'ui_v8_codemod.zorphy.dart';
+
 /// What a [UiMigrationDiagnostic] is about.
 enum UiMigrationDiagnosticKind {
   /// A v7 field has no v8 field and its value was dropped.
@@ -48,8 +50,9 @@ enum UiMigrationDiagnosticKind {
 /// [jsonPointer] is the RFC 6901 pointer of the offending v7 value,
 /// [targetApi] names the v8 API to use instead (or `none` when v8 has no
 /// equivalent), and [reason] says what happened.
-class UiMigrationDiagnostic {
-  const UiMigrationDiagnostic({
+@ZorphyValue()
+abstract class $UiMigrationDiagnostic {
+  const $UiMigrationDiagnostic({
     required this.document,
     required this.jsonPointer,
     required this.reason,
@@ -71,24 +74,15 @@ class UiMigrationDiagnostic {
 
   /// The class of the diagnostic.
   final UiMigrationDiagnosticKind kind;
+}
 
+/// Derived views over a [UiMigrationDiagnostic].
+extension UiMigrationDiagnosticX on UiMigrationDiagnostic {
   /// Whether this diagnostic reports a capability the v8 AST does not carry.
   ///
   /// A [UiMigrationDiagnosticKind.decision] is informational and therefore
   /// never manual work.
   bool get isManualWork => kind != UiMigrationDiagnosticKind.decision;
-
-  Map<String, Object?> toJson() => <String, Object?>{
-    'document': document,
-    'jsonPointer': jsonPointer,
-    'kind': kind.name,
-    'reason': reason,
-    'targetApi': targetApi,
-  };
-
-  @override
-  String toString() =>
-      '$document $jsonPointer [${kind.name}] $reason (target: $targetApi)';
 }
 
 /// The outcome of migrating one document.
@@ -125,17 +119,21 @@ class UiMigrationResult {
   /// Whether at least one diagnostic needs a human decision.
   bool get hasManualWork => diagnostics.any((d) => d.isManualWork);
 
-  /// The migrated wire JSON, or `null` on failure.
-  Map<String, Object?>? toWire() => screen?.toWire();
+  /// The migrated document's wire JSON, or `null` on failure.
+  ///
+  /// This is the wire of [screen], not of this report: the report's own
+  /// fields have no persisted wire.
+  Map<String, Object?>? migratedWire() => screen?.toWire();
 
-  Map<String, Object?> toJson() => <String, Object?>{
+  /// The derived, loggable view of this report.
+  Map<String, Object?> debugJson() => <String, Object?>{
     'document': document,
     'changed': changed,
     'ok': isOk,
     if (error != null) 'error': error,
     if (screen != null) 'schemaVersion': screen!.schemaVersion,
     'manualWork': hasManualWork,
-    'diagnostics': <Object?>[for (final d in diagnostics) d.toJson()],
+    'diagnostics': <Object?>[for (final d in diagnostics) d.toWire()],
   };
 }
 

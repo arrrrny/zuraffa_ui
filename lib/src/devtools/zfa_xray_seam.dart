@@ -103,7 +103,7 @@ final class ZfaXrayProbe {
   String? treeJson() {
     if (!isEnabled) return null;
     _shift(_capture());
-    return jsonEncode(_current!.toJson());
+    return jsonEncode(_current!.debugJson());
   }
 
   /// The diff between the two most recent captures as JSON, capturing now.
@@ -111,7 +111,7 @@ final class ZfaXrayProbe {
     if (!isEnabled) return null;
     _shift(_capture());
     return jsonEncode(
-      ZfaXrayDiff.between(_previous ?? _current!, _current!).toJson(),
+      ZfaXrayDiff.between(_previous ?? _current!, _current!).debugJson(),
     );
   }
 

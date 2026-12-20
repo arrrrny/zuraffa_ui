@@ -133,7 +133,7 @@ void main() {
         reason: 'showViolationChrome: false must hide the banner',
       );
       expect(
-        bus.violations,
+        bus.violations.value,
         hasLength(1),
         reason: 'the audit bus still records when chrome is off',
       );

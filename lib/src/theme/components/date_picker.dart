@@ -292,7 +292,7 @@ class ShadDatePickerTheme with _$ShadDatePickerTheme {
   // ---
 
   /// {@macro popover.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro popover.shadows}
   final List<BoxShadow>? shadows;

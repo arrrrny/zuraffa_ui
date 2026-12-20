@@ -8,14 +8,14 @@ import 'package:zuraffa_ui/src/theme/components/input_decorator.dart';
 ///
 /// Takes a value of type [T] and returns a transformed value of any type.
 /// Used to convert field values before saving or processing
-typedef ToValueTransformer<T> = dynamic Function(T value);
+typedef ToValueTransformer<T> = Object? Function(T value);
 
 /// A function that transforms a value from a different format into the form
 /// field's expected type.
 ///
 /// Takes a value of any type and returns a transformed value of type [T].
 /// Used to convert values before populating the form field.
-typedef FromValueTransformer<T> = T Function(dynamic value);
+typedef FromValueTransformer<T> = T Function(Object? value);
 
 const _internalIdPrefix = '__shad_field_';
 

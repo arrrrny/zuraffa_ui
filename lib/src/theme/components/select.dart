@@ -83,7 +83,7 @@ class ShadSelectTheme with _$ShadSelectTheme {
   final ImageFilter? filter;
 
   /// {@macro ShadPopover.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro ShadPopover.shadows}
   final List<BoxShadow>? shadows;

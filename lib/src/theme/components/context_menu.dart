@@ -103,7 +103,7 @@ class ShadContextMenuTheme with _$ShadContextMenuTheme {
   final bool? closeOnTap;
 
   /// {@macro ShadPopover.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro ShadPopover.shadows}
   final List<BoxShadow>? shadows;

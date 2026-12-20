@@ -86,7 +86,7 @@ Future<A4Evidence> subject_a4(WidgetTester tester) async {
     chromeAboveNavigator: aboveNavigator(find.byType(ZfaViolationChrome)),
     toasterAboveNavigator: aboveNavigator(find.byType(ShadToaster)),
     sonnerAboveNavigator: aboveNavigator(find.byType(ShadSonner)),
-    contractObserverReported: bus.violations.isNotEmpty,
+    contractObserverReported: bus.violations.value.isNotEmpty,
     userObserverNotified: userObserverSaw.contains('<unnamed>'),
   );
 }

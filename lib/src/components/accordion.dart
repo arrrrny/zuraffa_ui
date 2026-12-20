@@ -11,52 +11,7 @@ import 'package:zuraffa_ui/src/utils/effects.dart';
 import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
-
-/// {@template ShadAccordionController}
-/// A controller for managing the state of a [ShadAccordion] widget.
-///
-/// Supports both single `ShadAccordionController` and multiple item expansion
-/// modes `ShadAccordionController.multiple`.
-/// {@endtemplate}
-class ShadAccordionController<T> extends ValueNotifier<List<T>> {
-  /// {@macro ShadAccordionController}
-  ShadAccordionController([T? value])
-    : _variant = ShadAccordionVariant.single,
-      super(List<T>.unmodifiable([?value]));
-
-  ShadAccordionController.multiple([List<T>? value])
-    : _variant = ShadAccordionVariant.multiple,
-      super(List<T>.unmodifiable(value ?? <T>[]));
-
-  @override
-  set value(List<T> newValue) {
-    super.value = List<T>.unmodifiable(newValue);
-  }
-
-  final ShadAccordionVariant _variant;
-
-  /// Toggles the expansion state of the item with the given value [v].
-  ///
-  /// In single mode, expands the item if it's not already expanded, or
-  /// collapses it if it is. In multiple mode, adds or removes the item from the
-  /// list of expanded items.
-  void toggle(T v) {
-    switch (_variant) {
-      case ShadAccordionVariant.single:
-        if (value.contains(v)) {
-          value = <T>[];
-        } else {
-          value = <T>[v];
-        }
-      case ShadAccordionVariant.multiple:
-        if (value.contains(v)) {
-          value = value.toList()..remove(v);
-        } else {
-          value = value.toList()..add(v);
-        }
-    }
-  }
-}
+part '../presentation/controllers/accordion_controller.dart';
 
 /// Variants available for the [ShadAccordion] widget.
 enum ShadAccordionVariant {
@@ -187,7 +142,7 @@ class ShadAccordionState<T> extends State<ShadAccordion<T>> {
   @override
   Widget build(BuildContext context) {
     return ShadProvider(
-      data: this as ShadAccordionState<dynamic>,
+      data: this as ShadAccordionState<Object?>,
       notifyUpdate: (_) => true,
       child: FocusTraversalGroup(
         child: Column(
@@ -268,7 +223,7 @@ class ShadAccordionItem<T> extends StatefulWidget {
   /// collapses.
   /// Defaults to a rotation effect if not specified.
   /// {@endtemplate}
-  final List<Effect<dynamic>>? iconEffects;
+  final List<Effect<Object?>>? iconEffects;
 
   /// {@template ShadAccordionItem.padding}
   /// Padding around the header content, defaults to vertical padding of 16 if
@@ -313,7 +268,7 @@ class ShadAccordionItem<T> extends StatefulWidget {
   /// The animation effects applied to the content when expanding or collapsing.
   /// Defaults to padding, slide, and size effects if not specified.
   /// {@endtemplate}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   @override
   State<ShadAccordionItem<T>> createState() => _ShadAccordionItemState<T>();
@@ -367,7 +322,7 @@ class _ShadAccordionItemState<T> extends State<ShadAccordionItem<T>>
   @override
   Widget build(BuildContext context) {
     final inherited =
-        context.watch<ShadAccordionState<dynamic>>() as ShadAccordionState<T>;
+        context.watch<ShadAccordionState<Object?>>() as ShadAccordionState<T>;
 
     final keyboardTriggers = <ShortcutActivator>[
       const SingleActivator(LogicalKeyboardKey.enter),

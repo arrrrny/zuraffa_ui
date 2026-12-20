@@ -71,10 +71,10 @@ class ShadDialogTheme with _$ShadDialogTheme {
   final double? gap;
 
   /// {@macro ShadDialog.animateIn}
-  final List<Effect<dynamic>>? animateIn;
+  final List<Effect<Object?>>? animateIn;
 
   /// {@macro ShadDialog.animateOut}
-  final List<Effect<dynamic>>? animateOut;
+  final List<Effect<Object?>>? animateOut;
 
   /// {@macro ShadDialog.constraints}
   final BoxConstraints? constraints;

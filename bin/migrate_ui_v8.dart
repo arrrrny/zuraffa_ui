@@ -120,9 +120,10 @@ Future<void> main(List<String> arguments) async {
         }
       }
       await target.parent.create(recursive: true);
-      await target.writeAsString(
-        '${const JsonEncoder.withIndent('  ').convert(result.toWire())}\n',
-      );
+      final migrated = const JsonEncoder.withIndent(
+        '  ',
+      ).convert(result.migratedWire());
+      await target.writeAsString('$migrated\n');
       if (!asJson) stdout.writeln('WROTE   $file -> ${target.path}');
     } else if (!asJson) {
       final state = !result.isOk
@@ -145,7 +146,9 @@ Future<void> main(List<String> arguments) async {
     stdout.writeln(
       const JsonEncoder.withIndent('  ').convert(<String, Object?>{
         'apply': apply,
-        'documents': <Object?>[for (final result in results) result.toJson()],
+        'documents': <Object?>[
+          for (final result in results) result.debugJson(),
+        ],
       }),
     );
   } else {

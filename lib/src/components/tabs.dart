@@ -4,65 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zuraffa_ui/src/components/button.dart';
+import 'package:zuraffa_ui/src/presentation/controllers/states_controller.dart';
 import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/theme/themes/shadows.dart';
 import 'package:zuraffa_ui/src/utils/border.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
-import 'package:zuraffa_ui/src/utils/states_controller.dart';
-
-/// A controller for [ShadTabs] to manage tab selection.
-///
-/// Extends [ChangeNotifier] to provide reactive updates when the selected tab
-/// changes.
-class ShadTabsController<T> extends ChangeNotifier {
-  /// Creates a [ShadTabsController] with an initial selected value.
-  ShadTabsController({required T value}) : selected = value;
-
-  T selected;
-
-  /// Selects the given [value].
-  ///
-  /// Returns true if the value was changed, false otherwise.
-  bool select(T value) {
-    if (value == selected) return false;
-    selected = value;
-    notifyListeners();
-    return true;
-  }
-}
-
-/// A restorable version of [ShadTabsController] for state persistence.
-///
-/// Useful for maintaining tab selection across widget rebuilds and state
-/// restoration.
-class RestorableShadTabsController<T>
-    extends RestorableChangeNotifier<ShadTabsController<T>> {
-  /// Creates a [RestorableShadTabsController].
-  factory RestorableShadTabsController({required T value}) =>
-      RestorableShadTabsController.fromValue(value);
-
-  /// Creates a [RestorableShadTabsController] from a given value.
-  RestorableShadTabsController.fromValue(T value) : selected = value;
-
-  T selected;
-
-  @override
-  ShadTabsController<T> createDefaultValue() {
-    return ShadTabsController<T>(value: selected);
-  }
-
-  @override
-  ShadTabsController<T> fromPrimitives(Object? data) {
-    return ShadTabsController<T>(value: data! as T);
-  }
-
-  @override
-  Object? toPrimitives() {
-    return selected;
-  }
-}
+part '../presentation/controllers/tabs_controller.dart';
 
 /// {@template ShadTabs}
 /// A widget that displays a horizontal series of tabs with associated content.
@@ -340,7 +289,7 @@ class ShadTabsState<T> extends State<ShadTabs<T>> with RestorationMixin {
     }
 
     return ShadProvider(
-      data: this as ShadTabsState<dynamic>,
+      data: this as ShadTabsState<Object?>,
       notifyUpdate: (_) => true,
       child: ListenableBuilder(
         listenable: controller,
@@ -779,7 +728,7 @@ class _ShadTabState<T> extends State<ShadTab<T>> {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     final inherited =
-        context.watch<ShadTabsState<dynamic>>() as ShadTabsState<T>;
+        context.watch<ShadTabsState<Object?>>() as ShadTabsState<T>;
 
     void onMayChanged() {
       final hasChanged = inherited.controller.select(widget.value);

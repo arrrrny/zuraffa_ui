@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/zfa.dart';
@@ -189,6 +190,70 @@ void main() {
       expect(engine.maxLines, 8);
       expect(engine.minLines, 2);
     });
+
+    testWidgets('forwards groupId and onPressedOutside to the engine', (
+      tester,
+    ) async {
+      final groupId = UniqueKey();
+      void onPressedOutside(PointerDownEvent event) {}
+      await tester.pumpWidget(
+        wrap(
+          ZfaInput(groupId: groupId, onPressedOutside: onPressedOutside),
+        ),
+      );
+      final engine = tester.widget<ShadInput>(find.byType(ShadInput));
+      expect(engine.groupId, same(groupId));
+      expect(engine.onPressedOutside, same(onPressedOutside));
+    });
+
+    for (final grouped in [true, false]) {
+      testWidgets(
+        'macOS: toolbar tap ${grouped ? 'inside' : 'outside'} the input '
+        'tap region ${grouped ? 'keeps' : 'drops'} focus before its action '
+        'runs',
+        (tester) async {
+          final groupId = UniqueKey();
+          final focusNode = FocusNode();
+          addTearDown(focusNode.dispose);
+          var focusedWhenActionRan = false;
+
+          await tester.pumpWidget(
+            wrap(
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ZfaInput(
+                    groupId: grouped ? groupId : null,
+                    focusNode: focusNode,
+                    autofocus: true,
+                  ),
+                  TextFieldTapRegion(
+                    groupId: groupId,
+                    child: ZfaIconButton(
+                      icon: const Icon(Icons.refresh),
+                      onPressed: () =>
+                          focusedWhenActionRan = focusNode.hasFocus,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(focusNode.hasFocus, isTrue);
+
+          await tester.tap(
+            find.byType(ZfaIconButton),
+            kind: PointerDeviceKind.mouse,
+          );
+          await tester.pump();
+
+          expect(focusedWhenActionRan, grouped);
+          expect(focusNode.hasFocus, grouped);
+        },
+        variant: const TargetPlatformVariant({TargetPlatform.macOS}),
+      );
+    }
   });
 
   group('ZfaCard', () {
@@ -285,7 +350,7 @@ void main() {
       );
       // The contract outcome the bug was about, not just the mechanism.
       expect(
-        kit.bus.violations,
+        kit.bus.violations.value,
         isEmpty,
         reason: 'a named route must not violate route.unidentified',
       );
@@ -428,7 +493,7 @@ void main() {
         reason: 'the dialog route must carry the consumer-provided name',
       );
       expect(
-        kit.bus.violations,
+        kit.bus.violations.value,
         isEmpty,
         reason: 'a named route must not violate route.unidentified',
       );

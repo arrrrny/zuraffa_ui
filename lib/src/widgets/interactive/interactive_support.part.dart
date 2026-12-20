@@ -141,16 +141,24 @@ class _BindObserver extends StatefulWidget {
   State<_BindObserver> createState() => _BindObserverState();
 }
 
+/// The attach lifecycle of [_BindObserverState].
+///
+/// A [ZfaEffect] runs its callback synchronously when it is created, which is
+/// inside `initState` for the first run: a `setState` there would mark the
+/// element while it is being built, so only runs after the widget is ready
+/// rebuild.
+enum _BindLifecycle { attaching, ready }
+
 class _BindObserverState extends State<_BindObserver> {
   ZfaEffect? _effect;
-  bool _ready = false;
+  _BindLifecycle _lifecycle = _BindLifecycle.attaching;
   Object? _lastValue;
 
   @override
   void initState() {
     super.initState();
     _attach();
-    _ready = true;
+    _lifecycle = _BindLifecycle.ready;
   }
 
   @override
@@ -179,7 +187,7 @@ class _BindObserverState extends State<_BindObserver> {
       // rebuilds the subtree.
       if (next == _lastValue) return;
       _lastValue = next;
-      if (_ready && mounted) setState(() {});
+      if (_lifecycle == _BindLifecycle.ready && mounted) setState(() {});
     });
   }
 

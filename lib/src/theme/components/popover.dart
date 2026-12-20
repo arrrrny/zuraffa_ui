@@ -29,7 +29,7 @@ class ShadPopoverTheme with _$ShadPopoverTheme {
   bool get canMerge => _canMerge;
 
   /// {@macro ShadPopover.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro ShadPopover.shadows}
   final List<BoxShadow>? shadows;

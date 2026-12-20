@@ -81,6 +81,7 @@ import 'package:zuraffa_ui/src/components/toggle_group.dart';
 import 'package:zuraffa_ui/src/components/tooltip.dart';
 import 'package:zuraffa_ui/src/i18n/localizations_delegate.dart';
 import 'package:zuraffa_ui/src/i18n/strings.g.dart';
+import 'package:zuraffa_ui/src/presentation/controllers/states_controller.dart';
 import 'package:zuraffa_ui/src/raw_components/focusable.dart';
 import 'package:zuraffa_ui/src/raw_components/keyboard_toolbar.dart';
 import 'package:zuraffa_ui/src/raw_components/portal.dart';
@@ -152,13 +153,12 @@ import 'package:zuraffa_ui/src/utils/mouse_area.dart';
 import 'package:zuraffa_ui/src/utils/mouse_cursor_provider.dart';
 import 'package:zuraffa_ui/src/utils/position.dart';
 import 'package:zuraffa_ui/src/utils/responsive.dart';
-import 'package:zuraffa_ui/src/utils/states_controller.dart';
 import 'package:zuraffa_ui/src/utils/text_editing_controller.dart';
 
 // src/utils/text_editing_controller.dart
 typedef ZfaTextEditingController = ShadTextEditingController;
 
-// src/utils/states_controller.dart
+// src/presentation/controllers/states_controller.dart
 typedef ZfaState = ShadState;
 typedef ZfaStatesController = ShadStatesController;
 

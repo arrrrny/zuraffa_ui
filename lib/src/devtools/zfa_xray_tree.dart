@@ -171,11 +171,11 @@ final class ZfaXrayNodeSnapshot {
   /// `id`/`name` mirror `contractId`/`nodeType`: that pair is the shape the
   /// X-Ray MCP bridge (`zuraffa_codegen` `XrayTreeNode`) consumes, so one
   /// payload serves both the rich E2E assertions and the bridge.
-  Map<String, Object?> toJson() => <String, Object?>{
+  Map<String, Object?> debugJson() => <String, Object?>{
     'id': contractId,
     'name': nodeType,
     ...fields,
-    'children': <Object?>[for (final child in children) child.toJson()],
+    'children': <Object?>[for (final child in children) child.debugJson()],
   };
 }
 
@@ -257,9 +257,9 @@ final class ZfaXrayTreeSnapshot {
   Iterable<ZfaXrayNodeSnapshot> get nodes => _walk(root);
 
   /// The deterministic JSON payload: `{"enabled": bool, "root": node?}`.
-  Map<String, Object?> toJson() => <String, Object?>{
+  Map<String, Object?> debugJson() => <String, Object?>{
     'enabled': isEnabled,
-    'root': root?.toJson(),
+    'root': root?.debugJson(),
   };
 
   static Iterable<ZfaXrayNodeSnapshot> _walk(ZfaXrayNodeSnapshot? node) sync* {
@@ -386,7 +386,7 @@ final class ZfaXrayNodeChange {
   final List<String> changedFields;
 
   /// The deterministic JSON form of this change.
-  Map<String, Object?> toJson() => <String, Object?>{
+  Map<String, Object?> debugJson() => <String, Object?>{
     'occurrenceKey': occurrenceKey,
     'contractId': contractId,
     'fields': changedFields,
@@ -426,7 +426,7 @@ final class ZfaXrayNodeMove {
   final int toIndex;
 
   /// The deterministic JSON form of this move.
-  Map<String, Object?> toJson() => <String, Object?>{
+  Map<String, Object?> debugJson() => <String, Object?>{
     'contractId': contractId,
     'from': <String, Object?>{'parent': fromParent, 'index': fromIndex},
     'to': <String, Object?>{'parent': toParent, 'index': toIndex},
@@ -521,16 +521,16 @@ final class ZfaXrayDiff {
   /// `before`/`after` carry the root trees in the shape the X-Ray MCP bridge
   /// (`zfaXrayDiffJson`) reads; `added`/`removed`/`changed` are the assertion
   /// surface keyed by contractId.
-  Map<String, Object?> toJson() => <String, Object?>{
+  Map<String, Object?> debugJson() => <String, Object?>{
     'enabled': before.isEnabled && after.isEnabled,
     'added': added,
     'removed': removed,
     'changed': <String, Object?>{
-      for (final entry in changed.entries) entry.key: entry.value.toJson(),
+      for (final entry in changed.entries) entry.key: entry.value.debugJson(),
     },
-    'moved': <Object?>[for (final move in moved) move.toJson()],
-    'before': before.root?.toJson(),
-    'after': after.root?.toJson(),
+    'moved': <Object?>[for (final move in moved) move.debugJson()],
+    'before': before.root?.debugJson(),
+    'after': after.root?.debugJson(),
   };
 
   static bool _sameFields(

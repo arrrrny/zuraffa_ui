@@ -20,6 +20,7 @@ import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
+part '../presentation/controllers/select_controller.dart';
 
 /// Builder for the selected option widget in [ShadSelect].
 typedef ShadSelectedOptionBuilder<T> =
@@ -27,14 +28,6 @@ typedef ShadSelectedOptionBuilder<T> =
       BuildContext context,
       T value,
     );
-
-/// Controls the selection state of a [ShadSelect] widget.
-///
-/// It extends [ValueNotifier] to provide reactive updates when the selected
-/// values change.
-class ShadSelectController<T> extends ValueNotifier<Set<T>> {
-  ShadSelectController({Set<T>? initialValue}) : super(initialValue ?? {});
-}
 
 /// Defines the different variants of the [ShadSelect] widget.
 enum ShadSelectVariant { primary, search, multiple, multipleWithSearch }
@@ -612,7 +605,7 @@ class ShadSelect<T> extends StatefulWidget {
   final bool? clearSearchOnClose;
 
   /// {@macro ShadPopover.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro ShadPopover.shadows}
   final List<BoxShadow>? shadows;
@@ -1310,7 +1303,7 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                 : null;
 
             return ShadProvider(
-              data: this as ShadSelectState<dynamic>,
+              data: this as ShadSelectState<Object?>,
               notifyUpdate: (_) => true,
               child: ShadPopover(
                 groupId: widget.groupId,
@@ -1443,7 +1436,7 @@ class _ShadOptionState<T> extends State<ShadOption<T>> {
     focusNode.addListener(onFocusChange);
 
     final inherited =
-        context.read<ShadSelectState<dynamic>>() as ShadSelectState<T>;
+        context.read<ShadSelectState<Object?>>() as ShadSelectState<T>;
     final selected = inherited.controller.value.contains(widget.value);
     if (selected && inherited.ensureSelectedVisible) {
       focusNode.requestFocus();
@@ -1474,7 +1467,7 @@ class _ShadOptionState<T> extends State<ShadOption<T>> {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     final inheritedSelect =
-        context.watch<ShadSelectState<dynamic>>() as ShadSelectState<T>;
+        context.watch<ShadSelectState<Object?>>() as ShadSelectState<T>;
     final selected = inheritedSelect.controller.value.contains(widget.value);
 
     final effectiveHoveredBackgroundColor =

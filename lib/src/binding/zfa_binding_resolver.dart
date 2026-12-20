@@ -274,8 +274,8 @@ abstract interface class ZfaBindingType<T extends ZorphyEntityBase<Object?>> {
   /// Watches the query described by wire maps.
   ZfaWatch<List<T>> watchQuery(
     ZfaStore store,
-    Map<String, dynamic>? where,
-    List<Map<String, dynamic>> sorts,
+    Map<String, Object?>? where,
+    List<Map<String, Object?>> sorts,
   );
 }
 
@@ -296,10 +296,27 @@ abstract interface class ZfaKeyDecoding {
   ZorphyBoundaryResult<Object> decodeKey(Object keyText);
 }
 
+/// Forwards [ZfaBindingType.toWire] to the generated codec of the entity
+/// descriptor a binding type is built over.
+///
+/// A binding type is an adapter, not a wire/persistence type: it owns no wire
+/// shape. Keeping the forwarding here leaves the codec where it belongs (the
+/// descriptor's generated Zorphy archetype) and the concrete binding class
+/// free of a hand-written codec.
+mixin _ZfaBindingWire<T extends ZorphyEntityBase<Object?>> {
+  /// The generated descriptor this binding type addresses.
+  ZorphyEntityDescriptor<T> get _descriptor;
+
+  /// Encodes [entity] through the descriptor's generated wire codec.
+  Map<String, Object?> toWire(T entity) => _descriptor.toWire(entity);
+}
+
 final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
+    with _ZfaBindingWire<T>
     implements ZfaBindingType<T>, ZfaKeyDecoding {
   _ZfaBindingType(this._descriptor, this._resolvePath);
 
+  @override
   final ZorphyEntityDescriptor<T> _descriptor;
   final ZfaPathResolver<T>? _resolvePath;
 
@@ -372,13 +389,10 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
   String keyDigestOf(T entity) => _descriptor.keyDigest(entity);
 
   @override
-  Map<String, Object?> toWire(T entity) => _descriptor.toWire(entity);
-
-  @override
   ZfaWatch<List<T>> watchQuery(
     ZfaStore store,
-    Map<String, dynamic>? where,
-    List<Map<String, dynamic>> sorts,
+    Map<String, Object?>? where,
+    List<Map<String, Object?>> sorts,
   ) {
     // ZorphyFilter.fromWire casts with `as String?` / `as Map`, so a
     // structurally wrong wire escapes as a TypeError. Validate the shape
@@ -432,7 +446,7 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
   /// The decode documents [FormatException] for a bad wire; every shape it
   /// would instead cast blindly (`op` / `field` text, a nested filter map, the
   /// `and`/`or` filter list) is rejected here with that same exception.
-  static void _validateFilterWire(Map<String, dynamic> wire) {
+  static void _validateFilterWire(Map<String, Object?> wire) {
     final op = wire['op'];
     if (op != null && op is! String) {
       throw FormatException(
@@ -449,7 +463,7 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
       case 'nested':
       case 'not':
         final filter = wire['filter'];
-        if (filter is! Map<String, dynamic>) {
+        if (filter is! Map<String, Object?>) {
           throw FormatException(
             'Invalid ZorphyFilter wire (filter must be a map): $wire',
           );
@@ -464,7 +478,7 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
           );
         }
         for (final entry in filters) {
-          if (entry is! Map<String, dynamic>) {
+          if (entry is! Map<String, Object?>) {
             throw FormatException(
               'Invalid ZorphyFilter wire (every filter must be a map): $wire',
             );

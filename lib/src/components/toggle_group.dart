@@ -14,12 +14,7 @@ import 'package:zuraffa_ui/src/utils/border.dart';
 import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
 import 'package:zuraffa_ui/src/utils/separated_iterable.dart';
-
-/// Controls the selected values of a [ShadToggleGroup].
-class ShadToggleGroupController<T> extends ValueNotifier<Set<T>> {
-  ShadToggleGroupController({Set<T>? initialValue})
-    : super(initialValue ?? <T>{});
-}
+part '../presentation/controllers/toggle_group_controller.dart';
 
 /// The selection type of a [ShadToggleGroup].
 enum ShadToggleGroupType { single, multiple }
@@ -357,7 +352,7 @@ class ShadToggleGroupState<T> extends State<ShadToggleGroup<T>> {
     }
 
     return ShadProvider(
-      data: this as ShadToggleGroupState<dynamic>,
+      data: this as ShadToggleGroupState<Object?>,
       notifyUpdate: (_) => true,
       child: CallbackShortcuts(
         bindings: {
@@ -477,7 +472,7 @@ class ShadToggleGroupItem<T> extends StatelessWidget {
     final theme = ShadTheme.of(context);
     // No cast to the item's type: a group can hold items of a narrower type,
     // e.g. ShadToggleGroupItem<String> in a ShadToggleGroup<Object>.
-    final group = context.watch<ShadToggleGroupState<dynamic>>();
+    final group = context.watch<ShadToggleGroupState<Object?>>();
     final groupTheme = theme.toggleGroupTheme;
 
     final effectiveVariant =
