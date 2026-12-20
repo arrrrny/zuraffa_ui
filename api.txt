@@ -10671,7 +10671,6 @@ package:zuraffa_ui/zfa.dart:
     id (getter: String?)
     label (getter: Widget?)
     onChanged (getter: void Function(T?)?)
-    onReset (getter: void Function()?)
     readOnly (getter: bool)
     toValueTransformer (getter: dynamic Function(T?)?)
     valueTransformer (getter: dynamic Function(T?)?, deprecated)
@@ -10756,6 +10755,7 @@ package:zuraffa_ui/zfa.dart:
     showMinutes (getter: bool)
     showSeconds (getter: bool)
     didUpdateWidget (method: void Function(ShadTimePickerFormField))
+    dispose (method: void Function())
     initState (method: void Function())
     reset (method: void Function())
   ShadFormScope (class extends InheritedWidget):
@@ -12639,7 +12639,7 @@ package:zuraffa_ui/zfa.dart:
     previousValue= (setter: TextEditingValue?)
     value= (setter: TextEditingValue)
   ShadTextSelectionToolbar (class extends StatelessWidget, deprecated):
-    new (const constructor: ShadTextSelectionToolbar Function({required Offset anchor, Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, required List<ContextMenuButtonItem> buttonItems, Key? key, List<BoxShadow>? shadows}))
+    new (const constructor: ShadTextSelectionToolbar Function({required Offset anchor, Color? backgroundColor, BoxBorder? border, BorderRadiusGeometry? borderRadius, required List<ContextMenuButtonItem> buttonItems, Key? key, List<BoxShadow>? shadows}), deprecated)
     anchor (getter: Offset)
     backgroundColor (getter: Color?)
     border (getter: BoxBorder?)
@@ -13193,7 +13193,7 @@ package:zuraffa_ui/zfa.dart:
     primary (enum constant: ShadToggleVariant)
     values (static const getter: List<ShadToggleVariant>)
   ShadToolbarButton (class extends StatefulWidget, deprecated):
-    new (const constructor: ShadToolbarButton Function({Color? color, Color? hoverColor, Key? key, required Widget label, required void Function()? onPressed, EdgeInsetsGeometry? padding, TextStyle? textStyle}))
+    new (const constructor: ShadToolbarButton Function({Color? color, Color? hoverColor, Key? key, required Widget label, required void Function()? onPressed, EdgeInsetsGeometry? padding, TextStyle? textStyle}), deprecated)
     color (getter: Color?)
     hoverColor (getter: Color?)
     label (getter: Widget)
