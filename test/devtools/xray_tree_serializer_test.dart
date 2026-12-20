@@ -71,7 +71,7 @@ ZfaXrayTreeSnapshot _capture({
 );
 
 Map<String, Object?> _node(ZfaXrayTreeSnapshot snapshot, String contractId) =>
-    snapshot.byContractId[contractId]!.toJson();
+    snapshot.byContractId[contractId]!.debugJson();
 
 UiNode _orderedRoot(List<String> contractIds) => ZfaColumnNode.fromTrusted(
   contractId: 'root',
@@ -116,9 +116,9 @@ void main() {
 
   group('tree serialization', () {
     test('is deterministic across captures of the same tree', () {
-      final first = jsonEncode(_capture().toJson());
-      final second = jsonEncode(_capture().toJson());
-      final third = jsonEncode(_capture().toJson());
+      final first = jsonEncode(_capture().debugJson());
+      final second = jsonEncode(_capture().debugJson());
+      final third = jsonEncode(_capture().debugJson());
 
       expect(second, first);
       expect(third, first);
@@ -138,7 +138,7 @@ void main() {
     });
 
     test('carries the xray bridge identity aliases', () {
-      final root = _capture().toJson()['root']! as Map<String, Object?>;
+      final root = _capture().debugJson()['root']! as Map<String, Object?>;
 
       expect(root['id'], 'screen-root');
       expect(root['name'], 'ZfaColumnNode');
@@ -210,7 +210,7 @@ void main() {
       final snapshot = _capture();
 
       for (final node in snapshot.nodes) {
-        final json = node.toJson();
+        final json = node.debugJson();
         expect(json['locale'], 'en');
         expect(json['textDirection'], 'ltr');
       }
@@ -220,7 +220,7 @@ void main() {
       final snapshot = _capture(locale: 'ar', direction: TextDirection.rtl);
 
       for (final node in snapshot.nodes) {
-        final json = node.toJson();
+        final json = node.debugJson();
         expect(json['locale'], 'ar');
         expect(json['textDirection'], 'rtl');
       }
@@ -329,7 +329,7 @@ void main() {
       expect(snapshot.isEmpty, isTrue);
       expect(snapshot.root, isNull);
       expect(snapshot.nodes, isEmpty);
-      expect(snapshot.toJson(), {'enabled': false, 'root': null});
+      expect(snapshot.debugJson(), {'enabled': false, 'root': null});
     });
 
     test('a profile-mode capture is enabled', () {
@@ -343,7 +343,7 @@ void main() {
       final snapshot = _capture(mode: ZfaXrayBuildMode.debug);
 
       expect(snapshot.isEnabled, isTrue);
-      expect(snapshot.toJson()['enabled'], isTrue);
+      expect(snapshot.debugJson()['enabled'], isTrue);
     });
   });
 
@@ -489,10 +489,10 @@ void main() {
       expect(diff.removed, isEmpty);
       expect(diff.changed, isEmpty);
       expect(diff.moved, isEmpty);
-      expect(diff.toJson()['added'], isEmpty);
-      expect(diff.toJson()['removed'], isEmpty);
-      expect(diff.toJson()['changed'], isEmpty);
-      expect(diff.toJson()['moved'], isEmpty);
+      expect(diff.debugJson()['added'], isEmpty);
+      expect(diff.debugJson()['removed'], isEmpty);
+      expect(diff.debugJson()['changed'], isEmpty);
+      expect(diff.debugJson()['moved'], isEmpty);
     });
 
     test('a sibling reorder is a move, not an empty diff', () {
@@ -510,7 +510,7 @@ void main() {
       expect(diff.moved.every((move) => move.toParent == 'root'), isTrue);
       expect(diff.moved.first.fromIndex, 0);
       expect(diff.moved.first.toIndex, 1);
-      expect(diff.toJson()['moved'], hasLength(2));
+      expect(diff.debugJson()['moved'], hasLength(2));
     });
 
     test('inserting a sibling does not report the shifted nodes as moved', () {
@@ -544,7 +544,7 @@ void main() {
       expect(move.toParent, 'right');
       expect(move.fromIndex, 0);
       expect(move.toIndex, 0);
-      final json = move.toJson();
+      final json = move.debugJson();
       expect(
         (json['from']! as Map<String, Object?>)['parent'],
         'left',
@@ -570,7 +570,7 @@ void main() {
       final change = diff.changed['dup#2']!;
       expect(change.occurrenceKey, 'dup#2');
       expect(change.contractId, 'dup');
-      expect(change.toJson()['occurrenceKey'], 'dup#2');
+      expect(change.debugJson()['occurrenceKey'], 'dup#2');
     });
 
     test('changed entries are ordered by contractId', () {
@@ -613,7 +613,7 @@ void main() {
         ),
       );
 
-      final json = ZfaXrayDiff.between(before, after).toJson();
+      final json = ZfaXrayDiff.between(before, after).debugJson();
       final beforeTree = json['before']! as Map<String, Object?>;
       final afterTree = json['after']! as Map<String, Object?>;
 

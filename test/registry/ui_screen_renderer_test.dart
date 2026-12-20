@@ -409,7 +409,7 @@ void main() {
 
       expect(diagnostic.message, contains('webview.missing'));
       expect(diagnostic.message, contains('no slots are registered'));
-      expect(diagnostic.toJson(), <String, Object?>{
+      expect(diagnostic.debugJson(), <String, Object?>{
         'kind': 'unknown-slot',
         'slotName': 'webview.missing',
         'contractId': 'slot.webview',

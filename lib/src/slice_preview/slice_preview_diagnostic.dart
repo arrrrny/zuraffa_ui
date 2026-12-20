@@ -5,7 +5,9 @@
 // the message and the fields recorded here are bounded to a code, a pointer,
 // an expected shape and the actual *type*.
 
-import 'package:flutter/foundation.dart';
+import 'package:zorphy_annotation/zorphy_annotation.dart';
+
+part 'slice_preview_diagnostic.zorphy.dart';
 
 /// How much a [SlicePreviewDiagnostic] blocks a preview.
 enum SlicePreviewSeverity {
@@ -72,10 +74,13 @@ enum SlicePreviewDiagnosticCode {
 }
 
 /// One structured slice-preview diagnostic.
-@immutable
-final class SlicePreviewDiagnostic {
+///
+/// The boundary codec (`toWire` / `fromWire`) is generated from this spec by
+/// zorphy; the derived, non-wire views live on [SlicePreviewDiagnosticX].
+@ZorphyValue()
+abstract class $SlicePreviewDiagnostic {
   /// Creates a diagnostic.
-  const SlicePreviewDiagnostic({
+  const $SlicePreviewDiagnostic({
     required this.code,
     required this.path,
     required this.message,
@@ -105,37 +110,10 @@ final class SlicePreviewDiagnostic {
 
   /// An actionable next step, when one is known.
   final String? hint;
+}
 
+/// Derived, non-wire views over a [SlicePreviewDiagnostic].
+extension SlicePreviewDiagnosticX on SlicePreviewDiagnostic {
   /// Whether this diagnostic blocks the preview.
   bool get isError => severity == SlicePreviewSeverity.error;
-
-  /// The redacted wire form.
-  Map<String, Object?> toJson() => <String, Object?>{
-    'code': code.name,
-    'severity': severity.name,
-    'path': path,
-    'message': message,
-    if (expected != null) 'expected': expected,
-    if (actual != null) 'actual': actual,
-    if (hint != null) 'hint': hint,
-  };
-
-  @override
-  String toString() => '${severity.name} ${code.name} at $path: $message';
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SlicePreviewDiagnostic &&
-          code == other.code &&
-          path == other.path &&
-          message == other.message &&
-          severity == other.severity &&
-          expected == other.expected &&
-          actual == other.actual &&
-          hint == other.hint;
-
-  @override
-  int get hashCode =>
-      Object.hash(code, path, message, severity, expected, actual, hint);
 }
