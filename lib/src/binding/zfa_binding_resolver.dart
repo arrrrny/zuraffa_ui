@@ -296,10 +296,27 @@ abstract interface class ZfaKeyDecoding {
   ZorphyBoundaryResult<Object> decodeKey(Object keyText);
 }
 
+/// Forwards [ZfaBindingType.toWire] to the generated codec of the entity
+/// descriptor a binding type is built over.
+///
+/// A binding type is an adapter, not a wire/persistence type: it owns no wire
+/// shape. Keeping the forwarding here leaves the codec where it belongs (the
+/// descriptor's generated Zorphy archetype) and the concrete binding class
+/// free of a hand-written codec.
+mixin _ZfaBindingWire<T extends ZorphyEntityBase<Object?>> {
+  /// The generated descriptor this binding type addresses.
+  ZorphyEntityDescriptor<T> get _descriptor;
+
+  /// Encodes [entity] through the descriptor's generated wire codec.
+  Map<String, Object?> toWire(T entity) => _descriptor.toWire(entity);
+}
+
 final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
+    with _ZfaBindingWire<T>
     implements ZfaBindingType<T>, ZfaKeyDecoding {
   _ZfaBindingType(this._descriptor, this._resolvePath);
 
+  @override
   final ZorphyEntityDescriptor<T> _descriptor;
   final ZfaPathResolver<T>? _resolvePath;
 
@@ -370,9 +387,6 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
 
   @override
   String keyDigestOf(T entity) => _descriptor.keyDigest(entity);
-
-  @override
-  Map<String, Object?> toWire(T entity) => _descriptor.toWire(entity);
 
   @override
   ZfaWatch<List<T>> watchQuery(

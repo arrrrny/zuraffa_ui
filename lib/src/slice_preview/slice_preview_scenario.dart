@@ -132,12 +132,17 @@ final class SlicePreviewScenarioState {
   }
 
   /// The stable hash input for this scenario.
-  Map<String, Object?> toJson() => <String, Object?>{
+  ///
+  /// This is a canonical projection for hashing, not a boundary wire codec:
+  /// the state carries an [AsyncSlice] and a [Duration], which have no
+  /// persisted wire, so the digest binds the fields that must invalidate a
+  /// receipt.
+  Map<String, Object?> hashInput() => <String, Object?>{
     'scenario': scenario.name,
     'settleMs': settle.inMilliseconds,
     'corruptDocument': corruptDocument,
   };
 
-  /// The digest of [toJson], used to bind a receipt to its scenario.
-  String get hash => stableDigest(canonicalJson(toJson()));
+  /// The digest of [hashInput], used to bind a receipt to its scenario.
+  String get hash => stableDigest(canonicalJson(hashInput()));
 }
