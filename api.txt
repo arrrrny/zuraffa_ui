@@ -21,7 +21,6 @@ package:zuraffa_ui/zuraffa_ui.dart:
   ZfaAuditBus (class extends Object):
     new (constructor: ZfaAuditBus Function())
     violations (getter: ZfaSignal<List<ZfaContractViolation>>)
-    violations= (setter: ZfaSignal<List<ZfaContractViolation>>)
     clear (method: void Function())
     dispose (method: void Function())
     report (method: void Function(ZfaContractViolation))

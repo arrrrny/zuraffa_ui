@@ -111,6 +111,8 @@ export 'src/i18n/strings.g.dart';
 // `ZfaBreakpoint` is hidden so the v8 AST's own `ZfaBreakpoint` enum
 // (src/ast) wins the name in this barrel.
 export 'src/identified/mapping/zfa_engine_aliases.dart' hide ZfaBreakpoint;
+// Presentation
+export 'src/presentation/controllers/states_controller.dart';
 // Raw Components
 export 'src/raw_components/focusable.dart';
 export 'src/raw_components/keyboard_toolbar.dart';
@@ -198,7 +200,6 @@ export 'src/utils/mouse_area.dart';
 export 'src/utils/mouse_cursor_provider.dart';
 export 'src/utils/position.dart';
 export 'src/utils/responsive.dart';
-export 'src/presentation/controllers/states_controller.dart';
 export 'src/utils/text_editing_controller.dart';
 // The certified surface, so a single import reaches engine and certified
 // vocabulary both.

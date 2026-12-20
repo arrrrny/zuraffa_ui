@@ -60,15 +60,17 @@ class ZfaContractViolation {
 class ZfaAuditBus {
   /// Creates an empty bus.
   ZfaAuditBus() {
-    violations = ZfaSignal<List<ZfaContractViolation>>(
+    _violations = ZfaSignal<List<ZfaContractViolation>>(
       this,
       const <ZfaContractViolation>[],
     );
   }
 
+  late final ZfaSignal<List<ZfaContractViolation>> _violations;
+
   /// The recorded violations, oldest first, unmodifiable, as a reactive
   /// signal.
-  late final ZfaSignal<List<ZfaContractViolation>> violations;
+  ZfaSignal<List<ZfaContractViolation>> get violations => _violations;
 
   /// Records [violation] and notifies the chrome and any subscribers.
   void report(ZfaContractViolation violation) {
