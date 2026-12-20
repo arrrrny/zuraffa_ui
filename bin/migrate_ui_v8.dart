@@ -11,7 +11,8 @@
 //   --apply             write the migrated documents (default: dry run)
 //   --in-place          with --apply, overwrite the source and keep its
 //                       original bytes at <file>.v7.bak (the rollback)
-//   --out-dir <dir>     with --apply, write <name>.v8.json into <dir>
+//   --out-dir <dir>     with --apply, write each document into <dir>, keeping
+//                       its path relative to the input directory
 //   --screen-id <id>    override the document's screenId (single document)
 //   --title <title>     override the document's title
 //   --json              print the machine-readable report instead of text
@@ -31,7 +32,8 @@ Options:
   --apply             write the migrated documents (default: dry run)
   --in-place          with --apply, overwrite the source, keeping the original
                       bytes at <file>.v7.bak (the rollback)
-  --out-dir <dir>     with --apply, write <name>.v8.json into <dir>
+  --out-dir <dir>     with --apply, write each document into <dir>, keeping
+                      its path relative to the input directory
   --screen-id <id>    override the document's screenId (single document)
   --title <title>     override the document's title
   --json              print the machine-readable report instead of text
@@ -49,35 +51,42 @@ Future<void> main(List<String> arguments) async {
   String? screenId;
   String? title;
 
-  for (var i = 0; i < arguments.length; i++) {
-    final argument = arguments[i];
-    switch (argument) {
-      case '--apply':
-        apply = true;
-      case '--in-place':
-        inPlace = true;
-      case '--strict':
-        strict = true;
-      case '--json':
-        asJson = true;
-      case '--out-dir':
-        outDir = _value(arguments, ++i, '--out-dir');
-      case '--screen-id':
-        screenId = _value(arguments, ++i, '--screen-id');
-      case '--title':
-        title = _value(arguments, ++i, '--title');
-      case '--help' || '-h':
-        stdout.write(_usage);
-        return;
-      default:
-        if (argument.startsWith('-')) {
-          stderr.writeln('unknown option: $argument');
-          stderr.write(_usage);
-          exitCode = 64;
+  try {
+    for (var i = 0; i < arguments.length; i++) {
+      final argument = arguments[i];
+      switch (argument) {
+        case '--apply':
+          apply = true;
+        case '--in-place':
+          inPlace = true;
+        case '--strict':
+          strict = true;
+        case '--json':
+          asJson = true;
+        case '--out-dir':
+          outDir = _value(arguments, ++i, '--out-dir');
+        case '--screen-id':
+          screenId = _value(arguments, ++i, '--screen-id');
+        case '--title':
+          title = _value(arguments, ++i, '--title');
+        case '--help' || '-h':
+          stdout.write(_usage);
           return;
-        }
-        paths.add(argument);
+        default:
+          if (argument.startsWith('-')) {
+            stderr.writeln('unknown option: $argument');
+            stderr.write(_usage);
+            exitCode = 64;
+            return;
+          }
+          paths.add(argument);
+      }
     }
+  } on _UsageException catch (error) {
+    stderr.writeln(error.message);
+    stderr.write(_usage);
+    exitCode = 64;
+    return;
   }
   if (paths.isEmpty) {
     stderr.write(_usage);
@@ -90,7 +99,7 @@ Future<void> main(List<String> arguments) async {
     return;
   }
 
-  final files = _collect(paths);
+  final files = await _collect(paths);
   if (files.isEmpty) {
     stderr.writeln('no JSON documents found in ${paths.join(', ')}');
     exitCode = 66;
@@ -98,32 +107,60 @@ Future<void> main(List<String> arguments) async {
   }
 
   const codemod = UiV8Codemod();
-  final results = <UiMigrationResult>[];
+  final entries = <_MigratedFile>[];
   var hadError = false;
   for (final file in files) {
-    final source = await File(file).readAsString();
+    final source = await File(file.path).readAsString();
     final result = codemod.migrate(
       source,
-      document: file,
+      document: file.path,
       screenId: screenId,
       title: title,
     );
-    results.add(result);
+    entries.add(_MigratedFile(file, source, result));
     if (!result.isOk) hadError = true;
+  }
 
+  // Fail a colliding batch BEFORE any write: with --out-dir two inputs can
+  // still map to one target (explicit files sharing a basename).
+  if (apply) {
+    final targets = <String, List<String>>{};
+    for (final entry in entries) {
+      if (!entry.result.isOk || !entry.result.changed) continue;
+      final target = _targetFor(entry.file, inPlace: inPlace, outDir: outDir);
+      targets.putIfAbsent(target.path, () => <String>[]).add(entry.file.path);
+    }
+    final collisions = targets.entries.where((e) => e.value.length > 1);
+    if (collisions.isNotEmpty) {
+      for (final collision in collisions) {
+        stderr.writeln(
+          'target collision: ${collision.key} would be written by '
+          '${collision.value.length} documents:',
+        );
+        for (final source in collision.value) {
+          stderr.writeln('  $source');
+        }
+      }
+      exitCode = 64;
+      return;
+    }
+  }
+
+  for (final entry in entries) {
+    final result = entry.result;
+    final file = entry.file.path;
     if (apply && result.isOk && result.changed) {
-      final target = _targetFor(file, inPlace: inPlace, outDir: outDir);
+      final target = _targetFor(entry.file, inPlace: inPlace, outDir: outDir);
       if (inPlace) {
         final backup = File('$file.v7.bak');
         if (!backup.existsSync()) {
-          await backup.writeAsString(source);
+          await backup.writeAsString(entry.source);
         }
       }
-      await target.parent.create(recursive: true);
       final migrated = const JsonEncoder.withIndent(
         '  ',
       ).convert(result.migratedWire());
-      await target.writeAsString('$migrated\n');
+      await _writeAtomically(target, '$migrated\n');
       if (!asJson) stdout.writeln('WROTE   $file -> ${target.path}');
     } else if (!asJson) {
       final state = !result.isOk
@@ -147,14 +184,14 @@ Future<void> main(List<String> arguments) async {
       const JsonEncoder.withIndent('  ').convert(<String, Object?>{
         'apply': apply,
         'documents': <Object?>[
-          for (final result in results) result.debugJson(),
+          for (final entry in entries) entry.result.debugJson(),
         ],
       }),
     );
   } else {
-    final manual = results.where((r) => r.hasManualWork).length;
+    final manual = entries.where((e) => e.result.hasManualWork).length;
     stdout.writeln(
-      '${apply ? 'Applied' : 'Dry run'}: ${results.length} document(s), '
+      '${apply ? 'Applied' : 'Dry run'}: ${entries.length} document(s), '
       '$manual with manual work'
       '${hadError ? ', at least one error' : ''}.',
     );
@@ -165,45 +202,118 @@ Future<void> main(List<String> arguments) async {
 
   if (hadError) {
     exitCode = 1;
-  } else if (strict && results.any((r) => r.hasManualWork)) {
+  } else if (strict && entries.any((e) => e.result.hasManualWork)) {
     exitCode = 2;
   }
 }
 
 String _value(List<String> arguments, int index, String option) {
   if (index >= arguments.length) {
-    stderr.writeln('$option requires a value');
-    exit(64);
+    throw _UsageException('$option requires a value');
   }
   return arguments[index];
 }
 
-List<String> _collect(List<String> paths) {
-  final files = <String>[];
+/// A bad command line: reported as exit code 64 by [main] instead of
+/// terminating the process from deep inside argument parsing.
+class _UsageException implements Exception {
+  const _UsageException(this.message);
+
+  final String message;
+}
+
+/// One input document: its path and the path it keeps relative to the
+/// directory it was found under (its basename when it was named directly).
+class _InputFile {
+  const _InputFile(this.path, this.relativePath);
+
+  final String path;
+  final String relativePath;
+}
+
+class _MigratedFile {
+  const _MigratedFile(this.file, this.source, this.result);
+
+  final _InputFile file;
+  final String source;
+  final UiMigrationResult result;
+}
+
+Future<List<_InputFile>> _collect(List<String> paths) async {
+  final byCanonicalPath = <String, _InputFile>{};
   for (final path in paths) {
+    // One top-level path check is cheap and sync by repo lint; the actual
+    // traversal below is the async, symlink-free one.
     final type = FileSystemEntity.typeSync(path);
     if (type == FileSystemEntityType.file) {
-      files.add(path);
+      final file = File(path);
+      byCanonicalPath.putIfAbsent(
+        file.absolute.path,
+        () => _InputFile(path, _basename(path)),
+      );
     } else if (type == FileSystemEntityType.directory) {
-      for (final entity in Directory(path).listSync(recursive: true)) {
-        if (entity is File && entity.path.endsWith('.json')) {
-          files.add(entity.path);
-        }
+      // Async and symlink-free: a link is reported as a Link and never
+      // followed, so a symlink loop cannot hang or crash the traversal.
+      final root = Directory(path).absolute;
+      await for (final entity in root.list(
+        recursive: true,
+        followLinks: false,
+      )) {
+        if (entity is! File || !entity.path.endsWith('.json')) continue;
+        byCanonicalPath.putIfAbsent(
+          entity.absolute.path,
+          () => _InputFile(entity.path, _relativeTo(root.path, entity.path)),
+        );
       }
     } else {
       stderr.writeln('not found: $path');
     }
   }
-  files.sort();
+  final files = byCanonicalPath.values.toList()
+    ..sort((a, b) => a.path.compareTo(b.path));
   return files;
 }
 
-File _targetFor(String source, {required bool inPlace, String? outDir}) {
-  if (inPlace) return File(source);
-  final name = source.split(Platform.pathSeparator).last;
-  final base = name.endsWith('.json')
-      ? name.substring(0, name.length - '.json'.length)
-      : name;
-  final directory = outDir ?? File(source).parent.path;
-  return File('$directory/$base.v8.json');
+String _basename(String path) => path.split(Platform.pathSeparator).last;
+
+String _relativeTo(String root, String path) {
+  final prefix = root.endsWith(Platform.pathSeparator)
+      ? root
+      : '$root${Platform.pathSeparator}';
+  return path.startsWith(prefix)
+      ? path.substring(prefix.length)
+      : _basename(path);
+}
+
+File _targetFor(_InputFile source, {required bool inPlace, String? outDir}) {
+  if (inPlace) return File(source.path);
+  if (outDir != null) {
+    return File('$outDir/${_migratedName(source.relativePath)}');
+  }
+  final directory = File(source.path).parent.path;
+  return File('$directory/${_migratedName(_basename(source.path))}');
+}
+
+String _migratedName(String path) {
+  final base = path.endsWith('.json')
+      ? path.substring(0, path.length - '.json'.length)
+      : path;
+  return '$base.v8.json';
+}
+
+/// Writes [contents] through a unique sibling temp file and an atomic
+/// rename, so an interrupted run (crash, disk full) leaves the previous
+/// file untouched instead of truncating it.
+Future<void> _writeAtomically(File target, String contents) async {
+  await target.parent.create(recursive: true);
+  final temp = File(
+    '${target.path}.tmp-$pid-${DateTime.now().microsecondsSinceEpoch}',
+  );
+  try {
+    await temp.writeAsString(contents, flush: true);
+    await temp.rename(target.path);
+  } on FileSystemException {
+    if (temp.existsSync()) await temp.delete();
+    rethrow;
+  }
 }
