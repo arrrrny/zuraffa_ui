@@ -111,7 +111,7 @@ class ShadPopover extends StatefulWidget {
   /// [FadeEffect(), ScaleEffect(begin: Offset(.95, .95), end: Offset(1, 1)),
   /// MoveEffect(begin: Offset(0, 2), end: Offset(0, 0))].
   /// {@endtemplate}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@template ShadPopover.shadows}
   /// The shadows applied to the [popover], defaults to
@@ -283,7 +283,7 @@ class _ShadPopoverState extends State<ShadPopover>
 
     // Reduced motion: an empty effect list makes the animation zero-length.
     final effectiveEffects = _disableAnimations
-        ? const <Effect<dynamic>>[]
+        ? const <Effect<Object?>>[]
         : widget.effects ?? theme.popoverTheme.effects ?? [];
 
     final effectivePadding =

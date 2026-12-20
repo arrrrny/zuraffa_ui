@@ -30,7 +30,7 @@ class ShadAccordionTheme with _$ShadAccordionTheme {
   final IconData? iconData;
 
   /// {@macro ShadAccordionItem.iconEffects}
-  final List<Effect<dynamic>>? iconEffects;
+  final List<Effect<Object?>>? iconEffects;
 
   /// {@macro ShadAccordionItem.padding}
   final EdgeInsetsGeometry? padding;
@@ -51,7 +51,7 @@ class ShadAccordionTheme with _$ShadAccordionTheme {
   final bool? maintainState;
 
   /// {@macro ShadAccordionItem.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   static ShadAccordionTheme? lerp(
     ShadAccordionTheme? a,

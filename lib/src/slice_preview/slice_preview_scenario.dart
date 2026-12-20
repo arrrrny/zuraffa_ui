@@ -66,12 +66,8 @@ final class SlicePreviewScenarioState {
         ),
         SliceScenario.ready => SlicePreviewScenarioState(
           scenario: scenario,
-          items: const AsyncSlice<List<String>>.ready(
+          items: const AsyncSliceReady<List<String>>(
             data: <String>['alpha', 'beta'],
-            // AsyncSlice.ready requires isRefreshing; the redirect target
-            // defaults it, so avoid_redundant_argument_values misfires here.
-            // ignore: avoid_redundant_argument_values
-            isRefreshing: false,
           ),
         ),
         SliceScenario.refreshing => SlicePreviewScenarioState(
@@ -96,13 +92,7 @@ final class SlicePreviewScenarioState {
         ),
         SliceScenario.empty => SlicePreviewScenarioState(
           scenario: scenario,
-          items: const AsyncSlice<List<String>>.ready(
-            data: <String>[],
-            // AsyncSlice.ready requires isRefreshing; the redirect target
-            // defaults it, so avoid_redundant_argument_values misfires here.
-            // ignore: avoid_redundant_argument_values
-            isRefreshing: false,
-          ),
+          items: const AsyncSliceReady<List<String>>(data: <String>[]),
         ),
         SliceScenario.slow => SlicePreviewScenarioState(
           scenario: scenario,
@@ -111,13 +101,7 @@ final class SlicePreviewScenarioState {
         ),
         SliceScenario.corruptBoundary => SlicePreviewScenarioState(
           scenario: scenario,
-          items: const AsyncSlice<List<String>>.ready(
-            data: <String>['alpha'],
-            // AsyncSlice.ready requires isRefreshing; the redirect target
-            // defaults it, so avoid_redundant_argument_values misfires here.
-            // ignore: avoid_redundant_argument_values
-            isRefreshing: false,
-          ),
+          items: const AsyncSliceReady<List<String>>(data: <String>['alpha']),
           corruptDocument: true,
         ),
       };

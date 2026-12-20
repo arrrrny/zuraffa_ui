@@ -2,7 +2,7 @@ import 'package:zuraffa_ui/src/utils/extensions/list.dart';
 import 'package:zuraffa_ui/src/utils/extensions/set.dart';
 
 /// Extensions for Map operations with String keys and dynamic values.
-extension MapExtensions on Map<String, dynamic> {
+extension MapExtensions on Map<String, Object?> {
   /// Converts a flat map with separator-based keys into a nested map structure.
   ///
   /// For example:
@@ -29,9 +29,9 @@ extension MapExtensions on Map<String, dynamic> {
   ///
   /// The [separator] parameter allows customizing the separator used for
   /// splitting keys. Defaults to `.`.
-  Map<String, dynamic> toNestedMap({String separator = '.'}) {
+  Map<String, Object?> toNestedMap({String separator = '.'}) {
     assert(separator.isNotEmpty, 'Separator cannot be empty');
-    final result = <String, dynamic>{};
+    final result = <String, Object?>{};
 
     for (final entry in entries) {
       final keys = entry.key.split(separator);
@@ -43,14 +43,13 @@ extension MapExtensions on Map<String, dynamic> {
         var current = result;
         for (var i = 0; i < keys.length - 1; i++) {
           final key = keys[i];
-          if (!current.containsKey(key)) {
-            current[key] = <String, dynamic>{};
-          }
           // If the existing value is not a Map, we need to convert it
-          if (current[key] is! Map<String, dynamic>) {
-            current[key] = <String, dynamic>{};
-          }
-          current = current[key] as Map<String, dynamic>;
+          final existing = current[key];
+          final nested = existing is Map<String, Object?>
+              ? existing
+              : <String, Object?>{};
+          current[key] = nested;
+          current = nested;
         }
         // Set the final value
         current[keys.last] = entry.value;
@@ -81,11 +80,11 @@ extension MapExtensions on Map<String, dynamic> {
   ///
   /// Returns `null` if the path doesn't exist or any intermediate value
   /// is not a Map.
-  dynamic getByPath(String path, {String separator = '.'}) {
+  Object? getByPath(String path, {String separator = '.'}) {
     assert(separator.isNotEmpty, 'Separator cannot be empty');
 
     final keys = path.split(separator);
-    dynamic current = this;
+    Object? current = this;
 
     for (final key in keys) {
       if (current is Map && current.containsKey(key)) {
@@ -131,23 +130,23 @@ extension MapExtensions on Map<String, dynamic> {
   /// - If both values are `Map<String, dynamic>`, they are recursively merged
   /// - Otherwise (including Lists, Sets, primitives), the value from [other]
   ///   completely replaces the original value
-  Map<String, dynamic> deepMerge(Map<String, dynamic> other) {
+  Map<String, Object?> deepMerge(Map<String, Object?> other) {
     // Create a deep copy to avoid mutating nested structures
     // final thisAsGeneric = this as Map<dynamic, dynamic>;
     // final copied = thisAsGeneric.deepCopy();
-    final result = Map<String, dynamic>.from(this);
+    final result = Map<String, Object?>.from(this);
 
     for (final entry in other.entries) {
-      if (result.containsKey(entry.key) &&
-          result[entry.key] is Map &&
-          entry.value is Map) {
+      final existing = result[entry.key];
+      final incoming = entry.value;
+      if (existing is Map && incoming is Map) {
         // Both are maps, recursively merge them
-        final existingMap = Map<String, dynamic>.from(result[entry.key] as Map);
-        final newMap = Map<String, dynamic>.from(entry.value as Map);
+        final existingMap = Map<String, Object?>.from(existing);
+        final newMap = Map<String, Object?>.from(incoming);
         result[entry.key] = existingMap.deepMerge(newMap);
       } else {
         // Otherwise replace the value
-        result[entry.key] = entry.value;
+        result[entry.key] = incoming;
       }
     }
 
@@ -156,22 +155,22 @@ extension MapExtensions on Map<String, dynamic> {
 }
 
 /// Deep copy extension for Map.
-extension MapDeepCopyExtension on Map<dynamic, dynamic> {
+extension MapDeepCopyExtension on Map<Object?, Object?> {
   /// Creates a deep copy of the map, including nested maps, lists, and sets.
-  Map<dynamic, dynamic> deepCopy([Map<dynamic, dynamic>? map]) {
+  Map<Object?, Object?> deepCopy([Map<Object?, Object?>? map]) {
     final source = map ?? this;
-    final copy = <dynamic, dynamic>{};
+    final copy = <Object?, Object?>{};
 
     for (final entry in source.entries) {
       final key = entry.key;
       final value = entry.value;
 
       switch (value) {
-        case final Map<dynamic, dynamic> value:
+        case final Map<Object?, Object?> value:
           copy[key] = deepCopy(value);
-        case final List<dynamic> value:
+        case final List<Object?> value:
           copy[key] = value.deepCopy(value);
-        case final Set<dynamic> value:
+        case final Set<Object?> value:
           copy[key] = value.deepCopy(value);
         default:
           copy[key] = value;

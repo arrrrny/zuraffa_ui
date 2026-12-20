@@ -340,7 +340,7 @@ class ShadTabsState<T> extends State<ShadTabs<T>> with RestorationMixin {
     }
 
     return ShadProvider(
-      data: this as ShadTabsState<dynamic>,
+      data: this as ShadTabsState<Object?>,
       notifyUpdate: (_) => true,
       child: ListenableBuilder(
         listenable: controller,
@@ -779,7 +779,7 @@ class _ShadTabState<T> extends State<ShadTab<T>> {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     final inherited =
-        context.watch<ShadTabsState<dynamic>>() as ShadTabsState<T>;
+        context.watch<ShadTabsState<Object?>>() as ShadTabsState<T>;
 
     void onMayChanged() {
       final hasChanged = inherited.controller.select(widget.value);

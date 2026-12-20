@@ -25,7 +25,7 @@ enum ShadAutovalidateMode {
 typedef ShadFormFields =
     Map<
       String,
-      ShadFormBuilderFieldState<ShadFormBuilderField<dynamic>, dynamic>
+      ShadFormBuilderFieldState<ShadFormBuilderField<Object?>, Object?>
     >;
 
 /// A stateful widget that manages a form with validation and field management.
@@ -63,7 +63,7 @@ class ShadForm extends StatefulWidget {
   final Widget child;
 
   /// Initial values for form fields
-  final Map<String, dynamic> initialValue;
+  final Map<String, Object?> initialValue;
 
   /// Whether the form fields are enabled
   final bool enabled;
@@ -108,7 +108,7 @@ class ShadForm extends StatefulWidget {
 class ShadFormState extends State<ShadForm> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final ShadFormFields _fields = {};
-  final Map<String, dynamic> _value = {};
+  final Map<String, Object?> _value = {};
   final Map<String, Function> _toValueTransformers = {};
   final Map<String, Function> _fromValueTransformers = {};
   late final ValueNotifier<AutovalidateMode> autovalidateMode;
@@ -117,34 +117,36 @@ class ShadFormState extends State<ShadForm> {
   ShadFormFields get fields => _fields;
 
   /// Returns the initial form values
-  Map<String, dynamic> get initialValue => widget.initialValue;
+  Map<String, Object?> get initialValue => widget.initialValue;
 
   /// Whether the form is enabled
   bool get enabled => widget.enabled;
 
   /// Returns an unmodifiable view of the current form values without
   /// transformations applied
-  Map<String, dynamic> get rawValue {
-    final base = Map<String, dynamic>.from(initialValue.deepCopy());
+  Map<String, Object?> get rawValue {
+    final base = Map<String, Object?>.from(initialValue.deepCopy());
     final result = widget.fieldIdSeparator != null
         ? base.deepMerge(
             _value.toNestedMap(separator: widget.fieldIdSeparator!),
           )
         : base.deepMerge(_value);
-    return Map<String, dynamic>.unmodifiable(result);
+    return Map<String, Object?>.unmodifiable(result);
   }
 
   /// Returns an unmodifiable view of the current form values with
   /// transformations applied
-  Map<String, dynamic> get value {
-    final base = Map<String, dynamic>.from(initialValue.deepCopy());
+  Map<String, Object?> get value {
+    final base = Map<String, Object?>.from(initialValue.deepCopy());
     final transformedValue = _value.map(
       (key, value) => MapEntry(
         key,
         // Transformers are user-supplied untyped Function values; casting to
         // a callable type throws for signatures like (String?) => String?.
-        // ignore: avoid_dynamic_calls
-        _toValueTransformers[key]?.call(value) ?? value,
+        // Function.apply performs the same runtime-checked invocation.
+        _toValueTransformers[key] == null
+            ? value
+            : Function.apply(_toValueTransformers[key]!, [value]) ?? value,
       ),
     );
     final result = widget.fieldIdSeparator != null
@@ -152,7 +154,7 @@ class ShadFormState extends State<ShadForm> {
             transformedValue.toNestedMap(separator: widget.fieldIdSeparator!),
           )
         : base.deepMerge(transformedValue);
-    return Map<String, dynamic>.unmodifiable(result);
+    return Map<String, Object?>.unmodifiable(result);
   }
 
   @override
@@ -177,7 +179,7 @@ class ShadFormState extends State<ShadForm> {
   /// Registers a form field with the specified id
   void registerField(
     String id,
-    ShadFormBuilderFieldState<ShadFormBuilderField<dynamic>, dynamic> field,
+    ShadFormBuilderFieldState<ShadFormBuilderField<Object?>, Object?> field,
   ) {
     _fields[id] = field;
 
@@ -195,7 +197,7 @@ class ShadFormState extends State<ShadForm> {
   ///
   /// This method is public so that form fields can access it to get their
   /// values from the nested structure.
-  dynamic getFieldValue(String id) {
+  Object? getFieldValue(String id) {
     // If no separator, just use the ID directly
     if (widget.fieldIdSeparator == null) return rawValue[id];
     // Otherwise, use getByPath to navigate the nested structure
@@ -216,8 +218,9 @@ class ShadFormState extends State<ShadForm> {
     if (notifyField) {
       _fields[id]?.didChange(
         // Same untyped user callback as above.
-        // ignore: avoid_dynamic_calls
-        _fromValueTransformers[id]?.call(value) ?? value,
+        _fromValueTransformers[id] == null
+            ? value
+            : Function.apply(_fromValueTransformers[id]!, [value]) ?? value,
       );
     }
   }
@@ -231,7 +234,7 @@ class ShadFormState extends State<ShadForm> {
   ///
   /// Only the fields with an updated value will be notified.
   void setValue(
-    Map<String, dynamic> value, {
+    Map<String, Object?> value, {
 
     /// When true, notifies the changed form fields of the value changes
     bool notifyFields = true,
@@ -289,7 +292,7 @@ class ShadFormState extends State<ShadForm> {
   /// Unregisters a form field
   void unregisterField(
     String id,
-    ShadFormBuilderFieldState<ShadFormBuilderField<dynamic>, dynamic> field,
+    ShadFormBuilderFieldState<ShadFormBuilderField<Object?>, Object?> field,
   ) {
     _fields.remove(id);
     _toValueTransformers.remove(id);

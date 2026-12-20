@@ -192,7 +192,7 @@ class ShadRadioGroupState<T> extends State<ShadRadioGroup<T>> {
         WrapCrossAlignment.start;
 
     return ShadProvider(
-      data: effectiveController as ShadRadioController<dynamic>,
+      data: effectiveController as ShadRadioController<Object?>,
       child: Wrap(
         direction: effectiveAxis,
         spacing: effectiveSpacing,
@@ -330,7 +330,7 @@ class _ShadRadioState<T> extends State<ShadRadio<T>> {
     assert(debugCheckHasShadTheme(context));
     final theme = ShadTheme.of(context);
     final inheritedController =
-        context.watch<ShadRadioController<dynamic>>() as ShadRadioController<T>;
+        context.watch<ShadRadioController<Object?>>() as ShadRadioController<T>;
 
     void onTap() {
       inheritedController.value = widget.value;

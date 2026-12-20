@@ -25,8 +25,8 @@ Future<T?> showShadSheet<T>({
   bool isDismissible = true,
   RouteSettings? routeSettings,
   Offset? anchorPoint,
-  List<Effect<dynamic>>? animateIn,
-  List<Effect<dynamic>>? animateOut,
+  List<Effect<Object?>>? animateIn,
+  List<Effect<Object?>>? animateOut,
 
   /// Whether the route occludes the routes behind it.
   /// When false, [MediaQuery.viewInsetsOf] from the host scaffold will be

@@ -133,10 +133,10 @@ class ShadSheetTheme with _$ShadSheetTheme {
   final TextAlign? descriptionTextAlign;
 
   /// {@macro ShadSheet.animateIn}
-  final List<Effect<dynamic>>? animateIn;
+  final List<Effect<Object?>>? animateIn;
 
   /// {@macro ShadSheet.animateOut}
-  final List<Effect<dynamic>>? animateOut;
+  final List<Effect<Object?>>? animateOut;
 
   /// {@macro ShadSheet.mainAxisAlignment}
   final MainAxisAlignment? mainAxisAlignment;

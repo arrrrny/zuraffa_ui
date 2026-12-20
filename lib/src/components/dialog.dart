@@ -120,11 +120,11 @@ Future<T?> showShadDialog<T>({
 
   /// The animation effects when the dialog appears.
   /// Defaults to fade and scale-in if not specified.
-  List<Effect<dynamic>>? animateIn,
+  List<Effect<Object?>>? animateIn,
 
   /// The animation effects when the dialog disappears.
   /// Defaults to fade and scale-out if not specified.
-  List<Effect<dynamic>>? animateOut,
+  List<Effect<Object?>>? animateOut,
 
   /// The variant of the dialog to display.
   /// Defaults to [ShadDialogVariant.primary].
@@ -160,7 +160,7 @@ Future<T?> showShadDialog<T>({
 
   /// Returns the maximum duration(including delay) from
   /// the list of [Effect]s.
-  Duration maxCompletionDuration(List<Effect<dynamic>> effects) {
+  Duration maxCompletionDuration(List<Effect<Object?>> effects) {
     if (effects.isEmpty) return Duration.zero;
 
     return effects.fold<Duration>(

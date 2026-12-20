@@ -225,7 +225,7 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
   final Map<Type, Action<Intent>>? actions;
 
   /// The localization delegates, forwarded to the wrapped app.
-  final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
+  final Iterable<LocalizationsDelegate<Object?>>? localizationsDelegates;
 
   /// The scroll behavior, forwarded to the wrapped app.
   ///

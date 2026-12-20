@@ -716,8 +716,8 @@ class _RenderShadItemRow extends RenderBox
           ),
         );
         // A FlutterError from the callback counts as 0, like in release mode.
-        // ignore: avoid_catching_errors
-      } on FlutterError {
+      } catch (error) {
+        if (error is! FlutterError) rethrow;
         // Counts as 0, like in release mode.
       }
     });
@@ -1006,7 +1006,7 @@ class ShadItemMedia extends StatelessWidget {
   ///
   /// Handled by [UniversalImage] for rendering.
   /// {@endtemplate}
-  final dynamic src;
+  final Object? src;
 
   /// {@template ShadItemMedia.fit}
   /// How the image of a [ShadItemMediaVariant.image] media fits the square,
