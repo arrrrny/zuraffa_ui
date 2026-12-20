@@ -158,10 +158,6 @@ import 'package:zuraffa_ui/src/utils/text_editing_controller.dart';
 // src/utils/text_editing_controller.dart
 typedef ZfaTextEditingController = ShadTextEditingController;
 
-// src/presentation/controllers/states_controller.dart
-typedef ZfaState = ShadState;
-typedef ZfaStatesController = ShadStatesController;
-
 // src/utils/responsive.dart
 typedef ZfaBreakpoints = ShadBreakpoints;
 typedef ZfaBreakpoint = ShadBreakpoint;
@@ -177,9 +173,9 @@ typedef ZfaResponsiveBuilder = ShadResponsiveBuilder;
 typedef ZfaPosition = ShadPosition;
 
 // src/utils/mouse_cursor_provider.dart
-typedef ZfaMouseCursorController = ShadMouseCursorController;
 typedef ZfaMouseCursorProvider = ShadMouseCursorProvider;
 typedef ZfaMouseCursorProviderState = ShadMouseCursorProviderState;
+typedef ZfaMouseCursorController = ShadMouseCursorController;
 
 // src/utils/mouse_area.dart
 typedef ZfaMouseArea = ShadMouseArea;
@@ -402,6 +398,10 @@ typedef ZfaKeyboardToolbar = ShadKeyboardToolbar;
 // src/raw_components/focusable.dart
 typedef ZfaFocusable = ShadFocusable;
 
+// src/presentation/controllers/states_controller.dart
+typedef ZfaState = ShadState;
+typedef ZfaStatesController = ShadStatesController;
+
 // src/i18n/strings.g.dart
 typedef ZfaLocale = ShadLocale;
 typedef ZfaLocalizationsDataEn = ShadLocalizationsDataEn;
@@ -423,11 +423,11 @@ typedef ZfaTooltipController = ShadTooltipController;
 typedef ZfaTooltip = ShadTooltip;
 
 // src/components/toggle_group.dart
-typedef ZfaToggleGroupController<T> = ShadToggleGroupController<T>;
 typedef ZfaToggleGroupType = ShadToggleGroupType;
 typedef ZfaToggleGroup<T> = ShadToggleGroup<T>;
 typedef ZfaToggleGroupState<T> = ShadToggleGroupState<T>;
 typedef ZfaToggleGroupItem<T> = ShadToggleGroupItem<T>;
+typedef ZfaToggleGroupController<T> = ShadToggleGroupController<T>;
 
 // src/components/toggle.dart
 typedef ZfaToggleVariant = ShadToggleVariant;
@@ -442,12 +442,12 @@ typedef ZfaToast = ShadToast;
 // src/components/time_picker.dart
 typedef ZfaDayPeriod = ShadDayPeriod;
 typedef ZfaTimeOfDay = ShadTimeOfDay;
-typedef ZfaTimePickerController = ShadTimePickerController;
 typedef ZfaTimePickerVariant = ShadTimePickerVariant;
 typedef ZfaTimePicker = ShadTimePicker;
 typedef ZfaTimePickerField = ShadTimePickerField;
 typedef ZfaTimePickerTextEditingController =
     ShadTimePickerTextEditingController;
+typedef ZfaTimePickerController = ShadTimePickerController;
 
 // src/components/textarea.dart
 typedef ZfaTextarea = ShadTextarea;
@@ -455,11 +455,11 @@ typedef ZfaDefaultResizeGrip = ShadDefaultResizeGrip;
 typedef ZfaResizeGripPainter = ShadResizeGripPainter;
 
 // src/components/tabs.dart
-typedef ZfaTabsController<T> = ShadTabsController<T>;
-typedef RestorableZfaTabsController<T> = RestorableShadTabsController<T>;
 typedef ZfaTabs<T> = ShadTabs<T>;
 typedef ZfaTabsState<T> = ShadTabsState<T>;
 typedef ZfaTab<T> = ShadTab<T>;
+typedef ZfaTabsController<T> = ShadTabsController<T>;
+typedef RestorableZfaTabsController<T> = RestorableShadTabsController<T>;
 
 // src/components/table.dart
 typedef ZfaTableCellBuilder = ShadTableCellBuilder;
@@ -481,18 +481,18 @@ typedef ZfaSonnerState = ShadSonnerState;
 
 // src/components/slider.dart
 typedef ZfaSliderInteraction = ShadSliderInteraction;
-typedef ZfaSliderController = ShadSliderController;
 typedef ZfaSlider = ShadSlider;
+typedef ZfaSliderController = ShadSliderController;
 
 // src/components/sheet.dart
 const showZfaSheet = showShadSheet;
 typedef ZfaSheetInheritedWidget = ShadSheetInheritedWidget;
 typedef ZfaSheetSide = ShadSheetSide;
 typedef ZfaSheetDragHandleBuilder = ShadSheetDragHandleBuilder;
-typedef ZfaSheetController = ShadSheetController;
 typedef ZfaSheetGestureDetector = ShadSheetGestureDetector;
 typedef ZfaSheetResizeHandle = ShadSheetResizeHandle;
 typedef ZfaSheetLayoutWithSizeListener = ShadSheetLayoutWithSizeListener;
+typedef ZfaSheetController = ShadSheetController;
 
 // src/components/separator.dart
 typedef ZfaSeparatorVariant = ShadSeparatorVariant;
@@ -500,25 +500,25 @@ typedef ZfaSeparator = ShadSeparator;
 
 // src/components/select.dart
 typedef ZfaSelectedOptionBuilder<T> = ShadSelectedOptionBuilder<T>;
-typedef ZfaSelectController<T> = ShadSelectController<T>;
 typedef ZfaSelectVariant = ShadSelectVariant;
 typedef ZfaSelect<T> = ShadSelect<T>;
 typedef ZfaSelectState<T> = ShadSelectState<T>;
 typedef ZfaOption<T> = ShadOption<T>;
+typedef ZfaSelectController<T> = ShadSelectController<T>;
 
 // src/components/resizable.dart
 typedef ZfaResizeResult = ShadResizeResult;
 typedef ZfaPanelInfo = ShadPanelInfo;
-typedef ZfaResizableController = ShadResizableController;
 typedef ZfaResizablePanelGroup = ShadResizablePanelGroup;
 typedef ZfaResizablePanelGroupState = ShadResizablePanelGroupState;
 typedef ZfaResizablePanel = ShadResizablePanel;
+typedef ZfaResizableController = ShadResizableController;
 
 // src/components/radio.dart
-typedef ZfaRadioController<T> = ShadRadioController<T>;
 typedef ZfaRadioGroup<T> = ShadRadioGroup<T>;
 typedef ZfaRadioGroupState<T> = ShadRadioGroupState<T>;
 typedef ZfaRadio<T> = ShadRadio<T>;
+typedef ZfaRadioController<T> = ShadRadioController<T>;
 
 // src/components/progress.dart
 typedef ZfaProgress = ShadProgress;
@@ -526,13 +526,13 @@ typedef ZfaIndeterminateProgress = ShadIndeterminateProgress;
 typedef ZfaDeterminateProgress = ShadDeterminateProgress;
 
 // src/components/popover.dart
-typedef ZfaPopoverController = ShadPopoverController;
 typedef ZfaPopover = ShadPopover;
+typedef ZfaPopoverController = ShadPopoverController;
 
 // src/components/menubar.dart
-typedef ZfaMenubarController = ShadMenubarController;
 typedef ZfaMenubar = ShadMenubar;
 typedef ZfaMenubarItem = ShadMenubarItem;
+typedef ZfaMenubarController = ShadMenubarController;
 
 // src/components/item.dart
 typedef ZfaItemVariant = ShadItemVariant;
@@ -636,9 +636,9 @@ typedef ZfaContextMenuRegion = ShadContextMenuRegion;
 typedef ZfaContextMenuController = ShadContextMenuController;
 typedef ZfaContextMenu = ShadContextMenu;
 typedef ZfaContextMenuState = ShadContextMenuState;
-typedef ZfaContextMenuItemController = ShadContextMenuItemController;
 typedef ZfaContextMenuItemVariant = ShadContextMenuItemVariant;
 typedef ZfaContextMenuItem = ShadContextMenuItem;
+typedef ZfaContextMenuItemController = ShadContextMenuItemController;
 
 // src/components/checkbox.dart
 typedef ZfaCheckbox = ShadCheckbox;
@@ -674,11 +674,11 @@ typedef ZfaAlertVariant = ShadAlertVariant;
 typedef ZfaAlert = ShadAlert;
 
 // src/components/accordion.dart
-typedef ZfaAccordionController<T> = ShadAccordionController<T>;
 typedef ZfaAccordionVariant = ShadAccordionVariant;
 typedef ZfaAccordion<T> = ShadAccordion<T>;
 typedef ZfaAccordionState<T> = ShadAccordionState<T>;
 typedef ZfaAccordionItem<T> = ShadAccordionItem<T>;
+typedef ZfaAccordionController<T> = ShadAccordionController<T>;
 
 // src/app.dart
 typedef ZfaAppType = ShadAppType;
