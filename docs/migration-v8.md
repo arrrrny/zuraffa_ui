@@ -109,7 +109,7 @@ dart run bin/migrate_ui_v8.dart --strict path/to/screen.json
 |--------|--------|
 | `--apply` | write instead of dry-run (default: dry run) |
 | `--in-place` | overwrite the source after copying it to `<file>.v7.bak` |
-| `--out-dir <dir>` | write `<name>.v8.json` into `<dir>` |
+| `--out-dir <dir>` | write each document into `<dir>`, keeping its path relative to the input (a target collision fails with exit 64) |
 | `--screen-id <id>` / `--title <t>` | override the v8 envelope |
 | `--json` | print the structured report |
 | `--strict` | exit 2 when a document reports manual work |
