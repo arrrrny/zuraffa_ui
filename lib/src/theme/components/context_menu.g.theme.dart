@@ -108,7 +108,7 @@ mixin _$ShadContextMenuTheme {
     Color? backgroundColor,
     Color? selectedBackgroundColor,
     bool? closeOnTap,
-    List<Effect<dynamic>>? effects,
+    List<Effect<Object?>>? effects,
     List<BoxShadow>? shadows,
     ShadDecoration? decoration,
     ImageFilter? filter,

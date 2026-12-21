@@ -354,7 +354,7 @@ mixin _$ShadDatePickerTheme {
     int? weekStartsOn,
     bool? fixedWeeks,
     bool? allowDeselection,
-    List<Effect<dynamic>>? effects,
+    List<Effect<Object?>>? effects,
     List<BoxShadow>? shadows,
     EdgeInsetsGeometry? popoverPadding,
     ShadDecoration? popoverDecoration,

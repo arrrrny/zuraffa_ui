@@ -84,7 +84,7 @@ mixin _$ShadSelectTheme {
     EdgeInsetsGeometry? searchPadding,
     bool? clearSearchOnClose,
     ImageFilter? filter,
-    List<Effect<dynamic>>? effects,
+    List<Effect<Object?>>? effects,
     List<BoxShadow>? shadows,
   }) {
     final _this = (this as ShadSelectTheme);

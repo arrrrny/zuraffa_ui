@@ -41,7 +41,7 @@ mixin _$ShadPopoverTheme {
   }
 
   ShadPopoverTheme copyWith({
-    List<Effect<dynamic>>? effects,
+    List<Effect<Object?>>? effects,
     List<BoxShadow>? shadows,
     EdgeInsetsGeometry? padding,
     ShadDecoration? decoration,

@@ -50,7 +50,7 @@ mixin _$ShadTooltipTheme {
   ShadTooltipTheme copyWith({
     Duration? waitDuration,
     Duration? showDuration,
-    List<Effect<dynamic>>? effects,
+    List<Effect<Object?>>? effects,
     ShadAnchorBase? anchor,
     EdgeInsetsGeometry? padding,
     ShadDecoration? decoration,

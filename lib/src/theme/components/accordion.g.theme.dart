@@ -46,14 +46,14 @@ mixin _$ShadAccordionTheme {
 
   ShadAccordionTheme copyWith({
     IconData? iconData,
-    List<Effect<dynamic>>? iconEffects,
+    List<Effect<Object?>>? iconEffects,
     EdgeInsetsGeometry? padding,
     bool? underlineTitleOnHover,
     TextStyle? titleStyle,
     Curve? curve,
     Duration? duration,
     bool? maintainState,
-    List<Effect<dynamic>>? effects,
+    List<Effect<Object?>>? effects,
   }) {
     final _this = (this as ShadAccordionTheme);
 
