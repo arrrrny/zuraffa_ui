@@ -2918,6 +2918,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     moved (getter: List<ZfaXrayNodeMove>)
     removed (getter: List<String>)
     debugJson (method: Map<String, Object?> Function())
+    toJson (method: Map<String, Object?> Function(), deprecated)
   ZfaXrayHook (class extends Object, abstract, interface):
     setDiffProvider (method: void Function(String? Function()?))
     setTreeProvider (method: void Function(String? Function()?))
@@ -2929,6 +2930,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     contractId (getter: String)
     occurrenceKey (getter: String)
     debugJson (method: Map<String, Object?> Function())
+    toJson (method: Map<String, Object?> Function(), deprecated)
   ZfaXrayNodeMove (class extends Object, final, immutable):
     new (const constructor: ZfaXrayNodeMove Function({required String contractId, required int fromIndex, required String? fromParent, required int toIndex, required String? toParent}))
     contractId (getter: String)
@@ -2937,6 +2939,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     toIndex (getter: int)
     toParent (getter: String?)
     debugJson (method: Map<String, Object?> Function())
+    toJson (method: Map<String, Object?> Function(), deprecated)
   ZfaXrayNodeSnapshot (class extends Object, final, immutable):
     new (constructor: ZfaXrayNodeSnapshot Function({List<ZfaXrayNodeSnapshot> children = [], required String contractId, required bool enabled, required String locale, required String nodeType, String? semanticsLabel, String? slotName, Map<String, Object?>? slotParams, String? text, required String textDirection, Object? value, required bool visible, String? visibleWhen}))
     children (getter: List<ZfaXrayNodeSnapshot>)
@@ -2954,6 +2957,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     visible (getter: bool)
     visibleWhen (getter: String?)
     debugJson (method: Map<String, Object?> Function())
+    toJson (method: Map<String, Object?> Function(), deprecated)
   ZfaXrayProbe (class extends Object, final):
     new (constructor: ZfaXrayProbe Function({required ZfaXrayTreeSnapshot Function() capture, bool Function(UiNode)? isVisible, ZfaXrayBuildMode? mode, required ZfaXraySurface surface}))
     isEnabled (getter: bool)
@@ -2989,6 +2993,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     nodes (getter: Iterable<ZfaXrayNodeSnapshot>)
     root (getter: ZfaXrayNodeSnapshot?)
     debugJson (method: Map<String, Object?> Function())
+    toJson (method: Map<String, Object?> Function(), deprecated)
   AsyncBoundaryUiNodeMorphing (see above)
   CollectionUiNodeMorphing (see above)
   InteractiveUiNodeMorphing (see above)
