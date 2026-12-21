@@ -2412,6 +2412,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   UiBreakpointStylesMockData (see above)
   UiColorToken (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     alphaPointer (static const getter: String = '/alpha')
+    descriptor (static const getter: ZorphyValueDescriptor<UiColorToken>)
     lenses (static const getter: UiColorTokenLenses = UiColorTokenLenses())
     namePointer (static const getter: String = '/name')
     fromJson (static method: ZorphyBoundaryResult<UiColorToken> Function(Map<String, dynamic>))
@@ -2548,6 +2549,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     createState (method: State<UiScreenRenderer> Function())
   UiScreenSchemaVersion (see above)
   UiSpacing (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<UiSpacing>)
     lenses (static const getter: UiSpacingLenses = UiSpacingLenses())
     lgPointer (static const getter: String = '/lg')
     mdPointer (static const getter: String = '/md')
@@ -2599,6 +2601,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   UiStyleLenses (see above)
   UiStyleMockData (see above)
   UiTypographyToken (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<UiTypographyToken>)
     lenses (static const getter: UiTypographyTokenLenses = UiTypographyTokenLenses())
     namePointer (static const getter: String = '/name')
     fromJson (static method: ZorphyBoundaryResult<UiTypographyToken> Function(Map<String, dynamic>))
