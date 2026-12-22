@@ -989,7 +989,7 @@ package:zuraffa_ui/ast.dart:
     op (getter: UiPatchOp)
     toString (method: String Function())
   UiScreenBoundaryParser (class extends Object):
-    bindingSchemes (static const getter: Set<String> = {'store', 'store-query', 'ui', 'domain'})
+    bindingSchemes (static const getter: Set<String> = {'store', 'store-query', 'ui', 'domain', 'local'})
     new (const constructor: UiScreenBoundaryParser Function({int currentSchemaVersion = 8, int maxCollectionSize = 200, int maxDepth = 32, int maxNodes = 500, int maxVisitedValues = 50000, int minimumSchemaVersion = 1, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     currentSchemaVersion (getter: int)
     maxCollectionSize (getter: int)
@@ -1224,8 +1224,8 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaBadgeNode> Function({int count = 10}))
     maybeSingle (static method: ZfaBadgeNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaBadgeNode Function({int depth = 0, int seed = 0}))
-  ZfaBindingUri (class extends Object, sealed (immediate subtypes: ZfaDomainBindingUri, ZfaInvalidBindingUri, ZfaStoreBindingUri, ZfaStoreQueryBindingUri, ZfaUiBindingUri)):
-    schemes (static const getter: Set<String> = {'store', 'store-query', 'ui', 'domain'})
+  ZfaBindingUri (class extends Object, sealed (immediate subtypes: ZfaDomainBindingUri, ZfaInvalidBindingUri, ZfaLocalBindingUri, ZfaStoreBindingUri, ZfaStoreQueryBindingUri, ZfaUiBindingUri)):
+    schemes (static const getter: Set<String> = {'store', 'store-query', 'ui', 'domain', 'local'})
     parse (static method: ZfaBindingUri Function(String))
     raw (getter: String)
   ZfaBreakpoint (enum):
@@ -1547,6 +1547,10 @@ package:zuraffa_ui/ast.dart:
     new (const constructor: ZfaInvalidBindingUri Function({required String raw, required String reason, required String scheme}))
     reason (getter: String)
     scheme (getter: String)
+    toString (method: String Function())
+  ZfaLocalBindingUri (class extends ZfaBindingUri, final):
+    new (const constructor: ZfaLocalBindingUri Function({required String jsonPointer, required String raw}))
+    jsonPointer (getter: String)
     toString (method: String Function())
   ZfaPriceTagNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
@@ -2659,9 +2663,10 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaCardNodeLenses (see above)
   ZfaCardNodeMockData (see above)
   ZfaCollectionRow (class extends Object, final, immutable):
-    new (const constructor: ZfaCollectionRow Function({ZorphyEntityBase<Object?>? entity, required Object identity, required Object key, String? typeName}))
+    new (const constructor: ZfaCollectionRow Function({ZorphyEntityBase<Object?>? entity, required Object identity, Map<String, Object?>? item, required Object key, String? typeName}))
     entity (getter: ZorphyEntityBase<Object?>?)
     identity (getter: Object)
+    item (getter: Map<String, Object?>?)
     key (getter: Object)
     typeName (getter: String?)
   ZfaCollectionRows (class extends StatefulWidget):
@@ -14092,7 +14097,7 @@ package:zuraffa_ui/zfa.dart:
     maxDocuments (static const getter: int = 256)
     maxParsedUris (static const getter: int = 256)
     maxPreviews (static const getter: int = 256)
-    new (constructor: ZfaBindingResolver Function({ZfaDomainState? domainState, required Object owner, ZfaStore? store}))
+    new (constructor: ZfaBindingResolver Function({ZfaDomainState? domainState, Map<String, Object?> Function()? localParams, required Object owner, ZfaStore? store}))
     owner (getter: Object)
     bind (method: ZfaBoundSignal Function(String))
     bindUri (method: ZfaBoundSignal Function(ZfaBindingUri))
@@ -14230,6 +14235,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaKeyDecoding (class extends Object, abstract, interface):
     decodeKey (method: ZorphyBoundaryResult<Object> Function(Object))
   ZfaListViewNode (see above)
+  ZfaLocalBindingUri (see above)
   ZfaPlaceholderNode (see above)
   ZfaPriceTagDisplay (see above)
   ZfaPriceTagNode (see above)
@@ -16031,6 +16037,7 @@ package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.58):
   ZfaBindingUri (see above)
   ZfaDomainBindingUri (see above)
   ZfaInvalidBindingUri (see above)
+  ZfaLocalBindingUri (see above)
   ZfaStoreBindingUri (see above)
   ZfaStoreQueryBindingUri (see above)
   ZfaUiBindingUri (see above)

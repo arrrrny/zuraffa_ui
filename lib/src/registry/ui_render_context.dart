@@ -166,6 +166,11 @@ final class UiRenderContext {
       (_fallbackResolver ??= ZfaBindingResolver(
         owner: this,
         store: store,
+        // The document's own inline JSON is what a `local:` binding
+        // addresses; reading it through this context keeps a patched
+        // document's new parameters visible to every binding that resolves
+        // through the fallback.
+        localParams: () => localParams,
       ));
 
   ZfaBindingResolver? _fallbackResolver;
@@ -205,7 +210,7 @@ final class UiRenderContext {
           final pointer = reference.substring(3);
           final uiState = this.uiState;
           if (uiState != null) return uiState.read(pointer);
-          return _readJsonPointer(localParams, pointer);
+          return readJsonPointer(localParams, pointer);
         }
         final bound = bindingResolver.bind(reference);
         bindings.add(bound);
@@ -264,29 +269,6 @@ final class _CachedVisibility {
     // already disposed one of them is not double-disposed.
     expression.dispose();
   }
-}
-
-Object? _readJsonPointer(Map<String, Object?> root, String pointer) {
-  Object? current = root;
-  for (final rawToken in pointer.split('/')) {
-    if (rawToken.isEmpty) {
-      continue;
-    }
-    final token = unescapePointerToken(rawToken);
-    final value = current;
-    if (value is Map<Object?, Object?>) {
-      current = value[token];
-    } else if (value is List) {
-      final index = int.tryParse(token);
-      if (index == null || index < 0 || index >= value.length) {
-        return null;
-      }
-      current = value[index];
-    } else {
-      return null;
-    }
-  }
-  return current;
 }
 
 /// Marks the subtree of one rendered [UiNode] with its stable contract id.
