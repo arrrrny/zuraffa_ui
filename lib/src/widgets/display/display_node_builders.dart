@@ -422,6 +422,11 @@ class ZfaProgressDisplay extends StatelessWidget {
 }
 
 /// A rule renderer over the engine's [ShadSeparator].
+///
+/// The engine's separator is `double.infinity` on its long axis, which cannot
+/// lay out under an unbounded parent (a horizontal rule inside a row). Rather
+/// than throwing on a legal-but-odd document, an unbounded rule degrades to a
+/// fixed-length one.
 class ZfaDividerDisplay extends StatelessWidget {
   /// Creates a divider renderer for [node].
   const ZfaDividerDisplay({super.key, required this.node});
@@ -429,10 +434,27 @@ class ZfaDividerDisplay extends StatelessWidget {
   /// The node being rendered.
   final ZfaDividerNode node;
 
+  /// The length an unbounded rule falls back to, in logical pixels.
+  static const double _fallbackLength = 24;
+
   @override
-  Widget build(BuildContext context) => node.orientation == 'vertical'
-      ? ShadSeparator.vertical(thickness: node.thickness)
-      : ShadSeparator.horizontal(thickness: node.thickness);
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final vertical = node.orientation == 'vertical';
+      final bounded = vertical
+          ? constraints.hasBoundedHeight
+          : constraints.hasBoundedWidth;
+      if (!bounded) {
+        final thickness = node.thickness ?? 1;
+        return vertical
+            ? SizedBox(width: thickness, height: _fallbackLength)
+            : SizedBox(width: _fallbackLength, height: thickness);
+      }
+      return vertical
+          ? ShadSeparator.vertical(thickness: node.thickness)
+          : ShadSeparator.horizontal(thickness: node.thickness);
+    },
+  );
 }
 
 /// An empty-space renderer: a fixed box on both axes.

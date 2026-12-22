@@ -397,6 +397,52 @@ void main() {
     });
   });
 
+  group('divider bounds', () {
+    Map<String, Object?> document(UiNode root) => UiScreenDocument.fromTrusted(
+      screenId: 'rules',
+      title: 'Rules',
+      schemaVersion: 8,
+      root: root,
+      initialLocalParams: const <String, Object?>{},
+    ).toWire();
+
+    testWidgets('a rule on an unbounded axis degrades instead of throwing', (
+      tester,
+    ) async {
+      // A horizontal rule inside a row is unbounded in width, a vertical rule
+      // inside a column is unbounded in height: the engine separator is
+      // infinite on that axis, so the renderer must not hand it one.
+      await pumpWire(
+        tester,
+        document(
+          ZfaRowNode.fromTrusted(
+            contractId: 'row.rules',
+            children: const <UiNode>[
+              ZfaDividerNode.fromTrusted(contractId: 'rule.horizontal'),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+
+      await pumpWire(
+        tester,
+        document(
+          ZfaColumnNode.fromTrusted(
+            contractId: 'column.rules',
+            children: const <UiNode>[
+              ZfaDividerNode.fromTrusted(
+                contractId: 'rule.vertical',
+                orientation: 'vertical',
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('UiStyle layout enforcement', () {
     testWidgets('width, maxWidth, margin and alignment decorate the node', (
       tester,
