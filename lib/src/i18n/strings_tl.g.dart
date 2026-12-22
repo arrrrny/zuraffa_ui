@@ -42,6 +42,7 @@ class ShadLocalizationsDataTl extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$tl timePicker = _ShadLocalizationsData$timePicker$tl._(_root);
 	@override late final _ShadLocalizationsData$datePicker$tl datePicker = _ShadLocalizationsData$datePicker$tl._(_root);
 	@override late final _ShadLocalizationsData$input$tl input = _ShadLocalizationsData$input$tl._(_root);
+	@override late final _ShadLocalizationsData$priceTag$tl priceTag = _ShadLocalizationsData$priceTag$tl._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$tl keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$tl._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$tl extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataTl _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Mangyaring maglagay ng wastong halaga.';
 	@override String get cut => 'Gupitin';
 	@override String get copy => 'Kopyahin';
 	@override String get paste => 'I-paste';
 	@override String get selectAll => 'Piliin lahat';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$tl extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$tl._(ShadLocalizationsDataTl root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataTl _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Presyo';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataTl {
 			'timePicker.period' => 'Panahon',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'Pumili ng petsa',
+			'input.invalidValue' => 'Mangyaring maglagay ng wastong halaga.',
 			'input.cut' => 'Gupitin',
 			'input.copy' => 'Kopyahin',
 			'input.paste' => 'I-paste',
 			'input.selectAll' => 'Piliin lahat',
+			'priceTag.label' => 'Presyo',
 			'keyboardToolbar.done' => 'Tapos na',
 			_ => null,
 		};

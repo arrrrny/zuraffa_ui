@@ -314,7 +314,8 @@ final class ZfaContractInspection {
         );
       case ZfaStoreBindingUri() ||
           ZfaStoreQueryBindingUri() ||
-          ZfaDomainBindingUri():
+          ZfaDomainBindingUri() ||
+          ZfaLocalBindingUri():
         final bound = resolver?.bind(raw);
         if (bound == null) {
           return ZfaInspectorBinding(
@@ -384,6 +385,7 @@ final class ZfaContractInspection {
   static String _sourceOf(ZfaBindingUri uri) => switch (uri) {
     ZfaUiBindingUri() => 'ui',
     ZfaDomainBindingUri() => 'domain',
+    ZfaLocalBindingUri() => 'local',
     ZfaStoreBindingUri() => 'store',
     ZfaStoreQueryBindingUri() => 'store-query',
     ZfaInvalidBindingUri(:final scheme) => scheme.isEmpty ? 'invalid' : scheme,
@@ -392,6 +394,7 @@ final class ZfaContractInspection {
   static String _pathOf(ZfaBindingUri uri) => switch (uri) {
     ZfaUiBindingUri(:final jsonPointer) => jsonPointer,
     ZfaDomainBindingUri(:final jsonPointer) => jsonPointer,
+    ZfaLocalBindingUri(:final jsonPointer) => jsonPointer,
     ZfaStoreBindingUri(
       :final entityType,
       :final principalKey,

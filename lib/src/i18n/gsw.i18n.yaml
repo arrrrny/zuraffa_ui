@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Datum uswähle"
 
 input:
+  invalidValue: "Bitte gäbed Si en gültige Wärt ii."
   cut: "Usschnide"
   copy: "Kopiere"
   paste: "Iifüege"
   selectAll: "Alles uswähle"
+
+priceTag:
+  label: "Priis"
 
 keyboardToolbar:
   done: "Fertig"

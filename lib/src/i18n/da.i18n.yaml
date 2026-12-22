@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Vælg dato"
 
 input:
+  invalidValue: "Indtast venligst en gyldig værdi."
   cut: "Klip"
   copy: "Kopiér"
   paste: "Sæt ind"
   selectAll: "Vælg alt"
+
+priceTag:
+  label: "Pris"
 
 keyboardToolbar:
   done: "Færdig"

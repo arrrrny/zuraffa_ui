@@ -42,6 +42,7 @@ class ShadLocalizationsDataLt extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$lt timePicker = _ShadLocalizationsData$timePicker$lt._(_root);
 	@override late final _ShadLocalizationsData$datePicker$lt datePicker = _ShadLocalizationsData$datePicker$lt._(_root);
 	@override late final _ShadLocalizationsData$input$lt input = _ShadLocalizationsData$input$lt._(_root);
+	@override late final _ShadLocalizationsData$priceTag$lt priceTag = _ShadLocalizationsData$priceTag$lt._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$lt keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$lt._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$lt extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataLt _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Įveskite galiojančią reikšmę.';
 	@override String get cut => 'Iškirpti';
 	@override String get copy => 'Kopijuoti';
 	@override String get paste => 'Įklijuoti';
 	@override String get selectAll => 'Pasirinkti viską';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$lt extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$lt._(ShadLocalizationsDataLt root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataLt _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Kaina';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataLt {
 			'timePicker.period' => 'Laikotarpis',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'Pasirinkite datą',
+			'input.invalidValue' => 'Įveskite galiojančią reikšmę.',
 			'input.cut' => 'Iškirpti',
 			'input.copy' => 'Kopijuoti',
 			'input.paste' => 'Įklijuoti',
 			'input.selectAll' => 'Pasirinkti viską',
+			'priceTag.label' => 'Kaina',
 			'keyboardToolbar.done' => 'Atlikta',
 			_ => null,
 		};

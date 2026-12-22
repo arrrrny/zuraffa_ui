@@ -42,6 +42,7 @@ class ShadLocalizationsDataNe extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$ne timePicker = _ShadLocalizationsData$timePicker$ne._(_root);
 	@override late final _ShadLocalizationsData$datePicker$ne datePicker = _ShadLocalizationsData$datePicker$ne._(_root);
 	@override late final _ShadLocalizationsData$input$ne input = _ShadLocalizationsData$input$ne._(_root);
+	@override late final _ShadLocalizationsData$priceTag$ne priceTag = _ShadLocalizationsData$priceTag$ne._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$ne keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$ne._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$ne extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataNe _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'कृपया मान्य मान प्रविष्ट गर्नुहोस्।';
 	@override String get cut => 'काट्नुहोस्';
 	@override String get copy => 'प्रतिलिपि गर्नुहोस्';
 	@override String get paste => 'टाँस्नुहोस्';
 	@override String get selectAll => 'सबै चयन गर्नुहोस्';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$ne extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$ne._(ShadLocalizationsDataNe root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataNe _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'मूल्य';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataNe {
 			'timePicker.period' => 'अवधि',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'मिति छान्नुहोस्',
+			'input.invalidValue' => 'कृपया मान्य मान प्रविष्ट गर्नुहोस्।',
 			'input.cut' => 'काट्नुहोस्',
 			'input.copy' => 'प्रतिलिपि गर्नुहोस्',
 			'input.paste' => 'टाँस्नुहोस्',
 			'input.selectAll' => 'सबै चयन गर्नुहोस्',
+			'priceTag.label' => 'मूल्य',
 			'keyboardToolbar.done' => 'सम्पन्न',
 			_ => null,
 		};

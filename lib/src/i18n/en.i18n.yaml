@@ -15,5 +15,8 @@ input:
   paste: "Paste"
   selectAll: "Select All"
 
+priceTag:
+  label: "Price"
+
 keyboardToolbar:
   done: "Done"

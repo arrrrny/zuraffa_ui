@@ -2,10 +2,12 @@ import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
 import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
+import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 
 /// The kinds of boundary fault a binding can resolve to.
 enum ZfaBindingFault {
-  /// The URI's scheme is not one of `store:`, `store-query:` or `domain:`.
+  /// The URI's scheme is not one of `store:`, `store-query:`, `ui:`,
+  /// `domain:` or `local:`.
   unknownScheme,
 
   /// The URI is well-formed but this resolver does not resolve its scheme
@@ -512,18 +514,28 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
 /// island of every binding it mints through [owner].
 final class ZfaBindingResolver {
   /// Creates a resolver scoped to [owner].
+  ///
+  /// [localParams] is the read side of the screen document's inline JSON
+  /// (`UiScreenDocument.initialLocalParams`): a `local:<jsonPointer>` binding
+  /// resolves against it. It is a callback rather than a snapshot so a reader
+  /// always sees the current document, and it is called inside the binding's
+  /// reactive effect: a provider that itself reads a signal makes `local:`
+  /// bindings reactive to that signal's writes.
   ZfaBindingResolver({
     required this.owner,
     ZfaStore? store,
     ZfaDomainState? domainState,
+    Map<String, Object?> Function()? localParams,
   }) : _store = store,
-       _domainState = domainState;
+       _domainState = domainState,
+       _localParams = localParams;
 
   /// The object every minted signal and effect is scoped to.
   final Object owner;
 
   final ZfaStore? _store;
   final ZfaDomainState? _domainState;
+  final Map<String, Object?> Function()? _localParams;
   final Map<String, ZfaBindingType<ZorphyEntityBase<Object?>>> _types =
       <String, ZfaBindingType<ZorphyEntityBase<Object?>>>{};
 
@@ -756,6 +768,7 @@ final class ZfaBindingResolver {
       ),
     ),
     ZfaDomainBindingUri() => _bindDomain(uri),
+    ZfaLocalBindingUri() => _bindLocal(uri),
     ZfaInvalidBindingUri() => _mint(
       uri,
       () => ZfaBindingDiagnostic(
@@ -873,6 +886,20 @@ final class ZfaBindingResolver {
       );
     }
     return _mint(uri, () => slice.value);
+  }
+
+  ZfaBoundSignal _bindLocal(ZfaLocalBindingUri uri) {
+    final read = _localParams;
+    if (read == null) {
+      return _missingSource(
+        uri,
+        'no local parameters were given to the resolver',
+      );
+    }
+    // read() runs inside the effect: a provider backed by a signal
+    // subscribes this binding to it, so a document patch that changes the
+    // local parameters re-reads the pointer.
+    return _mint(uri, () => readJsonPointer(read(), uri.jsonPointer));
   }
 
   ZfaBoundSignal _mint(

@@ -9,10 +9,14 @@ datePicker:
   selectDate: "تاریخ منتخب کریں"
 
 input:
+  invalidValue: "براہ کرم ایک درست قدر درج کریں۔"
   cut: "کاٹیں"
   copy: "کاپی کریں"
   paste: "چسپاں کریں"
   selectAll: "سب منتخب کریں"
+
+priceTag:
+  label: "قیمت"
 
 keyboardToolbar:
   done: "ہو گیا"

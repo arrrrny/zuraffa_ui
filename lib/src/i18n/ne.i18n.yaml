@@ -9,10 +9,14 @@ datePicker:
   selectDate: "मिति छान्नुहोस्"
 
 input:
+  invalidValue: "कृपया मान्य मान प्रविष्ट गर्नुहोस्।"
   cut: "काट्नुहोस्"
   copy: "प्रतिलिपि गर्नुहोस्"
   paste: "टाँस्नुहोस्"
   selectAll: "सबै चयन गर्नुहोस्"
+
+priceTag:
+  label: "मूल्य"
 
 keyboardToolbar:
   done: "सम्पन्न"

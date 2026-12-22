@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Tarix seçin"
 
 input:
+  invalidValue: "Zəhmət olmasa etibarlı dəyər daxil edin."
   cut: "Kəs"
   copy: "Kopyala"
   paste: "Yapışdır"
   selectAll: "Hamısını seç"
+
+priceTag:
+  label: "Qiymət"
 
 keyboardToolbar:
   done: "Hazır"

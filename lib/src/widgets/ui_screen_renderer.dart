@@ -14,6 +14,7 @@ import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 import 'package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart';
 
@@ -347,6 +348,9 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
     final document = widget.document!;
     widget.actions?.beginFrame();
     final renderContext = _renderContext(context, document);
-    return renderContext.mount(renderContext.render(document.root));
+    return ZfaThemeScope.inherit(
+      context,
+      renderContext.mount(renderContext.render(document.root)),
+    );
   }
 }

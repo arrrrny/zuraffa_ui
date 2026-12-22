@@ -7,17 +7,22 @@
 // by its stable contract id.
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
+import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_live_patch_frame.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 
 /// Why a live-UI frame was not applied.
@@ -197,12 +202,37 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   /// written into the new one.
   int _generation = 0;
 
+  /// The X-Ray probe this renderer installs while mounted, in debug/profile
+  /// builds only. Release builds const-fold the branch away.
+  ZfaXrayProbe? _xrayProbe;
+
+  String _xrayLocale = 'und';
+  TextDirection? _xrayTextDirection;
+
   @override
   void initState() {
     super.initState();
     _registry = widget.registry ?? ZfaWidgetRegistry.defaultRegistry();
     _attachStore();
     _attachLink();
+    if (!kReleaseMode) {
+      _xrayProbe = ZfaXrayProbe(
+        surface: ZfaXraySurface.renderer,
+        capture: _captureXrayTree,
+        isVisible: _isNodeVisible,
+      );
+      ZfaXraySeam.install(_xrayProbe!);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!kReleaseMode) {
+      _xrayLocale =
+          Localizations.maybeLocaleOf(context)?.toLanguageTag() ?? 'und';
+      _xrayTextDirection = Directionality.maybeOf(context);
+    }
   }
 
   @override
@@ -236,6 +266,11 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
 
   @override
   void dispose() {
+    final probe = _xrayProbe;
+    if (probe != null) {
+      ZfaXraySeam.uninstall(probe);
+      _xrayProbe = null;
+    }
     _context?.dispose();
     _detachStore();
     unawaited(_patchSubscription?.cancel());
@@ -464,6 +499,34 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     widget.onIssue?.call(UiScreenLiveIssue(kind: kind, message: message));
   }
 
+  /// Whether [node] renders, as this renderer's last frame evaluated it.
+  ///
+  /// The probe contributes this to the seam so a `visibleWhen` node is
+  /// reported exactly as the frame evaluated it; before the first build the
+  /// static fallback (a node without an expression is visible) answers.
+  bool _isNodeVisible(UiNode node) {
+    final context = _context;
+    if (context != null) return context.isNodeVisible(node);
+    return node.visibleWhen == null || node.visibleWhen!.isEmpty;
+  }
+
+  /// Captures the rendered AST for the X-Ray seam.
+  ///
+  /// It reads the live document, so a streamed patch is reflected the moment
+  /// the store applies it.
+  ZfaXrayTreeSnapshot _captureXrayTree() {
+    final document = _document.value;
+    if (document == null) return ZfaXrayTreeSnapshot.empty();
+    return ZfaXrayTreeSnapshot.capture(
+      document.root,
+      context: ZfaXrayCaptureContext(
+        locale: _xrayLocale,
+        textDirection: _xrayTextDirection,
+        isVisible: _isNodeVisible,
+      ),
+    );
+  }
+
   UiRenderContext _renderContext(
     BuildContext buildContext,
     UiScreenDocument document,
@@ -514,6 +577,16 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     if (document == null) return const SizedBox.shrink();
     widget.actions?.beginFrame();
     final renderContext = _renderContext(context, document);
-    return renderContext.mount(renderContext.render(document.root));
+    // The live surface is the agent-morphed one: a host that mounts no
+    // ZfaThemeScope (a preview host, a bare test) still gets styles resolved.
+    // The ambient ShadTheme is read below this renderer's own element, so a
+    // theme change rebuilds the scope here instead of marking the renderer
+    // dirty (didUpdateWidget must never schedule a build of itself).
+    return Builder(
+      builder: (context) => ZfaThemeScope.inherit(
+        context,
+        renderContext.mount(renderContext.render(document.root)),
+      ),
+    );
   }
 }

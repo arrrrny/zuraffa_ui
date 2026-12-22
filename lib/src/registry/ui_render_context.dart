@@ -8,6 +8,7 @@ import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/ui_expression_evaluator.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
@@ -167,9 +168,30 @@ final class UiRenderContext {
       (_fallbackResolver ??= ZfaBindingResolver(
         owner: this,
         store: store,
+        // The document's own inline JSON is what a `local:` binding
+        // addresses; reading it through this context keeps a patched
+        // document's new parameters visible to every binding that resolves
+        // through the fallback.
+        localParams: () => localParams,
       ));
 
   ZfaBindingResolver? _fallbackResolver;
+
+  /// The resolver [reference] reads through in a display leaf, a template
+  /// span or an `enabledWhen` expression.
+  ///
+  /// The host's [resolver] owns every scheme when it supplied one. Without a
+  /// host resolver only `local:` still resolves, through [bindingResolver]:
+  /// it addresses the document's own inline JSON, which this context always
+  /// carries. Every other scheme stays unresolved, preserving the contract
+  /// that a binding without a host resolver renders its static fallback.
+  ZfaBindingResolver? bindingResolverFor(String reference) {
+    final host = resolver;
+    if (host != null) return host;
+    return ZfaBindingUri.parse(reference) is ZfaLocalBindingUri
+        ? bindingResolver
+        : null;
+  }
 
   /// Compiled `visibleWhen` expressions, one per `(node, source)`.
   ///
@@ -206,7 +228,7 @@ final class UiRenderContext {
           final pointer = reference.substring(3);
           final uiState = this.uiState;
           if (uiState != null) return uiState.read(pointer);
-          return _readJsonPointer(localParams, pointer);
+          return readJsonPointer(localParams, pointer);
         }
         final bound = bindingResolver.bind(reference);
         bindings.add(bound);
@@ -267,28 +289,6 @@ final class _CachedVisibility {
   }
 }
 
-Object? _readJsonPointer(Map<String, Object?> root, String pointer) {
-  Object? current = root;
-  for (final rawToken in pointer.split('/')) {
-    if (rawToken.isEmpty) {
-      continue;
-    }
-    final token = unescapePointerToken(rawToken);
-    final value = current;
-    if (value is Map<Object?, Object?>) {
-      current = value[token];
-    } else if (value is List) {
-      final index = int.tryParse(token);
-      if (index == null || index < 0 || index >= value.length) {
-        return null;
-      }
-      current = value[index];
-    } else {
-      return null;
-    }
-  }
-  return current;
-}
 
 /// The collection row a subtree renders inside, exposed to nested markers.
 ///

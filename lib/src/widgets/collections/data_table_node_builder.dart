@@ -15,6 +15,7 @@ import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
 import 'package:zuraffa_ui/src/components/table.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 import 'package:zuraffa_ui/src/widgets/collections/collection_node_builders.dart';
 
 /// Renders a `dataTable` collection node.
@@ -118,7 +119,10 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
   Object? _sortValue(ZfaCollectionRow row, String path) {
     final typeName = row.typeName ?? _entityType;
     final resolver = widget.context.resolver;
-    if (typeName == null || resolver == null) return null;
+    if (typeName == null || resolver == null) {
+      final item = row.item;
+      return item == null ? null : readJsonPointer(item, path);
+    }
     final entity = row.entity ?? resolver.documentFor(typeName, row.key)?.value;
     if (entity == null) return null;
     return resolver.selectPath(typeName, entity, path);
@@ -294,8 +298,16 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
         );
       }
     }
+    if (typeName == null) {
+      // An inline JSON row has no entity document: the column is the row
+      // map's field at the same pointer the store path would address.
+      return Text(
+        _format(readJsonPointer(data.item, pointer)),
+        overflow: TextOverflow.ellipsis,
+      );
+    }
     final entity = data.entity;
-    final value = entity == null || resolver == null || typeName == null
+    final value = entity == null || resolver == null
         ? null
         : resolver.selectPath(typeName, entity, pointer);
     return Text(_format(value), overflow: TextOverflow.ellipsis);

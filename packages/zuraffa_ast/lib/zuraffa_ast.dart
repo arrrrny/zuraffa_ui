@@ -35,3 +35,5 @@ export 'src/boundary/ui_screen_boundary_parser.dart';
 export 'src/dispatch/ui_action_template.dart';
 // Schema versioning.
 export 'src/migration/ui_schema_version.dart';
+// The machine-readable vocabulary an agent tool prompt can carry.
+export 'src/schema/ui_screen_json_schema.dart';

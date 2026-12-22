@@ -42,6 +42,7 @@ class ShadLocalizationsDataIs extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$is timePicker = _ShadLocalizationsData$timePicker$is._(_root);
 	@override late final _ShadLocalizationsData$datePicker$is datePicker = _ShadLocalizationsData$datePicker$is._(_root);
 	@override late final _ShadLocalizationsData$input$is input = _ShadLocalizationsData$input$is._(_root);
+	@override late final _ShadLocalizationsData$priceTag$is priceTag = _ShadLocalizationsData$priceTag$is._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$is keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$is._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$is extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataIs _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Vinsamlegast sláðu inn gilt gildi.';
 	@override String get cut => 'Klippa';
 	@override String get copy => 'Afrita';
 	@override String get paste => 'Líma';
 	@override String get selectAll => 'Velja allt';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$is extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$is._(ShadLocalizationsDataIs root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataIs _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Verð';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataIs {
 			'timePicker.period' => 'Tímabil',
 			'timePicker.periodPlaceholder' => 'fh',
 			'datePicker.selectDate' => 'Veldu dagsetningu',
+			'input.invalidValue' => 'Vinsamlegast sláðu inn gilt gildi.',
 			'input.cut' => 'Klippa',
 			'input.copy' => 'Afrita',
 			'input.paste' => 'Líma',
 			'input.selectAll' => 'Velja allt',
+			'priceTag.label' => 'Verð',
 			'keyboardToolbar.done' => 'Lokið',
 			_ => null,
 		};

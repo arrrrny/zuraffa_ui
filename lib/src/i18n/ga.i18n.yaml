@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Roghnaigh dáta"
 
 input:
+  invalidValue: "Iontráil luach bailí."
   cut: "Gearr"
   copy: "Cóipeáil"
   paste: "Greamaigh"
   selectAll: "Roghnaigh uile"
+
+priceTag:
+  label: "Praghas"
 
 keyboardToolbar:
   done: "Déanta"

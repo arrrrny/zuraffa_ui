@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Sana tanlang"
 
 input:
+  invalidValue: "Iltimos, haqiqiy qiymat kiriting."
   cut: "Kesish"
   copy: "Nusxa olish"
   paste: "Joylashtirish"
   selectAll: "Hammasini tanlash"
+
+priceTag:
+  label: "Narx"
 
 keyboardToolbar:
   done: "Tayyor"

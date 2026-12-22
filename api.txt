@@ -2,7 +2,7 @@ environment:
   flutter: >=3.47.0
   sdk: ^3.11.0
 dependencies:
-  zuraffa_flutter: ^8.0.0-dev.58
+  zuraffa_flutter: ^8.0.0-dev.60
 package:zuraffa_ui/zuraffa_ui.dart:
   SkinContractKit (class extends Object):
     certifiedIds (static const getter: List<String> = ['zfa.app', 'zfa.button', 'zfa.input', 'zfa.card', 'zfa.sheet', 'zfa.dialog', 'zfa.toaster'])
@@ -989,7 +989,7 @@ package:zuraffa_ui/ast.dart:
     op (getter: UiPatchOp)
     toString (method: String Function())
   UiScreenBoundaryParser (class extends Object):
-    bindingSchemes (static const getter: Set<String> = {'store', 'store-query', 'ui', 'domain'})
+    bindingSchemes (static const getter: Set<String> = {'store', 'store-query', 'ui', 'domain', 'local'})
     new (const constructor: UiScreenBoundaryParser Function({int currentSchemaVersion = 8, int maxCollectionSize = 200, int maxDepth = 32, int maxNodes = 500, int maxVisitedValues = 50000, int minimumSchemaVersion = 1, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     currentSchemaVersion (getter: int)
     maxCollectionSize (getter: int)
@@ -1224,8 +1224,8 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaBadgeNode> Function({int count = 10}))
     maybeSingle (static method: ZfaBadgeNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaBadgeNode Function({int depth = 0, int seed = 0}))
-  ZfaBindingUri (class extends Object, sealed (immediate subtypes: ZfaDomainBindingUri, ZfaInvalidBindingUri, ZfaStoreBindingUri, ZfaStoreQueryBindingUri, ZfaUiBindingUri)):
-    schemes (static const getter: Set<String> = {'store', 'store-query', 'ui', 'domain'})
+  ZfaBindingUri (class extends Object, sealed (immediate subtypes: ZfaDomainBindingUri, ZfaInvalidBindingUri, ZfaLocalBindingUri, ZfaStoreBindingUri, ZfaStoreQueryBindingUri, ZfaUiBindingUri)):
+    schemes (static const getter: Set<String> = {'store', 'store-query', 'ui', 'domain', 'local'})
     parse (static method: ZfaBindingUri Function(String))
     raw (getter: String)
   ZfaBreakpoint (enum):
@@ -1547,6 +1547,10 @@ package:zuraffa_ui/ast.dart:
     new (const constructor: ZfaInvalidBindingUri Function({required String raw, required String reason, required String scheme}))
     reason (getter: String)
     scheme (getter: String)
+    toString (method: String Function())
+  ZfaLocalBindingUri (class extends ZfaBindingUri, final):
+    new (const constructor: ZfaLocalBindingUri Function({required String jsonPointer, required String raw}))
+    jsonPointer (getter: String)
     toString (method: String Function())
   ZfaPriceTagNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
@@ -2521,6 +2525,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     runtime (getter: ZfaContainer?)
     store (getter: ZfaStore)
     uiState (getter: ZfaUiStateBinder?)
+    bindingResolverFor (method: ZfaBindingResolver? Function(String))
     dispose (method: void Function())
     isNodeVisible (method: bool Function(UiNode))
     mount (method: Widget Function(Widget))
@@ -2637,9 +2642,9 @@ package:zuraffa_ui/dynamic_ui.dart:
     renderContext (getter: UiRenderContext)
     build (method: Widget Function(BuildContext))
   ZfaBadgeDisplay (class extends StatelessWidget):
-    new (const constructor: ZfaBadgeDisplay Function({Key? key, required ZfaBadgeNode node, ZfaBindingResolver? resolver}))
+    new (const constructor: ZfaBadgeDisplay Function({Key? key, required ZfaBadgeNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     node (getter: ZfaBadgeNode)
-    resolver (getter: ZfaBindingResolver?)
+    resolverFor (getter: ZfaBindingResolver? Function(String)?)
     build (method: Widget Function(BuildContext))
   ZfaBadgeNode (see above)
   ZfaBadgeNodeCopyWith (see above)
@@ -2659,9 +2664,10 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaCardNodeLenses (see above)
   ZfaCardNodeMockData (see above)
   ZfaCollectionRow (class extends Object, final, immutable):
-    new (const constructor: ZfaCollectionRow Function({ZorphyEntityBase<Object?>? entity, required Object identity, required Object key, String? typeName}))
+    new (const constructor: ZfaCollectionRow Function({ZorphyEntityBase<Object?>? entity, required Object identity, Map<String, Object?>? item, required Object key, String? typeName}))
     entity (getter: ZorphyEntityBase<Object?>?)
     identity (getter: Object)
+    item (getter: Map<String, Object?>?)
     key (getter: Object)
     typeName (getter: String?)
   ZfaCollectionRows (class extends StatefulWidget):
@@ -2700,9 +2706,9 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaGridNodeLenses (see above)
   ZfaGridNodeMockData (see above)
   ZfaIconDisplay (class extends StatelessWidget):
-    new (const constructor: ZfaIconDisplay Function({Key? key, required ZfaIconNode node, ZfaBindingResolver? resolver}))
+    new (const constructor: ZfaIconDisplay Function({Key? key, required ZfaIconNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     node (getter: ZfaIconNode)
-    resolver (getter: ZfaBindingResolver?)
+    resolverFor (getter: ZfaBindingResolver? Function(String)?)
     build (method: Widget Function(BuildContext))
   ZfaIconNode (see above)
   ZfaIconNodeCopyWith (see above)
@@ -2710,9 +2716,9 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaIconNodeLenses (see above)
   ZfaIconNodeMockData (see above)
   ZfaImageDisplay (class extends StatelessWidget):
-    new (const constructor: ZfaImageDisplay Function({Key? key, required ZfaImageNode node, ZfaBindingResolver? resolver}))
+    new (const constructor: ZfaImageDisplay Function({Key? key, required ZfaImageNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     node (getter: ZfaImageNode)
-    resolver (getter: ZfaBindingResolver?)
+    resolverFor (getter: ZfaBindingResolver? Function(String)?)
     build (method: Widget Function(BuildContext))
   ZfaImageNode (see above)
   ZfaImageNodeCopyWith (see above)
@@ -2744,10 +2750,10 @@ package:zuraffa_ui/dynamic_ui.dart:
     node (getter: InteractiveUiNode)
     build (method: Widget Function(BuildContext))
   ZfaPriceTagDisplay (class extends StatelessWidget):
-    new (const constructor: ZfaPriceTagDisplay Function({Key? key, ZfaMarketContext? market, required ZfaPriceTagNode node, ZfaBindingResolver? resolver}))
+    new (const constructor: ZfaPriceTagDisplay Function({Key? key, ZfaMarketContext? market, required ZfaPriceTagNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     market (getter: ZfaMarketContext?)
     node (getter: ZfaPriceTagNode)
-    resolver (getter: ZfaBindingResolver?)
+    resolverFor (getter: ZfaBindingResolver? Function(String)?)
     build (method: Widget Function(BuildContext))
   ZfaPriceTagNode (see above)
   ZfaPriceTagNodeCopyWith (see above)
@@ -2755,9 +2761,9 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaPriceTagNodeLenses (see above)
   ZfaPriceTagNodeMockData (see above)
   ZfaProgressDisplay (class extends StatelessWidget):
-    new (const constructor: ZfaProgressDisplay Function({Key? key, required ZfaProgressNode node, ZfaBindingResolver? resolver}))
+    new (const constructor: ZfaProgressDisplay Function({Key? key, required ZfaProgressNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     node (getter: ZfaProgressNode)
-    resolver (getter: ZfaBindingResolver?)
+    resolverFor (getter: ZfaBindingResolver? Function(String)?)
     build (method: Widget Function(BuildContext))
   ZfaProgressNode (see above)
   ZfaProgressNodeCopyWith (see above)
@@ -2841,16 +2847,16 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaStackNodeLenses (see above)
   ZfaStackNodeMockData (see above)
   ZfaTemplateText (class extends StatefulWidget):
-    new (const constructor: ZfaTemplateText Function({Map<String, Object?> item = {}, Key? key, ZfaBindingResolver? resolver, ZfaResolvedStyle? style, required String template}))
+    new (const constructor: ZfaTemplateText Function({Map<String, Object?> item = {}, Key? key, ZfaBindingResolver? Function(String)? resolverFor, ZfaResolvedStyle? style, required String template}))
     item (getter: Map<String, Object?>)
-    resolver (getter: ZfaBindingResolver?)
+    resolverFor (getter: ZfaBindingResolver? Function(String)?)
     style (getter: ZfaResolvedStyle?)
     template (getter: String)
     createState (method: State<ZfaTemplateText> Function())
   ZfaTextDisplay (class extends StatelessWidget):
-    new (const constructor: ZfaTextDisplay Function({Key? key, required ZfaTextNode node, ZfaBindingResolver? resolver}))
+    new (const constructor: ZfaTextDisplay Function({Key? key, required ZfaTextNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     node (getter: ZfaTextNode)
-    resolver (getter: ZfaBindingResolver?)
+    resolverFor (getter: ZfaBindingResolver? Function(String)?)
     build (method: Widget Function(BuildContext))
   ZfaTextNode (see above)
   ZfaTextNodeCopyWith (see above)
@@ -2859,6 +2865,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaTextNodeMockData (see above)
   ZfaThemeScope (class extends InheritedWidget):
     breakpointOf (static method: ZfaBreakpoint Function(BuildContext))
+    inherit (static method: Widget Function(BuildContext, Widget))
     maybeOf (static method: ZfaThemeTokens? Function(BuildContext))
     of (static method: ZfaThemeTokens Function(BuildContext))
     resolve (static method: ZfaResolvedStyle Function(BuildContext, UiStyle))
@@ -2867,6 +2874,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     updateShouldNotify (method: bool Function(ZfaThemeScope))
   ZfaThemeTokens (class extends Object, immutable):
     defaultSpacing (static const getter: UiSpacing = UiSpacing.fromTrusted(lg: 24.0, md: 16.0, sm: 8.0, xl: 32.0, xs: 4.0, xxl: 48.0))
+    defaultTokens (static getter: ZfaThemeTokens)
     new (const constructor: ZfaThemeTokens Function({Brightness brightness = Brightness.light, required Map<String, Color> colors, ZfaContrast contrast = ZfaContrast.standard, UiSpacing spacing = UiSpacing.fromTrusted(lg: 24.0, md: 16.0, sm: 8.0, xl: 32.0, xs: 4.0, xxl: 48.0), Map<String, TextStyle> typography = {}}))
     fromThemeData (constructor: ZfaThemeTokens Function(ShadThemeData, {Map<String, Color> colorOverrides = {}, ZfaContrast contrast = ZfaContrast.standard, UiSpacing? spacing, Map<String, TextStyle> typographyOverrides = {}}))
     brightness (getter: Brightness)
@@ -11606,6 +11614,7 @@ package:zuraffa_ui/zfa.dart:
     datePicker (getter: ShadLocalizationsData$datePicker$en)
     input (getter: ShadLocalizationsData$input$en)
     keyboardToolbar (getter: ShadLocalizationsData$keyboardToolbar$en)
+    priceTag (getter: ShadLocalizationsData$priceTag$en)
     timePicker (getter: ShadLocalizationsData$timePicker$en)
     $copyWith (method: ShadLocalizationsData Function({TranslationMetadata<ShadLocale, ShadLocalizationsData>? meta}))
     [] (method: dynamic Function(String))
@@ -11622,6 +11631,9 @@ package:zuraffa_ui/zfa.dart:
   ShadLocalizationsData$keyboardToolbar$en (class extends Object):
     internal (constructor: ShadLocalizationsData$keyboardToolbar$en Function(ShadLocalizationsData))
     done (getter: String)
+  ShadLocalizationsData$priceTag$en (class extends Object):
+    internal (constructor: ShadLocalizationsData$priceTag$en Function(ShadLocalizationsData))
+    label (getter: String)
   ShadLocalizationsData$timePicker$en (class extends Object):
     internal (constructor: ShadLocalizationsData$timePicker$en Function(ShadLocalizationsData))
     hours (getter: String)
@@ -14143,7 +14155,7 @@ package:zuraffa_ui/zfa.dart:
     maxDocuments (static const getter: int = 256)
     maxParsedUris (static const getter: int = 256)
     maxPreviews (static const getter: int = 256)
-    new (constructor: ZfaBindingResolver Function({ZfaDomainState? domainState, required Object owner, ZfaStore? store}))
+    new (constructor: ZfaBindingResolver Function({ZfaDomainState? domainState, Map<String, Object?> Function()? localParams, required Object owner, ZfaStore? store}))
     owner (getter: Object)
     bind (method: ZfaBoundSignal Function(String))
     bindUri (method: ZfaBoundSignal Function(ZfaBindingUri))
@@ -14281,6 +14293,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaKeyDecoding (class extends Object, abstract, interface):
     decodeKey (method: ZorphyBoundaryResult<Object> Function(Object))
   ZfaListViewNode (see above)
+  ZfaLocalBindingUri (see above)
   ZfaPlaceholderNode (see above)
   ZfaPriceTagDisplay (see above)
   ZfaPriceTagNode (see above)
@@ -14947,6 +14960,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaLocalizationsData$datePicker$en (type alias for ShadLocalizationsData$datePicker$en)
   ZfaLocalizationsData$input$en (type alias for ShadLocalizationsData$input$en)
   ZfaLocalizationsData$keyboardToolbar$en (type alias for ShadLocalizationsData$keyboardToolbar$en)
+  ZfaLocalizationsData$priceTag$en (type alias for ShadLocalizationsData$priceTag$en)
   ZfaLocalizationsData$timePicker$en (type alias for ShadLocalizationsData$timePicker$en)
   ZfaLocalizationsDataEn (type alias for ShadLocalizationsData)
   ZfaMenubar (type alias for ShadMenubar)
@@ -15877,45 +15891,45 @@ package:vector_graphics_compiler/src/svg/theme.dart:
   SvgTheme@1 (referenced)
 package:vector_math/vector_math_64.dart:
   Matrix4 (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.10.2):
+package:zorphy_annotation/src/archetype_bases.dart (^3.11.0):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyEntityBase (referenced)
   ZorphyIntentBase (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.10.2):
+package:zorphy_annotation/src/boundary.dart (^3.11.0):
   BoundaryErr (referenced)
   FieldViolation (referenced)
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.10.2):
+package:zorphy_annotation/src/lens.dart (^3.11.0):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/patch.dart (^3.10.2):
+package:zorphy_annotation/src/patch.dart (^3.11.0):
   PatchValue (referenced)
   ZorphyPatch (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.10.2):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.0):
   ZorphyEntityDescriptor (referenced)
   ZorphySingleKeyDescriptor (referenced)
   ZorphyValueDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.10.2):
+package:zorphy_annotation/src/zorphy_field.dart (^3.11.0):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.10.2):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.0):
   ZorphyWireMode (referenced)
 package:zuraffa/src/di/zfa_container.dart:
   ZfaContainer (referenced)
 package:zuraffa/src/di/zuraffa_bootstrap.dart:
   ZuraffaBootstrap (referenced)
-package:zuraffa_ast/src/ast/ui_contract_id.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/ast/ui_contract_id.dart (^8.0.0-dev.60):
   ContractId (see above)
-package:zuraffa_ast/src/ast/ui_contract_patch_frame.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/ast/ui_contract_patch_frame.dart (^8.0.0-dev.60):
   UiPatchFieldNotSettable (see above)
   UiPatchOp (see above)
   UiPatchTargetMissing (see above)
   UiScreenPatchFrame (see above)
-package:zuraffa_ast/src/ast/ui_intent_template.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/ast/ui_intent_template.dart (^8.0.0-dev.60):
   IntentTemplate (see above)
-package:zuraffa_ast/src/ast/ui_localization.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/ast/ui_localization.dart (^8.0.0-dev.60):
   LocalizationCatalog (see above)
   LocalizationKey (see above)
-package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.60):
   $AsyncBoundaryUiNode (see above)
   $CollectionUiNode (see above)
   $DisplayUiNode (see above)
@@ -16044,10 +16058,10 @@ package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.58):
   ZfaScrollNodeMorphing (see above)
   ZfaStackNodeMorphing (see above)
   ZfaTextNodeMorphing (see above)
-package:zuraffa_ast/src/ast/ui_projection_guard.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/ast/ui_projection_guard.dart (^8.0.0-dev.60):
   ProjectionGuard (see above)
   ProjectionViolation (see above)
-package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.60):
   $UiScreenDocument (see above)
   UiScreenDocument (see above)
   UiScreenDocumentCopyWith (see above)
@@ -16056,9 +16070,9 @@ package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.58):
   UiScreenDocumentMockData (see above)
   UiScreenDocumentPatch (see above)
   UiScreenDocumentWireFixtures (see above)
-package:zuraffa_ast/src/ast/ui_screen_live_patch_frame.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/ast/ui_screen_live_patch_frame.dart (^8.0.0-dev.60):
   UiScreenLivePatchFrame (see above)
-package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.60):
   $UiBreakpointStyles (see above)
   $UiStyle (see above)
   UiBreakpointStyles (see above)
@@ -16071,7 +16085,7 @@ package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.58):
   UiStyleFields (see above)
   UiStyleLenses (see above)
   UiStyleMockData (see above)
-package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.60):
   isJsonSafe (see above)
   jsonValueEquals (see above)
   jsonValueHash (see above)
@@ -16079,27 +16093,28 @@ package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.58):
   WireOk (see above)
   WireResult (see above)
   WireViolation (see above)
-package:zuraffa_ast/src/ast/zfa_breakpoint.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/ast/zfa_breakpoint.dart (^8.0.0-dev.60):
   ZfaBreakpoint (see above)
-package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.60):
   encodeJsonPointer (see above)
   isValidJsonPointer (see above)
   normalizeJsonPointer (see above)
   ZfaBindingUri (see above)
   ZfaDomainBindingUri (see above)
   ZfaInvalidBindingUri (see above)
+  ZfaLocalBindingUri (see above)
   ZfaStoreBindingUri (see above)
   ZfaStoreQueryBindingUri (see above)
   ZfaUiBindingUri (see above)
-package:zuraffa_ast/src/boundary/ui_screen_boundary_parser.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/boundary/ui_screen_boundary_parser.dart (^8.0.0-dev.60):
   UiScreenBoundaryParser (see above)
-package:zuraffa_ast/src/dispatch/ui_action_template.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/dispatch/ui_action_template.dart (^8.0.0-dev.60):
   UiActionContext (see above)
   UiActionTemplate (see above)
   UiActionTemplateOk (see above)
   UiActionTemplateResult (see above)
   UiActionTemplateViolations (see above)
-package:zuraffa_ast/src/migration/ui_schema_version.dart (^8.0.0-dev.58):
+package:zuraffa_ast/src/migration/ui_schema_version.dart (^8.0.0-dev.60):
   UiScreenSchemaVersion (see above)
 package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.58):
   ZfaDocument (referenced)

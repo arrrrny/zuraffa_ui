@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Виберіть дату"
 
 input:
+  invalidValue: "Будь ласка, введіть дійсне значення."
   cut: "Вирізати"
   copy: "Копіювати"
   paste: "Вставити"
   selectAll: "Вибрати все"
+
+priceTag:
+  label: "Ціна"
 
 keyboardToolbar:
   done: "Готово"

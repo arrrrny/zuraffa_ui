@@ -42,6 +42,7 @@ class ShadLocalizationsDataKa extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$ka timePicker = _ShadLocalizationsData$timePicker$ka._(_root);
 	@override late final _ShadLocalizationsData$datePicker$ka datePicker = _ShadLocalizationsData$datePicker$ka._(_root);
 	@override late final _ShadLocalizationsData$input$ka input = _ShadLocalizationsData$input$ka._(_root);
+	@override late final _ShadLocalizationsData$priceTag$ka priceTag = _ShadLocalizationsData$priceTag$ka._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$ka keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$ka._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$ka extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataKa _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'გთხოვთ, შეიყვანოთ სწორი მნიშვნელობა.';
 	@override String get cut => 'ამოჭრა';
 	@override String get copy => 'კოპირება';
 	@override String get paste => 'ჩასმა';
 	@override String get selectAll => 'ყველაფრის მონიშვნა';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$ka extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$ka._(ShadLocalizationsDataKa root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataKa _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'ფასი';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataKa {
 			'timePicker.period' => 'პერიოდი',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'აირჩიეთ თარიღი',
+			'input.invalidValue' => 'გთხოვთ, შეიყვანოთ სწორი მნიშვნელობა.',
 			'input.cut' => 'ამოჭრა',
 			'input.copy' => 'კოპირება',
 			'input.paste' => 'ჩასმა',
 			'input.selectAll' => 'ყველაფრის მონიშვნა',
+			'priceTag.label' => 'ფასი',
 			'keyboardToolbar.done' => 'მზადაა',
 			_ => null,
 		};

@@ -32,7 +32,7 @@
     },
     "initialLocalParams": {
       "type": "object",
-      "description": "Initial local UI state handed to binding resolvers."
+      "description": "Inline JSON the document carries for itself: local:<jsonPointer> bindings and the initialLocalParams of a local: collection address it, so an agent can synthesize rows (e.g. scored criteria) without compiling an entity."
     }
   },
   "x-resource-limits": {
@@ -43,6 +43,12 @@
     "maxWireDepth": 64
   },
   "$defs": {
+    "bindingUri": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?:store|store-query|ui|domain|local):.*$",
+      "description": "A binding URI addressing one reactive source: store:<EntityType>/<principalKey>/<jsonPointer>, store-query:<EntityType>?where=...&sort=..., ui:<jsonPointer>, domain:<jsonPointer>, or local:<jsonPointer> for the document's own initialLocalParams. The grammar is parsed strictly at runtime (ZfaBindingUri)."
+    },
     "uiStyle": {
       "type": "object",
       "additionalProperties": false,
@@ -489,7 +495,7 @@
           "type": "string"
         },
         "bind": {
-          "type": "string"
+          "$ref": "#/$defs/bindingUri"
         },
         "template": {
           "type": "string"
@@ -523,7 +529,7 @@
           "type": "string"
         },
         "bind": {
-          "type": "string"
+          "$ref": "#/$defs/bindingUri"
         },
         "variant": {
           "type": "string"
@@ -554,7 +560,7 @@
           "const": "zfa_image_node"
         },
         "bind": {
-          "type": "string"
+          "$ref": "#/$defs/bindingUri"
         },
         "src": {
           "type": "string"
@@ -609,7 +615,7 @@
           "const": "zfa_price_tag_node"
         },
         "bind": {
-          "type": "string"
+          "$ref": "#/$defs/bindingUri"
         },
         "price": {
           "type": "number"
@@ -621,7 +627,7 @@
           "type": "string"
         },
         "compareAtBind": {
-          "type": "string"
+          "$ref": "#/$defs/bindingUri"
         }
       },
       "required": [
@@ -649,7 +655,7 @@
           "const": "zfa_icon_node"
         },
         "bind": {
-          "type": "string"
+          "$ref": "#/$defs/bindingUri"
         },
         "icon": {
           "type": "string"
@@ -692,7 +698,7 @@
           "const": "zfa_progress_node"
         },
         "bind": {
-          "type": "string"
+          "$ref": "#/$defs/bindingUri"
         },
         "value": {
           "type": "number"
@@ -748,7 +754,7 @@
           "type": "string"
         },
         "bind": {
-          "type": "string"
+          "$ref": "#/$defs/bindingUri"
         },
         "valueType": {
           "type": "string",
@@ -830,7 +836,7 @@
           ]
         },
         "bind": {
-          "type": "string"
+          "$ref": "#/$defs/bindingUri"
         },
         "entityType": {
           "type": "string"
@@ -910,7 +916,7 @@
           "const": "async_boundary_ui_node"
         },
         "bind": {
-          "type": "string"
+          "$ref": "#/$defs/bindingUri"
         },
         "loadingNode": {
           "$ref": "#/$defs/uiNode"

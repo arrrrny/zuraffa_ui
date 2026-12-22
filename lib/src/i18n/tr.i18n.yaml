@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Tarih seçin"
 
 input:
+  invalidValue: "Lütfen geçerli bir değer girin."
   cut: "Kes"
   copy: "Kopyala"
   paste: "Yapıştır"
   selectAll: "Tümünü seç"
+
+priceTag:
+  label: "Fiyat"
 
 keyboardToolbar:
   done: "Tamam"

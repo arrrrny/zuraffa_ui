@@ -19,10 +19,12 @@ import 'package:zuraffa_core/durable.dart';
 import 'package:zuraffa_core/runtime.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
@@ -68,8 +70,9 @@ extension ContractIdWidgetTester on WidgetTester {
   ///
   /// The renderer installs no ambient widgets, so this mounts the
   /// [Directionality], a default [MediaQuery], a [ShadTheme] (the engine
-  /// components require one) and an [Overlay] (editable fields require one)
-  /// a widget test needs.
+  /// components require one), a [ZfaThemeScope] (so a node's `UiStyle`
+  /// resolves instead of being silently ignored) and an [Overlay] (editable
+  /// fields require one) a widget test needs.
   Future<void> pumpUiScreen(
     UiScreenDocument screen, {
     required ZfaController<Object, ZorphyIntentBase, Object> controller,
@@ -82,27 +85,31 @@ extension ContractIdWidgetTester on WidgetTester {
     TextDirection textDirection = TextDirection.ltr,
     MediaQueryData? mediaQuery,
   }) {
+    final themeData = theme ?? ShadThemeData();
     return pumpWidget(
       Directionality(
         textDirection: textDirection,
         child: MediaQuery(
           data: mediaQuery ?? const MediaQueryData(),
           child: ShadTheme(
-            data: theme ?? ShadThemeData(),
-            child: Overlay(
-              initialEntries: <OverlayEntry>[
-                OverlayEntry(
-                  builder: (context) => UiScreenRenderer.fromDocument(
-                    screen,
-                    controller: controller,
-                    store: store,
-                    registry: registry,
-                    resolver: resolver,
-                    uiState: uiState,
-                    actions: actions,
+            data: themeData,
+            child: ZfaThemeScope(
+              tokens: ZfaThemeTokens.fromThemeData(themeData),
+              child: Overlay(
+                initialEntries: <OverlayEntry>[
+                  OverlayEntry(
+                    builder: (context) => UiScreenRenderer.fromDocument(
+                      screen,
+                      controller: controller,
+                      store: store,
+                      registry: registry,
+                      resolver: resolver,
+                      uiState: uiState,
+                      actions: actions,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -9,10 +9,14 @@ datePicker:
   selectDate: "ជ្រើសរើសកាលបរិច្ឆេទ"
 
 input:
+  invalidValue: "សូមបញ្ចូលតម្លៃដែលត្រឹមត្រូវ។"
   cut: "កាត់"
   copy: "ចម្លង"
   paste: "បិទភ្ជាប់"
   selectAll: "ជ្រើសរើសទាំងអស់"
+
+priceTag:
+  label: "តម្លៃ"
 
 keyboardToolbar:
   done: "រួចរាល់"

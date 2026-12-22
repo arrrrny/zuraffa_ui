@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Огноо сонгох"
 
 input:
+  invalidValue: "Зөв утга оруулна уу."
   cut: "Тайрах"
   copy: "Хуулах"
   paste: "Буулгах"
   selectAll: "Бүгдийг сонгох"
+
+priceTag:
+  label: "Үнэ"
 
 keyboardToolbar:
   done: "Болсон"

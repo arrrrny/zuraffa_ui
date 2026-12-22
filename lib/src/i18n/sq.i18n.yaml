@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Zgjidh datën"
 
 input:
+  invalidValue: "Ju lutemi shkruani një vlerë të vlefshme."
   cut: "Prit"
   copy: "Kopjo"
   paste: "Ngjit"
   selectAll: "Zgjidh të gjitha"
+
+priceTag:
+  label: "Çmimi"
 
 keyboardToolbar:
   done: "U krye"

@@ -4,6 +4,7 @@ import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/identified/contract/skin_contract_kit.dart';
 import 'package:zuraffa_ui/src/identified/theme/zfa_theme.dart';
+import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 
 /// The certified app shell of the skin lane.
 ///
@@ -440,7 +441,13 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
         ZfaViolationChrome(
           bus: _bus,
           enabled: widget.showViolationChrome,
-          child: inner ?? const SizedBox.shrink(),
+          // The shell's content renders UiNodes, whose styles resolve through
+          // this scope; mount the default one here, where the wrapped
+          // ShadApp's theme is in scope.
+          child: ZfaThemeScope.inherit(
+            context,
+            inner ?? const SizedBox.shrink(),
+          ),
         ),
       ),
     );
