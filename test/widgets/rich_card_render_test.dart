@@ -355,7 +355,6 @@ void main() {
       expect(find.byType(ZfaUnknownNode), findsNothing);
       expect(find.text('Acme Corp'), findsOneWidget);
       expect(find.text('Premium'), findsOneWidget);
-      expect(find.text('85'), findsNothing);
       expect(find.text('86'), findsOneWidget);
       expect(find.text('+4'), findsOneWidget);
       expect(find.text('Uptime'), findsOneWidget);

@@ -26,7 +26,7 @@ abstract class $UiStyle {
   /// Flex factor when this node is a child of a `ZfaRowNode` or
   /// `ZfaColumnNode`; the layout renders it wrapped in a `Flexible`.
   ///
-  /// A layout node's own [flex] field keeps working; this is the same factor
+  /// A layout node's own `flex` field keeps working; this is the same factor
   /// for every node, display leaves included.
   int? get flex;
 
