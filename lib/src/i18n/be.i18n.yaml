@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Выберыце дату"
 
 input:
+  invalidValue: "Калі ласка, увядзіце дапушчальнае значэнне."
   cut: "Выразаць"
   copy: "Капіяваць"
   paste: "Уставіць"
   selectAll: "Вылучыць усё"
+
+priceTag:
+  label: "Цана"
 
 keyboardToolbar:
   done: "Гатова"

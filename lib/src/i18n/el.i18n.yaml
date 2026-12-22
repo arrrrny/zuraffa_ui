@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Επιλογή ημερομηνίας"
 
 input:
+  invalidValue: "Εισαγάγετε μια έγκυρη τιμή."
   cut: "Αποκοπή"
   copy: "Αντιγραφή"
   paste: "Επικόλληση"
   selectAll: "Επιλογή όλων"
+
+priceTag:
+  label: "Τιμή"
 
 keyboardToolbar:
   done: "Τέλος"

@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Selectați data"
 
 input:
+  invalidValue: "Introduceți o valoare validă."
   cut: "Taie"
   copy: "Copiază"
   paste: "Lipește"
   selectAll: "Selectează tot"
+
+priceTag:
+  label: "Preț"
 
 keyboardToolbar:
   done: "Terminat"

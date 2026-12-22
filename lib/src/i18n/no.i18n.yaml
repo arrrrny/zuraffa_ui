@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Velg dato"
 
 input:
+  invalidValue: "Vennligst skriv inn en gyldig verdi."
   cut: "Klipp ut"
   copy: "Kopier"
   paste: "Lim inn"
   selectAll: "Merk alt"
+
+priceTag:
+  label: "Pris"
 
 keyboardToolbar:
   done: "Ferdig"

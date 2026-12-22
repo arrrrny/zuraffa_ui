@@ -42,6 +42,7 @@ class ShadLocalizationsDataKo extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$ko timePicker = _ShadLocalizationsData$timePicker$ko._(_root);
 	@override late final _ShadLocalizationsData$datePicker$ko datePicker = _ShadLocalizationsData$datePicker$ko._(_root);
 	@override late final _ShadLocalizationsData$input$ko input = _ShadLocalizationsData$input$ko._(_root);
+	@override late final _ShadLocalizationsData$priceTag$ko priceTag = _ShadLocalizationsData$priceTag$ko._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$ko keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$ko._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$ko extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataKo _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => '유효한 값을 입력하세요.';
 	@override String get cut => '잘라내기';
 	@override String get copy => '복사';
 	@override String get paste => '붙여넣기';
 	@override String get selectAll => '전체 선택';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$ko extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$ko._(ShadLocalizationsDataKo root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataKo _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => '가격';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataKo {
 			'timePicker.period' => '오전/오후',
 			'timePicker.periodPlaceholder' => '오전',
 			'datePicker.selectDate' => '날짜 선택',
+			'input.invalidValue' => '유효한 값을 입력하세요.',
 			'input.cut' => '잘라내기',
 			'input.copy' => '복사',
 			'input.paste' => '붙여넣기',
 			'input.selectAll' => '전체 선택',
+			'priceTag.label' => '가격',
 			'keyboardToolbar.done' => '완료',
 			_ => null,
 		};

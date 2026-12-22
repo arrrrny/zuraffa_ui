@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Hautatu data"
 
 input:
+  invalidValue: "Mesedez, sartu balio baliodun bat."
   cut: "Ebaki"
   copy: "Kopiatu"
   paste: "Itsatsi"
   selectAll: "Hautatu dena"
+
+priceTag:
+  label: "Prezioa"
 
 keyboardToolbar:
   done: "Eginda"

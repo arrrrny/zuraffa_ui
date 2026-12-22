@@ -42,6 +42,7 @@ class ShadLocalizationsDataJa extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$ja timePicker = _ShadLocalizationsData$timePicker$ja._(_root);
 	@override late final _ShadLocalizationsData$datePicker$ja datePicker = _ShadLocalizationsData$datePicker$ja._(_root);
 	@override late final _ShadLocalizationsData$input$ja input = _ShadLocalizationsData$input$ja._(_root);
+	@override late final _ShadLocalizationsData$priceTag$ja priceTag = _ShadLocalizationsData$priceTag$ja._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$ja keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$ja._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$ja extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataJa _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => '有効な値を入力してください。';
 	@override String get cut => 'カット';
 	@override String get copy => 'コピー';
 	@override String get paste => 'ペースト';
 	@override String get selectAll => 'すべて選択';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$ja extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$ja._(ShadLocalizationsDataJa root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => '価格';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataJa {
 			'timePicker.period' => '午前/午後',
 			'timePicker.periodPlaceholder' => '午前',
 			'datePicker.selectDate' => '日付を選択',
+			'input.invalidValue' => '有効な値を入力してください。',
 			'input.cut' => 'カット',
 			'input.copy' => 'コピー',
 			'input.paste' => 'ペースト',
 			'input.selectAll' => 'すべて選択',
+			'priceTag.label' => '価格',
 			'keyboardToolbar.done' => '完了',
 			_ => null,
 		};

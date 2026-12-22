@@ -42,6 +42,7 @@ class ShadLocalizationsDataMk extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$mk timePicker = _ShadLocalizationsData$timePicker$mk._(_root);
 	@override late final _ShadLocalizationsData$datePicker$mk datePicker = _ShadLocalizationsData$datePicker$mk._(_root);
 	@override late final _ShadLocalizationsData$input$mk input = _ShadLocalizationsData$input$mk._(_root);
+	@override late final _ShadLocalizationsData$priceTag$mk priceTag = _ShadLocalizationsData$priceTag$mk._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$mk keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$mk._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$mk extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataMk _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Внесете валидна вредност.';
 	@override String get cut => 'Исечи';
 	@override String get copy => 'Копирај';
 	@override String get paste => 'Залепи';
 	@override String get selectAll => 'Избери сè';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$mk extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$mk._(ShadLocalizationsDataMk root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataMk _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Цена';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataMk {
 			'timePicker.period' => 'Период',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'Изберете датум',
+			'input.invalidValue' => 'Внесете валидна вредност.',
 			'input.cut' => 'Исечи',
 			'input.copy' => 'Копирај',
 			'input.paste' => 'Залепи',
 			'input.selectAll' => 'Избери сè',
+			'priceTag.label' => 'Цена',
 			'keyboardToolbar.done' => 'Готово',
 			_ => null,
 		};

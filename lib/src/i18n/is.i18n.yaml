@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Veldu dagsetningu"
 
 input:
+  invalidValue: "Vinsamlegast sláðu inn gilt gildi."
   cut: "Klippa"
   copy: "Afrita"
   paste: "Líma"
   selectAll: "Velja allt"
+
+priceTag:
+  label: "Verð"
 
 keyboardToolbar:
   done: "Lokið"

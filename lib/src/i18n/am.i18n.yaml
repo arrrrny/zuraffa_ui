@@ -9,10 +9,14 @@ datePicker:
   selectDate: "ቀን ይምረጡ"
 
 input:
+  invalidValue: "እባክዎ ትክክለኛ እሴት ያስገቡ።"
   cut: "ቁረጥ"
   copy: "ቅዳ"
   paste: "ለጥፍ"
   selectAll: "ሁሉንም ይምረጡ"
+
+priceTag:
+  label: "ዋጋ"
 
 keyboardToolbar:
   done: "ተከናውኗል"

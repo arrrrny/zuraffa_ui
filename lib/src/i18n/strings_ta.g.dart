@@ -42,6 +42,7 @@ class ShadLocalizationsDataTa extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$ta timePicker = _ShadLocalizationsData$timePicker$ta._(_root);
 	@override late final _ShadLocalizationsData$datePicker$ta datePicker = _ShadLocalizationsData$datePicker$ta._(_root);
 	@override late final _ShadLocalizationsData$input$ta input = _ShadLocalizationsData$input$ta._(_root);
+	@override late final _ShadLocalizationsData$priceTag$ta priceTag = _ShadLocalizationsData$priceTag$ta._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$ta keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$ta._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$ta extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataTa _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'தயவுசெய்து சரியான மதிப்பை உள்ளிடவும்.';
 	@override String get cut => 'வெட்டு';
 	@override String get copy => 'நகலெடு';
 	@override String get paste => 'ஒட்டு';
 	@override String get selectAll => 'அனைத்தையும் தேர்ந்தெடு';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$ta extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$ta._(ShadLocalizationsDataTa root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataTa _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'விலை';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataTa {
 			'timePicker.period' => 'காலம்',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'தேதியை தேர்ந்தெடுக்கவும்',
+			'input.invalidValue' => 'தயவுசெய்து சரியான மதிப்பை உள்ளிடவும்.',
 			'input.cut' => 'வெட்டு',
 			'input.copy' => 'நகலெடு',
 			'input.paste' => 'ஒட்டு',
 			'input.selectAll' => 'அனைத்தையும் தேர்ந்தெடு',
+			'priceTag.label' => 'விலை',
 			'keyboardToolbar.done' => 'முடிந்தது',
 			_ => null,
 		};

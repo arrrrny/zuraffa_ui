@@ -15,6 +15,7 @@ import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
 import 'package:zuraffa_ui/src/binding/zfa_item_scope.dart';
 import 'package:zuraffa_ui/src/components/badge.dart';
 import 'package:zuraffa_ui/src/components/progress.dart';
+import 'package:zuraffa_ui/src/i18n/localizations_delegate.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
@@ -283,7 +284,7 @@ class ZfaPriceTagDisplay extends StatelessWidget {
     // used rather than Flexible because a display leaf also renders inside an
     // unbounded-width Row, where a flex child would throw.
     return Semantics(
-      label: 'price',
+      label: ShadLocalizations.of(context).priceTag.label,
       child: Wrap(children: <Widget>[price, compare]),
     );
   }

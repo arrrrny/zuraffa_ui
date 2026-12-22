@@ -9,10 +9,14 @@ datePicker:
   selectDate: "তারিখ বেছে নিন"
 
 input:
+  invalidValue: "অনুগ্রহ করে একটি বৈধ মান লিখুন।"
   cut: "কাট"
   copy: "কপি"
   paste: "পেস্ট"
   selectAll: "সব নির্বাচন করুন"
+
+priceTag:
+  label: "মূল্য"
 
 keyboardToolbar:
   done: "সম্পন্ন"

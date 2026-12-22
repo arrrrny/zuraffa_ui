@@ -9,10 +9,14 @@ datePicker:
   selectDate: "ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ"
 
 input:
+  invalidValue: "ದಯವಿಟ್ಟು ಮಾನ್ಯವಾದ ಮೌಲ್ಯವನ್ನು ನಮೂದಿಸಿ."
   cut: "ಕಟ್"
   copy: "ಕಾಪಿ"
   paste: "ಪೇಸ್ಟ್"
   selectAll: "ಎಲ್ಲವನ್ನೂ ಆಯ್ಕೆಮಾಡಿ"
+
+priceTag:
+  label: "ಬೆಲೆ"
 
 keyboardToolbar:
   done: "ಮುಗಿದಿದೆ"
