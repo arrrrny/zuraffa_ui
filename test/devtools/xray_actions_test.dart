@@ -125,9 +125,10 @@ Map<String, Object?> _firstMatch(
 void main() {
   Future<ZfaXrayElementActionHandler> pump(WidgetTester tester) async {
     await tester.pumpWidget(const _ActionHarness());
-    return ZfaXrayElementActionHandler(
-      () => tester.element(find.byType(_ActionHarness)),
-    );
+    // Resolve once: the handler is polled from inside `tester.pump`, and a
+    // guarded tester API may not run while pump is still executing.
+    final root = tester.element(find.byType(_ActionHarness));
+    return ZfaXrayElementActionHandler(() => root);
   }
 
   group('ZfaXrayElementActionHandler', () {
@@ -237,6 +238,24 @@ void main() {
       });
 
       expect(result['ok'], isTrue, reason: '${result['error']}');
+    });
+
+    testWidgets('waitFor times out on a selector that never matches', (
+      tester,
+    ) async {
+      final handler = await pump(tester);
+
+      final pending = handler.act(<String, Object?>{
+        'action': 'waitFor',
+        'contractId': 'missing.node',
+        'timeoutMs': 64,
+      });
+      // Advance the fake clock through the 16ms poll intervals.
+      await tester.pump(const Duration(milliseconds: 128));
+      final result = await pending;
+
+      expect(result['ok'], isFalse);
+      expect(result['error'], contains('timed out'));
     });
 
     testWidgets('a release-mode handler refuses and captures nothing', (

@@ -174,14 +174,20 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
     return walk(_root, null) ?? rowScoped ?? byLabel;
   }
 
+  /// Every marker node matching [kind]=[value] in the live capture.
+  Iterable<ZfaXrayNodeSnapshot> _nodesFor(String kind, String value) =>
+      _snapshot().byContractId.entries
+          .where(
+            (entry) => _matches(entry.key, entry.value, <String, Object?>{
+              kind: value,
+            }),
+          )
+          .map((entry) => entry.value);
+
   /// The first marker node with [kind]=[value] in the live capture.
   ZfaXrayNodeSnapshot? _nodeFor(String kind, String value) {
-    for (final entry in _snapshot().byContractId.entries) {
-      if (_matches(entry.key, entry.value, <String, Object?>{kind: value})) {
-        return entry.value;
-      }
-    }
-    return null;
+    final matches = _nodesFor(kind, value);
+    return matches.isEmpty ? null : matches.first;
   }
 
   static bool _matches(
@@ -357,16 +363,22 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
     const interval = Duration(milliseconds: 16);
     final attempts = timeout.inMilliseconds ~/ interval.inMilliseconds;
     for (var attempt = 0; attempt <= attempts; attempt++) {
-      final node = _nodeFor(selector.$1, selector.$2);
-      final textMatches =
-          expectedText == null ||
-          (node?.resolvedText ?? node?.text ?? '').contains('$expectedText');
-      if (node != null && textMatches) {
+      ZfaXrayNodeSnapshot? matched;
+      for (final node in _nodesFor(selector.$1, selector.$2)) {
+        final textMatches =
+            expectedText == null ||
+            (node.resolvedText ?? node.text ?? '').contains('$expectedText');
+        if (textMatches) {
+          matched = node;
+          break;
+        }
+      }
+      if (matched != null) {
         return <String, Object?>{
           'ok': true,
           'action': 'waitFor',
-          'contractId': node.contractId,
-          'node': node.debugJson(),
+          'contractId': matched.contractId,
+          'node': matched.debugJson(),
         };
       }
       if (attempt == attempts) break;
