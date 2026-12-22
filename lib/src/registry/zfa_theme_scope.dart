@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:zuraffa_ui/src/ast/ui_style.dart';
 import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
 import 'package:zuraffa_ui/src/ast/zfa_breakpoint.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
 
 /// Provides the ambient semantic token set to the dynamic AST renderer.
 ///
@@ -34,6 +35,22 @@ class ZfaThemeScope extends InheritedWidget {
   /// The token set in scope, or null when there is none.
   static ZfaThemeTokens? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ZfaThemeScope>()?.tokens;
+
+  /// Wraps [child] in a [ZfaThemeScope] unless one is already in scope.
+  ///
+  /// The mounted tokens are resolved from the ambient [ShadTheme] through
+  /// [ZfaThemeTokens.fromThemeData]; a host with no [ShadTheme] gets
+  /// [ZfaThemeTokens.defaultTokens]. A host-supplied scope is never shadowed.
+  static Widget inherit(BuildContext context, Widget child) {
+    if (maybeOf(context) != null) return child;
+    final theme = ShadTheme.maybeOf(context);
+    return ZfaThemeScope(
+      tokens: theme == null
+          ? ZfaThemeTokens.defaultTokens
+          : ZfaThemeTokens.fromThemeData(theme),
+      child: child,
+    );
+  }
 
   /// The breakpoint of the current window width.
   static ZfaBreakpoint breakpointOf(BuildContext context) =>

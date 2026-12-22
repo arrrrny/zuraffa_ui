@@ -165,6 +165,14 @@ class ZfaThemeTokens {
     xxl: 48,
   );
 
+  /// The default semantic set, resolved from a plain [ShadThemeData].
+  ///
+  /// A host that mounts no `ShadTheme` (a bare widget tree) still gets a
+  /// usable token set when `ZfaThemeScope` mounts its default scope.
+  static final ZfaThemeTokens defaultTokens = ZfaThemeTokens.fromThemeData(
+    ShadThemeData(),
+  );
+
   /// Semantic color table, keyed by dotted name.
   final Map<String, Color> colors;
 
