@@ -11557,6 +11557,7 @@ package:zuraffa_ui/zfa.dart:
     datePicker (getter: ShadLocalizationsData$datePicker$en)
     input (getter: ShadLocalizationsData$input$en)
     keyboardToolbar (getter: ShadLocalizationsData$keyboardToolbar$en)
+    priceTag (getter: ShadLocalizationsData$priceTag$en)
     timePicker (getter: ShadLocalizationsData$timePicker$en)
     $copyWith (method: ShadLocalizationsData Function({TranslationMetadata<ShadLocale, ShadLocalizationsData>? meta}))
     [] (method: dynamic Function(String))
@@ -11573,6 +11574,9 @@ package:zuraffa_ui/zfa.dart:
   ShadLocalizationsData$keyboardToolbar$en (class extends Object):
     internal (constructor: ShadLocalizationsData$keyboardToolbar$en Function(ShadLocalizationsData))
     done (getter: String)
+  ShadLocalizationsData$priceTag$en (class extends Object):
+    internal (constructor: ShadLocalizationsData$priceTag$en Function(ShadLocalizationsData))
+    label (getter: String)
   ShadLocalizationsData$timePicker$en (class extends Object):
     internal (constructor: ShadLocalizationsData$timePicker$en Function(ShadLocalizationsData))
     hours (getter: String)
@@ -14892,6 +14896,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaLocalizationsData$datePicker$en (type alias for ShadLocalizationsData$datePicker$en)
   ZfaLocalizationsData$input$en (type alias for ShadLocalizationsData$input$en)
   ZfaLocalizationsData$keyboardToolbar$en (type alias for ShadLocalizationsData$keyboardToolbar$en)
+  ZfaLocalizationsData$priceTag$en (type alias for ShadLocalizationsData$priceTag$en)
   ZfaLocalizationsData$timePicker$en (type alias for ShadLocalizationsData$timePicker$en)
   ZfaLocalizationsDataEn (type alias for ShadLocalizationsData)
   ZfaMenubar (type alias for ShadMenubar)

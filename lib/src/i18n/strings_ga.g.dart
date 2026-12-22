@@ -42,6 +42,7 @@ class ShadLocalizationsDataGa extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$ga timePicker = _ShadLocalizationsData$timePicker$ga._(_root);
 	@override late final _ShadLocalizationsData$datePicker$ga datePicker = _ShadLocalizationsData$datePicker$ga._(_root);
 	@override late final _ShadLocalizationsData$input$ga input = _ShadLocalizationsData$input$ga._(_root);
+	@override late final _ShadLocalizationsData$priceTag$ga priceTag = _ShadLocalizationsData$priceTag$ga._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$ga keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$ga._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$ga extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataGa _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Iontráil luach bailí.';
 	@override String get cut => 'Gearr';
 	@override String get copy => 'Cóipeáil';
 	@override String get paste => 'Greamaigh';
 	@override String get selectAll => 'Roghnaigh uile';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$ga extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$ga._(ShadLocalizationsDataGa root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataGa _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Praghas';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataGa {
 			'timePicker.period' => 'Tréimhse',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'Roghnaigh dáta',
+			'input.invalidValue' => 'Iontráil luach bailí.',
 			'input.cut' => 'Gearr',
 			'input.copy' => 'Cóipeáil',
 			'input.paste' => 'Greamaigh',
 			'input.selectAll' => 'Roghnaigh uile',
+			'priceTag.label' => 'Praghas',
 			'keyboardToolbar.done' => 'Déanta',
 			_ => null,
 		};

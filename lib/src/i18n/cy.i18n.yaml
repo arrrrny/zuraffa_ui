@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Dewiswch ddyddiad"
 
 input:
+  invalidValue: "Rhowch werth dilys."
   cut: "Torri"
   copy: "Copïo"
   paste: "Gludo"
   selectAll: "Dewis y cyfan"
+
+priceTag:
+  label: "Pris"
 
 keyboardToolbar:
   done: "Gorffen"

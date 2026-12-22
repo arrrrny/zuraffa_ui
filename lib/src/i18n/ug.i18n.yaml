@@ -9,10 +9,14 @@ datePicker:
   selectDate: "چېسلا تاللاڭ"
 
 input:
+  invalidValue: "ئىناۋەتلىك قىممەت كىرگۈزۈڭ."
   cut: "كەس"
   copy: "كۆچۈر"
   paste: "چاپلا"
   selectAll: "ھەممىنى تاللا"
+
+priceTag:
+  label: "باھا"
 
 keyboardToolbar:
   done: "تامام"

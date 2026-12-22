@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Pilih tanggal"
 
 input:
+  invalidValue: "Silakan masukkan nilai yang valid."
   cut: "Potong"
   copy: "Salin"
   paste: "Tempel"
   selectAll: "Pilih Semua"
+
+priceTag:
+  label: "Harga"
 
 keyboardToolbar:
   done: "Selesai"

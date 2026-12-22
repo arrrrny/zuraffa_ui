@@ -9,10 +9,14 @@ datePicker:
   selectDate: "انتخاب تاریخ"
 
 input:
+  invalidValue: "لطفاً یک مقدار معتبر وارد کنید."
   cut: "برش"
   copy: "کپی"
   paste: "چسباندن"
   selectAll: "انتخاب همه"
+
+priceTag:
+  label: "قیمت"
 
 keyboardToolbar:
   done: "تمام"

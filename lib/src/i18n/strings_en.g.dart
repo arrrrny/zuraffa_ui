@@ -38,6 +38,7 @@ class ShadLocalizationsData with BaseTranslations<ShadLocale, ShadLocalizationsD
 	late final ShadLocalizationsData$timePicker$en timePicker = ShadLocalizationsData$timePicker$en.internal(_root);
 	late final ShadLocalizationsData$datePicker$en datePicker = ShadLocalizationsData$datePicker$en.internal(_root);
 	late final ShadLocalizationsData$input$en input = ShadLocalizationsData$input$en.internal(_root);
+	late final ShadLocalizationsData$priceTag$en priceTag = ShadLocalizationsData$priceTag$en.internal(_root);
 	late final ShadLocalizationsData$keyboardToolbar$en keyboardToolbar = ShadLocalizationsData$keyboardToolbar$en.internal(_root);
 }
 
@@ -101,6 +102,18 @@ class ShadLocalizationsData$input$en {
 	String get selectAll => 'Select All';
 }
 
+// Path: priceTag
+class ShadLocalizationsData$priceTag$en {
+	ShadLocalizationsData$priceTag$en.internal(this._root);
+
+	final ShadLocalizationsData _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Price'
+	String get label => 'Price';
+}
+
 // Path: keyboardToolbar
 class ShadLocalizationsData$keyboardToolbar$en {
 	ShadLocalizationsData$keyboardToolbar$en.internal(this._root);
@@ -132,6 +145,7 @@ extension on ShadLocalizationsData {
 			'input.copy' => 'Copy',
 			'input.paste' => 'Paste',
 			'input.selectAll' => 'Select All',
+			'priceTag.label' => 'Price',
 			'keyboardToolbar.done' => 'Done',
 			_ => null,
 		};

@@ -9,10 +9,14 @@ datePicker:
   selectDate: "选择日期"
 
 input:
+  invalidValue: "请输入有效的值。"
   cut: "剪切"
   copy: "复制"
   paste: "粘贴"
   selectAll: "全选"
+
+priceTag:
+  label: "价格"
 
 keyboardToolbar:
   done: "完成"

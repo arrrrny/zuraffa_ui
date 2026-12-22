@@ -7,6 +7,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
+import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
@@ -249,6 +250,42 @@ void main() {
     testWidgets('a null price renders no zero amount', (tester) async {
       await pump(tester, _display(displayType: 'priceTag', currency: 'USD'));
       expect(find.text(r'$0.00'), findsNothing);
+    });
+
+    testWidgets('price tag semantics label follows the active locale', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        ShadApp(
+          locale: const Locale('ar'),
+          supportedLocales: const <Locale>[Locale('ar')],
+          home: ShadTheme(
+            data: ShadThemeData(),
+            child: const ZfaPriceTagDisplay(
+              node: ZfaPriceTagNode.fromTrusted(
+                contractId: 'display.priceTag',
+                price: 1234.5,
+                currency: 'USD',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The hardcoded English label was `price`; the localized Arabic one is
+      // the catalog's own translation (#264).
+      final semantics = tester.widget<Semantics>(
+        find.descendant(
+          of: find.byType(ZfaPriceTagDisplay),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Semantics && widget.child is Wrap,
+          ),
+        ),
+      );
+      expect(semantics.properties.label, 'السعر');
+      handle.dispose();
     });
 
     testWidgets(

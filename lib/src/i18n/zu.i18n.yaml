@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Khetha usuku"
 
 input:
+  invalidValue: "Sicela ufake inani elivumelekile."
   cut: "Sika"
   copy: "Kopisha"
   paste: "Namathisela"
   selectAll: "Khetha konke"
+
+priceTag:
+  label: "Intengo"
 
 keyboardToolbar:
   done: "Kuqediwe"

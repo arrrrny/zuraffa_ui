@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Pasirinkite datą"
 
 input:
+  invalidValue: "Įveskite galiojančią reikšmę."
   cut: "Iškirpti"
   copy: "Kopijuoti"
   paste: "Įklijuoti"
   selectAll: "Pasirinkti viską"
+
+priceTag:
+  label: "Kaina"
 
 keyboardToolbar:
   done: "Atlikta"

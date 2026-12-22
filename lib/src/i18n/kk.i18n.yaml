@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Күнді таңдаңыз"
 
 input:
+  invalidValue: "Өтінемін, жарамды мәнді енгізіңіз."
   cut: "Кесу"
   copy: "Көшіру"
   paste: "Қою"
   selectAll: "Барлығын таңдау"
+
+priceTag:
+  label: "Баға"
 
 keyboardToolbar:
   done: "Дайын"
