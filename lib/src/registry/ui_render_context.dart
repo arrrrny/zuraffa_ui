@@ -7,6 +7,7 @@ import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/ui_expression_evaluator.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
@@ -174,6 +175,22 @@ final class UiRenderContext {
       ));
 
   ZfaBindingResolver? _fallbackResolver;
+
+  /// The resolver [reference] reads through in a display leaf, a template
+  /// span or an `enabledWhen` expression.
+  ///
+  /// The host's [resolver] owns every scheme when it supplied one. Without a
+  /// host resolver only `local:` still resolves, through [bindingResolver]:
+  /// it addresses the document's own inline JSON, which this context always
+  /// carries. Every other scheme stays unresolved, preserving the contract
+  /// that a binding without a host resolver renders its static fallback.
+  ZfaBindingResolver? bindingResolverFor(String reference) {
+    final host = resolver;
+    if (host != null) return host;
+    return ZfaBindingUri.parse(reference) is ZfaLocalBindingUri
+        ? bindingResolver
+        : null;
+  }
 
   /// Compiled `visibleWhen` expressions, one per `(node, source)`.
   ///
