@@ -41,39 +41,39 @@ List<UiNode> richNodes() => <UiNode>[
       ZfaTextNode.fromTrusted(contractId: 'accordion.a', text: 'a'),
     ],
   ),
-  ZfaDividerNode.fromTrusted(
+  const ZfaDividerNode.fromTrusted(
     contractId: 'display.divider',
     orientation: 'vertical',
     thickness: 2,
   ),
-  ZfaSpacerNode.fromTrusted(contractId: 'display.spacer', size: 12),
-  ZfaAvatarNode.fromTrusted(
+  const ZfaSpacerNode.fromTrusted(contractId: 'display.spacer', size: 12),
+  const ZfaAvatarNode.fromTrusted(
     contractId: 'display.avatar',
     src: 'https://example.invalid/avatar.png',
     fallback: 'ZA',
     size: 32,
   ),
-  ZfaAlertNode.fromTrusted(
+  const ZfaAlertNode.fromTrusted(
     contractId: 'display.alert',
     title: 'Heads up',
     text: 'Renewal pending',
     variant: 'destructive',
     icon: 'circle-alert',
   ),
-  ZfaMetricNode.fromTrusted(
+  const ZfaMetricNode.fromTrusted(
     contractId: 'display.metric',
     label: 'Conversion',
     value: '12.4%',
     delta: '+2.1%',
     trend: 'up',
   ),
-  ZfaRatingNode.fromTrusted(
+  const ZfaRatingNode.fromTrusted(
     contractId: 'display.rating',
     score: 4.5,
     maxScore: 5,
     count: 128,
   ),
-  ZfaTextNode.fromTrusted(
+  const ZfaTextNode.fromTrusted(
     contractId: 'display.text',
     text: 'clipped',
     maxLines: 2,
