@@ -2,7 +2,7 @@ name: zuraffa_ast
 description: >-
   The pure-Dart v8 document/node/patch wire AST shared by zuraffa_ui and
   headless consumers. No Flutter dependency, so `dart test` runs anywhere.
-version: 8.0.0-dev.58
+version: 8.0.0-dev.60
 repository: https://github.com/arrrrny/zuraffa_ui
 homepage: https://zuraffa.com
 issue_tracker: https://github.com/arrrrny/zuraffa_ui/issues
@@ -19,10 +19,10 @@ environment:
 
 dependencies:
   # Kept in lockstep with the root package: the AST annotations are one family.
-  zorphy_annotation: ^3.10.1
+  zorphy_annotation: ^3.11.0
 
 dev_dependencies:
   build_runner: ^2.12.2
   test: ^1.25.0
   very_good_analysis: ^11.0.0
-  zorphy: ^3.10.1
+  zorphy: ^3.11.0
