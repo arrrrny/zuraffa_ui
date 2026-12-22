@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_ast/zuraffa_ast.dart' show uiScreenJsonSchema;
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
@@ -449,6 +450,42 @@ void _schemaTests() {
           reason: file,
         );
       }
+    });
+
+    test('the zuraffa_ast export is the published schema file', () {
+      // One contract, two artifacts: the documented JSON file and the pure-
+      // Dart function. Editing one without the other fails here.
+      expect(uiScreenJsonSchema(), equals(schema));
+    });
+
+    test('the schema validates the real example document', () {
+      final example =
+          jsonDecode(
+                File(
+                  'example/lib/dynamic_catalog_screen.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, Object?>;
+      expect(
+        validator.validate(example, schema),
+        isEmpty,
+        reason: 'example/lib/dynamic_catalog_screen.json',
+      );
+    });
+
+    test('the schema validates an agent-synthesized Score Card', () {
+      final scoreCard =
+          jsonDecode(
+                File(
+                  'test/schema/fixtures/score_card_screen.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, Object?>;
+      expect(
+        validator.validate(scoreCard, schema),
+        isEmpty,
+        reason: 'the custom Score Card an agent emits',
+      );
     });
 
     test('the schema rejects invalid documents', () {

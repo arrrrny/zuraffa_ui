@@ -65,7 +65,10 @@ class _EnabledWhenState extends State<_EnabledWhen> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.node.enabledWhen != widget.node.enabledWhen ||
         oldWidget.context.uiState != widget.context.uiState ||
-        oldWidget.context.resolver != widget.context.resolver) {
+        oldWidget.context.resolver != widget.context.resolver ||
+        // No host resolver: the document-scoped fallback is what `local:`
+        // binds through, and a new document is a new fallback.
+        oldWidget.context.bindingResolver != widget.context.bindingResolver) {
       _detach();
       _attach();
     }
@@ -112,7 +115,10 @@ class _EnabledWhenState extends State<_EnabledWhen> {
     if (reference.startsWith('ui:')) {
       return widget.context.uiState?.read(reference);
     }
-    final resolver = widget.context.resolver;
+    // The host's resolver owns every scheme; without one a `local:` reference
+    // still resolves against the document's own JSON (see
+    // [UiRenderContext.bindingResolverFor]).
+    final resolver = widget.context.bindingResolverFor(reference);
     if (resolver == null) return null;
     return _references
         .putIfAbsent(reference, () => resolver.bind(reference))

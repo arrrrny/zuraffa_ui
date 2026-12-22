@@ -2,7 +2,7 @@
 /// `InteractiveUiNode.enabledWhen` (ZUI-006).
 ///
 /// The language is closed: literals (`true`, `false`, `null`, numbers,
-/// quoted strings), references (`store:`, `ui:` and `domain:`), the
+/// quoted strings), references (`store:`, `ui:`, `domain:` and `local:`), the
 /// accessors `.length` and `.isEmpty`, comparisons (`==`, `!=`, `<`, `<=`,
 /// `>`, `>=`), boolean logic (`&&`, `||`, `!`) and parentheses. There is no
 /// function call, no arithmetic, no assignment and no way to reach an
@@ -32,7 +32,8 @@ part 'ui_expression_tokens.part.dart';
 part 'ui_expression_parser.part.dart';
 
 /// Resolves an expression reference such as `store:Product/{id}/inStock`,
-/// `ui:/selectedIds` or `domain:/cart/total` to its current value.
+/// `ui:/selectedIds`, `domain:/cart/total` or `local:/criteria` to its
+/// current value.
 ///
 /// The resolver is called during evaluation of `UiExpression.value`. A
 /// resolver that reads a `ZfaSignal` (or another reactive source) subscribes

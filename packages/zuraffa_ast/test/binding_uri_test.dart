@@ -112,6 +112,29 @@ void main() {
       expect(uri.jsonPointer, '/listIds');
     });
 
+    test('parses a local pointer, normalizing and keeping its text', () {
+      final uri = ZfaBindingUri.parse('local:criteria') as ZfaLocalBindingUri;
+      expect(uri.jsonPointer, '/criteria');
+      final nested =
+          ZfaBindingUri.parse('local:/summary/score') as ZfaLocalBindingUri;
+      expect(nested.jsonPointer, '/summary/score');
+      // Like `domain:`, the pointer travels verbatim: the local map is keyed
+      // by RFC 6901 text, so decoding would retarget a '%'-spelled key.
+      final verbatim =
+          ZfaBindingUri.parse('local:/a%20b') as ZfaLocalBindingUri;
+      expect(verbatim.jsonPointer, '/a%20b');
+      final root = ZfaBindingUri.parse('local:') as ZfaLocalBindingUri;
+      expect(root.jsonPointer, isEmpty);
+      expect(ZfaBindingUri.schemes, contains('local'));
+    });
+
+    test('a malformed local pointer is invalid', () {
+      expect(
+        ZfaBindingUri.parse('local:bad~2escape'),
+        isA<ZfaInvalidBindingUri>(),
+      );
+    });
+
     test('an unknown scheme is an explicit invalid URI', () {
       final uri = ZfaBindingUri.parse('widgets:/card');
       expect(uri, isA<ZfaInvalidBindingUri>());

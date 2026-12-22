@@ -44,7 +44,7 @@ final class _Token {
 
 enum _Accessor { length, isEmpty }
 
-const Set<String> _schemes = <String>{'store', 'ui', 'domain'};
+const Set<String> _schemes = <String>{'store', 'ui', 'domain', 'local'};
 
 bool _isWhitespace(int char) =>
     char == 0x20 || char == 0x09 || char == 0x0A || char == 0x0D;

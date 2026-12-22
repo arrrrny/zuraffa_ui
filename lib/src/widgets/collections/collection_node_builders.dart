@@ -76,6 +76,7 @@ final class ZfaCollectionRow {
     required this.identity,
     this.entity,
     this.typeName,
+    this.item,
   });
 
   /// The entity's principal key, the address the row's document is opened
@@ -88,7 +89,8 @@ final class ZfaCollectionRow {
   /// rebuilt on every emission) is addressed by the descriptor's stable
   /// [ZfaBindingType.keyDigestOf], and a duplicate of an already-seen identity
   /// is disambiguated by position. It never replaces [key] as the store
-  /// address.
+  /// address. An inline JSON row (no compiled entity) is identified by its
+  /// `id` field, falling back to its position.
   final Object identity;
 
   /// The entity, when the row source carried the entity itself.
@@ -96,6 +98,12 @@ final class ZfaCollectionRow {
 
   /// The registered entity type name, when one is known.
   final String? typeName;
+
+  /// The inline JSON entry, when the row came from a map (a `local:` array).
+  ///
+  /// It is the row's `${item.<field>}` source, exactly the shape a compiled
+  /// entity's wire form has, so a template renders the same against either.
+  final Map<String, Object?>? item;
 }
 
 /// The data one row scope exposes to its template.
@@ -181,7 +189,7 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.node.bind != widget.node.bind ||
         oldWidget.node.entityType != widget.node.entityType ||
-        oldWidget.context.resolver != widget.context.resolver) {
+        oldWidget.context.bindingResolver != widget.context.bindingResolver) {
       _detachSource();
       _attach();
     }
@@ -195,12 +203,15 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
 
   void _attach() {
     final bind = widget.node.bind;
-    final resolver = widget.context.resolver;
-    if (bind == null || bind.isEmpty || resolver == null) {
+    if (bind == null || bind.isEmpty) {
       _rows = const <ZfaCollectionRow>[];
       _identities = const <Object>[];
       return;
     }
+    // The context's resolver when the host supplied one, else its document-
+    // scoped fallback: a `local:` row source needs no registered entity type,
+    // so it must resolve even when the host registered nothing.
+    final resolver = widget.context.bindingResolver;
     final bound = resolver.bind(bind);
     _bound = bound;
     _detach = bound.observe(this, _listener);
@@ -219,10 +230,12 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
     final identities = <Object>[for (final row in rows) row.identity];
     // An observe callback only runs after the bound value changed, so a
     // listener that wants value-dependent derived state (the table's sort)
-    // opts out of the key-list short-circuit.
-    if (!initial &&
-        _sameKeys(identities, _identities) &&
-        !widget.rebuildOnValueChange) {
+    // opts out of the key-list short-circuit. A local row source reads its
+    // fields straight from the inline JSON map, with no per-entity document
+    // to rebuild the row, so a same-identity value change must rebuild too.
+    final valueDriven =
+        widget.rebuildOnValueChange || _bound?.uri is ZfaLocalBindingUri;
+    if (!initial && _sameKeys(identities, _identities) && !valueDriven) {
       return;
     }
     _identities = identities;
@@ -268,6 +281,17 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
           entity: entry,
           typeName: typeName,
         );
+      } else if (entry is Map<String, Object?>) {
+        // An inline JSON entry (`local:` array): its `id` is the deterministic
+        // row key, and the map itself is the row's item scope.
+        final id = entry['id'];
+        final key = id ?? index;
+        row = ZfaCollectionRow(
+          key: key,
+          identity: key,
+          typeName: typeName,
+          item: entry,
+        );
       } else {
         final key = entry ?? index;
         row = ZfaCollectionRow(key: key, identity: key, typeName: typeName);
@@ -281,6 +305,7 @@ class _ZfaCollectionRowsState extends State<ZfaCollectionRows> {
           identity: '${row.identity}@$index',
           entity: row.entity,
           typeName: row.typeName,
+          item: row.item,
         );
       }
       rows.add(row);
@@ -358,7 +383,8 @@ class _ZfaRowScopeState extends State<ZfaRowScope> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.row.identity != widget.row.identity ||
         oldWidget.row.typeName != widget.row.typeName ||
-        oldWidget.context.resolver != widget.context.resolver) {
+        !identical(oldWidget.row.item, widget.row.item) ||
+        oldWidget.context.bindingResolver != widget.context.bindingResolver) {
       _detach();
       _resolveEntity();
       _attach();
@@ -374,12 +400,12 @@ class _ZfaRowScopeState extends State<ZfaRowScope> {
   void _resolveEntity() {
     _entity = widget.row.entity;
     final typeName = widget.row.typeName;
-    final resolver = widget.context.resolver;
-    _document = typeName == null || resolver == null
+    final resolver = widget.context.bindingResolver;
+    _document = typeName == null
         ? null
         : resolver.documentFor(typeName, widget.row.key);
     _entity ??= _document?.value;
-    _item = _itemOf(_entity);
+    _item = widget.row.item ?? _itemOf(_entity);
   }
 
   void _attach() {
