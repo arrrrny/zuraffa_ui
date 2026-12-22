@@ -22,6 +22,31 @@ abstract class $UiStyle {
   /// Per-breakpoint overrides: the resolver picks the member matching the
   /// current width and merges it over this style.
   $UiBreakpointStyles? get breakpoints;
+
+  /// Flex factor when this node is a child of a `ZfaRowNode` or
+  /// `ZfaColumnNode`; the layout renders it wrapped in a `Flexible`.
+  ///
+  /// A layout node's own [flex] field keeps working; this is the same factor
+  /// for every node, display leaves included.
+  int? get flex;
+
+  /// Fixed width in logical pixels.
+  double? get width;
+
+  /// Fixed height in logical pixels.
+  double? get height;
+
+  /// Upper bound on width in logical pixels; the node still shrinks below it
+  /// when its parent is narrower.
+  double? get maxWidth;
+
+  /// Outer margin: either a spacing token name (`space.md`) or a length in
+  /// logical pixels.
+  Object? get margin;
+
+  /// Alignment of this node inside the space it occupies: `topLeft`,
+  /// `topCenter`, `center`, `bottomRight`, ... Defaults to `center`.
+  String? get alignment;
 }
 
 /// ZUI-003: the compact / medium / expanded override set of a [UiStyle].

@@ -272,7 +272,33 @@ class ZfaResolvedStyle {
     this.radius,
     this.typography,
     this.padding,
+    this.margin,
+    this.flex,
+    this.width,
+    this.height,
+    this.maxWidth,
+    this.alignment,
   });
+
+  /// The layout-only view of [style]: the fields that need no theme tokens.
+  ///
+  /// [margin] resolves a numeric value or numeric string here; a spacing
+  /// token needs a token set and resolves in [UiStyleResolution.resolve].
+  factory ZfaResolvedStyle.fromLayout(UiStyle style) {
+    final margin = switch (style.margin) {
+      final num value => value.toDouble(),
+      final String value => double.tryParse(value),
+      _ => null,
+    };
+    return ZfaResolvedStyle(
+      flex: style.flex,
+      width: style.width,
+      height: style.height,
+      maxWidth: style.maxWidth,
+      margin: margin == null ? null : EdgeInsetsDirectional.all(margin),
+      alignment: _alignmentOf(style.alignment),
+    );
+  }
 
   final Color? background;
   final Color? foreground;
@@ -283,6 +309,24 @@ class ZfaResolvedStyle {
   /// Direction-aware padding, safe under RTL.
   final EdgeInsetsDirectional? padding;
 
+  /// Direction-aware outer margin, safe under RTL.
+  final EdgeInsetsDirectional? margin;
+
+  /// Flex factor inside a row or column.
+  final int? flex;
+
+  /// Fixed width in logical pixels.
+  final double? width;
+
+  /// Fixed height in logical pixels.
+  final double? height;
+
+  /// Upper bound on width in logical pixels.
+  final double? maxWidth;
+
+  /// Alignment inside the occupied space.
+  final AlignmentDirectional? alignment;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -292,11 +336,29 @@ class ZfaResolvedStyle {
           border == other.border &&
           radius == other.radius &&
           typography == other.typography &&
-          padding == other.padding;
+          padding == other.padding &&
+          margin == other.margin &&
+          flex == other.flex &&
+          width == other.width &&
+          height == other.height &&
+          maxWidth == other.maxWidth &&
+          alignment == other.alignment;
 
   @override
-  int get hashCode =>
-      Object.hash(background, foreground, border, radius, typography, padding);
+  int get hashCode => Object.hash(
+    background,
+    foreground,
+    border,
+    radius,
+    typography,
+    padding,
+    margin,
+    flex,
+    width,
+    height,
+    maxWidth,
+    alignment,
+  );
 }
 
 /// Breakpoint selection and token resolution for [UiStyle].
@@ -312,6 +374,12 @@ extension UiStyleResolution on UiStyle {
       radius: override.radius ?? radius,
       typography: override.typography ?? typography,
       spacing: override.spacing ?? spacing,
+      flex: override.flex ?? flex,
+      width: override.width ?? width,
+      height: override.height ?? height,
+      maxWidth: override.maxWidth ?? maxWidth,
+      margin: override.margin ?? margin,
+      alignment: override.alignment ?? alignment,
     );
   }
 
@@ -334,6 +402,11 @@ extension UiStyleResolution on UiStyle {
     final spacing = style.spacing == null
         ? null
         : tokens.spacingOf(style.spacing!);
+    final margin = switch (style.margin) {
+      final num value => value.toDouble(),
+      final String value => tokens.spacingOf(value) ?? double.tryParse(value),
+      _ => null,
+    };
     return ZfaResolvedStyle(
       background: style.background == null
           ? null
@@ -345,9 +418,29 @@ extension UiStyleResolution on UiStyle {
       radius: style.radius,
       typography: _scaleText(typography, textScaler),
       padding: spacing == null ? null : EdgeInsetsDirectional.all(spacing),
+      margin: margin == null ? null : EdgeInsetsDirectional.all(margin),
+      flex: style.flex,
+      width: style.width,
+      height: style.height,
+      maxWidth: style.maxWidth,
+      alignment: _alignmentOf(style.alignment),
     );
   }
 }
+
+/// The direction-aware alignment named [value], or null when absent/unknown.
+AlignmentDirectional? _alignmentOf(String? value) => switch (value) {
+  'topLeft' => AlignmentDirectional.topStart,
+  'topCenter' => AlignmentDirectional.topCenter,
+  'topRight' => AlignmentDirectional.topEnd,
+  'centerLeft' => AlignmentDirectional.centerStart,
+  'center' => AlignmentDirectional.center,
+  'centerRight' => AlignmentDirectional.centerEnd,
+  'bottomLeft' => AlignmentDirectional.bottomStart,
+  'bottomCenter' => AlignmentDirectional.bottomCenter,
+  'bottomRight' => AlignmentDirectional.bottomEnd,
+  _ => null,
+};
 
 TextStyle? _scaleText(TextStyle? style, TextScaler textScaler) {
   if (style == null) return null;

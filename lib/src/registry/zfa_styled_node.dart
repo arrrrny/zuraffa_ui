@@ -29,9 +29,14 @@ class ZfaStyledNode extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = this.style;
     if (style == null) return child;
-    if (ZfaThemeScope.maybeOf(context) == null) return child;
-    if (MediaQuery.maybeOf(context) == null) return child;
-    final resolved = ZfaThemeScope.resolve(context, style);
+    // Token colors and typography need the ambient scope and a MediaQuery for
+    // the breakpoint; the layout fields (size, margin, flex, alignment) need
+    // neither, so they still apply without one.
+    final hasTokens = ZfaThemeScope.maybeOf(context) != null;
+    final hasMedia = MediaQuery.maybeOf(context) != null;
+    final resolved = hasTokens && hasMedia
+        ? ZfaThemeScope.resolve(context, style)
+        : ZfaResolvedStyle.fromLayout(style);
     return _decorate(resolved, child);
   }
 
@@ -45,9 +50,32 @@ class ZfaStyledNode extends StatelessWidget {
         child: result,
       );
     }
+    final alignment = resolved.alignment;
+    if (alignment != null) {
+      // A factor of 1 shrink-wraps an axis the node does not size, where an
+      // Align with no factor would expand to the parent's whole extent.
+      result = Align(
+        alignment: alignment,
+        widthFactor: resolved.width == null ? 1 : null,
+        heightFactor: resolved.height == null ? 1 : null,
+        child: result,
+      );
+    }
     final padding = resolved.padding;
     if (padding != null && padding != EdgeInsetsDirectional.zero) {
       result = Padding(padding: padding, child: result);
+    }
+    final maxWidth = resolved.maxWidth;
+    if (maxWidth != null) {
+      result = ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: result,
+      );
+    }
+    final width = resolved.width;
+    final height = resolved.height;
+    if (width != null || height != null) {
+      result = SizedBox(width: width, height: height, child: result);
     }
     final background = resolved.background;
     final border = resolved.border;
@@ -61,6 +89,10 @@ class ZfaStyledNode extends StatelessWidget {
         ),
         child: result,
       );
+    }
+    final margin = resolved.margin;
+    if (margin != null && margin != EdgeInsetsDirectional.zero) {
+      result = Padding(padding: margin, child: result);
     }
     return result;
   }

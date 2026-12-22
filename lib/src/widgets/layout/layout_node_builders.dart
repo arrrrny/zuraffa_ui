@@ -3,10 +3,16 @@
 // Every builder reads the generated AST getters (no dynamic property maps) and
 // recurses through [UiRenderContext.render], so nested nodes keep the same
 // contract-id markers, boundary guarantees and registry resolution.
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/binding/zfa_item_scope.dart';
+import 'package:zuraffa_ui/src/components/accordion.dart';
 import 'package:zuraffa_ui/src/components/card.dart';
+import 'package:zuraffa_ui/src/components/tabs.dart';
+import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/widgets/layout/responsive_scaffold_builder.dart';
 
@@ -36,6 +42,9 @@ Widget buildLayoutNode(UiRenderContext context, LayoutUiNode node) {
     ZfaGridNode() => buildGridNode(context, node),
     ZfaCardNode() => buildCardNode(context, node),
     ZfaScrollNode() => buildScrollNode(context, node),
+    ZfaWrapNode() => buildWrapNode(context, node),
+    ZfaTabsNode() => buildTabsNode(context, node),
+    ZfaAccordionNode() => buildAccordionNode(context, node),
     ZfaResponsiveScaffoldNode() => buildResponsiveScaffoldNode(context, node),
   };
 }
@@ -118,10 +127,14 @@ Widget buildGridNode(UiRenderContext context, ZfaGridNode node) {
 }
 
 /// Renders a themed card surface.
+///
+/// A card carrying [ZfaCardNode.onTapIntent] is a whole-surface tap target:
+/// the intent dispatches through the host's action dispatcher exactly like an
+/// interactive node's, so a clickable card needs no wrapper button.
 Widget buildCardNode(UiRenderContext context, ZfaCardNode node) {
   final elevation = node.elevation;
   final shadowBlur = elevation == null ? null : _nonNegative(elevation);
-  return ShadCard(
+  final card = ShadCard(
     padding: EdgeInsets.all(_nonNegative(node.padding, fallback: 16)),
     shadows: shadowBlur == null
         ? null
@@ -143,6 +156,70 @@ Widget buildCardNode(UiRenderContext context, ZfaCardNode node) {
       ),
     ),
   );
+  return _tappable(context, node, node.onTapIntent, card);
+}
+
+/// Wraps [child] in a tap target when [intent] has a dispatcher to run it.
+///
+/// The action context mirrors an interactive node's: the current `ui:` state
+/// snapshot, the document's local parameters and the enclosing item row.
+Widget _tappable(
+  UiRenderContext context,
+  UiNode node,
+  Map<String, Object?>? intent,
+  Widget child,
+) {
+  if (intent == null) return child;
+  return _TappableNode(
+    context: context,
+    node: node,
+    intent: intent,
+    child: child,
+  );
+}
+
+/// The gesture surface of a clickable node: it dispatches the node's intent
+/// through the host's action dispatcher, exactly like an interactive node.
+class _TappableNode extends StatelessWidget {
+  const _TappableNode({
+    required this.context,
+    required this.node,
+    required this.intent,
+    required this.child,
+  });
+
+  final UiRenderContext context;
+  final UiNode node;
+  final Map<String, Object?> intent;
+  final Widget child;
+
+  Future<void> _dispatch(BuildContext buildContext) async {
+    final actions = context.actions;
+    if (actions == null) return;
+    await actions.dispatch(
+      intent,
+      context: UiActionContext(
+        ui: context.uiState?.snapshot() ?? const <String, Object?>{},
+        param: context.localParams,
+        item: ZfaItemScope.itemOf(buildContext),
+      ),
+      sourceContractId: node.contractId,
+      navigation: context.navigation,
+    );
+  }
+
+  @override
+  Widget build(BuildContext buildContext) {
+    if (context.actions == null) return child;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => unawaited(_dispatch(buildContext)),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// Renders a scrollable list of children.
@@ -175,8 +252,124 @@ Widget buildScrollNode(UiRenderContext context, ZfaScrollNode node) {
   );
 }
 
+/// Renders a wrapping run layout.
+Widget buildWrapNode(UiRenderContext context, ZfaWrapNode node) {
+  return _padded(
+    node,
+    Wrap(
+      alignment: _wrapAlignment(node.alignment),
+      crossAxisAlignment: _wrapCrossAlignment(node.crossAxisAlignment),
+      spacing: _nonNegative(node.spacing),
+      runSpacing: _nonNegative(node.runSpacing),
+      children: visibleChildren(context, node.children),
+    ),
+  );
+}
+
+/// Renders a tabbed layout: [ZfaTabsNode.children] are the panels and
+/// [ZfaTabsNode.labels] their titles.
+Widget buildTabsNode(UiRenderContext context, ZfaTabsNode node) =>
+    _padded(node, _ZfaTabsLayout(context: context, node: node));
+
+/// Renders a collapsible accordion: [ZfaAccordionNode.children] are the
+/// panels and [ZfaAccordionNode.labels] their headers.
+Widget buildAccordionNode(UiRenderContext context, ZfaAccordionNode node) {
+  final labels = node.labels;
+  final visible = <(int, UiNode)>[
+    for (var index = 0; index < node.children.length; index++)
+      if (isNodeVisible(context, node.children[index]))
+        (index, node.children[index]),
+  ];
+  final items = <Widget>[
+    for (final (index, child) in visible)
+      ShadAccordionItem<int>(
+        value: index,
+        title: Text(_labelAt(labels, index, child)),
+        child: context.render(child),
+      ),
+  ];
+  final initialOpen = node.initialOpen ?? const <int>[];
+  final Widget accordion = node.allowMultiple ?? false
+      ? ShadAccordion<int>.multiple(
+          initialValue: initialOpen,
+          children: items,
+        )
+      : ShadAccordion<int>(
+          initialValue: initialOpen.isEmpty ? null : initialOpen.first,
+          children: items,
+        );
+  return _padded(node, accordion);
+}
+
+/// The title of the child at [index]: its label entry, or its contract id.
+String _labelAt(List<String>? labels, int index, UiNode child) =>
+    labels != null && index < labels.length && labels[index].isNotEmpty
+    ? labels[index]
+    : child.contractId;
+
+/// The stateful [ShadTabs] host: the selected index is widget state, so a
+/// parent rebuild never snaps a user's selection back to the initial one.
+class _ZfaTabsLayout extends StatefulWidget {
+  const _ZfaTabsLayout({required this.context, required this.node});
+
+  /// The render context handed to every panel.
+  final UiRenderContext context;
+
+  /// The tabbed layout node.
+  final ZfaTabsNode node;
+
+  @override
+  State<_ZfaTabsLayout> createState() => _ZfaTabsLayoutState();
+}
+
+class _ZfaTabsLayoutState extends State<_ZfaTabsLayout> {
+  late final ShadTabsController<int> _controller;
+
+  List<(int, UiNode)> get _panels => <(int, UiNode)>[
+    for (var index = 0; index < widget.node.children.length; index++)
+      if (isNodeVisible(widget.context, widget.node.children[index]))
+        (index, widget.node.children[index]),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = ShadTabsController<int>(
+      value: widget.node.initialIndex ?? 0,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = widget.node.labels;
+    final panels = _panels;
+    if (panels.isNotEmpty &&
+        !panels.any((panel) => panel.$1 == _controller.selected)) {
+      // A hidden (or no longer present) panel must not stay selected, and the
+      // selection is read during this build: assign the field, never notify.
+      _controller.selected = panels.first.$1;
+    }
+    return ShadTabs<int>(
+      controller: _controller,
+      tabs: <ShadTab<int>>[
+        for (final (index, child) in panels)
+          ShadTab<int>(
+            value: index,
+            content: widget.context.render(child),
+            child: Text(_labelAt(labels, index, child)),
+          ),
+      ],
+    );
+  }
+}
+
 /// The visible children of [children], each rendered through the registry.
-///
 /// Hidden nodes are dropped before layout, so a `visibleWhen` that turns a
 /// child off never leaves a dead gap behind.
 List<Widget> visibleChildren(UiRenderContext context, List<UiNode> children) {
@@ -191,6 +384,10 @@ List<Widget> visibleChildren(UiRenderContext context, List<UiNode> children) {
 /// [canFlex] is false where the surrounding layout cannot honour a flex
 /// factor: a [Flexible] under an unbounded main axis (a scroll view) asserts,
 /// and a card's inner column is not a declared flex parent.
+///
+/// A child's flex factor comes from its own [LayoutUiNode.flex] field, or for
+/// any node from `UiStyle.flex` on its [UiNode.style] (so a text or progress
+/// leaf flexes without a wrapper column).
 List<Widget> layoutChildren(
   UiRenderContext context,
   LayoutUiNode node, {
@@ -211,7 +408,9 @@ List<Widget> layoutChildren(
       );
     }
     var widget = context.render(child);
-    final flex = canFlex && child is LayoutUiNode ? child.flex : null;
+    final flex = canFlex
+        ? (child is LayoutUiNode ? child.flex : null) ?? child.style?.flex
+        : null;
     if (flex != null && flex > 0) {
       widget = Flexible(flex: flex, child: widget);
     }
@@ -266,4 +465,19 @@ AlignmentDirectional _alignment(String? value) => switch (value) {
   'bottomCenter' => AlignmentDirectional.bottomCenter,
   'bottomRight' => AlignmentDirectional.bottomEnd,
   _ => AlignmentDirectional.center,
+};
+
+WrapAlignment _wrapAlignment(String? value) => switch (value) {
+  'center' => WrapAlignment.center,
+  'end' => WrapAlignment.end,
+  'spaceBetween' || 'space-between' => WrapAlignment.spaceBetween,
+  'spaceAround' || 'space-around' => WrapAlignment.spaceAround,
+  'spaceEvenly' || 'space-evenly' => WrapAlignment.spaceEvenly,
+  _ => WrapAlignment.start,
+};
+
+WrapCrossAlignment _wrapCrossAlignment(String? value) => switch (value) {
+  'center' => WrapCrossAlignment.center,
+  'end' => WrapCrossAlignment.end,
+  _ => WrapCrossAlignment.start,
 };

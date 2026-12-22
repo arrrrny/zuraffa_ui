@@ -13,8 +13,11 @@ import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
 import 'package:zuraffa_ui/src/binding/zfa_item_scope.dart';
+import 'package:zuraffa_ui/src/components/alert.dart';
+import 'package:zuraffa_ui/src/components/avatar.dart';
 import 'package:zuraffa_ui/src/components/badge.dart';
 import 'package:zuraffa_ui/src/components/progress.dart';
+import 'package:zuraffa_ui/src/components/separator.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
@@ -45,6 +48,12 @@ Widget buildDisplayNode(UiRenderContext context, DisplayUiNode node) {
     ZfaPriceTagNode() => ZfaPriceTagDisplay(node: node, resolver: resolver),
     ZfaIconNode() => ZfaIconDisplay(node: node, resolver: resolver),
     ZfaProgressNode() => ZfaProgressDisplay(node: node, resolver: resolver),
+    ZfaDividerNode() => ZfaDividerDisplay(node: node),
+    ZfaSpacerNode() => ZfaSpacerDisplay(node: node),
+    ZfaAvatarNode() => ZfaAvatarDisplay(node: node, resolver: resolver),
+    ZfaAlertNode() => ZfaAlertDisplay(node: node, resolver: resolver),
+    ZfaMetricNode() => ZfaMetricDisplay(node: node, resolver: resolver),
+    ZfaRatingNode() => ZfaRatingDisplay(node: node, resolver: resolver),
   };
 }
 
@@ -73,7 +82,7 @@ class ZfaTextDisplay extends StatelessWidget {
         binding: binding,
         resolver: resolver,
         fallback: Text(node.text ?? ''),
-        builder: (value) => Text('${value ?? ''}'),
+        builder: (value) => _styledText('${value ?? ''}'),
       );
     }
     final template = node.template;
@@ -83,10 +92,21 @@ class ZfaTextDisplay extends StatelessWidget {
         resolver: resolver,
         item: ZfaItemScope.itemOf(context),
         style: _resolveStyle(context, node.style),
+        maxLines: node.maxLines,
+        overflow: node.overflow,
+        textAlign: node.textAlign,
       );
     }
-    return Text(node.text ?? '');
+    return _styledText(node.text ?? '');
   }
+
+  /// The node's text with its line limit, overflow and alignment applied.
+  Widget _styledText(String text) => Text(
+    text,
+    maxLines: node.maxLines,
+    overflow: _textOverflow(node.overflow),
+    textAlign: _textAlign(node.textAlign),
+  );
 }
 
 /// A badge renderer over the engine's [ShadBadge].
@@ -401,6 +421,227 @@ class ZfaProgressDisplay extends StatelessWidget {
   }
 }
 
+/// A rule renderer over the engine's [ShadSeparator].
+class ZfaDividerDisplay extends StatelessWidget {
+  /// Creates a divider renderer for [node].
+  const ZfaDividerDisplay({super.key, required this.node});
+
+  /// The node being rendered.
+  final ZfaDividerNode node;
+
+  @override
+  Widget build(BuildContext context) => node.orientation == 'vertical'
+      ? ShadSeparator.vertical(thickness: node.thickness)
+      : ShadSeparator.horizontal(thickness: node.thickness);
+}
+
+/// An empty-space renderer: a fixed box on both axes.
+///
+/// A null size collapses to zero, which is exactly what a spacer with a
+/// `flex` style factor wants: the [Flexible] around it fills the space and
+/// the box itself contributes nothing.
+class ZfaSpacerDisplay extends StatelessWidget {
+  /// Creates a spacer renderer for [node].
+  const ZfaSpacerDisplay({super.key, required this.node});
+
+  /// The node being rendered.
+  final ZfaSpacerNode node;
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(width: node.size, height: node.size);
+}
+
+/// An avatar renderer over the engine's [ShadAvatar].
+class ZfaAvatarDisplay extends StatelessWidget {
+  /// Creates an avatar renderer for [node].
+  const ZfaAvatarDisplay({super.key, required this.node, this.resolver});
+
+  /// The node being rendered.
+  final ZfaAvatarNode node;
+
+  /// The resolver that owns bound signals, when the host supplied one.
+  final ZfaBindingResolver? resolver;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = node.size;
+    Widget avatar(Object? src) => ShadAvatar(
+      src,
+      size: size == null ? null : Size.square(size),
+      placeholder: Text(node.fallback ?? ''),
+    );
+    return _bound(
+      binding: node.bind,
+      resolver: resolver,
+      fallback: avatar(node.src),
+      builder: (value) => avatar(value ?? node.src),
+    );
+  }
+}
+
+/// An alert renderer over the engine's [ShadAlert].
+class ZfaAlertDisplay extends StatelessWidget {
+  /// Creates an alert renderer for [node].
+  const ZfaAlertDisplay({super.key, required this.node, this.resolver});
+
+  /// The node being rendered.
+  final ZfaAlertNode node;
+
+  /// The resolver that owns bound signals, when the host supplied one.
+  final ZfaBindingResolver? resolver;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget alert({String? title, String? text}) {
+      final icon = Icon(resolveLucideIcon(node.icon ?? 'info'), size: 18);
+      final titleWidget = title == null ? null : Text(title);
+      final textWidget = text == null ? null : Text(text);
+      return node.variant == 'destructive'
+          ? ShadAlert.destructive(
+              icon: icon,
+              title: titleWidget,
+              description: textWidget,
+            )
+          : ShadAlert(
+              icon: icon,
+              title: titleWidget,
+              description: textWidget,
+            );
+    }
+
+    return _bound(
+      binding: node.bind,
+      resolver: resolver,
+      fallback: alert(title: node.title, text: node.text),
+      builder: (value) => alert(
+        title: node.title,
+        text: value == null ? node.text : '$value',
+      ),
+    );
+  }
+}
+
+/// A numeric KPI renderer: a caption, a value, a delta and its trend.
+class ZfaMetricDisplay extends StatelessWidget {
+  /// Creates a metric renderer for [node].
+  const ZfaMetricDisplay({super.key, required this.node, this.resolver});
+
+  /// The node being rendered.
+  final ZfaMetricNode node;
+
+  /// The resolver that owns bound signals, when the host supplied one.
+  final ZfaBindingResolver? resolver;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ShadTheme.maybeOf(context);
+    final muted = theme?.colorScheme.mutedForeground;
+    final valueStyle = (theme?.textTheme.h1 ?? const TextStyle()).copyWith(
+      fontWeight: FontWeight.w700,
+    );
+    final label = node.label;
+    final delta = node.delta;
+    final trend = node.trend;
+    final trendColor = switch (trend) {
+      'up' => theme?.colorScheme.primary,
+      'down' => theme?.colorScheme.destructive,
+      _ => muted,
+    };
+    return Semantics(
+      label: [
+        ?label,
+        ?node.value,
+        ?delta,
+      ].join(', '),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (label != null)
+            Text(label, style: TextStyle(color: muted, fontSize: 12)),
+          _bound(
+            binding: node.bind,
+            resolver: resolver,
+            fallback: Text(node.value ?? '', style: valueStyle),
+            builder: (value) =>
+                Text(value == null ? '' : '$value', style: valueStyle),
+          ),
+          if (delta != null)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (trend != null)
+                  Icon(_trendIcon(trend), size: 14, color: trendColor),
+                if (trend != null) const SizedBox(width: 2),
+                Text(delta, style: TextStyle(color: trendColor, fontSize: 12)),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A star-rating renderer: [ZfaRatingNode.score] filled out of
+/// [ZfaRatingNode.maxScore], with the optional review count.
+class ZfaRatingDisplay extends StatelessWidget {
+  /// Creates a rating renderer for [node].
+  const ZfaRatingDisplay({super.key, required this.node, this.resolver});
+
+  /// The node being rendered.
+  final ZfaRatingNode node;
+
+  /// The resolver that owns bound signals, when the host supplied one.
+  final ZfaBindingResolver? resolver;
+
+  /// The most stars a wire value may draw, so a hostile max cannot fan out
+  /// into an unbounded widget list.
+  static const int _maxStars = 10;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget rating(double? score) {
+      final maxScore = (node.maxScore ?? 5).clamp(0, _maxStars.toDouble());
+      final filled = (score ?? 0).round();
+      final count = node.count;
+      final color = ShadTheme.maybeOf(context)?.colorScheme.primary;
+      final muted = ShadTheme.maybeOf(context)?.colorScheme.mutedForeground;
+      return Semantics(
+        label:
+            'rating ${score ?? 0} of $maxScore'
+            '${count == null ? '' : ' from $count'}',
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            for (var index = 0; index < maxScore; index++)
+              Icon(
+                resolveLucideIcon('star'),
+                size: 16,
+                color: index < filled ? color : muted,
+              ),
+            if (score != null) ...<Widget>[
+              const SizedBox(width: 4),
+              Text('$score'),
+            ],
+            if (count != null) ...<Widget>[
+              const SizedBox(width: 4),
+              Text('($count)', style: TextStyle(color: muted)),
+            ],
+          ],
+        ),
+      );
+    }
+
+    return _bound(
+      binding: node.bind,
+      resolver: resolver,
+      fallback: rating(node.score),
+      builder: (value) => rating(_asDouble(value) ?? node.score),
+    );
+  }
+}
+
 /// Renders a template string with every `${<binding uri>}` segment reactive.
 ///
 /// Each placeholder is one bound signal observed by this element, so a patch
@@ -416,6 +657,9 @@ class ZfaTemplateText extends StatefulWidget {
     this.resolver,
     this.item = const <String, Object?>{},
     this.style,
+    this.maxLines,
+    this.overflow,
+    this.textAlign,
   });
 
   /// The template, e.g. `Total: ${store:Cart/main/total}`.
@@ -429,6 +673,15 @@ class ZfaTemplateText extends StatefulWidget {
 
   /// The resolved style of the owning text node, when the theme supplied one.
   final ZfaResolvedStyle? style;
+
+  /// Maximum rendered lines, when the owning node limits them.
+  final int? maxLines;
+
+  /// How overflowing text is clipped, when the owning node sets it.
+  final String? overflow;
+
+  /// Horizontal alignment, when the owning node sets it.
+  final String? textAlign;
 
   @override
   State<ZfaTemplateText> createState() => _ZfaTemplateTextState();
@@ -521,8 +774,13 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      Text(_render(), style: _mergedStyle(widget.style));
+  Widget build(BuildContext context) => Text(
+    _render(),
+    style: _mergedStyle(widget.style),
+    maxLines: widget.maxLines,
+    overflow: _textOverflow(widget.overflow),
+    textAlign: _textAlign(widget.textAlign),
+  );
 }
 
 // ── shared plumbing ──────────────────────────────────────────────────────────
@@ -588,6 +846,28 @@ BoxFit _boxFit(String? fit) => switch (fit) {
   'scaleDown' => BoxFit.scaleDown,
   _ => BoxFit.cover,
 };
+
+TextOverflow? _textOverflow(String? overflow) => switch (overflow) {
+  'ellipsis' => TextOverflow.ellipsis,
+  'clip' => TextOverflow.clip,
+  'fade' => TextOverflow.fade,
+  'visible' => TextOverflow.visible,
+  _ => null,
+};
+
+TextAlign? _textAlign(String? align) => switch (align) {
+  'start' => TextAlign.start,
+  'center' => TextAlign.center,
+  'end' => TextAlign.end,
+  'justify' => TextAlign.justify,
+  _ => null,
+};
+
+IconData _trendIcon(String trend) => resolveLucideIcon(switch (trend) {
+  'up' => 'arrow-up',
+  'down' => 'arrow-down',
+  _ => 'minus',
+});
 
 double? _asDouble(Object? value) => switch (value) {
   final num number => number.toDouble(),
