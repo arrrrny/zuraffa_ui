@@ -2,13 +2,16 @@ import 'dart:convert';
 
 /// A declarative binding URI, parsed without reflection.
 ///
-/// Four schemes are supported, each addressing one reactive source:
+/// Five schemes are supported, each addressing one reactive source:
 ///
 /// * `store:<EntityType>/<principalKey>/<jsonPointer>` — one entity field.
 /// * `store-query:<EntityType>?where=<wire>&sort=<wire>` — a filtered,
 ///   ordered query over one entity type.
 /// * `ui:<jsonPointer>` — one slice of the host's two-way UI state.
 /// * `domain:<jsonPointer>` — one slice of the host's domain state.
+/// * `local:<jsonPointer>` — one slice of the screen document's local
+///   parameters (`UiScreenDocument.initialLocalParams`), the data an agent
+///   synthesizes inline instead of compiling an entity for it.
 ///
 /// This is the single strict parser for the binding grammar: the boundary
 /// validator and the runtime resolvers all go through [parse].
@@ -29,6 +32,7 @@ sealed class ZfaBindingUri {
     'store-query',
     'ui',
     'domain',
+    'local',
   };
 
   /// The URI exactly as it was written, kept for diagnostics.
@@ -50,6 +54,11 @@ sealed class ZfaBindingUri {
       'store' => _parseStore(raw, rest),
       'store-query' => _parseStoreQuery(raw, rest),
       'ui' => _parseUi(raw, rest),
+      // The local parameters are plain JSON the document carries, so the
+      // pointer travels verbatim exactly like `domain:`: the map is addressed
+      // by RFC 6901 text, and percent-decoding would retarget a key spelled
+      // with a `%`.
+      'local' => _parseLocal(raw, rest),
       // The domain registry is keyed by the JSON Pointer text itself, not by
       // a URI: `ZfaDomainState.register/select` store `normalizeJsonPointer`
       // output verbatim. Percent-decoding here would retarget a registered
@@ -86,6 +95,18 @@ sealed class ZfaBindingUri {
       );
     }
     return ZfaUiBindingUri(raw: raw, jsonPointer: pointer);
+  }
+
+  static ZfaBindingUri _parseLocal(String raw, String rest) {
+    final pointer = normalizeJsonPointer(rest);
+    if (!isValidJsonPointer(pointer)) {
+      return ZfaInvalidBindingUri(
+        raw: raw,
+        scheme: 'local',
+        reason: 'expected local:<jsonPointer>',
+      );
+    }
+    return ZfaLocalBindingUri(raw: raw, jsonPointer: pointer);
   }
 
   static ZfaBindingUri _parseStore(String raw, String rest) {
@@ -438,6 +459,22 @@ final class ZfaDomainBindingUri extends ZfaBindingUri {
 
   @override
   String toString() => 'ZfaDomainBindingUri($raw)';
+}
+
+/// One slice of the screen document's local parameters:
+/// `local:/criteria`.
+///
+/// The parameters are the document's own inline JSON
+/// (`UiScreenDocument.initialLocalParams`), so a binding addresses an agent-
+/// synthesized value without any compiled entity type being registered.
+final class ZfaLocalBindingUri extends ZfaBindingUri {
+  const ZfaLocalBindingUri({required super.raw, required this.jsonPointer});
+
+  /// The RFC 6901 pointer into the local parameters; empty addresses the root.
+  final String jsonPointer;
+
+  @override
+  String toString() => 'ZfaLocalBindingUri($raw)';
 }
 
 /// A URI that could not be understood, carrying why.

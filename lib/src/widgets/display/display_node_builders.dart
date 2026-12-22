@@ -40,20 +40,30 @@ void registerDisplayNodeBuilders(ZfaWidgetRegistry registry) {
 /// Every display kind is its own type, so the switch is exhaustive without a
 /// default: a new variant cannot silently fall back to text.
 Widget buildDisplayNode(UiRenderContext context, DisplayUiNode node) {
-  final resolver = context.resolver;
+  // Per reference, not per node: the host's resolver owns every scheme, and
+  // without one only `local:` falls back to the document (see
+  // [UiRenderContext.bindingResolverFor]). A text node can mix a `local:`
+  // template span with a `store:` one, so the choice belongs to each binding.
+  final resolverFor = context.bindingResolverFor;
   return switch (node) {
-    ZfaTextNode() => ZfaTextDisplay(node: node, resolver: resolver),
-    ZfaBadgeNode() => ZfaBadgeDisplay(node: node, resolver: resolver),
-    ZfaImageNode() => ZfaImageDisplay(node: node, resolver: resolver),
-    ZfaPriceTagNode() => ZfaPriceTagDisplay(node: node, resolver: resolver),
-    ZfaIconNode() => ZfaIconDisplay(node: node, resolver: resolver),
-    ZfaProgressNode() => ZfaProgressDisplay(node: node, resolver: resolver),
+    ZfaTextNode() => ZfaTextDisplay(node: node, resolverFor: resolverFor),
+    ZfaBadgeNode() => ZfaBadgeDisplay(node: node, resolverFor: resolverFor),
+    ZfaImageNode() => ZfaImageDisplay(node: node, resolverFor: resolverFor),
+    ZfaPriceTagNode() => ZfaPriceTagDisplay(
+      node: node,
+      resolverFor: resolverFor,
+    ),
+    ZfaIconNode() => ZfaIconDisplay(node: node, resolverFor: resolverFor),
+    ZfaProgressNode() => ZfaProgressDisplay(
+      node: node,
+      resolverFor: resolverFor,
+    ),
     ZfaDividerNode() => ZfaDividerDisplay(node: node),
     ZfaSpacerNode() => ZfaSpacerDisplay(node: node),
-    ZfaAvatarNode() => ZfaAvatarDisplay(node: node, resolver: resolver),
-    ZfaAlertNode() => ZfaAlertDisplay(node: node, resolver: resolver),
-    ZfaMetricNode() => ZfaMetricDisplay(node: node, resolver: resolver),
-    ZfaRatingNode() => ZfaRatingDisplay(node: node, resolver: resolver),
+    ZfaAvatarNode() => ZfaAvatarDisplay(node: node, resolverFor: resolverFor),
+    ZfaAlertNode() => ZfaAlertDisplay(node: node, resolverFor: resolverFor),
+    ZfaMetricNode() => ZfaMetricDisplay(node: node, resolverFor: resolverFor),
+    ZfaRatingNode() => ZfaRatingDisplay(node: node, resolverFor: resolverFor),
   };
 }
 
@@ -63,13 +73,15 @@ Widget buildDisplayNode(UiRenderContext context, DisplayUiNode node) {
 /// resolver in scope renders the static fallback instead of failing.
 class ZfaTextDisplay extends StatelessWidget {
   /// Creates a text renderer for [node].
-  const ZfaTextDisplay({super.key, required this.node, this.resolver});
+  const ZfaTextDisplay({super.key, required this.node, this.resolverFor});
 
   /// The node being rendered.
   final ZfaTextNode node;
 
-  /// The resolver that owns bound signals, when the host supplied one.
-  final ZfaBindingResolver? resolver;
+  /// Selects the resolver for one reference: the host's resolver for every
+  /// scheme, the document-scoped fallback for `local:` when the host supplied
+  /// none (see [UiRenderContext.bindingResolverFor]).
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +92,7 @@ class ZfaTextDisplay extends StatelessWidget {
     if (binding != null) {
       return _bound(
         binding: binding,
-        resolver: resolver,
+        resolverFor: resolverFor,
         fallback: Text(node.text ?? ''),
         builder: (value) => _styledText('${value ?? ''}'),
       );
@@ -89,7 +101,7 @@ class ZfaTextDisplay extends StatelessWidget {
     if (template != null) {
       return ZfaTemplateText(
         template: template,
-        resolver: resolver,
+        resolverFor: resolverFor,
         item: ZfaItemScope.itemOf(context),
         style: _resolveStyle(context, node.style),
         maxLines: node.maxLines,
@@ -112,19 +124,21 @@ class ZfaTextDisplay extends StatelessWidget {
 /// A badge renderer over the engine's [ShadBadge].
 class ZfaBadgeDisplay extends StatelessWidget {
   /// Creates a badge renderer for [node].
-  const ZfaBadgeDisplay({super.key, required this.node, this.resolver});
+  const ZfaBadgeDisplay({super.key, required this.node, this.resolverFor});
 
   /// The node being rendered.
   final ZfaBadgeNode node;
 
-  /// The resolver that owns bound signals, when the host supplied one.
-  final ZfaBindingResolver? resolver;
+  /// Selects the resolver for one reference: the host's resolver for every
+  /// scheme, the document-scoped fallback for `local:` when the host supplied
+  /// none (see [UiRenderContext.bindingResolverFor]).
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   @override
   Widget build(BuildContext context) {
     final label = _bound(
       binding: node.bind,
-      resolver: resolver,
+      resolverFor: resolverFor,
       fallback: Text(node.text ?? ''),
       builder: (value) => Text('${value ?? ''}'),
     );
@@ -140,13 +154,15 @@ class ZfaBadgeDisplay extends StatelessWidget {
 /// An image renderer with a bounded placeholder on a load failure.
 class ZfaImageDisplay extends StatelessWidget {
   /// Creates an image renderer for [node].
-  const ZfaImageDisplay({super.key, required this.node, this.resolver});
+  const ZfaImageDisplay({super.key, required this.node, this.resolverFor});
 
   /// The node being rendered.
   final ZfaImageNode node;
 
-  /// The resolver that owns bound signals, when the host supplied one.
-  final ZfaBindingResolver? resolver;
+  /// Selects the resolver for one reference: the host's resolver for every
+  /// scheme, the document-scoped fallback for `local:` when the host supplied
+  /// none (see [UiRenderContext.bindingResolverFor]).
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +170,7 @@ class ZfaImageDisplay extends StatelessWidget {
     final fallback = src == null ? const SizedBox.shrink() : _image(src);
     return _bound(
       binding: node.bind,
-      resolver: resolver,
+      resolverFor: resolverFor,
       fallback: fallback,
       builder: (value) => value is String ? _image(value) : fallback,
     );
@@ -197,15 +213,17 @@ class ZfaPriceTagDisplay extends StatelessWidget {
   const ZfaPriceTagDisplay({
     super.key,
     required this.node,
-    this.resolver,
+    this.resolverFor,
     this.market,
   });
 
   /// The node being rendered.
   final ZfaPriceTagNode node;
 
-  /// The resolver that owns bound signals, when the host supplied one.
-  final ZfaBindingResolver? resolver;
+  /// Selects the resolver for one reference: the host's resolver for every
+  /// scheme, the document-scoped fallback for `local:` when the host supplied
+  /// none (see [UiRenderContext.bindingResolverFor]).
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   /// The market that selects the number locale and supplies the currency of
   /// a currency-less amount, when the host knows it.
@@ -265,7 +283,7 @@ class ZfaPriceTagDisplay extends StatelessWidget {
 
     final price = _bound(
       binding: node.bind,
-      resolver: resolver,
+      resolverFor: resolverFor,
       fallback: amount(node.price),
       builder: amount,
     );
@@ -274,7 +292,7 @@ class ZfaPriceTagDisplay extends StatelessWidget {
     final compare = compareBinding != null
         ? _bound(
             binding: compareBinding,
-            resolver: resolver,
+            resolverFor: resolverFor,
             fallback: compareAt(compareValue),
             builder: compareAt,
           )
@@ -368,13 +386,15 @@ String _numberLocale(String? languageTag, {String defaultLocale = 'en'}) {
 /// An icon renderer over the curated Lucide vocabulary.
 class ZfaIconDisplay extends StatelessWidget {
   /// Creates an icon renderer for [node].
-  const ZfaIconDisplay({super.key, required this.node, this.resolver});
+  const ZfaIconDisplay({super.key, required this.node, this.resolverFor});
 
   /// The node being rendered.
   final ZfaIconNode node;
 
-  /// The resolver that owns bound signals, when the host supplied one.
-  final ZfaBindingResolver? resolver;
+  /// Selects the resolver for one reference: the host's resolver for every
+  /// scheme, the document-scoped fallback for `local:` when the host supplied
+  /// none (see [UiRenderContext.bindingResolverFor]).
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   @override
   Widget build(BuildContext context) {
@@ -388,7 +408,7 @@ class ZfaIconDisplay extends StatelessWidget {
     );
     return _bound(
       binding: node.bind,
-      resolver: resolver,
+      resolverFor: resolverFor,
       fallback: icon(name),
       builder: (value) => icon('${value ?? name}'),
     );
@@ -398,13 +418,15 @@ class ZfaIconDisplay extends StatelessWidget {
 /// A progress renderer; a null value with `indeterminate` animates.
 class ZfaProgressDisplay extends StatelessWidget {
   /// Creates a progress renderer for [node].
-  const ZfaProgressDisplay({super.key, required this.node, this.resolver});
+  const ZfaProgressDisplay({super.key, required this.node, this.resolverFor});
 
   /// The node being rendered.
   final ZfaProgressNode node;
 
-  /// The resolver that owns bound signals, when the host supplied one.
-  final ZfaBindingResolver? resolver;
+  /// Selects the resolver for one reference: the host's resolver for every
+  /// scheme, the document-scoped fallback for `local:` when the host supplied
+  /// none (see [UiRenderContext.bindingResolverFor]).
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   @override
   Widget build(BuildContext context) {
@@ -414,7 +436,7 @@ class ZfaProgressDisplay extends StatelessWidget {
     );
     return _bound(
       binding: node.bind,
-      resolver: resolver,
+      resolverFor: resolverFor,
       fallback: progress(node.value),
       builder: (value) => progress(_asDouble(value)),
     );
@@ -477,13 +499,15 @@ class ZfaSpacerDisplay extends StatelessWidget {
 /// An avatar renderer over the engine's [ShadAvatar].
 class ZfaAvatarDisplay extends StatelessWidget {
   /// Creates an avatar renderer for [node].
-  const ZfaAvatarDisplay({super.key, required this.node, this.resolver});
+  const ZfaAvatarDisplay({super.key, required this.node, this.resolverFor});
 
   /// The node being rendered.
   final ZfaAvatarNode node;
 
-  /// The resolver that owns bound signals, when the host supplied one.
-  final ZfaBindingResolver? resolver;
+  /// Selects the resolver for one reference: the host's resolver for every
+  /// scheme, the document-scoped fallback for `local:` when the host supplied
+  /// none (see [UiRenderContext.bindingResolverFor]).
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   @override
   Widget build(BuildContext context) {
@@ -495,7 +519,7 @@ class ZfaAvatarDisplay extends StatelessWidget {
     );
     return _bound(
       binding: node.bind,
-      resolver: resolver,
+      resolverFor: resolverFor,
       fallback: avatar(node.src),
       builder: (value) => avatar(value ?? node.src),
     );
@@ -505,13 +529,15 @@ class ZfaAvatarDisplay extends StatelessWidget {
 /// An alert renderer over the engine's [ShadAlert].
 class ZfaAlertDisplay extends StatelessWidget {
   /// Creates an alert renderer for [node].
-  const ZfaAlertDisplay({super.key, required this.node, this.resolver});
+  const ZfaAlertDisplay({super.key, required this.node, this.resolverFor});
 
   /// The node being rendered.
   final ZfaAlertNode node;
 
-  /// The resolver that owns bound signals, when the host supplied one.
-  final ZfaBindingResolver? resolver;
+  /// Selects the resolver for one reference: the host's resolver for every
+  /// scheme, the document-scoped fallback for `local:` when the host supplied
+  /// none (see [UiRenderContext.bindingResolverFor]).
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   @override
   Widget build(BuildContext context) {
@@ -534,7 +560,7 @@ class ZfaAlertDisplay extends StatelessWidget {
 
     return _bound(
       binding: node.bind,
-      resolver: resolver,
+      resolverFor: resolverFor,
       fallback: alert(title: node.title, text: node.text),
       builder: (value) => alert(
         title: node.title,
@@ -547,13 +573,15 @@ class ZfaAlertDisplay extends StatelessWidget {
 /// A numeric KPI renderer: a caption, a value, a delta and its trend.
 class ZfaMetricDisplay extends StatelessWidget {
   /// Creates a metric renderer for [node].
-  const ZfaMetricDisplay({super.key, required this.node, this.resolver});
+  const ZfaMetricDisplay({super.key, required this.node, this.resolverFor});
 
   /// The node being rendered.
   final ZfaMetricNode node;
 
-  /// The resolver that owns bound signals, when the host supplied one.
-  final ZfaBindingResolver? resolver;
+  /// Selects the resolver for one reference: the host's resolver for every
+  /// scheme, the document-scoped fallback for `local:` when the host supplied
+  /// none (see [UiRenderContext.bindingResolverFor]).
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   @override
   Widget build(BuildContext context) {
@@ -584,7 +612,7 @@ class ZfaMetricDisplay extends StatelessWidget {
             Text(label, style: TextStyle(color: muted, fontSize: 12)),
           _bound(
             binding: node.bind,
-            resolver: resolver,
+            resolverFor: resolverFor,
             fallback: Text(node.value ?? '', style: valueStyle),
             builder: (value) =>
                 Text(value == null ? '' : '$value', style: valueStyle),
@@ -609,13 +637,15 @@ class ZfaMetricDisplay extends StatelessWidget {
 /// [ZfaRatingNode.maxScore], with the optional review count.
 class ZfaRatingDisplay extends StatelessWidget {
   /// Creates a rating renderer for [node].
-  const ZfaRatingDisplay({super.key, required this.node, this.resolver});
+  const ZfaRatingDisplay({super.key, required this.node, this.resolverFor});
 
   /// The node being rendered.
   final ZfaRatingNode node;
 
-  /// The resolver that owns bound signals, when the host supplied one.
-  final ZfaBindingResolver? resolver;
+  /// Selects the resolver for one reference: the host's resolver for every
+  /// scheme, the document-scoped fallback for `local:` when the host supplied
+  /// none (see [UiRenderContext.bindingResolverFor]).
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   /// The most stars a wire value may draw, so a hostile max cannot fan out
   /// into an unbounded widget list.
@@ -657,7 +687,7 @@ class ZfaRatingDisplay extends StatelessWidget {
 
     return _bound(
       binding: node.bind,
-      resolver: resolver,
+      resolverFor: resolverFor,
       fallback: rating(node.score),
       builder: (value) => rating(_asDouble(value) ?? node.score),
     );
@@ -676,7 +706,7 @@ class ZfaTemplateText extends StatefulWidget {
   const ZfaTemplateText({
     super.key,
     required this.template,
-    this.resolver,
+    this.resolverFor,
     this.item = const <String, Object?>{},
     this.style,
     this.maxLines,
@@ -687,8 +717,10 @@ class ZfaTemplateText extends StatefulWidget {
   /// The template, e.g. `Total: ${store:Cart/main/total}`.
   final String template;
 
-  /// The resolver that owns bound signals, when the host supplied one.
-  final ZfaBindingResolver? resolver;
+  /// Selects the resolver for one reference: the host's resolver for every
+  /// scheme, the document-scoped fallback for `local:` when the host supplied
+  /// none (see [UiRenderContext.bindingResolverFor]).
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   /// The enclosing row, addressed by `${item.<field>}` placeholders.
   final Map<String, Object?> item;
@@ -710,7 +742,12 @@ class ZfaTemplateText extends StatefulWidget {
 }
 
 class _ZfaTemplateTextState extends State<ZfaTemplateText> {
-  final List<ZfaBoundSignal> _bounds = <ZfaBoundSignal>[];
+  /// One entry per non-`item.` placeholder, in template order: the bound
+  /// signal when a resolver served it, `null` when the placeholder stays
+  /// verbatim. Keeping the null entries is what aligns [_render]'s positional
+  /// read when only some placeholders resolve (a `local:` span beside a
+  /// `store:` one without a host resolver).
+  final List<ZfaBoundSignal?> _bounds = <ZfaBoundSignal?>[];
   final List<void Function()> _detachers = <void Function()>[];
 
   /// Whether [source] addresses the enclosing row instead of a binding.
@@ -729,7 +766,7 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
   void didUpdateWidget(covariant ZfaTemplateText oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.template != widget.template ||
-        oldWidget.resolver != widget.resolver ||
+        oldWidget.resolverFor != widget.resolverFor ||
         !identical(oldWidget.item, widget.item)) {
       _detach();
       _attach();
@@ -743,11 +780,14 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
   }
 
   void _attach() {
-    final resolver = widget.resolver;
-    if (resolver == null) return;
     for (final match in templatePlaceholder.allMatches(widget.template)) {
       final source = match.group(1)!;
       if (_isItemReference(source)) continue;
+      final resolver = widget.resolverFor?.call(source);
+      if (resolver == null) {
+        _bounds.add(null);
+        continue;
+      }
       final bound = resolver.bind(source);
       _bounds.add(bound);
       _detachers.add(bound.observe(this, _onChanged));
@@ -760,7 +800,7 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
     }
     _detachers.clear();
     for (final bound in _bounds) {
-      bound.dispose();
+      bound?.dispose();
     }
     _bounds.clear();
   }
@@ -781,7 +821,7 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
         final path = source.length <= 4 ? '' : source.substring(5);
         value = readItemPath(widget.item, path);
       } else {
-        value = boundIndex < _bounds.length ? _bounds[boundIndex].value : null;
+        value = boundIndex < _bounds.length ? _bounds[boundIndex]?.value : null;
         boundIndex++;
       }
       buffer.write(switch (value) {
@@ -807,14 +847,16 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
 
 // ── shared plumbing ──────────────────────────────────────────────────────────
 
-/// Wraps [fallback] in a reactive builder when [binding] has a [resolver].
+/// Wraps [fallback] in a reactive builder when [binding] has a resolver.
 Widget _bound({
   required String? binding,
-  required ZfaBindingResolver? resolver,
+  required ZfaBindingResolver? Function(String reference)? resolverFor,
   required Widget fallback,
   required Widget Function(Object? value) builder,
 }) {
-  if (binding == null || resolver == null) return fallback;
+  if (binding == null || resolverFor == null) return fallback;
+  final resolver = resolverFor(binding);
+  if (resolver == null) return fallback;
   return ZfaBoundBuilder(
     binding: binding,
     resolver: resolver,

@@ -208,7 +208,7 @@ split the v8 direction asks for (#167):
 
 | Primitive | Owner | Notes |
 |-----------|-------|-------|
-| `ZfaBindingUri` | this package | the binding grammar (`store:`, `store-query:`, `ui:`, `domain:`) and its strict parser |
+| `ZfaBindingUri` | this package | the binding grammar (`store:`, `store-query:`, `ui:`, `domain:`, `local:`) and its strict parser; the same package exports `uiScreenJsonSchema()` with the token and icon catalogs |
 | `ContractId` | this package | dotted identity + encoded-segment builder; the AST keeps `contractId` as a wire `String` |
 | `IntentTemplate`, `UiActionTemplate` | this package | the typed `{intent, …args}` wire map and the `${…}`-interpolating form |
 | `LocalizationKey`, `LocalizationCatalog` | this package | the key and the `{name}` resolver; the actual strings are app content |
