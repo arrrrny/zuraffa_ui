@@ -2847,6 +2847,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaTextNodeMockData (see above)
   ZfaThemeScope (class extends InheritedWidget):
     breakpointOf (static method: ZfaBreakpoint Function(BuildContext))
+    inherit (static method: Widget Function(BuildContext, Widget))
     maybeOf (static method: ZfaThemeTokens? Function(BuildContext))
     of (static method: ZfaThemeTokens Function(BuildContext))
     resolve (static method: ZfaResolvedStyle Function(BuildContext, UiStyle))
@@ -2855,6 +2856,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     updateShouldNotify (method: bool Function(ZfaThemeScope))
   ZfaThemeTokens (class extends Object, immutable):
     defaultSpacing (static const getter: UiSpacing = UiSpacing.fromTrusted(lg: 24.0, md: 16.0, sm: 8.0, xl: 32.0, xs: 4.0, xxl: 48.0))
+    defaultTokens (static getter: ZfaThemeTokens)
     new (const constructor: ZfaThemeTokens Function({Brightness brightness = Brightness.light, required Map<String, Color> colors, ZfaContrast contrast = ZfaContrast.standard, UiSpacing spacing = UiSpacing.fromTrusted(lg: 24.0, md: 16.0, sm: 8.0, xl: 32.0, xs: 4.0, xxl: 48.0), Map<String, TextStyle> typography = {}}))
     fromThemeData (constructor: ZfaThemeTokens Function(ShadThemeData, {Map<String, Color> colorOverrides = {}, ZfaContrast contrast = ZfaContrast.standard, UiSpacing? spacing, Map<String, TextStyle> typographyOverrides = {}}))
     brightness (getter: Brightness)
