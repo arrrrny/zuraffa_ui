@@ -446,7 +446,7 @@ class _ZfaRowScopeState extends State<ZfaRowScope> {
     final rowScope = ZfaRowScopeData(
       rowPrefix: rowPrefix,
       rowKey: '${widget.row.key}',
-      templateContractId: contractId ?? parent?.templateContractId ?? '',
+      templateContractId: contractId ?? parent?.templateContractId,
       child: scoped,
     );
     if (contractId == null) return rowScope;

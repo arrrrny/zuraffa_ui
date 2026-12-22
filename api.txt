@@ -2800,10 +2800,10 @@ package:zuraffa_ui/dynamic_ui.dart:
     createState (method: State<ZfaRowScope> Function())
   ZfaRowScopeData (class extends InheritedWidget):
     maybeOf (static method: ZfaRowScopeData? Function(BuildContext))
-    new (const constructor: ZfaRowScopeData Function({required Widget child, Key? key, required String rowKey, required String rowPrefix, required String templateContractId}))
+    new (const constructor: ZfaRowScopeData Function({required Widget child, Key? key, required String rowKey, required String rowPrefix, required String? templateContractId}))
     rowKey (getter: String)
     rowPrefix (getter: String)
-    templateContractId (getter: String)
+    templateContractId (getter: String?)
     updateShouldNotify (method: bool Function(ZfaRowScopeData))
   ZfaScrollNode (see above)
   ZfaScrollNodeCopyWith (see above)
@@ -2908,6 +2908,8 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaXrayActionHandler (class extends Object, abstract, interface):
     act (method: Future<Map<String, Object?>> Function(Map<String, Object?>))
     query (method: Map<String, Object?> Function(Map<String, Object?>))
+  ZfaXrayActionHook (class extends Object implements ZfaXrayHook, abstract, interface):
+    setActionHandler (method: void Function(ZfaXrayActionHandler?))
   ZfaXrayBounds (class extends Object, final, immutable):
     new (const constructor: ZfaXrayBounds Function({required double height, required double width, required double x, required double y}))
     center (getter: Offset)
@@ -2955,9 +2957,9 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaXrayElementCapture (class extends Object, final):
     capture (static method: ZfaXrayTreeSnapshot Function(Element, {ZfaXrayCaptureContext context = ZfaXrayCaptureContext()}))
     effectiveRoot (static method: Element Function(Element))
+    elementFor (static method: Element? Function(Element, {String? contractId, String? semanticsLabel}))
     labelOf (static method: String? Function(Element))
   ZfaXrayHook (class extends Object, abstract, interface):
-    setActionHandler (method: void Function(ZfaXrayActionHandler?))
     setDiffProvider (method: void Function(String? Function()?))
     setTreeProvider (method: void Function(String? Function()?))
   ZfaXrayNodeChange (class extends Object, final, immutable):
@@ -14421,6 +14423,7 @@ package:zuraffa_ui/zfa.dart:
     text (getter: String)
   ZfaWriteResult (class<S, V> extends Object, sealed (immediate subtypes: ZfaWriteAccepted, ZfaWriteRejected))
   ZfaXrayActionHandler (see above)
+  ZfaXrayActionHook (see above)
   ZfaXrayBounds (see above)
   ZfaXrayBuildMode (see above)
   ZfaXrayCaptureContext (see above)

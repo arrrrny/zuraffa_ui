@@ -51,7 +51,16 @@ abstract interface class ZfaXrayHook {
 
   /// Installs (or clears, with `null`) the diff provider.
   void setDiffProvider(String? Function()? provider);
+}
 
+/// The optional action surface of a [ZfaXrayHook].
+///
+/// It is a separate interface on purpose: implementers of [ZfaXrayHook] live
+/// outside this package (the generated `zfa_xray.dart`), so a required member
+/// on [ZfaXrayHook] would be source-breaking for every app whose generated
+/// file predates it. The seam feature-detects this interface instead, and a
+/// hook that does not implement it keeps compiling with the tree/diff probes.
+abstract interface class ZfaXrayActionHook implements ZfaXrayHook {
   /// Installs (or clears, with `null`) the programmatic action handler.
   ///
   /// The hook forwards `act` / `query` requests to it; a `null` handler means
@@ -193,8 +202,8 @@ final class ZfaXraySeam {
     if (previous != null && !identical(previous, hook)) {
       previous
         ..setTreeProvider(null)
-        ..setDiffProvider(null)
-        ..setActionHandler(null);
+        ..setDiffProvider(null);
+      _setActionHandler(previous, null);
     }
     _hook = hook;
     _sync();
@@ -205,8 +214,8 @@ final class ZfaXraySeam {
     if (!identical(_hook, hook)) return;
     hook
       ..setTreeProvider(null)
-      ..setDiffProvider(null)
-      ..setActionHandler(null);
+      ..setDiffProvider(null);
+    _setActionHandler(hook, null);
     _hook = null;
   }
 
@@ -240,10 +249,21 @@ final class ZfaXraySeam {
     if (hook != null) {
       hook
         ..setTreeProvider(null)
-        ..setDiffProvider(null)
-        ..setActionHandler(null);
+        ..setDiffProvider(null);
+      _setActionHandler(hook, null);
     }
     _hook = null;
+  }
+
+  /// Pushes [handler] only into a hook that implements [ZfaXrayActionHook].
+  ///
+  /// A generated hook that predates the action API implements only
+  /// [ZfaXrayHook]; it keeps receiving the tree and diff providers.
+  static void _setActionHandler(
+    ZfaXrayHook hook,
+    ZfaXrayActionHandler? handler,
+  ) {
+    if (hook is ZfaXrayActionHook) hook.setActionHandler(handler);
   }
 
   static void _sync() {
@@ -252,7 +272,7 @@ final class ZfaXraySeam {
     final winner = activeProbe;
     hook
       ..setTreeProvider(winner?.treeJson)
-      ..setDiffProvider(winner?.diffJson)
-      ..setActionHandler(winner?.actionHandler);
+      ..setDiffProvider(winner?.diffJson);
+    _setActionHandler(hook, winner?.actionHandler);
   }
 }

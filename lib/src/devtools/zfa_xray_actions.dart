@@ -1,9 +1,9 @@
 /// The programmatic X-Ray action hook (issue 266).
 ///
-/// A generated `zfa_xray.dart` exposes `ZfaXrayActionHandler` through
-/// `ZfaXrayHook.setActionHandler`; an E2E driver then addresses a rendered UI
-/// by contract id (or semantics label) instead of by coordinates or widget
-/// keys:
+/// A generated `zfa_xray.dart` exposes `ZfaXrayActionHandler` through the
+/// optional `ZfaXrayActionHook.setActionHandler`; an E2E driver then addresses
+/// a rendered UI by contract id (or semantics label) instead of by
+/// coordinates or widget keys:
 ///
 /// ```json
 /// {"action": "tap", "contractId": "collection.listView[42]"}
@@ -26,7 +26,6 @@ import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/devtools/zfa_xray_element.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
-import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 
 /// The action hook a generated `zfa_xray.dart` forwards to.
 ///
@@ -80,7 +79,7 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
       case 'tap':
         await _tap(element);
       case 'longPress':
-        await _tap(element, hold: kLongPressTimeout);
+        await _tap(element, hold: kLongPressTimeout, longPress: true);
       case 'enterText':
         final failure = _enterText(element, '${request['text'] ?? ''}');
         if (failure != null) return failure;
@@ -95,6 +94,11 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
         await Scrollable.ensureVisible(element, alignment: 0.5);
       default:
         return _refused('unsupported action "$action"');
+    }
+    // The action's setState schedules a frame: capture the post-action node
+    // only after it, so `act` never answers pre-action text or bounds.
+    if (WidgetsBinding.instance.hasScheduledFrame) {
+      await WidgetsBinding.instance.endOfFrame;
     }
     final node = _nodeFor(selector.$1, selector.$2);
     return <String, Object?>{
@@ -142,36 +146,14 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
 
   Element? _findElement(String kind, String value) {
     if (value.isEmpty) return null;
-    Element? rowScoped;
-    Element? byLabel;
-
-    Element? walk(Element element, ZfaRowScopeData? row) {
-      var current = row;
-      final widget = element.widget;
-      if (widget is ZfaRowScopeData) current = widget;
-      if (widget is ZfaContractMarker) {
-        final id = widget.resolvedContractId(current);
-        if (id == value) return element;
-        if (kind == 'contractId' &&
-            rowScoped == null &&
-            id.startsWith('$value[')) {
-          rowScoped = element;
-        }
-        if (kind == 'semanticsLabel' && byLabel == null) {
-          final label = _labelOf(element);
-          if (label == value) byLabel = element;
-        }
-      }
-      Element? found;
-      element.visitChildren((child) {
-        if (found != null) return;
-        if (!child.debugIsActive) return;
-        found = walk(child, current);
-      });
-      return found;
-    }
-
-    return walk(_root, null) ?? rowScoped ?? byLabel;
+    // The same walk the capture runs, so every id `query` reports is
+    // addressable here: marker ids, row-scoped ids and the overlay entry /
+    // leaf ids.
+    return ZfaXrayElementCapture.elementFor(
+      root(),
+      contractId: kind == 'contractId' ? value : null,
+      semanticsLabel: kind == 'semanticsLabel' ? value : null,
+    );
   }
 
   /// Every marker node matching [kind]=[value] in the live capture.
@@ -218,15 +200,69 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
     return true;
   }
 
-  static String? _labelOf(Element element) {
-    final marker = element.widget;
-    if (marker is! ZfaContractMarker) return null;
-    return ZfaXrayElementCapture.labelOf(element);
-  }
-
   // ---------------------------------------------------------------------
   // Actions
   // ---------------------------------------------------------------------
+
+  /// The point an action dispatches at: the center of [element]'s nearest
+  /// interactive descendant, or of [element] itself when it has none.
+  ///
+  /// A marker commonly spans a whole row while the gesture handler is a
+  /// small child on one side, so the marker's own center can land on empty
+  /// space.
+  Offset _actionPoint(
+    Element element, {
+    bool drag = false,
+    bool longPress = false,
+  }) => _centerOf(
+    _interactiveDescendantOf(element, drag: drag, longPress: longPress) ??
+        element,
+  );
+
+  /// The nearest descendant of [element] that handles the gesture.
+  Element? _interactiveDescendantOf(
+    Element element, {
+    required bool drag,
+    required bool longPress,
+  }) {
+    bool handles(Widget widget) {
+      if (widget is GestureDetector) {
+        if (drag) {
+          return widget.onHorizontalDragUpdate != null ||
+              widget.onVerticalDragUpdate != null;
+        }
+        return longPress ? widget.onLongPress != null : widget.onTap != null;
+      }
+      if (widget is Semantics) {
+        final properties = widget.properties;
+        if (drag) {
+          return properties.onIncrease != null ||
+              properties.onDecrease != null ||
+              properties.onScrollLeft != null ||
+              properties.onScrollRight != null ||
+              properties.onScrollUp != null ||
+              properties.onScrollDown != null;
+        }
+        return longPress
+            ? properties.onLongPress != null
+            : properties.onTap != null;
+      }
+      return false;
+    }
+
+    Element? found;
+    void visit(Element current) {
+      if (found != null || !current.debugIsActive) return;
+      if (handles(current.widget)) {
+        found = current;
+        return;
+      }
+      current.visitChildren(visit);
+    }
+
+    visit(element);
+    return found;
+  }
 
   Offset _centerOf(Element element) {
     final box = _renderBoxOf(element);
@@ -249,8 +285,12 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
   void _dispatch(PointerEvent event) =>
       GestureBinding.instance.handlePointerEvent(event);
 
-  Future<void> _tap(Element element, {Duration hold = Duration.zero}) async {
-    final position = _centerOf(element);
+  Future<void> _tap(
+    Element element, {
+    Duration hold = Duration.zero,
+    bool longPress = false,
+  }) async {
+    final position = _actionPoint(element, longPress: longPress);
     final pointer = _pointer++;
     _dispatch(PointerDownEvent(pointer: pointer, position: position));
     if (hold > Duration.zero) await Future<void>.delayed(hold);
@@ -263,7 +303,7 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
   ) async {
     final dx = _number(request['dx']) ?? 0;
     final dy = _number(request['dy']) ?? 0;
-    final start = _centerOf(element);
+    final start = _actionPoint(element, drag: true);
     final pointer = _pointer++;
     _dispatch(PointerDownEvent(pointer: pointer, position: start));
     const steps = 5;
@@ -311,7 +351,11 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
     final option =
         '${request['option'] ?? request['value'] ?? request['text'] ?? ''}';
     if (option.isEmpty) return _refused('select carries no option');
-    final target = _findByText(option);
+    // The addressed subtree wins: two open selects (or a page label that
+    // repeats an option) make a global last-match tap ambiguous. The global
+    // match stays as the fallback for an option in an overlay the target
+    // cannot reach.
+    final target = _findByText(option, within: element) ?? _findByText(option);
     if (target == null) {
       return _refused(
         'no rendered option "$option" — open the select overlay first',
@@ -321,11 +365,12 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
     return null;
   }
 
-  /// The last element in paint order whose text is [text].
+  /// The last element in paint order whose text is [text], under [within]
+  /// when given and in the whole app otherwise.
   ///
   /// Last, not first: an overlay option paints above the closed select's
   /// selected label, which repeats the same text.
-  Element? _findByText(String text) {
+  Element? _findByText(String text, {Element? within}) {
     Element? found;
     void visit(Element element) {
       final widget = element.widget;
@@ -338,7 +383,7 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
       element.visitChildren(visit);
     }
 
-    visit(_root);
+    visit(within ?? _root);
     return found;
   }
 
@@ -360,7 +405,9 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
     final timeout = Duration(
       milliseconds: (request['timeoutMs'] as num?)?.toInt() ?? 5000,
     );
-    const interval = Duration(milliseconds: 16);
+    // One capture per 100 ms: a full element walk at 60 Hz is superlinear in
+    // tree size and buys no E2E latency a driver can observe.
+    const interval = Duration(milliseconds: 100);
     final attempts = timeout.inMilliseconds ~/ interval.inMilliseconds;
     for (var attempt = 0; attempt <= attempts; attempt++) {
       ZfaXrayNodeSnapshot? matched;

@@ -19,6 +19,7 @@ class _ActionHarness extends StatefulWidget {
 
 class _ActionHarnessState extends State<_ActionHarness> {
   int _taps = 0;
+  int _wideTaps = 0;
   bool _showOptions = false;
   String _selected = 'none';
   final TextEditingController _text = TextEditingController();
@@ -45,6 +46,20 @@ class _ActionHarnessState extends State<_ActionHarness> {
               child: GestureDetector(
                 onTap: () => setState(() => _taps++),
                 child: Text('taps $_taps'),
+              ),
+            ),
+            ZfaContractMarker(
+              contractId: 'row.wide',
+              child: SizedBox(
+                width: 300,
+                height: 40,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: GestureDetector(
+                    onTap: () => setState(() => _wideTaps++),
+                    child: Text('wide $_wideTaps'),
+                  ),
+                ),
               ),
             ),
             ZfaContractMarker(
@@ -122,6 +137,17 @@ Map<String, Object?> _firstMatch(
   return matches.first;
 }
 
+/// Runs [request] and pumps the frame the action schedules before it answers.
+Future<Map<String, Object?>> _act(
+  WidgetTester tester,
+  ZfaXrayElementActionHandler handler,
+  Map<String, Object?> request,
+) async {
+  final pending = handler.act(request);
+  await tester.pump();
+  return await pending;
+}
+
 void main() {
   Future<ZfaXrayElementActionHandler> pump(WidgetTester tester) async {
     await tester.pumpWidget(const _ActionHarness());
@@ -137,13 +163,17 @@ void main() {
     ) async {
       final handler = await pump(tester);
 
-      final result = await handler.act(<String, Object?>{
+      final result = await _act(tester, handler, <String, Object?>{
         'action': 'tap',
         'contractId': 'row.counter',
       });
-      await tester.pump();
 
       expect(result['ok'], isTrue, reason: '${result['error']}');
+      expect(
+        (result['node']! as Map<String, Object?>)['resolvedText'],
+        'taps 1',
+        reason: 'act answers the post-frame node',
+      );
       expect(
         _firstMatch(handler, <String, Object?>{
           'contractId': 'row.counter',
@@ -152,15 +182,34 @@ void main() {
       );
     });
 
+    testWidgets('taps the interactive descendant, not the marker center', (
+      tester,
+    ) async {
+      final handler = await pump(tester);
+
+      final result = await _act(tester, handler, <String, Object?>{
+        'action': 'tap',
+        'contractId': 'row.wide',
+      });
+
+      expect(result['ok'], isTrue, reason: '${result['error']}');
+      expect(
+        _firstMatch(handler, <String, Object?>{
+          'contractId': 'row.wide',
+        })['resolvedText'],
+        'wide 1',
+        reason: 'the marker is wider than the gesture handler',
+      );
+    });
+
     testWidgets('enters text into an input and reads it back', (tester) async {
       final handler = await pump(tester);
 
-      final result = await handler.act(<String, Object?>{
+      final result = await _act(tester, handler, <String, Object?>{
         'action': 'enterText',
         'contractId': 'form.name',
         'text': 'hello xray',
       });
-      await tester.pump();
 
       expect(result['ok'], isTrue, reason: '${result['error']}');
       final match = _firstMatch(handler, <String, Object?>{
@@ -174,19 +223,17 @@ void main() {
     testWidgets('selects a dropdown option in an overlay', (tester) async {
       final handler = await pump(tester);
 
-      final opened = await handler.act(<String, Object?>{
+      final opened = await _act(tester, handler, <String, Object?>{
         'action': 'tap',
         'contractId': 'form.select',
       });
-      await tester.pump();
       expect(opened['ok'], isTrue, reason: '${opened['error']}');
 
-      final selected = await handler.act(<String, Object?>{
+      final selected = await _act(tester, handler, <String, Object?>{
         'action': 'select',
         'contractId': 'form.select',
         'option': 'option two',
       });
-      await tester.pump();
 
       expect(selected['ok'], isTrue, reason: '${selected['error']}');
       expect(
@@ -208,11 +255,10 @@ void main() {
       final beforeBounds = before['bounds']! as Map<String, Object?>;
       expect(beforeBounds['y']! as double, greaterThan(200));
 
-      final result = await handler.act(<String, Object?>{
+      final result = await _act(tester, handler, <String, Object?>{
         'action': 'scrollIntoView',
         'contractId': 'row.40',
       });
-      await tester.pump();
 
       expect(result['ok'], isTrue, reason: '${result['error']}');
       final after = _firstMatch(handler, <String, Object?>{
@@ -225,11 +271,10 @@ void main() {
 
     testWidgets('waitFor resolves once the text matches', (tester) async {
       final handler = await pump(tester);
-      await handler.act(<String, Object?>{
+      await _act(tester, handler, <String, Object?>{
         'action': 'tap',
         'contractId': 'row.counter',
       });
-      await tester.pump();
 
       final result = await handler.act(<String, Object?>{
         'action': 'waitFor',
@@ -250,8 +295,8 @@ void main() {
         'contractId': 'missing.node',
         'timeoutMs': 64,
       });
-      // Advance the fake clock through the 16ms poll intervals.
-      await tester.pump(const Duration(milliseconds: 128));
+      // Advance the fake clock past the poll interval and the timeout.
+      await tester.pump(const Duration(milliseconds: 256));
       final result = await pending;
 
       expect(result['ok'], isFalse);

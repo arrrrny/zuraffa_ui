@@ -161,6 +161,86 @@ void main() {
       );
     });
 
+    testWidgets('resolves captured ids and labels back to their elements', (
+      tester,
+    ) async {
+      final first = OverlayEntry(
+        builder: (_) => const Align(
+          alignment: Alignment.topLeft,
+          child: ZfaContractMarker(
+            contractId: 'base.screen',
+            child: Text('Base'),
+          ),
+        ),
+      );
+      final second = OverlayEntry(
+        builder: (_) => const Align(
+          alignment: Alignment.topLeft,
+          child: ZfaContractMarker(
+            contractId: 'dialog.title',
+            child: Text('Dialog title'),
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Overlay(initialEntries: <OverlayEntry>[first, second]),
+        ),
+      );
+
+      final anchor = tester.element(find.text('Base'));
+      expect(
+        ZfaXrayElementCapture.elementFor(anchor, contractId: 'dialog.title'),
+        same(tester.element(find.byType(ZfaContractMarker).last)),
+      );
+      expect(
+        ZfaXrayElementCapture.elementFor(
+          anchor,
+          contractId: 'overlay.entry@1',
+        ),
+        isNotNull,
+        reason: 'query reports overlay ids, so acts must address them',
+      );
+      expect(
+        ZfaXrayElementCapture.elementFor(
+          anchor,
+          semanticsLabel: 'Dialog title',
+        ),
+        isNotNull,
+      );
+      expect(
+        ZfaXrayElementCapture.elementFor(anchor, contractId: 'missing'),
+        isNull,
+      );
+    });
+
+    testWidgets('resolves a template id to its row-scoped marker', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const ZfaRowScopeData(
+            rowPrefix: '42',
+            rowKey: '42',
+            templateContractId: 'row.template',
+            child: ZfaContractMarker(
+              contractId: 'row.title',
+              child: Text('Widget 42'),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        ZfaXrayElementCapture.elementFor(
+          tester.element(find.byType(ZfaRowScopeData)),
+          contractId: 'row.title',
+        ),
+        same(tester.element(find.byType(ZfaContractMarker))),
+      );
+    });
+
     testWidgets('captures a ShadDialog overlay with real bounds', (
       tester,
     ) async {

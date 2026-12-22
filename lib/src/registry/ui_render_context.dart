@@ -318,8 +318,9 @@ class ZfaRowScopeData extends InheritedWidget {
   /// The nearest row's principal key.
   final String rowKey;
 
-  /// The unqualified contract id of the collection owning the nearest row.
-  final String templateContractId;
+  /// The unqualified contract id of the collection owning the nearest row,
+  /// or `null` when no collection owns it.
+  final String? templateContractId;
 
   /// The nearest row scope, or `null` outside a collection row.
   static ZfaRowScopeData? maybeOf(BuildContext context) =>

@@ -52,7 +52,7 @@ UiScreenDocument _document() => UiScreenDocument.fromTrusted(
   ),
 );
 
-final class _RecordingHook implements ZfaXrayHook {
+final class _RecordingHook implements ZfaXrayHook, ZfaXrayActionHook {
   String? Function()? treeProvider;
   String? Function()? diffProvider;
   ZfaXrayActionHandler? actionHandler;
@@ -77,6 +77,18 @@ final class _RecordingHook implements ZfaXrayHook {
     actionHandler = handler;
     actionUpdates++;
   }
+}
+
+/// A hook generated before the action API: it implements only [ZfaXrayHook].
+final class _LegacyHook implements ZfaXrayHook {
+  String? Function()? treeProvider;
+  String? Function()? diffProvider;
+
+  @override
+  void setTreeProvider(String? Function()? provider) => treeProvider = provider;
+
+  @override
+  void setDiffProvider(String? Function()? provider) => diffProvider = provider;
 }
 
 ZfaXrayTreeSnapshot _capture({String text = 'Hi'}) =>
@@ -265,6 +277,21 @@ void main() {
 
       ZfaXraySeam.uninstall(renderer);
       expect(hook.actionHandler, isNull);
+    });
+
+    test('a hook without the action interface still gets tree and diff', () {
+      final hook = _LegacyHook();
+      final probe = _probe(actions: const _StubActions('legacy'));
+
+      ZfaXraySeam.attach(hook);
+      expect(ZfaXraySeam.install(probe), isTrue);
+
+      expect(hook.treeProvider, isNotNull);
+      expect(hook.diffProvider, isNotNull);
+
+      ZfaXraySeam.uninstall(probe);
+      expect(hook.treeProvider, isNull);
+      expect(hook.diffProvider, isNull);
     });
 
     test('a release-mode probe exposes no action handler', () {

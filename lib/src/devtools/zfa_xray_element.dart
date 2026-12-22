@@ -47,6 +47,28 @@ final class ZfaXrayElementCapture {
   static String? labelOf(Element element) =>
       _ElementWalker._semanticsLabelOf(element);
 
+  /// Resolves an addressable node id (or semantics label) back to its
+  /// element.
+  ///
+  /// The walk is the same one [capture] runs, so every id a `query` reports
+  /// is addressable here, `overlay.entry@N` / `overlay.leaf@N` included. A
+  /// row-scoped id is accepted by its template id too, and a semantics label
+  /// matches the label the captured node carries.
+  static Element? elementFor(
+    Element root, {
+    String? contractId,
+    String? semanticsLabel,
+  }) {
+    final hasId = contractId != null && contractId.isNotEmpty;
+    final hasLabel = semanticsLabel != null && semanticsLabel.isNotEmpty;
+    if (!hasId && !hasLabel) return null;
+    return _ElementWalker(const ZfaXrayCaptureContext()).elementFor(
+      effectiveRoot(root),
+      contractId: hasId ? contractId : null,
+      semanticsLabel: hasLabel ? semanticsLabel : null,
+    );
+  }
+
   /// Captures [root] (and its overlay siblings) under [context].
   static ZfaXrayTreeSnapshot capture(
     Element root, {
@@ -107,6 +129,46 @@ final class _ElementWalker {
 
   /// Pre-order counter naming captured semantic leaves.
   int _leafIndex = 0;
+
+  /// The element behind each captured node id, recorded by the same walk.
+  final Map<String, Element> _elementsById = <String, Element>{};
+
+  /// The element whose captured node matches [contractId] or
+  /// [semanticsLabel]: an exact id first, then a row-scoped id, then a label.
+  Element? elementFor(
+    Element element, {
+    String? contractId,
+    String? semanticsLabel,
+  }) {
+    ZfaXrayNodeSnapshot? rowScoped;
+    ZfaXrayNodeSnapshot? byLabel;
+    for (final node in _flatten(childrenOf(element, const _Scope()))) {
+      if (contractId != null) {
+        if (node.contractId == contractId) {
+          return _elementsById[node.contractId];
+        }
+        if (rowScoped == null && node.contractId.startsWith('$contractId[')) {
+          rowScoped = node;
+        }
+      }
+      if (semanticsLabel != null &&
+          byLabel == null &&
+          node.semanticsLabel == semanticsLabel) {
+        byLabel = node;
+      }
+    }
+    final match = rowScoped ?? byLabel;
+    return match == null ? null : _elementsById[match.contractId];
+  }
+
+  static Iterable<ZfaXrayNodeSnapshot> _flatten(
+    Iterable<ZfaXrayNodeSnapshot> nodes,
+  ) sync* {
+    for (final node in nodes) {
+      yield node;
+      yield* _flatten(node.children);
+    }
+  }
 
   /// The marker nodes found at or under [element], in pre-order.
   List<ZfaXrayNodeSnapshot> childrenOf(Element element, _Scope scope) {
@@ -189,8 +251,10 @@ final class _ElementWalker {
     final bounds = _boundsOf(box);
     final slot = node is SlotUiNode ? node : null;
     final resolvedText = _textsOf(element);
+    final contractId = marker.resolvedContractId(row);
+    _elementsById.putIfAbsent(contractId, () => element);
     return ZfaXrayNodeSnapshot(
-      contractId: marker.resolvedContractId(row),
+      contractId: contractId,
       nodeType:
           node?.runtimeType.toString() ?? marker.child.runtimeType.toString(),
       semanticsLabel:
@@ -223,8 +287,10 @@ final class _ElementWalker {
 
   ZfaXrayNodeSnapshot _overlaySnapshot(Element entry, int index, _Scope scope) {
     final box = _renderBoxOf(entry);
+    final contractId = 'overlay.entry@$index';
+    _elementsById.putIfAbsent(contractId, () => entry);
     return ZfaXrayNodeSnapshot(
-      contractId: 'overlay.entry@$index',
+      contractId: contractId,
       nodeType: 'OverlayEntry',
       semanticsLabel: _semanticsLabelOf(entry),
       resolvedText: _textsOf(entry),
@@ -250,8 +316,10 @@ final class _ElementWalker {
   ZfaXrayNodeSnapshot _leafSnapshot(Element element, _Scope scope) {
     final box = _renderBoxOf(element);
     final text = _textsOf(element);
+    final contractId = 'overlay.leaf@${_leafIndex++}';
+    _elementsById.putIfAbsent(contractId, () => element);
     return ZfaXrayNodeSnapshot(
-      contractId: 'overlay.leaf@${_leafIndex++}',
+      contractId: contractId,
       nodeType: element.widget.runtimeType.toString(),
       semanticsLabel: _semanticsLabelOf(element) ?? text,
       resolvedText: text,
