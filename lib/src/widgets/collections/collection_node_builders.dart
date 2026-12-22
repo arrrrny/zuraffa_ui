@@ -5,6 +5,7 @@
 // and scopes `${item.*}` references to that row. Rows are keyed by their
 // principal key: a patch to one entity rebuilds only that entity's row, never
 // the whole collection.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
@@ -322,6 +323,7 @@ class ZfaRowScope extends StatefulWidget {
     required this.row,
     required this.builder,
     this.contractId,
+    this.rowKeySuffix,
   });
 
   /// The render context carrying the resolver.
@@ -335,6 +337,14 @@ class ZfaRowScope extends StatefulWidget {
 
   /// When set, the row is marked `<contractId>[<principalKey>]`.
   final String? contractId;
+
+  /// An optional suffix addressing a fragment of the row.
+  ///
+  /// The virtualized table mounts one row scope per *cell*, so the same row
+  /// would otherwise repeat one contract id per column; the column path makes
+  /// each cell uniquely addressable while the row key still records the
+  /// principal key.
+  final String? rowKeySuffix;
 
   @override
   State<ZfaRowScope> createState() => _ZfaRowScopeState();
@@ -421,10 +431,30 @@ class _ZfaRowScopeState extends State<ZfaRowScope> {
       child: widget.builder(context, data),
     );
     final contractId = widget.contractId;
-    if (contractId == null) return scoped;
-    return ZfaContractMarker(
-      contractId: '$contractId[${widget.row.key}]',
+    if (kReleaseMode) {
+      // No X-Ray surface is compiled into a release build: keep the historical
+      // row id and mount no row-scope element.
+      if (contractId == null) return scoped;
+      return ZfaContractMarker(
+        contractId: '$contractId[${widget.row.key}]',
+        child: scoped,
+      );
+    }
+    final parent = ZfaRowScopeData.maybeOf(context);
+    final rowKey = '${widget.row.identity}${widget.rowKeySuffix ?? ''}';
+    final rowPrefix = parent == null ? rowKey : '${parent.rowPrefix}/$rowKey';
+    final rowScope = ZfaRowScopeData(
+      rowPrefix: rowPrefix,
+      rowKey: '${widget.row.key}',
+      templateContractId: contractId ?? parent?.templateContractId ?? '',
       child: scoped,
+    );
+    if (contractId == null) return rowScope;
+    return ZfaContractMarker(
+      contractId: '$contractId[$rowPrefix]',
+      templateContractId: contractId,
+      rowKey: '${widget.row.key}',
+      child: rowScope,
     );
   }
 }

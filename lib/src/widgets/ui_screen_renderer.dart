@@ -8,6 +8,8 @@ import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/boundary/ui_boundary_error_card.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_actions.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_element.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
@@ -236,6 +238,7 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
       _xrayProbe = ZfaXrayProbe(
         surface: ZfaXraySurface.renderer,
         capture: _captureXrayTree,
+        actions: ZfaXrayElementActionHandler(() => context as Element),
         isVisible: _isNodeVisible,
       );
       ZfaXraySeam.install(_xrayProbe!);
@@ -264,16 +267,15 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
     return node.visibleWhen == null || node.visibleWhen!.isEmpty;
   }
 
-  /// Captures the rendered AST for the X-Ray seam.
+  /// Captures the mounted element tree for the X-Ray seam.
   ///
-  /// It reads the live render context when one exists, so `visibleWhen` is
-  /// evaluated exactly as the frame evaluated it; before the first build the
-  /// static fallback (a node without an expression is visible) answers.
+  /// The element walk replaces the static AST walk: it sees every rendered
+  /// row with its resolved values, native slot subtrees and overlay entries,
+  /// and reads `visibleWhen` through the live render context when one exists.
   ZfaXrayTreeSnapshot _captureXrayTree() {
-    final document = widget.document;
-    if (document == null) return ZfaXrayTreeSnapshot.empty();
-    return ZfaXrayTreeSnapshot.capture(
-      document.root,
+    if (!mounted) return ZfaXrayTreeSnapshot.empty();
+    return ZfaXrayElementCapture.capture(
+      context as Element,
       context: ZfaXrayCaptureContext(
         locale: _xrayLocale,
         textDirection: _xrayTextDirection,

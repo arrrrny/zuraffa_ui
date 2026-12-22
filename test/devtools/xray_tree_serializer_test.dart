@@ -630,6 +630,89 @@ void main() {
     });
   });
 
+  // Issue #266: the live element capture and the action hook feed pre-built
+  // node subtrees into the same snapshot/index/diff machinery, so `fromRoot`
+  // is the AST-independent entry point and the new metadata fields round-trip
+  // through the deterministic JSON.
+  group('element-tree payload', () {
+    ZfaXrayNodeSnapshot leaf(String contractId) => ZfaXrayNodeSnapshot(
+      contractId: contractId,
+      nodeType: 'Text',
+      visible: true,
+      enabled: true,
+      locale: 'en',
+      textDirection: 'ltr',
+    );
+
+    test('fromRoot indexes a pre-built subtree with occurrence keys', () {
+      final root = ZfaXrayNodeSnapshot(
+        contractId: 'row.root',
+        nodeType: 'Row',
+        visible: true,
+        enabled: true,
+        locale: 'en',
+        textDirection: 'ltr',
+        resolvedText: 'Hello 19.90',
+        resolvedValue: 19.9,
+        hitTestable: true,
+        scrollable: true,
+        layer: 'overlay',
+        interactiveActions: const <String>['tap', 'enterText'],
+        templateContractId: 'row.template',
+        rowKey: '42',
+        bounds: const ZfaXrayBounds(x: 1, y: 2, width: 30, height: 40),
+        children: <ZfaXrayNodeSnapshot>[leaf('dup'), leaf('dup')],
+      );
+
+      final snapshot = ZfaXrayTreeSnapshot.fromRoot(root);
+
+      expect(snapshot.isEnabled, isTrue);
+      expect(snapshot.byContractId.keys, <String>[
+        'row.root',
+        'dup',
+        'dup#2',
+      ]);
+      final json = snapshot.debugJson()['root']! as Map<String, Object?>;
+      expect(json['resolvedText'], 'Hello 19.90');
+      expect(json['resolvedValue'], 19.9);
+      expect(json['hitTestable'], isTrue);
+      expect(json['scrollable'], isTrue);
+      expect(json['layer'], 'overlay');
+      expect(json['interactiveActions'], <String>['tap', 'enterText']);
+      expect(json['templateContractId'], 'row.template');
+      expect(json['rowKey'], '42');
+      expect(json['bounds'], <String, Object?>{
+        'x': 1.0,
+        'y': 2.0,
+        'width': 30.0,
+        'height': 40.0,
+      });
+    });
+
+    test('fromRoot answers the disabled payload in release mode', () {
+      final snapshot = ZfaXrayTreeSnapshot.fromRoot(
+        leaf('leaf'),
+        mode: ZfaXrayBuildMode.release,
+      );
+
+      expect(snapshot.isEnabled, isFalse);
+      expect(snapshot.root, isNull);
+      expect(snapshot.byContractId, isEmpty);
+    });
+
+    test('bounds compare by value and expose their center', () {
+      const a = ZfaXrayBounds(x: 1, y: 2, width: 30, height: 40);
+      const b = ZfaXrayBounds(x: 1, y: 2, width: 30, height: 40);
+      const c = ZfaXrayBounds(x: 0, y: 2, width: 30, height: 40);
+
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(a, isNot(c));
+      expect(a.center, const Offset(16, 22));
+      expect(a.toString(), contains('30.0'));
+    });
+  });
+
   // Issue #262: `toJson()` was renamed to `debugJson()` in 8.0.0-dev.58
   // without a deprecation window. The forwarding aliases keep a dev.51-era
   // consumer compiling, and each must serialize exactly like its target.

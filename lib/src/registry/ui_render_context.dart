@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
@@ -289,6 +290,48 @@ Object? _readJsonPointer(Map<String, Object?> root, String pointer) {
   return current;
 }
 
+/// The collection row a subtree renders inside, exposed to nested markers.
+///
+/// A collection renderer scopes every row in this inherited widget, so a
+/// template marker that repeats once per row still reports a unique identity:
+/// its contract id is qualified as `<contractId>[<rowPrefix>]`. Nested
+/// collections compose their prefixes (`outer/inner`), so two rows of an
+/// inner list are distinguishable even when both outer rows render one.
+///
+/// [rowKey] is the nearest row's principal key and [templateContractId] the
+/// unqualified id of the collection that owns the row, which is what an X-Ray
+/// consumer reads to map a captured element back to its template.
+class ZfaRowScopeData extends InheritedWidget {
+  /// Scopes [child] to one collection row.
+  const ZfaRowScopeData({
+    super.key,
+    required this.rowPrefix,
+    required this.rowKey,
+    required this.templateContractId,
+    required super.child,
+  });
+
+  /// The composed row address: the row identities from the outermost
+  /// collection down to the nearest one, joined with `/`.
+  final String rowPrefix;
+
+  /// The nearest row's principal key.
+  final String rowKey;
+
+  /// The unqualified contract id of the collection owning the nearest row.
+  final String templateContractId;
+
+  /// The nearest row scope, or `null` outside a collection row.
+  static ZfaRowScopeData? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ZfaRowScopeData>();
+
+  @override
+  bool updateShouldNotify(ZfaRowScopeData oldWidget) =>
+      rowPrefix != oldWidget.rowPrefix ||
+      rowKey != oldWidget.rowKey ||
+      templateContractId != oldWidget.templateContractId;
+}
+
 /// Marks the subtree of one rendered [UiNode] with its stable contract id.
 ///
 /// The marker is the test-facing identity of a node: widget tests and the
@@ -306,20 +349,53 @@ class ZfaContractMarker extends StatelessWidget {
     super.key,
     required this.contractId,
     required this.child,
+    this.node,
+    this.templateContractId,
+    this.rowKey,
   });
 
   /// The stable component-contract identity of the marked node.
+  ///
+  /// Inside a [ZfaRowScopeData] this is the *template* id; the identity the
+  /// marker reports is row-qualified by [resolvedContractId].
   final String contractId;
+
+  /// The AST node this marker wraps, when the registry created it.
+  ///
+  /// The X-Ray element capture reads it to keep the node's static metadata
+  /// (node type, `visibleWhen`, slot identity) alongside the live element
+  /// values. A marker created outside the registry carries no node.
+  final UiNode? node;
+
+  /// The unqualified template id of the owning collection, for a row marker
+  /// or a marker inside a row.
+  final String? templateContractId;
+
+  /// The nearest row's principal key, for a row marker or a marker in a row.
+  final String? rowKey;
 
   /// The rendered node.
   final Widget child;
+
+  /// The identity this marker reports under [row].
+  ///
+  /// A row marker ([rowKey] set) already carries its qualified id and is
+  /// answered as-is; a marker inside a row is qualified with the row prefix.
+  /// Release builds have no X-Ray surface, so the row lookup and the
+  /// qualification are const-folded away there.
+  String resolvedContractId(ZfaRowScopeData? row) {
+    if (kReleaseMode || rowKey != null || row == null) return contractId;
+    return '$contractId[${row.rowPrefix}]';
+  }
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      identifier: contractId,
+      identifier: resolvedContractId(
+        kReleaseMode ? null : ZfaRowScopeData.maybeOf(context),
+      ),
       child: child,
     );
   }

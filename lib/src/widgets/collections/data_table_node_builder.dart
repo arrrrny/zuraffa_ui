@@ -180,6 +180,7 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
             key: ValueKey<Object>(row.identity),
             context: widget.context,
             row: row,
+            contractId: widget.node.contractId,
             builder: (rowContext, data) => _row(columns, data),
           ),
       ],
@@ -201,6 +202,8 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
             key: ValueKey<String>('${row.identity}#${vicinity.column}'),
             context: widget.context,
             row: row,
+            contractId: widget.node.contractId,
+            rowKeySuffix: '#${columns[vicinity.column]}',
             builder: (rowContext, data) => _TapTarget(
               onTap: widget.node.onRowTapIntent == null
                   ? null

@@ -11,7 +11,7 @@
 /// build gets [ZfaXrayTreeSnapshot]'s disabled payload with no node captured.
 library;
 
-import 'dart:ui' show TextDirection;
+import 'dart:ui' show Offset, TextDirection;
 
 import 'package:collection/collection.dart' show DeepCollectionEquality;
 import 'package:flutter/foundation.dart';
@@ -83,6 +83,59 @@ final class ZfaXrayCaptureContext {
       (node.visibleWhen == null || node.visibleWhen!.isEmpty);
 }
 
+/// A captured node's on-screen rectangle, in logical pixels.
+///
+/// Coordinates are global to the view (`RenderBox.localToGlobal`), so two
+/// nodes' rectangles are directly comparable and an E2E driver can tap
+/// [center] without knowing the widget that painted the node.
+@immutable
+final class ZfaXrayBounds {
+  /// Creates a bounds rectangle.
+  const ZfaXrayBounds({
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.height,
+  });
+
+  /// The left edge.
+  final double x;
+
+  /// The top edge.
+  final double y;
+
+  /// The rectangle's width.
+  final double width;
+
+  /// The rectangle's height.
+  final double height;
+
+  /// The point a tap or drag starts from.
+  Offset get center => Offset(x + width / 2, y + height / 2);
+
+  /// The deterministic JSON form.
+  Map<String, Object?> debugJson() => <String, Object?>{
+    'x': x,
+    'y': y,
+    'width': width,
+    'height': height,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ZfaXrayBounds &&
+      other.x == x &&
+      other.y == y &&
+      other.width == width &&
+      other.height == height;
+
+  @override
+  int get hashCode => Object.hash(x, y, width, height);
+
+  @override
+  String toString() => 'ZfaXrayBounds($x, $y, $width, $height)';
+}
+
 /// One captured node: its identity, the metadata an E2E assertion reads, and
 /// its ordered children.
 @immutable
@@ -98,11 +151,21 @@ final class ZfaXrayNodeSnapshot {
     this.semanticsLabel,
     this.text,
     this.value,
+    this.resolvedText,
+    this.resolvedValue,
     this.visibleWhen,
     this.slotName,
     this.slotParams,
+    this.templateContractId,
+    this.rowKey,
+    this.bounds,
+    this.hitTestable = false,
+    this.scrollable = false,
+    this.layer = 'root',
+    List<String> interactiveActions = const [],
     List<ZfaXrayNodeSnapshot> children = const [],
-  }) : children = List.unmodifiable(children);
+  }) : interactiveActions = List.unmodifiable(interactiveActions),
+       children = List.unmodifiable(children);
 
   /// The node's stable component-contract identity.
   final String contractId;
@@ -119,6 +182,17 @@ final class ZfaXrayNodeSnapshot {
   /// The node's value-bearing prop (a template, a binding URI, a number).
   final Object? value;
 
+  /// The text actually displayed under this node, read from the live element
+  /// tree, when the capture had one.
+  ///
+  /// Unlike [text] (the literal prop) and [value] (the raw template or binding
+  /// URI), this is the rendered result: `${item.price}` resolved to `19.90`,
+  /// a bound store value, an editable field's current content.
+  final String? resolvedText;
+
+  /// The current value of the field under this node, when it has one.
+  final Object? resolvedValue;
+
   /// Whether the node is rendered.
   final bool visible;
 
@@ -128,11 +202,33 @@ final class ZfaXrayNodeSnapshot {
   /// Whether the node accepts interaction (true for non-interactive nodes).
   final bool enabled;
 
+  /// Whether a hit test at the node's center reaches it.
+  final bool hitTestable;
+
+  /// Whether the node's subtree contains (or sits inside) a scrollable.
+  final bool scrollable;
+
+  /// Where the node lives: `root` for the base surface, `overlay` for a
+  /// dialog, sheet, dropdown or any other pushed overlay entry.
+  final String layer;
+
+  /// The actions the node supports, e.g. `tap`, `enterText`, `toggle`.
+  final List<String> interactiveActions;
+
   /// The native slot id, for a [SlotUiNode].
   final String? slotName;
 
   /// The native slot params, canonicalized (sorted keys), for a [SlotUiNode].
   final Map<String, Object?>? slotParams;
+
+  /// The collection template id a row-scoped node was instantiated from.
+  final String? templateContractId;
+
+  /// The row's principal key, for a row-scoped node.
+  final String? rowKey;
+
+  /// The node's on-screen rectangle, when the capture had a render box.
+  final ZfaXrayBounds? bounds;
 
   /// The active locale's language tag.
   final String locale;
@@ -153,9 +249,18 @@ final class ZfaXrayNodeSnapshot {
     'semanticsLabel': semanticsLabel,
     'text': text,
     'value': value,
+    'resolvedText': resolvedText,
+    'resolvedValue': resolvedValue,
     'visible': visible,
     'visibleWhen': visibleWhen,
     'enabled': enabled,
+    'hitTestable': hitTestable,
+    'scrollable': scrollable,
+    'layer': layer,
+    'interactiveActions': interactiveActions,
+    'templateContractId': templateContractId,
+    'rowKey': rowKey,
+    'bounds': bounds?.debugJson(),
     'slot': slotName == null
         ? null
         : <String, Object?>{
@@ -227,6 +332,29 @@ final class ZfaXrayTreeSnapshot {
         byContractId: const <String, ZfaXrayNodeSnapshot>{},
         positions: const <String, _NodePosition>{},
       );
+
+  /// A snapshot over an already-captured [root] subtree.
+  ///
+  /// This is the entry point of non-AST captures (the live element tree): the
+  /// caller builds the node subtree and gets the same indexing, diffing and
+  /// deterministic JSON the AST capture produces. A release-mode [mode]
+  /// answers the disabled payload and retains nothing.
+  factory ZfaXrayTreeSnapshot.fromRoot(
+    ZfaXrayNodeSnapshot root, {
+    ZfaXrayBuildMode? mode,
+  }) {
+    final resolved = mode ?? ZfaXrayBuildMode.current;
+    if (!resolved.isEnabled) return ZfaXrayTreeSnapshot._disabled(resolved);
+    final index = <String, ZfaXrayNodeSnapshot>{};
+    final positions = <String, _NodePosition>{};
+    _index(root, index, positions);
+    return ZfaXrayTreeSnapshot._(
+      mode: resolved,
+      root: root,
+      byContractId: index,
+      positions: positions,
+    );
+  }
 
   factory ZfaXrayTreeSnapshot._disabled(ZfaXrayBuildMode mode) =>
       ZfaXrayTreeSnapshot._(

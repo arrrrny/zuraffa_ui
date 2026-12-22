@@ -18,6 +18,7 @@ library;
 import 'dart:convert';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_actions.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 
 /// The UI surface a probe captures.
@@ -50,6 +51,12 @@ abstract interface class ZfaXrayHook {
 
   /// Installs (or clears, with `null`) the diff provider.
   void setDiffProvider(String? Function()? provider);
+
+  /// Installs (or clears, with `null`) the programmatic action handler.
+  ///
+  /// The hook forwards `act` / `query` requests to it; a `null` handler means
+  /// no mounted surface can act on the live tree.
+  void setActionHandler(ZfaXrayActionHandler? handler);
 }
 
 /// One mounted surface's capture: the tree and the diff between the two most
@@ -68,9 +75,11 @@ final class ZfaXrayProbe {
   ZfaXrayProbe({
     required this.surface,
     required ZfaXrayTreeSnapshot Function() capture,
+    ZfaXrayActionHandler? actions,
     bool Function(UiNode node)? isVisible,
     ZfaXrayBuildMode? mode,
   }) : _capture = capture,
+       _actions = actions,
        _isVisible = isVisible,
        _mode = mode ?? ZfaXrayBuildMode.current;
 
@@ -79,6 +88,7 @@ final class ZfaXrayProbe {
 
   final ZfaXrayBuildMode _mode;
   final ZfaXrayTreeSnapshot Function() _capture;
+  final ZfaXrayActionHandler? _actions;
   final bool Function(UiNode node)? _isVisible;
 
   /// The live visibility evaluator this probe contributes, or `null`.
@@ -86,6 +96,11 @@ final class ZfaXrayProbe {
   /// A retired probe contributes nothing: its evaluator may reach disposed
   /// widget state.
   bool Function(UiNode node)? get isVisible => isEnabled ? _isVisible : null;
+
+  /// The action handler this probe contributes, or `null`.
+  ///
+  /// A retired probe contributes nothing: its handler reaches live elements.
+  ZfaXrayActionHandler? get actionHandler => isEnabled ? _actions : null;
   ZfaXrayTreeSnapshot? _previous;
   ZfaXrayTreeSnapshot? _current;
   bool _retired = false;
@@ -178,7 +193,8 @@ final class ZfaXraySeam {
     if (previous != null && !identical(previous, hook)) {
       previous
         ..setTreeProvider(null)
-        ..setDiffProvider(null);
+        ..setDiffProvider(null)
+        ..setActionHandler(null);
     }
     _hook = hook;
     _sync();
@@ -189,7 +205,8 @@ final class ZfaXraySeam {
     if (!identical(_hook, hook)) return;
     hook
       ..setTreeProvider(null)
-      ..setDiffProvider(null);
+      ..setDiffProvider(null)
+      ..setActionHandler(null);
     _hook = null;
   }
 
@@ -223,7 +240,8 @@ final class ZfaXraySeam {
     if (hook != null) {
       hook
         ..setTreeProvider(null)
-        ..setDiffProvider(null);
+        ..setDiffProvider(null)
+        ..setActionHandler(null);
     }
     _hook = null;
   }
@@ -234,6 +252,7 @@ final class ZfaXraySeam {
     final winner = activeProbe;
     hook
       ..setTreeProvider(winner?.treeJson)
-      ..setDiffProvider(winner?.diffJson);
+      ..setDiffProvider(winner?.diffJson)
+      ..setActionHandler(winner?.actionHandler);
   }
 }
