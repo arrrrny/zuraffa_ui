@@ -10,6 +10,7 @@ import 'package:zuraffa_ui/src/ast/ui_style.dart';
 import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
 import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/theme/color_scheme/slate.dart';
+import 'package:zuraffa_ui/src/theme/color_scheme/zinc.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
@@ -153,6 +154,11 @@ void main() {
     late ShadThemeData appTheme;
     await tester.pumpWidget(
       ZuraffaApp(
+        // Zinc is not the default slate theme, so an assertion on the tokens
+        // cannot be satisfied by ZfaThemeTokens.defaultTokens.
+        theme: ShadThemeData(
+          colorScheme: const ShadZincColorScheme.light(),
+        ),
         home: Builder(
           builder: (context) {
             appTheme = ShadTheme.of(context);
@@ -167,6 +173,60 @@ void main() {
     );
     await tester.pump();
 
+    // The renderer mounts its own fallback scope BELOW itself, so the nearest
+    // ZfaThemeScope ancestor of the renderer is the one ZuraffaApp's shell
+    // mounted. Asserting on it pins the shell, not the renderer's fallback.
+    final shellScope = tester.widget<ZfaThemeScope>(
+      find
+          .ancestor(
+            of: find.byType(UiScreenRenderer),
+            matching: find.byType(ZfaThemeScope),
+          )
+          .first,
+    );
+    expect(shellScope.tokens, ZfaThemeTokens.fromThemeData(appTheme));
+    expect(shellScope.tokens, isNot(ZfaThemeTokens.defaultTokens));
+
     _expectStyledApplied(tester, appTheme);
+  });
+
+  testWidgets('a styled node with no ShadTheme uses defaultTokens', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: MediaQuery(
+          data: const MediaQueryData(size: Size(900, 800)),
+          child: UiScreenRenderer.fromDocument(
+            _styledScreen(),
+            controller: _TestController(),
+            store: ZfaStore(registry: ZfaTypeRegistry()),
+          ),
+        ),
+      ),
+    );
+
+    final decorated = tester.widget<DecoratedBox>(
+      find
+          .ancestor(
+            of: find.text('styled'),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    final decoration = decorated.decoration as BoxDecoration;
+    expect(
+      decoration.color,
+      ZfaThemeTokens.defaultTokens.colors['surface.primary'],
+    );
+    expect(decoration.borderRadius, BorderRadius.circular(8));
+
+    final padded = tester.widget<Padding>(
+      find
+          .ancestor(of: find.text('styled'), matching: find.byType(Padding))
+          .first,
+    );
+    expect(padded.padding, const EdgeInsetsDirectional.all(16));
   });
 }

@@ -22,6 +22,7 @@ import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
+import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 
 /// Why a live-UI frame was not applied.
@@ -576,6 +577,16 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     if (document == null) return const SizedBox.shrink();
     widget.actions?.beginFrame();
     final renderContext = _renderContext(context, document);
-    return renderContext.mount(renderContext.render(document.root));
+    // The live surface is the agent-morphed one: a host that mounts no
+    // ZfaThemeScope (a preview host, a bare test) still gets styles resolved.
+    // The ambient ShadTheme is read below this renderer's own element, so a
+    // theme change rebuilds the scope here instead of marking the renderer
+    // dirty (didUpdateWidget must never schedule a build of itself).
+    return Builder(
+      builder: (context) => ZfaThemeScope.inherit(
+        context,
+        renderContext.mount(renderContext.render(document.root)),
+      ),
+    );
   }
 }

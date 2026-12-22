@@ -7,7 +7,11 @@ import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/ast/ui_style.dart';
-import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
+import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
+import 'package:zuraffa_ui/src/theme/color_scheme/zinc.dart';
+import 'package:zuraffa_ui/src/theme/data.dart';
+import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
 import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
 
 final class _TestController
@@ -51,13 +55,31 @@ UiScreenDocument _styledScreen() => UiScreenDocument.fromTrusted(
 
 void main() {
   testWidgets('pumpUiScreen mounts a default ZfaThemeScope', (tester) async {
+    // Zinc is not the default slate theme, so the assertion below cannot be
+    // satisfied by ZfaThemeTokens.defaultTokens.
+    final theme = ShadThemeData(
+      colorScheme: const ShadZincColorScheme.light(),
+    );
     await tester.pumpUiScreen(
       _styledScreen(),
       controller: _TestController(),
       store: ZfaStore(registry: ZfaTypeRegistry()),
+      theme: theme,
     );
 
-    final theme = ShadTheme.of(tester.element(find.text('styled')));
+    // The renderer's own fallback scope sits BELOW UiScreenRenderer, so the
+    // nearest ZfaThemeScope ancestor is the one pumpUiScreen mounted. Removing
+    // the harness scope leaves no ancestor and fails here.
+    final harnessScope = tester.widget<ZfaThemeScope>(
+      find
+          .ancestor(
+            of: find.byType(UiScreenRenderer),
+            matching: find.byType(ZfaThemeScope),
+          )
+          .first,
+    );
+    expect(harnessScope.tokens, ZfaThemeTokens.fromThemeData(theme));
+    expect(harnessScope.tokens, isNot(ZfaThemeTokens.defaultTokens));
 
     final decorated = tester.widget<DecoratedBox>(
       find
