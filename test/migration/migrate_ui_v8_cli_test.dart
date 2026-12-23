@@ -1,3 +1,9 @@
+// The CLI is compiled once in setUpAll before any test runs; on a loaded
+// fleet host that compile can outlast the 30 s default, so the whole file
+// gets a generous budget while each subprocess keeps its own timeout.
+@Timeout(Duration(minutes: 5))
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -15,6 +21,34 @@ import '../../bin/migrate_ui_v8.dart' as cli;
 void main() {
   group('migrate_ui_v8 CLI (#258)', () {
     late Directory root;
+
+    // Every test drives the CLI in a fresh process, and `dart run` recompiles
+    // the entrypoint each time: measured at 33 s on the loaded fleet host,
+    // which is what made this file's 60 s traversal budget (and the suite's
+    // default test timeout) flake. Compiling the kernel ONCE keeps every
+    // process-level property under test (exit codes, atomic rename, symlink
+    // traversal) and takes the repeated compile off the critical path.
+    late Directory kernelRoot;
+    late String cliKernel;
+
+    setUpAll(() async {
+      kernelRoot = await Directory.systemTemp.createTemp(
+        'migrate_ui_v8_258_kernel_',
+      );
+      cliKernel = '${kernelRoot.path}/migrate_ui_v8.dill';
+      final result = await Process.run('dart', <String>[
+        'compile',
+        'kernel',
+        'bin/migrate_ui_v8.dart',
+        '-o',
+        cliKernel,
+      ]);
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+    });
+
+    tearDownAll(() async {
+      if (kernelRoot.existsSync()) await kernelRoot.delete(recursive: true);
+    });
 
     setUp(() async {
       root = await Directory.systemTemp.createTemp('migrate_ui_v8_258_');
@@ -40,16 +74,15 @@ void main() {
       return file;
     }
 
-    /// Runs the CLI as a real process. The timeout kills a traversal that
-    /// never terminates, so a symlink-following regression fails the test
+    /// Runs the compiled CLI as a real process. The timeout kills a traversal
+    /// that never terminates, so a symlink-following regression fails the test
     /// instead of hanging the suite.
     Future<ProcessResult> runCli(
       List<String> arguments, {
       Duration timeout = const Duration(minutes: 2),
     }) async {
       final process = await Process.start('dart', <String>[
-        'run',
-        'bin/migrate_ui_v8.dart',
+        cliKernel,
         ...arguments,
       ], workingDirectory: Directory.current.path);
       final stdoutText = process.stdout.transform(utf8.decoder).join();
@@ -261,8 +294,9 @@ void main() {
       await writeV7('outside/hidden.json', 'Hidden');
       await Link('${root.path}/input/linked').create('${root.path}/outside');
       await Link('${root.path}/input/loop').create('${root.path}/input');
-      await Link('${root.path}/input/broken')
-          .create('${root.path}/missing.json');
+      await Link(
+        '${root.path}/input/broken',
+      ).create('${root.path}/missing.json');
 
       final result = await runCli(<String>[
         '${root.path}/input',
