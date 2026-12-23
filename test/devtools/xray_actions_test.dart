@@ -325,6 +325,17 @@ void main() {
       );
 
       final pending = handler.act(<String, Object?>{'action': 'waitIdle'});
+      var settled = false;
+      unawaited(pending.then<void>((_) => settled = true));
+      // A zero-duration pump flushes microtasks without advancing the clock:
+      // a one-quiet-poll implementation would already have answered here, so
+      // this pins the two-consecutive-poll contract.
+      await tester.pump();
+      expect(
+        settled,
+        isFalse,
+        reason: 'waitIdle answered after one quiet poll',
+      );
       // Advance past the async action AND the two quiet polls.
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pump(const Duration(milliseconds: 100));

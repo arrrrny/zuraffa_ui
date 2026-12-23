@@ -27,9 +27,23 @@ Future<Map<String, Object?>> xrayAct(
 ) async {
   final pending = handler.act(request);
   Map<String, Object?>? answer;
-  unawaited(pending.then((value) => answer = value));
+  Object? failure;
+  StackTrace? failureStack;
+  unawaited(
+    pending.then<void>(
+      (value) => answer = value,
+      onError: (Object error, StackTrace stack) {
+        failure = error;
+        failureStack = stack;
+      },
+    ),
+  );
   for (var attempt = 0; attempt < 400 && answer == null; attempt++) {
+    if (failure != null) break;
     await tester.pump(const Duration(milliseconds: 25));
+  }
+  if (failure != null) {
+    Error.throwWithStackTrace(failure!, failureStack!);
   }
   expect(
     answer,
