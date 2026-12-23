@@ -4,6 +4,8 @@
 // button inside a row, enter text into an input, select an overlay option,
 // scroll an offscreen item into view, then read the updated resolved text
 // back through `query`. The release guard is asserted separately.
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_actions.dart';
@@ -24,6 +26,12 @@ class _ActionHarnessState extends State<_ActionHarness> {
   String _selected = 'none';
   final TextEditingController _text = TextEditingController();
   final FocusNode _focus = FocusNode();
+
+  /// An async-action-shaped rebuild: the frame lands outside the caller.
+  void bumpTaps() => setState(() => _taps++);
+
+  /// Schedules a frame with no state change (a continuously animating app).
+  void scheduleFrame() => setState(() {});
 
   @override
   void dispose() {
@@ -297,6 +305,59 @@ void main() {
       });
       // Advance the fake clock past the poll interval and the timeout.
       await tester.pump(const Duration(milliseconds: 256));
+      final result = await pending;
+
+      expect(result['ok'], isFalse);
+      expect(result['error'], contains('timed out'));
+    });
+
+    testWidgets('waitIdle settles the frame an async action schedules', (
+      tester,
+    ) async {
+      final handler = await pump(tester);
+      final state = tester.state<_ActionHarnessState>(
+        find.byType(_ActionHarness),
+      );
+      // The shape of an async action: its rebuild lands in a later
+      // microtask/timer, not inside the request that started it.
+      unawaited(
+        Future<void>.delayed(const Duration(milliseconds: 20), state.bumpTaps),
+      );
+
+      final pending = handler.act(<String, Object?>{'action': 'waitIdle'});
+      // Advance past the async action AND the two quiet polls.
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 100));
+      final result = await pending;
+
+      expect(result['ok'], isTrue, reason: '${result['error']}');
+      expect(result['action'], 'waitIdle');
+      expect(
+        state._taps,
+        1,
+        reason: 'waitIdle answered only after the async frame landed',
+      );
+    });
+
+    testWidgets('waitIdle times out while frames keep being scheduled', (
+      tester,
+    ) async {
+      final handler = await pump(tester);
+      final state = tester.state<_ActionHarnessState>(
+        find.byType(_ActionHarness),
+      );
+      final timer = Timer.periodic(const Duration(milliseconds: 10), (_) {
+        state.scheduleFrame();
+      });
+      addTearDown(timer.cancel);
+
+      final pending = handler.act(<String, Object?>{
+        'action': 'waitIdle',
+        'timeoutMs': 128,
+      });
+      for (var tick = 0; tick < 20; tick++) {
+        await tester.pump(const Duration(milliseconds: 10));
+      }
       final result = await pending;
 
       expect(result['ok'], isFalse);
