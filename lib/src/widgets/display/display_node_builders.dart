@@ -760,6 +760,16 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
   final List<ZfaBoundSignal?> _bounds = <ZfaBoundSignal?>[];
   final List<void Function()> _detachers = <void Function()>[];
 
+  /// The listener handed to [ZfaBoundSignal.observe], kept in a field.
+  ///
+  /// `observe` holds its listener weakly (the owner is expected to keep it
+  /// alive), so a freshly-minted tear-off passed inline is collectable while
+  /// this state is still mounted: a GC then silently drops the binding's
+  /// rebuild notification and the template stops reacting. The sibling
+  /// builders ([ZfaBoundBuilder], the collection row builder) already keep
+  /// their listener in a field for exactly this reason.
+  late final void Function() _listener = _onChanged;
+
   /// Whether [source] addresses the enclosing row instead of a binding.
   static bool _isItemReference(String source) {
     final trimmed = source.trim();
@@ -800,7 +810,7 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
       }
       final bound = resolver.bind(source);
       _bounds.add(bound);
-      _detachers.add(bound.observe(this, _onChanged));
+      _detachers.add(bound.observe(this, _listener));
     }
   }
 
