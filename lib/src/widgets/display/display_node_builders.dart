@@ -105,7 +105,7 @@ class ZfaTextDisplay extends StatelessWidget {
         resolverFor: resolverFor,
         item: ZfaItemScope.itemOf(context),
         style: _resolveStyle(context, node.style),
-        maxLines: node.maxLines,
+        maxLines: _maxLines(node.maxLines),
         overflow: node.overflow,
         textAlign: node.textAlign,
       );
@@ -116,7 +116,7 @@ class ZfaTextDisplay extends StatelessWidget {
   /// The node's text with its line limit, overflow and alignment applied.
   Widget _styledText(String text) => Text(
     text,
-    maxLines: node.maxLines,
+    maxLines: _maxLines(node.maxLines),
     overflow: _textOverflow(node.overflow),
     textAlign: _textAlign(node.textAlign),
   );
@@ -464,18 +464,18 @@ class ZfaDividerDisplay extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final vertical = node.orientation == 'vertical';
+      final thickness = _nonNegative(node.thickness, fallback: 1);
       final bounded = vertical
           ? constraints.hasBoundedHeight
           : constraints.hasBoundedWidth;
       if (!bounded) {
-        final thickness = node.thickness ?? 1;
         return vertical
             ? SizedBox(width: thickness, height: _fallbackLength)
             : SizedBox(width: _fallbackLength, height: thickness);
       }
       return vertical
-          ? ShadSeparator.vertical(thickness: node.thickness)
-          : ShadSeparator.horizontal(thickness: node.thickness);
+          ? ShadSeparator.vertical(thickness: thickness)
+          : ShadSeparator.horizontal(thickness: thickness);
     },
   );
 }
@@ -493,8 +493,11 @@ class ZfaSpacerDisplay extends StatelessWidget {
   final ZfaSpacerNode node;
 
   @override
-  Widget build(BuildContext context) =>
-      SizedBox(width: node.size, height: node.size);
+  Widget build(BuildContext context) {
+    final size = node.size;
+    final safeSize = size == null ? null : _nonNegative(size);
+    return SizedBox(width: safeSize, height: safeSize);
+  }
 }
 
 /// An avatar renderer over the engine's [ShadAvatar].
@@ -513,9 +516,10 @@ class ZfaAvatarDisplay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = node.size;
+    final safeSize = size == null ? null : _nonNegative(size);
     Widget avatar(Object? src) => ShadAvatar(
       src,
-      size: size == null ? null : Size.square(size),
+      size: safeSize == null ? null : Size.square(safeSize),
       placeholder: Text(node.fallback ?? ''),
     );
     return _bound(
@@ -655,19 +659,24 @@ class ZfaRatingDisplay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget rating(double? score) {
-      final maxScore = (node.maxScore ?? 5).clamp(0, _maxStars.toDouble());
-      final filled = (score ?? 0).round();
+      final rawMax = node.maxScore;
+      final maxScore = (rawMax == null || !rawMax.isFinite ? 5.0 : rawMax)
+          .clamp(0, _maxStars.toDouble());
+      // The loop bound is an int: a fractional max renders its whole stars.
+      final stars = maxScore.floor();
+      final rawScore = score ?? 0;
+      final filled = (rawScore.isFinite ? rawScore.floor() : 0).clamp(0, stars);
       final count = node.count;
       final color = ShadTheme.maybeOf(context)?.colorScheme.primary;
       final muted = ShadTheme.maybeOf(context)?.colorScheme.mutedForeground;
       return Semantics(
         label:
-            'rating ${score ?? 0} of $maxScore'
+            'rating ${score ?? 0} of $stars'
             '${count == null ? '' : ' from $count'}',
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            for (var index = 0; index < maxScore; index++)
+            for (var index = 0; index < stars; index++)
               Icon(
                 resolveLucideIcon('star'),
                 size: 16,
@@ -840,7 +849,7 @@ class _ZfaTemplateTextState extends State<ZfaTemplateText> {
   Widget build(BuildContext context) => Text(
     _render(),
     style: _mergedStyle(widget.style),
-    maxLines: widget.maxLines,
+    maxLines: _maxLines(widget.maxLines),
     overflow: _textOverflow(widget.overflow),
     textAlign: _textAlign(widget.textAlign),
   );
@@ -927,6 +936,13 @@ TextAlign? _textAlign(String? align) => switch (align) {
   'justify' => TextAlign.justify,
   _ => null,
 };
+
+/// A wire line limit Flutter accepts: positive, or dropped when meaningless.
+int? _maxLines(int? value) => value == null || value > 0 ? value : null;
+
+/// A wire length Flutter asserts non-negative on.
+double _nonNegative(double? value, {double fallback = 0}) =>
+    value == null || !value.isFinite || value < 0 ? fallback : value;
 
 IconData _trendIcon(String trend) => resolveLucideIcon(switch (trend) {
   'up' => 'arrow-up',

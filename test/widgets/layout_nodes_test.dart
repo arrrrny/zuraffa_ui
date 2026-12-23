@@ -10,6 +10,7 @@ import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/ast/ui_style.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
 import 'package:zuraffa_ui/src/components/card.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
@@ -183,6 +184,30 @@ void main() {
         tester.widget<Flexible>(find.byType(Flexible).first).flex,
         2,
       );
+    });
+
+    testWidgets('a breakpoint override of style flex applies', (tester) async {
+      final row = ZfaRowNode.fromTrusted(
+        contractId: 'layout.row',
+        children: [
+          const ZfaTextNode.fromTrusted(
+            contractId: 'layout.flex',
+            text: 'a',
+            style: UiStyle.fromTrusted(
+              flex: 2,
+              breakpoints: UiBreakpointStyles.fromTrusted(
+                compact: UiStyle.fromTrusted(flex: 0),
+              ),
+            ),
+          ),
+        ],
+      );
+
+      await _pump(tester, row);
+      expect(find.byType(Flexible), findsNothing);
+
+      await _pump(tester, row, size: const Size(900, 844));
+      expect(tester.widget<Flexible>(find.byType(Flexible)).flex, 2);
     });
   });
 

@@ -361,6 +361,67 @@ void main() {
     });
   });
 
+  group('hostile numbers are clamped', () {
+    testWidgets('negative sizes, thickness and line limits do not assert', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        ZfaColumnNode.fromTrusted(
+          contractId: 'clamp.column',
+          children: const <UiNode>[
+            ZfaSpacerNode.fromTrusted(contractId: 'clamp.spacer', size: -4),
+            ZfaDividerNode.fromTrusted(
+              contractId: 'clamp.divider',
+              thickness: -2,
+            ),
+            ZfaAvatarNode.fromTrusted(contractId: 'clamp.avatar', size: -3),
+            ZfaTextNode.fromTrusted(
+              contractId: 'clamp.text',
+              text: 'x',
+              maxLines: -1,
+            ),
+          ],
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(
+          of: find.byType(ZfaSpacerDisplay),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is SizedBox && widget.width == 0 && widget.height == 0,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a fractional maxScore draws whole, clamped stars', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const ZfaRatingNode.fromTrusted(
+          contractId: 'clamp.rating',
+          score: 4.5,
+          maxScore: 4.5,
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.label == 'rating 4.5 of 4',
+        ),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('exact money formatting', () {
     const usd = ZfaMoney(amountMinor: 123456789, currencyCode: 'USD');
     // Pin the number locale: the exact expectations below are en_US strings,

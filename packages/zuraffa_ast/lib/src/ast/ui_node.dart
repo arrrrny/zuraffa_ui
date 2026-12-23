@@ -107,8 +107,8 @@ abstract class $ZfaWrapNode implements $LayoutUiNode {
   /// `spaceBetween`, `spaceAround` or `spaceEvenly`.
   String? get alignment;
 
-  /// Cross-axis alignment of the children inside a run: `start`, `center`,
-  /// `end` or `stretch`.
+  /// Cross-axis alignment of the children inside a run: `start`, `center`
+  /// or `end`; any other value falls back to `start`.
   String? get crossAxisAlignment;
 
   /// Spacing between children of one run, in logical pixels.

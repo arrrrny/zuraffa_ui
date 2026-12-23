@@ -8,6 +8,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/ast/ui_style.dart';
+import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
+import 'package:zuraffa_ui/src/ast/zfa_breakpoint.dart';
 import 'package:zuraffa_ui/src/binding/zfa_item_scope.dart';
 import 'package:zuraffa_ui/src/components/accordion.dart';
 import 'package:zuraffa_ui/src/components/card.dart';
@@ -408,15 +411,56 @@ List<Widget> layoutChildren(
       );
     }
     var widget = context.render(child);
-    final flex = canFlex
-        ? (child is LayoutUiNode ? child.flex : null) ?? child.style?.flex
-        : null;
-    if (flex != null && flex > 0) {
-      widget = Flexible(flex: flex, child: widget);
+    final explicitFlex = child is LayoutUiNode ? child.flex : null;
+    final style = child.style;
+    if (canFlex &&
+        (explicitFlex != null ||
+            style?.flex != null ||
+            style?.breakpoints != null)) {
+      widget = _FlexibleForStyle(
+        explicitFlex: explicitFlex,
+        style: style,
+        child: widget,
+      );
     }
     widgets.add(widget);
   }
   return widgets;
+}
+
+/// Applies a layout child's effective flex factor at build time.
+///
+/// The factor comes from the node's own [LayoutUiNode.flex] or from
+/// `UiStyle.flex`, and the style's per-breakpoint overrides can change it, so
+/// it is only fully known with a [BuildContext] (the breakpoint reads the
+/// ambient [MediaQuery]). Returning the [Flexible] from a stateless wrapper is
+/// parent-data-valid: no render object sits between it and the enclosing
+/// [Flex].
+class _FlexibleForStyle extends StatelessWidget {
+  const _FlexibleForStyle({
+    required this.style,
+    required this.explicitFlex,
+    required this.child,
+  });
+
+  final UiStyle? style;
+  final int? explicitFlex;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    var flex = explicitFlex;
+    final style = this.style;
+    if (flex == null && style != null) {
+      final media = MediaQuery.maybeOf(context);
+      final effective = media == null
+          ? style
+          : style.forBreakpoint(ZfaBreakpoint.fromWidth(media.size.width));
+      flex = ZfaResolvedStyle.fromLayout(effective).flex;
+    }
+    if (flex == null || flex <= 0) return child;
+    return Flexible(flex: flex, child: child);
+  }
 }
 
 Widget _padded(LayoutUiNode node, Widget child) {
