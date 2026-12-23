@@ -2,7 +2,7 @@ name: zuraffa_ast
 description: >-
   The pure-Dart v8 document/node/patch wire AST shared by zuraffa_ui and
   headless consumers. No Flutter dependency, so `dart test` runs anywhere.
-version: 8.0.0-dev.61
+version: 8.0.0-dev.63
 repository: https://github.com/arrrrny/zuraffa_ui
 homepage: https://zuraffa.com
 issue_tracker: https://github.com/arrrrny/zuraffa_ui/issues
