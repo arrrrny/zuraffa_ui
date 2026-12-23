@@ -1036,7 +1036,11 @@ abstract final class UiScreenDocumentFields {
 
 /// The reflection-free descriptor for [UiScreenDocument] (issue #251).
 final class _UiScreenDocumentDescriptor
-    implements ZorphySingleKeyDescriptor<UiScreenDocument> {
+    implements
+        ZorphySingleKeyDescriptor<UiScreenDocument>,
+        ZorphyPatchWireDecodable<UiScreenDocument>,
+        ZorphyKeyMapDigestible<UiScreenDocument>,
+        ZorphySingleKeyDigestible<UiScreenDocument> {
   const _UiScreenDocumentDescriptor._();
 
   String get typeName {
@@ -1087,6 +1091,13 @@ final class _UiScreenDocumentDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'screenId', 'expected String');
+    }
+    return _keySegment('screenId', key);
   }
 
   Object? keyComponent(UiScreenDocument entity, String field) {
@@ -1177,6 +1188,31 @@ final class _UiScreenDocumentDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return UiScreenDocument.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<UiScreenDocument>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return UiScreenDocumentPatch.fromWire(
+      raw,
+    ).fold<ZorphyBoundaryResult<ZorphyPatch<UiScreenDocument>>>(
+      (value) => BoundaryOk<ZorphyPatch<UiScreenDocument>>(value),
+      (error) => BoundaryErr<ZorphyPatch<UiScreenDocument>>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('screenId', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(UiScreenDocument entity) {
