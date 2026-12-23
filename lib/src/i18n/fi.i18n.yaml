@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Valitse päivämäärä"
 
 input:
+  invalidValue: "Syötä kelvollinen arvo."
   cut: "Leikkaa"
   copy: "Kopioi"
   paste: "Liitä"
   selectAll: "Valitse kaikki"
+
+priceTag:
+  label: "Hinta"
 
 keyboardToolbar:
   done: "Valmis"

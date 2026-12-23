@@ -13,7 +13,7 @@ final class UiExpressionEvaluator {
   /// The owner of the emitted `ZfaComputed` nodes.
   final Object owner;
 
-  /// Resolves `store:`, `ui:` and `domain:` references.
+  /// Resolves `store:`, `ui:`, `domain:` and `local:` references.
   final UiExpressionResolver resolve;
 
   /// The safety caps applied to every compiled expression.

@@ -21,8 +21,8 @@ import 'package:zuraffa_ast/src/utils/template_span.dart';
 /// * `schemaVersion` is checked before any node is constructed;
 /// * every decoded node's `contractId` is non-empty and unique across the
 ///   whole document;
-/// * binding URIs (`store:`, `store-query:`, `ui:`, `domain:`) carried by
-///   expression, bind and template fields parse cleanly through
+/// * binding URIs (`store:`, `store-query:`, `ui:`, `domain:`, `local:`)
+///   carried by expression, bind and template fields parse cleanly through
 ///   [ZfaBindingUri], the single strict parser for the binding grammar.
 ///
 /// Every failure is a [BoundaryErr] carrying [FieldViolation]s with
@@ -384,8 +384,16 @@ class UiScreenBoundaryParser {
           }
         }
       } else if (node is CollectionUiNode) {
+        _checkBinding(node.bind, '$path/bind', violations);
         for (var i = node.items.length - 1; i >= 0; i--) {
           stack.add(_NodeFrame(node.items[i], '$path/items[$i]'));
+        }
+        // The row template is part of the rendered tree: its bindings (the
+        // inline `local:` row fields included) are validated like any other
+        // node's, and its contract id joins the uniqueness check.
+        final template = node.itemTemplate;
+        if (template != null) {
+          stack.add(_NodeFrame(template, '$path/itemTemplate'));
         }
       } else if (node is AsyncBoundaryUiNode) {
         _checkBinding(node.bind, '$path/bind', violations);

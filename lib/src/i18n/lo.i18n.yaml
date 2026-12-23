@@ -9,10 +9,14 @@ datePicker:
   selectDate: "ເລືອກວັນທີ"
 
 input:
+  invalidValue: "ກະລຸນາໃສ່ຄ່າທີ່ຖືກຕ້ອງ."
   cut: "ຕັດ"
   copy: "ຄັດລອກ"
   paste: "ວາງ"
   selectAll: "ເລືອກທັງໝົດ"
+
+priceTag:
+  label: "ລາຄາ"
 
 keyboardToolbar:
   done: "ສຳເລັດ"

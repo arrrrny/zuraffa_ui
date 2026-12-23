@@ -42,6 +42,7 @@ class ShadLocalizationsDataKk extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$kk timePicker = _ShadLocalizationsData$timePicker$kk._(_root);
 	@override late final _ShadLocalizationsData$datePicker$kk datePicker = _ShadLocalizationsData$datePicker$kk._(_root);
 	@override late final _ShadLocalizationsData$input$kk input = _ShadLocalizationsData$input$kk._(_root);
+	@override late final _ShadLocalizationsData$priceTag$kk priceTag = _ShadLocalizationsData$priceTag$kk._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$kk keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$kk._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$kk extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataKk _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Өтінемін, жарамды мәнді енгізіңіз.';
 	@override String get cut => 'Кесу';
 	@override String get copy => 'Көшіру';
 	@override String get paste => 'Қою';
 	@override String get selectAll => 'Барлығын таңдау';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$kk extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$kk._(ShadLocalizationsDataKk root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataKk _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Баға';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataKk {
 			'timePicker.period' => 'Кезең',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'Күнді таңдаңыз',
+			'input.invalidValue' => 'Өтінемін, жарамды мәнді енгізіңіз.',
 			'input.cut' => 'Кесу',
 			'input.copy' => 'Көшіру',
 			'input.paste' => 'Қою',
 			'input.selectAll' => 'Барлығын таңдау',
+			'priceTag.label' => 'Баға',
 			'keyboardToolbar.done' => 'Дайын',
 			_ => null,
 		};

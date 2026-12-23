@@ -42,6 +42,7 @@ class ShadLocalizationsDataTe extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$te timePicker = _ShadLocalizationsData$timePicker$te._(_root);
 	@override late final _ShadLocalizationsData$datePicker$te datePicker = _ShadLocalizationsData$datePicker$te._(_root);
 	@override late final _ShadLocalizationsData$input$te input = _ShadLocalizationsData$input$te._(_root);
+	@override late final _ShadLocalizationsData$priceTag$te priceTag = _ShadLocalizationsData$priceTag$te._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$te keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$te._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$te extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataTe _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'దయచేసి చెల్లుబాటు అయ్యే విలువను నమోదు చేయండి.';
 	@override String get cut => 'కత్తిరించు';
 	@override String get copy => 'కాపీ చేయి';
 	@override String get paste => 'అతికించు';
 	@override String get selectAll => 'అన్నీ ఎంచుకో';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$te extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$te._(ShadLocalizationsDataTe root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataTe _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'ధర';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataTe {
 			'timePicker.period' => 'కాలం',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'తేదీని ఎంచుకోండి',
+			'input.invalidValue' => 'దయచేసి చెల్లుబాటు అయ్యే విలువను నమోదు చేయండి.',
 			'input.cut' => 'కత్తిరించు',
 			'input.copy' => 'కాపీ చేయి',
 			'input.paste' => 'అతికించు',
 			'input.selectAll' => 'అన్నీ ఎంచుకో',
+			'priceTag.label' => 'ధర',
 			'keyboardToolbar.done' => 'పూర్తయింది',
 			_ => null,
 		};

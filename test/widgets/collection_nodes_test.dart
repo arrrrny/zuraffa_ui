@@ -14,6 +14,8 @@ import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
 import 'package:zuraffa_ui/src/binding/zfa_item_scope.dart';
 import 'package:zuraffa_ui/src/components/table.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_element.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
@@ -254,6 +256,66 @@ void main() {
       expect(markers, contains('collection.listView[b]'));
     });
 
+    testWidgets('row-qualifies every template marker by principal key', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      store.upsert(UiScreenDocument.descriptor, _entity('a', title: 'Alpha'));
+      store.upsert(UiScreenDocument.descriptor, _entity('b', title: 'Beta'));
+      await pump(
+        tester,
+        _collection(
+          collectionType: 'listView',
+          bind: 'store-query:UiScreenDocument',
+          itemTemplate: _text(r'${item.screenId}'),
+        ),
+      );
+
+      // The template marker repeats per row; the row scope qualifies it, so
+      // row N is uniquely addressable instead of every row reusing one id.
+      expect(find.bySemanticsIdentifier('row.text[a]'), findsOneWidget);
+      expect(find.bySemanticsIdentifier('row.text[b]'), findsOneWidget);
+      final rows = tester
+          .widgetList<ZfaContractMarker>(find.byType(ZfaContractMarker))
+          .where((marker) => marker.templateContractId == 'collection.listView')
+          .toList();
+      expect(rows.map((marker) => marker.rowKey), ['a', 'b']);
+      expect(
+        rows.map((marker) => marker.contractId),
+        ['collection.listView[a]', 'collection.listView[b]'],
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('xray captures each row with its resolved text', (
+      tester,
+    ) async {
+      store.upsert(UiScreenDocument.descriptor, _entity('a', title: 'Alpha'));
+      store.upsert(UiScreenDocument.descriptor, _entity('b', title: 'Beta'));
+      await pump(
+        tester,
+        _collection(
+          collectionType: 'listView',
+          bind: 'store-query:UiScreenDocument',
+          itemTemplate: _text(r'${item.screenId}: ${item.title}'),
+        ),
+      );
+
+      final snapshot = ZfaXrayElementCapture.capture(
+        tester.element(find.byType(UiScreenRenderer)),
+        context: const ZfaXrayCaptureContext(locale: 'en'),
+      );
+
+      final rowA = snapshot.byContractId['row.text[a]']!;
+      expect(rowA.resolvedText, 'a: Alpha');
+      expect(rowA.templateContractId, 'collection.listView');
+      expect(rowA.rowKey, 'a');
+      expect(rowA.bounds, isNotNull);
+      final rowB = snapshot.byContractId['row.text[b]']!;
+      expect(rowB.resolvedText, 'b: Beta');
+      expect(rowA.bounds, isNot(rowB.bounds));
+    });
+
     testWidgets('a one-entity patch rebuilds only that row', (tester) async {
       const count = 100;
       for (var index = 0; index < count; index++) {
@@ -447,6 +509,41 @@ void main() {
       expect(find.text('title'), findsOneWidget);
       expect(find.text('Alpha'), findsOneWidget);
       expect(find.text('Beta'), findsOneWidget);
+    });
+
+    testWidgets('xray captures each table row with its resolved cell text', (
+      tester,
+    ) async {
+      store.upsert(UiScreenDocument.descriptor, _entity('a', title: 'Alpha'));
+      store.upsert(UiScreenDocument.descriptor, _entity('b', title: 'Beta'));
+      await pump(
+        tester,
+        _collection(
+          collectionType: 'dataTable',
+          bind: 'store-query:UiScreenDocument',
+          columns: const <String>['/title'],
+        ),
+      );
+
+      final snapshot = ZfaXrayElementCapture.capture(
+        tester.element(find.byType(UiScreenRenderer)),
+        context: const ZfaXrayCaptureContext(locale: 'en'),
+      );
+
+      expect(
+        snapshot.byContractId.keys,
+        containsAll(<String>[
+          'collection.dataTable[a#/title]',
+          'collection.dataTable[b#/title]',
+        ]),
+      );
+      final rowA = snapshot.byContractId['collection.dataTable[a#/title]']!;
+      final rowB = snapshot.byContractId['collection.dataTable[b#/title]']!;
+      expect(rowA.resolvedText, contains('Alpha'));
+      expect(rowB.resolvedText, contains('Beta'));
+      expect(rowA.rowKey, 'a');
+      expect(rowA.bounds, isNotNull);
+      expect(rowB.bounds, isNotNull);
     });
 
     testWidgets('a header tap sorts by the lens and dispatches the SortSpec', (

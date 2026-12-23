@@ -9,10 +9,14 @@ datePicker:
   selectDate: "نیټه غوره کړئ"
 
 input:
+  invalidValue: "مهرباني وکړئ سم ارزښت ولیکئ."
   cut: "پرې کړئ"
   copy: "کاپي کړئ"
   paste: "پیسټ کړئ"
   selectAll: "ټول غوره کړئ"
+
+priceTag:
+  label: "بیه"
 
 keyboardToolbar:
   done: "سم دی"

@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Datum selecteren"
 
 input:
+  invalidValue: "Voer een geldige waarde in."
   cut: "Knippen"
   copy: "Kopiëren"
   paste: "Plakken"
   selectAll: "Alles selecteren"
+
+priceTag:
+  label: "Prijs"
 
 keyboardToolbar:
   done: "Gereed"

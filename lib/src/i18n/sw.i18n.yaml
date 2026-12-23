@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Chagua tarehe"
 
 input:
+  invalidValue: "Tafadhali weka thamani sahihi."
   cut: "Kata"
   copy: "Nakili"
   paste: "Bandika"
   selectAll: "Chagua yote"
+
+priceTag:
+  label: "Bei"
 
 keyboardToolbar:
   done: "Imekamilika"

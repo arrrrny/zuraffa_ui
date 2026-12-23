@@ -7,6 +7,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
+import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
@@ -251,6 +252,42 @@ void main() {
       expect(find.text(r'$0.00'), findsNothing);
     });
 
+    testWidgets('price tag semantics label follows the active locale', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        ShadApp(
+          locale: const Locale('ar'),
+          supportedLocales: const <Locale>[Locale('ar')],
+          home: ShadTheme(
+            data: ShadThemeData(),
+            child: const ZfaPriceTagDisplay(
+              node: ZfaPriceTagNode.fromTrusted(
+                contractId: 'display.priceTag',
+                price: 1234.5,
+                currency: 'USD',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The hardcoded English label was `price`; the localized Arabic one is
+      // the catalog's own translation (#264).
+      final semantics = tester.widget<Semantics>(
+        find.descendant(
+          of: find.byType(ZfaPriceTagDisplay),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Semantics && widget.child is Wrap,
+          ),
+        ),
+      );
+      expect(semantics.properties.label, 'السعر');
+      handle.dispose();
+    });
+
     testWidgets(
       'price tag shrinks its row in a narrow column at 1.3x German text',
       (tester) async {
@@ -321,6 +358,67 @@ void main() {
     ) async {
       await pump(tester, _display(displayType: 'badge', text: 'typed'));
       expect(find.byType(ShadBadge), findsOneWidget);
+    });
+  });
+
+  group('hostile numbers are clamped', () {
+    testWidgets('negative sizes, thickness and line limits do not assert', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        ZfaColumnNode.fromTrusted(
+          contractId: 'clamp.column',
+          children: const <UiNode>[
+            ZfaSpacerNode.fromTrusted(contractId: 'clamp.spacer', size: -4),
+            ZfaDividerNode.fromTrusted(
+              contractId: 'clamp.divider',
+              thickness: -2,
+            ),
+            ZfaAvatarNode.fromTrusted(contractId: 'clamp.avatar', size: -3),
+            ZfaTextNode.fromTrusted(
+              contractId: 'clamp.text',
+              text: 'x',
+              maxLines: -1,
+            ),
+          ],
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(
+          of: find.byType(ZfaSpacerDisplay),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is SizedBox && widget.width == 0 && widget.height == 0,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a fractional maxScore draws whole, clamped stars', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const ZfaRatingNode.fromTrusted(
+          contractId: 'clamp.rating',
+          score: 4.5,
+          maxScore: 4.5,
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.label == 'rating 4.5 of 4',
+        ),
+        findsOneWidget,
+      );
     });
   });
 

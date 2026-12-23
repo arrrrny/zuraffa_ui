@@ -94,6 +94,53 @@ abstract class $ZfaGridNode implements $LayoutUiNode {
 abstract class $ZfaCardNode implements $LayoutUiNode {
   /// Shadow depth of the card surface.
   double? get elevation;
+
+  /// The raw intent template dispatched when the whole card is tapped, so a
+  /// card is a click target without wrapping its content in a button node.
+  Map<String, Object?>? get onTapIntent;
+}
+
+/// Wraps [children] onto multiple runs (ZUI-009).
+@ZorphyValue()
+abstract class $ZfaWrapNode implements $LayoutUiNode {
+  /// Main-axis alignment of each run: `start`, `center`, `end`,
+  /// `spaceBetween`, `spaceAround` or `spaceEvenly`.
+  String? get alignment;
+
+  /// Cross-axis alignment of the children inside a run: `start`, `center`
+  /// or `end`; any other value falls back to `start`.
+  String? get crossAxisAlignment;
+
+  /// Spacing between children of one run, in logical pixels.
+  double? get spacing;
+
+  /// Spacing between runs, in logical pixels.
+  double? get runSpacing;
+}
+
+/// A tabbed layout (ZUI-009): [labels] title the [children] panels.
+@ZorphyValue()
+abstract class $ZfaTabsNode implements $LayoutUiNode {
+  /// The tab titles, one per child; a missing entry falls back to the child's
+  /// contract id.
+  List<String>? get labels;
+
+  /// The tab selected on first render; defaults to the first.
+  int? get initialIndex;
+}
+
+/// A collapsible accordion (ZUI-009): [labels] title the [children] panels.
+@ZorphyValue()
+abstract class $ZfaAccordionNode implements $LayoutUiNode {
+  /// The item headers, one per child; a missing entry falls back to the
+  /// child's contract id.
+  List<String>? get labels;
+
+  /// Whether several items may be open at once.
+  bool? get allowMultiple;
+
+  /// The item indexes open on first render.
+  List<int>? get initialOpen;
 }
 
 /// Scrolls [children] along [axis] (ZUI-009).
@@ -146,6 +193,15 @@ abstract class $ZfaTextNode implements $DisplayUiNode {
   /// reactively, e.g. `Total: ${store:Cart/main/total}`. Takes precedence
   /// over [text] when no [bind] is set.
   String? get template;
+
+  /// Maximum rendered lines; the rest is clipped to [overflow].
+  int? get maxLines;
+
+  /// How overflowing text is clipped: `ellipsis`, `clip`, `fade`, `visible`.
+  String? get overflow;
+
+  /// Horizontal alignment of the text: `start`, `center`, `end`, `justify`.
+  String? get textAlign;
 }
 
 /// A badge over the engine's badge surface (ZUI-010).
@@ -228,6 +284,86 @@ abstract class $ZfaProgressNode implements $DisplayUiNode {
 
   /// The bar's semantics label.
   String? get alt;
+}
+
+/// A horizontal or vertical rule (ZUI-010).
+@ZorphyValue()
+abstract class $ZfaDividerNode implements $DisplayUiNode {
+  /// Orientation: `horizontal` (default) or `vertical`.
+  String? get orientation;
+
+  /// The rule's thickness in logical pixels.
+  double? get thickness;
+}
+
+/// Empty space that pushes siblings apart (ZUI-010).
+///
+/// A null [size] collapses to zero, so the space is filled by a `flex` style
+/// factor inside a row or column instead.
+@ZorphyValue()
+abstract class $ZfaSpacerNode implements $DisplayUiNode {
+  /// The space in logical pixels, on both axes.
+  double? get size;
+}
+
+/// A user or entity avatar (ZUI-010).
+@ZorphyValue()
+abstract class $ZfaAvatarNode implements $DisplayUiNode {
+  /// The image source URL.
+  String? get src;
+
+  /// Text shown when the image is absent or fails to load (initials).
+  String? get fallback;
+
+  /// The avatar size in logical pixels; defaults to the theme's size.
+  double? get size;
+}
+
+/// An inline callout over the engine's alert surface (ZUI-010).
+@ZorphyValue()
+abstract class $ZfaAlertNode implements $DisplayUiNode {
+  /// The alert heading.
+  String? get title;
+
+  /// The alert body.
+  String? get text;
+
+  /// The alert variant: `primary` (default) or `destructive`.
+  String? get variant;
+
+  /// The leading icon name from the Lucide vocabulary.
+  String? get icon;
+}
+
+/// A numeric KPI: a caption, a value, a delta and a trend direction
+/// (ZUI-010).
+@ZorphyValue()
+abstract class $ZfaMetricNode implements $DisplayUiNode {
+  /// The metric caption, e.g. `Conversion`.
+  String? get label;
+
+  /// The metric value, e.g. `12.4%`.
+  String? get value;
+
+  /// The change since the previous period, e.g. `+2.1%`.
+  String? get delta;
+
+  /// The trend direction: `up`, `down` or `flat`.
+  String? get trend;
+}
+
+/// A star rating: [score] out of [maxScore], with an optional review
+/// [count] (ZUI-010).
+@ZorphyValue()
+abstract class $ZfaRatingNode implements $DisplayUiNode {
+  /// The awarded score.
+  double? get score;
+
+  /// The maximum score; defaults to 5.
+  double? get maxScore;
+
+  /// The number of ratings behind the score.
+  int? get count;
 }
 
 /// Nodes the user can act on.

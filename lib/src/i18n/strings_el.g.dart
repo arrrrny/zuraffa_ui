@@ -42,6 +42,7 @@ class ShadLocalizationsDataEl extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$el timePicker = _ShadLocalizationsData$timePicker$el._(_root);
 	@override late final _ShadLocalizationsData$datePicker$el datePicker = _ShadLocalizationsData$datePicker$el._(_root);
 	@override late final _ShadLocalizationsData$input$el input = _ShadLocalizationsData$input$el._(_root);
+	@override late final _ShadLocalizationsData$priceTag$el priceTag = _ShadLocalizationsData$priceTag$el._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$el keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$el._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$el extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataEl _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Εισαγάγετε μια έγκυρη τιμή.';
 	@override String get cut => 'Αποκοπή';
 	@override String get copy => 'Αντιγραφή';
 	@override String get paste => 'Επικόλληση';
 	@override String get selectAll => 'Επιλογή όλων';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$el extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$el._(ShadLocalizationsDataEl root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataEl _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Τιμή';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataEl {
 			'timePicker.period' => 'Περίοδος',
 			'timePicker.periodPlaceholder' => 'πμ',
 			'datePicker.selectDate' => 'Επιλογή ημερομηνίας',
+			'input.invalidValue' => 'Εισαγάγετε μια έγκυρη τιμή.',
 			'input.cut' => 'Αποκοπή',
 			'input.copy' => 'Αντιγραφή',
 			'input.paste' => 'Επικόλληση',
 			'input.selectAll' => 'Επιλογή όλων',
+			'priceTag.label' => 'Τιμή',
 			'keyboardToolbar.done' => 'Τέλος',
 			_ => null,
 		};

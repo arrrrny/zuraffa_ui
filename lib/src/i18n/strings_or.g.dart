@@ -42,6 +42,7 @@ class ShadLocalizationsDataOr extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$or timePicker = _ShadLocalizationsData$timePicker$or._(_root);
 	@override late final _ShadLocalizationsData$datePicker$or datePicker = _ShadLocalizationsData$datePicker$or._(_root);
 	@override late final _ShadLocalizationsData$input$or input = _ShadLocalizationsData$input$or._(_root);
+	@override late final _ShadLocalizationsData$priceTag$or priceTag = _ShadLocalizationsData$priceTag$or._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$or keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$or._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$or extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataOr _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'ଦୟାକରି ଏକ ବୈଧ ମୂଲ୍ୟ ପ୍ରବେଶ କରନ୍ତୁ।';
 	@override String get cut => 'କଟ';
 	@override String get copy => 'କପି';
 	@override String get paste => 'ପେଷ୍ଟ';
 	@override String get selectAll => 'ସବୁ ଚୟନ କରନ୍ତୁ';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$or extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$or._(ShadLocalizationsDataOr root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataOr _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'ମୂଲ୍ୟ';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataOr {
 			'timePicker.period' => 'ସମୟ',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'ତାରିଖ ବାଛନ୍ତୁ',
+			'input.invalidValue' => 'ଦୟାକରି ଏକ ବୈଧ ମୂଲ୍ୟ ପ୍ରବେଶ କରନ୍ତୁ।',
 			'input.cut' => 'କଟ',
 			'input.copy' => 'କପି',
 			'input.paste' => 'ପେଷ୍ଟ',
 			'input.selectAll' => 'ସବୁ ଚୟନ କରନ୍ତୁ',
+			'priceTag.label' => 'ମୂଲ୍ୟ',
 			'keyboardToolbar.done' => 'ସମ୍ପନ୍ନ',
 			_ => null,
 		};

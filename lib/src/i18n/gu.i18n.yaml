@@ -9,10 +9,14 @@ datePicker:
   selectDate: "તારીખ પસંદ કરો"
 
 input:
+  invalidValue: "કૃપા કરીને માન્ય મૂલ્ય દાખલ કરો."
   cut: "કાપો"
   copy: "કૉપિ કરો"
   paste: "પેસ્ટ કરો"
   selectAll: "બધું પસંદ કરો"
+
+priceTag:
+  label: "કિંમત"
 
 keyboardToolbar:
   done: "થઈ ગયું"

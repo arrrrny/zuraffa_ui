@@ -158,6 +158,27 @@ void main() {
       );
     });
 
+    test('merges the layout fields of a breakpoint override', () {
+      const layout = UiStyle.fromTrusted(
+        flex: 2,
+        width: 100,
+        margin: 8,
+        breakpoints: UiBreakpointStyles.fromTrusted(
+          compact: UiStyle.fromTrusted(flex: 0, width: 50, margin: 4),
+        ),
+      );
+
+      final compact = layout.forBreakpoint(ZfaBreakpoint.compact);
+      expect(compact.flex, 0);
+      expect(compact.width, 50);
+      expect(compact.margin, 4);
+
+      final medium = layout.forBreakpoint(ZfaBreakpoint.medium);
+      expect(medium.flex, 2);
+      expect(medium.width, 100);
+      expect(medium.margin, 8);
+    });
+
     test('resolves tokens after applying the breakpoint override', () {
       final tokens = ZfaThemeTokens.fromThemeData(lightTheme);
       final resolved = style.resolve(

@@ -33,27 +33,45 @@ zorphy's default `kind`).
 ```
 
 - `nodeType` is the snake_case tag of the concrete branch. The layout branch
-  is itself a sealed union of seven typed variants, so a layout node's tag is
+  is itself a sealed union of ten typed variants, so a layout node's tag is
   its variant's: `zfa_column_node`, `zfa_row_node`, `zfa_stack_node`,
-  `zfa_grid_node`, `zfa_card_node`, `zfa_scroll_node`,
-  `zfa_responsive_scaffold_node`. The display branch is the same shape with
-  six variants: `zfa_text_node`, `zfa_badge_node`, `zfa_image_node`,
-  `zfa_price_tag_node`, `zfa_icon_node`, `zfa_progress_node`. The remaining
-  branches are `interactive_ui_node`, `collection_ui_node`, `slot_ui_node`,
-  `async_boundary_ui_node`.
+  `zfa_grid_node`, `zfa_card_node`, `zfa_scroll_node`, `zfa_wrap_node`,
+  `zfa_tabs_node`, `zfa_accordion_node`, `zfa_responsive_scaffold_node`. The
+  display branch is the same shape with twelve variants: `zfa_text_node`,
+  `zfa_badge_node`, `zfa_image_node`, `zfa_price_tag_node`, `zfa_icon_node`,
+  `zfa_progress_node`, `zfa_divider_node`, `zfa_spacer_node`,
+  `zfa_avatar_node`, `zfa_alert_node`, `zfa_metric_node`,
+  `zfa_rating_node`. The remaining branches are `interactive_ui_node`,
+  `collection_ui_node`, `slot_ui_node`, `async_boundary_ui_node`.
 - Common fields on every node: `contractId` (required), `visibleWhen`
   (optional), `style` (optional `UiStyle`).
 - Branch fields: `children` (layout), `bind` (display), `enabled` +
   `enabledWhen` (interactive), `items` (collection), `slotName` +
   `slotParams` (slot), `bind` + `loadingNode` + `errorNode` + `contentNode` +
   `retryIntent` (async boundary).
+- Layout props (ZUI-009): every layout variant carries `children`, `gap`,
+  `flex` and `padding`; the arrangement variants add their own knobs:
+  `mainAxisAlignment` / `crossAxisAlignment` (column, row), `alignment` / `fit`
+  (stack), `crossAxisCount` / `mainAxisSpacing` / `crossAxisSpacing` /
+  `childAspectRatio` (grid), `axis` (scroll), `elevation` + `onTapIntent`
+  (card), `alignment` / `crossAxisAlignment` / `spacing` / `runSpacing` (wrap),
+  `labels` / `initialIndex` (tabs), `labels` / `allowMultiple` / `initialOpen`
+  (accordion), and the `appBar` / `body` / `bottomBar` / `drawer` / `rail` slots
+  (responsive scaffold). A card with `onTapIntent` is a whole-surface tap
+  target dispatched through the action dispatcher.
 - Display props (ZUI-010): every display variant carries the reactive `bind`
   URI, and each variant owns only the props its renderer reads:
-  `zfa_text_node` (`text`, `template`), `zfa_badge_node` (`text`, `variant`),
+  `zfa_text_node` (`text`, `template`, `maxLines`, `overflow`, `textAlign`),
+  `zfa_badge_node` (`text`, `variant`),
   `zfa_image_node` (`src`, `alt`, `fit`, `width`, `height`, `size`),
   `zfa_price_tag_node` (`price`, `compareAtPrice`, `compareAtBind`,
-  `currency`), `zfa_icon_node` (`icon`, `text`, `variant`, `size`, `alt`) and
-  `zfa_progress_node` (`value`, `indeterminate`, `alt`). The `template`'s
+  `currency`), `zfa_icon_node` (`icon`, `text`, `variant`, `size`, `alt`),
+  `zfa_progress_node` (`value`, `indeterminate`, `alt`),
+  `zfa_divider_node` (`orientation`, `thickness`),
+  `zfa_spacer_node` (`size`), `zfa_avatar_node` (`src`, `fallback`, `size`),
+  `zfa_alert_node` (`title`, `text`, `variant`, `icon`),
+  `zfa_metric_node` (`label`, `value`, `delta`, `trend`) and
+  `zfa_rating_node` (`score`, `maxScore`, `count`). The `template`'s
   `${<binding uri>}` segments resolve reactively. All are typed scalars or
   token names — never a widget, closure or raw color, and a variant cannot
   carry a sibling's prop (a progress payload has no `src`).
@@ -88,7 +106,13 @@ zorphy's default `kind`).
   `StateError` past the cap.
 
 `UiStyle` is a value object with optional `background`, `foreground`, `border`
-(theme-token names) and `radius`.
+(theme-token names), `radius`, `typography` and `spacing` (semantic token
+names), per-breakpoint `breakpoints` overrides, and the additive layout fields
+`flex`, `width`, `height`, `maxWidth`, `margin` (a spacing token name or a
+length) and `alignment`. `ZfaStyledNode` applies the layout fields uniformly:
+`flex` also reaches display leaves through `layoutChildren` (a text or
+progress node flexes inside a row without a wrapper column), and a token
+margin resolves through the same `ZfaThemeTokens` as spacing.
 
 ## Screen document envelope
 
@@ -184,7 +208,7 @@ split the v8 direction asks for (#167):
 
 | Primitive | Owner | Notes |
 |-----------|-------|-------|
-| `ZfaBindingUri` | this package | the binding grammar (`store:`, `store-query:`, `ui:`, `domain:`) and its strict parser |
+| `ZfaBindingUri` | this package | the binding grammar (`store:`, `store-query:`, `ui:`, `domain:`, `local:`) and its strict parser; the same package exports `uiScreenJsonSchema()` with the token and icon catalogs |
 | `ContractId` | this package | dotted identity + encoded-segment builder; the AST keeps `contractId` as a wire `String` |
 | `IntentTemplate`, `UiActionTemplate` | this package | the typed `{intent, …args}` wire map and the `${…}`-interpolating form |
 | `LocalizationKey`, `LocalizationCatalog` | this package | the key and the `{name}` resolver; the actual strings are app content |

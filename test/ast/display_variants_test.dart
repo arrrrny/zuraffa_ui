@@ -15,6 +15,12 @@ String displayKind(DisplayUiNode node) => switch (node) {
   ZfaPriceTagNode() => 'priceTag',
   ZfaIconNode() => 'icon',
   ZfaProgressNode() => 'progress',
+  ZfaDividerNode() => 'divider',
+  ZfaSpacerNode() => 'spacer',
+  ZfaAvatarNode() => 'avatar',
+  ZfaAlertNode() => 'alert',
+  ZfaMetricNode() => 'metric',
+  ZfaRatingNode() => 'rating',
 };
 
 void main() {
@@ -31,6 +37,12 @@ void main() {
         ZfaPriceTagNode.fromTrusted(contractId: 'price', price: 10),
         ZfaIconNode.fromTrusted(contractId: 'icon', icon: 'shopping-cart'),
         ZfaProgressNode.fromTrusted(contractId: 'progress', value: 0.4),
+        ZfaDividerNode.fromTrusted(contractId: 'divider'),
+        ZfaSpacerNode.fromTrusted(contractId: 'spacer', size: 8),
+        ZfaAvatarNode.fromTrusted(contractId: 'avatar', fallback: 'AB'),
+        ZfaAlertNode.fromTrusted(contractId: 'alert', title: 'Heads up'),
+        ZfaMetricNode.fromTrusted(contractId: 'metric', value: '12'),
+        ZfaRatingNode.fromTrusted(contractId: 'rating', score: 4.5),
       ];
 
       expect(nodes.map(displayKind), <String>[
@@ -40,6 +52,12 @@ void main() {
         'priceTag',
         'icon',
         'progress',
+        'divider',
+        'spacer',
+        'avatar',
+        'alert',
+        'metric',
+        'rating',
       ]);
     });
 

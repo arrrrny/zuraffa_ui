@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Izaberi datum"
 
 input:
+  invalidValue: "Унесите исправну вредност."
   cut: "Iseci"
   copy: "Kopiraj"
   paste: "Nalepi"
   selectAll: "Izaberi sve"
+
+priceTag:
+  label: "Цена"
 
 keyboardToolbar:
   done: "Gotovo"

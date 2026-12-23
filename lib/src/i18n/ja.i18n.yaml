@@ -9,10 +9,14 @@ datePicker:
   selectDate: "日付を選択"
 
 input:
+  invalidValue: "有効な値を入力してください。"
   cut: "カット"
   copy: "コピー"
   paste: "ペースト"
   selectAll: "すべて選択"
+
+priceTag:
+  label: "価格"
 
 keyboardToolbar:
   done: "完了"

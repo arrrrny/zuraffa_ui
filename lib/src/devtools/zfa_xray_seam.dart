@@ -18,6 +18,7 @@ library;
 import 'dart:convert';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_actions.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 
 /// The UI surface a probe captures.
@@ -52,6 +53,21 @@ abstract interface class ZfaXrayHook {
   void setDiffProvider(String? Function()? provider);
 }
 
+/// The optional action surface of a [ZfaXrayHook].
+///
+/// It is a separate interface on purpose: implementers of [ZfaXrayHook] live
+/// outside this package (the generated `zfa_xray.dart`), so a required member
+/// on [ZfaXrayHook] would be source-breaking for every app whose generated
+/// file predates it. The seam feature-detects this interface instead, and a
+/// hook that does not implement it keeps compiling with the tree/diff probes.
+abstract interface class ZfaXrayActionHook implements ZfaXrayHook {
+  /// Installs (or clears, with `null`) the programmatic action handler.
+  ///
+  /// The hook forwards `act` / `query` requests to it; a `null` handler means
+  /// no mounted surface can act on the live tree.
+  void setActionHandler(ZfaXrayActionHandler? handler);
+}
+
 /// One mounted surface's capture: the tree and the diff between the two most
 /// recent captures.
 ///
@@ -68,9 +84,11 @@ final class ZfaXrayProbe {
   ZfaXrayProbe({
     required this.surface,
     required ZfaXrayTreeSnapshot Function() capture,
+    ZfaXrayActionHandler? actions,
     bool Function(UiNode node)? isVisible,
     ZfaXrayBuildMode? mode,
   }) : _capture = capture,
+       _actions = actions,
        _isVisible = isVisible,
        _mode = mode ?? ZfaXrayBuildMode.current;
 
@@ -79,6 +97,7 @@ final class ZfaXrayProbe {
 
   final ZfaXrayBuildMode _mode;
   final ZfaXrayTreeSnapshot Function() _capture;
+  final ZfaXrayActionHandler? _actions;
   final bool Function(UiNode node)? _isVisible;
 
   /// The live visibility evaluator this probe contributes, or `null`.
@@ -86,6 +105,11 @@ final class ZfaXrayProbe {
   /// A retired probe contributes nothing: its evaluator may reach disposed
   /// widget state.
   bool Function(UiNode node)? get isVisible => isEnabled ? _isVisible : null;
+
+  /// The action handler this probe contributes, or `null`.
+  ///
+  /// A retired probe contributes nothing: its handler reaches live elements.
+  ZfaXrayActionHandler? get actionHandler => isEnabled ? _actions : null;
   ZfaXrayTreeSnapshot? _previous;
   ZfaXrayTreeSnapshot? _current;
   bool _retired = false;
@@ -179,6 +203,7 @@ final class ZfaXraySeam {
       previous
         ..setTreeProvider(null)
         ..setDiffProvider(null);
+      _setActionHandler(previous, null);
     }
     _hook = hook;
     _sync();
@@ -190,6 +215,7 @@ final class ZfaXraySeam {
     hook
       ..setTreeProvider(null)
       ..setDiffProvider(null);
+    _setActionHandler(hook, null);
     _hook = null;
   }
 
@@ -224,8 +250,20 @@ final class ZfaXraySeam {
       hook
         ..setTreeProvider(null)
         ..setDiffProvider(null);
+      _setActionHandler(hook, null);
     }
     _hook = null;
+  }
+
+  /// Pushes [handler] only into a hook that implements [ZfaXrayActionHook].
+  ///
+  /// A generated hook that predates the action API implements only
+  /// [ZfaXrayHook]; it keeps receiving the tree and diff providers.
+  static void _setActionHandler(
+    ZfaXrayHook hook,
+    ZfaXrayActionHandler? handler,
+  ) {
+    if (hook is ZfaXrayActionHook) hook.setActionHandler(handler);
   }
 
   static void _sync() {
@@ -235,5 +273,6 @@ final class ZfaXraySeam {
     hook
       ..setTreeProvider(winner?.treeJson)
       ..setDiffProvider(winner?.diffJson);
+    _setActionHandler(hook, winner?.actionHandler);
   }
 }
