@@ -10,6 +10,7 @@ import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/ast/ui_style.dart';
 import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
+import 'package:zuraffa_ui/src/registry/zfa_styled_node.dart';
 import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/theme/color_scheme/slate.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
@@ -138,5 +139,108 @@ void main() {
       find.ancestor(of: find.text('plain'), matching: find.byType(Padding)),
       findsNothing,
     );
+  });
+
+  group('ZfaStyledNode without a theme scope', () {
+    Future<void> pumpBare(WidgetTester tester, UiStyle style) =>
+        tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: ZfaStyledNode(style: style, child: const SizedBox()),
+          ),
+        );
+
+    testWidgets('layout fields apply with only Directionality', (tester) async {
+      await pumpBare(
+        tester,
+        const UiStyle.fromTrusted(
+          width: 120,
+          height: 40,
+          maxWidth: 200,
+          margin: 8,
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is SizedBox && widget.width == 120 && widget.height == 40,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is ConstrainedBox && widget.constraints.maxWidth == 200,
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Padding &&
+              widget.padding == const EdgeInsetsDirectional.all(8),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('negative lengths are clamped instead of asserting', (
+      tester,
+    ) async {
+      await pumpBare(
+        tester,
+        const UiStyle.fromTrusted(
+          width: -1,
+          height: -2,
+          maxWidth: -3,
+          margin: -4,
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(ConstrainedBox), findsNothing);
+      expect(find.byType(Padding), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is SizedBox &&
+              widget.width == null &&
+              widget.height == null,
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a breakpoint override applies without a theme scope', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            // Compact: a 420dp window.
+            data: MediaQueryData(size: Size(420, 800)),
+            child: ZfaStyledNode(
+              style: UiStyle.fromTrusted(
+                width: 120,
+                breakpoints: UiBreakpointStyles.fromTrusted(
+                  compact: UiStyle.fromTrusted(width: 50),
+                ),
+              ),
+              child: SizedBox(),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is SizedBox && widget.width == 50,
+        ),
+        findsOneWidget,
+      );
+    });
   });
 }

@@ -452,6 +452,143 @@ void _schemaTests() {
       }
     });
 
+    test('the rich-vocabulary variants validate against the schema', () {
+      final document = UiScreenDocument.fromTrusted(
+        screenId: 'rich',
+        title: 'Rich',
+        schemaVersion: 8,
+        root: ZfaColumnNode.fromTrusted(
+          contractId: 'root',
+          children: <UiNode>[
+            ZfaWrapNode.fromTrusted(
+              contractId: 'layout.wrap',
+              alignment: 'spaceBetween',
+              crossAxisAlignment: 'center',
+              spacing: 8,
+              runSpacing: 4,
+              children: const <UiNode>[
+                ZfaTextNode.fromTrusted(
+                  contractId: 'wrap.text',
+                  text: 'wrapped',
+                  maxLines: 2,
+                  overflow: 'ellipsis',
+                  textAlign: 'center',
+                ),
+              ],
+            ),
+            ZfaTabsNode.fromTrusted(
+              contractId: 'layout.tabs',
+              labels: const <String>['One', 'Two'],
+              initialIndex: 1,
+              children: const <UiNode>[
+                ZfaTextNode.fromTrusted(contractId: 'tabs.a', text: 'a'),
+                ZfaTextNode.fromTrusted(contractId: 'tabs.b', text: 'b'),
+              ],
+            ),
+            ZfaAccordionNode.fromTrusted(
+              contractId: 'layout.accordion',
+              labels: const <String>['Panel'],
+              allowMultiple: true,
+              initialOpen: const <int>[0],
+              children: const <UiNode>[
+                ZfaTextNode.fromTrusted(contractId: 'acc.a', text: 'a'),
+              ],
+            ),
+            ZfaCardNode.fromTrusted(
+              contractId: 'layout.card',
+              onTapIntent: const <String, Object?>{'action': 'open'},
+              children: const <UiNode>[
+                ZfaDividerNode.fromTrusted(
+                  contractId: 'display.divider',
+                  orientation: 'vertical',
+                  thickness: 2,
+                ),
+                ZfaSpacerNode.fromTrusted(
+                  contractId: 'display.spacer',
+                  size: 8,
+                ),
+                ZfaAvatarNode.fromTrusted(
+                  contractId: 'display.avatar',
+                  src: 'https://example.invalid/a.png',
+                  fallback: 'ZA',
+                  size: 24,
+                ),
+                ZfaAlertNode.fromTrusted(
+                  contractId: 'display.alert',
+                  title: 'Heads up',
+                  text: 'Renewal pending',
+                  variant: 'destructive',
+                  icon: 'circle-alert',
+                ),
+                ZfaMetricNode.fromTrusted(
+                  contractId: 'display.metric',
+                  label: 'Conversion',
+                  value: '12.4%',
+                  delta: '+2.1%',
+                  trend: 'up',
+                ),
+                ZfaRatingNode.fromTrusted(
+                  contractId: 'display.rating',
+                  score: 4.5,
+                  maxScore: 5,
+                  count: 128,
+                ),
+              ],
+            ),
+          ],
+        ),
+        initialLocalParams: const <String, Object?>{},
+      );
+
+      final wire = document.toWire();
+      expect(validator.validate(wire, schema), isEmpty);
+      expect(const UiScreenBoundaryParser().parse(wire).isOk, isTrue);
+
+      // The schema constrains the new fields, it does not merely allow them.
+      Map<String, Object?> mutate(
+        String nodeType,
+        void Function(Map<String, Object?>) change,
+      ) {
+        final copy = jsonDecode(jsonEncode(wire)) as Map<String, Object?>;
+        final target = _findNode(
+          copy['root']! as Map<String, Object?>,
+          nodeType,
+        );
+        change(target);
+        return copy;
+      }
+
+      final invalid = <String, Map<String, Object?>>{
+        'labels is not a list': mutate(
+          'zfa_tabs_node',
+          (node) => node['labels'] = 'One',
+        ),
+        'initialOpen is not a list of ints': mutate(
+          'zfa_accordion_node',
+          (node) => node['initialOpen'] = <Object?>['zero'],
+        ),
+        'score is not a number': mutate(
+          'zfa_rating_node',
+          (node) => node['score'] = '4.5',
+        ),
+        'gap is not a number': mutate(
+          'zfa_wrap_node',
+          (node) => node['gap'] = 'wide',
+        ),
+        'style margin is neither number nor string': mutate(
+          'zfa_wrap_node',
+          (node) => node['style'] = <String, Object?>{'margin': true},
+        ),
+      };
+      for (final entry in invalid.entries) {
+        expect(
+          validator.validate(entry.value, schema),
+          isNotEmpty,
+          reason: entry.key,
+        );
+      }
+    });
+
     test('the zuraffa_ast export is the published schema file', () {
       // One contract, two artifacts: the documented JSON file and the pure-
       // Dart function. Editing one without the other fails here.
@@ -601,3 +738,24 @@ void _schemaTests() {
     });
   });
 }
+
+/// The first node of [nodeType] in [value]'s subtree, if any.
+Map<String, Object?>? _maybeFindNode(Object? value, String nodeType) {
+  if (value is Map<String, Object?>) {
+    if (value['nodeType'] == nodeType) return value;
+    for (final child in value.values) {
+      final found = _maybeFindNode(child, nodeType);
+      if (found != null) return found;
+    }
+  } else if (value is List) {
+    for (final child in value) {
+      final found = _maybeFindNode(child, nodeType);
+      if (found != null) return found;
+    }
+  }
+  return null;
+}
+
+/// The first node of [nodeType] under [root].
+Map<String, Object?> _findNode(Map<String, Object?> root, String nodeType) =>
+    _maybeFindNode(root, nodeType)!;

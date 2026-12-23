@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_style.dart';
 import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
+import 'package:zuraffa_ui/src/ast/zfa_breakpoint.dart';
 import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 
 /// Applies a node's [UiStyle] to whatever widget its builder rendered.
@@ -29,9 +30,23 @@ class ZfaStyledNode extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = this.style;
     if (style == null) return child;
-    if (ZfaThemeScope.maybeOf(context) == null) return child;
-    if (MediaQuery.maybeOf(context) == null) return child;
-    final resolved = ZfaThemeScope.resolve(context, style);
+    // Breakpoint overrides depend only on the window width, so a MediaQuery
+    // alone applies them. Token colors and typography additionally need the
+    // theme scope; the layout fields (size, margin, flex, alignment) need
+    // neither and still apply without one.
+    final media = MediaQuery.maybeOf(context);
+    final effective = media == null
+        ? style
+        : style.forBreakpoint(ZfaBreakpoint.fromWidth(media.size.width));
+    final tokens = ZfaThemeScope.maybeOf(context);
+    final resolved = tokens == null
+        ? ZfaResolvedStyle.fromLayout(effective)
+        : effective.resolve(
+            tokens,
+            textScaler: media == null
+                ? TextScaler.noScaling
+                : MediaQuery.textScalerOf(context),
+          );
     return _decorate(resolved, child);
   }
 
@@ -45,9 +60,34 @@ class ZfaStyledNode extends StatelessWidget {
         child: result,
       );
     }
+    final alignment = resolved.alignment;
+    if (alignment != null) {
+      // A factor of 1 shrink-wraps an axis the node does not size, where an
+      // Align with no factor would expand to the parent's whole extent.
+      result = Align(
+        alignment: alignment,
+        widthFactor: resolved.width == null ? 1 : null,
+        heightFactor: resolved.height == null ? 1 : null,
+        child: result,
+      );
+    }
     final padding = resolved.padding;
     if (padding != null && padding != EdgeInsetsDirectional.zero) {
       result = Padding(padding: padding, child: result);
+    }
+    // The wire boundary validates types, not ranges, and Flutter asserts on a
+    // negative constraint: clamp every length to a legal value here.
+    final maxWidth = _nonNegative(resolved.maxWidth);
+    if (maxWidth != null) {
+      result = ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: result,
+      );
+    }
+    final width = _nonNegative(resolved.width);
+    final height = _nonNegative(resolved.height);
+    if (width != null || height != null) {
+      result = SizedBox(width: width, height: height, child: result);
     }
     final background = resolved.background;
     final border = resolved.border;
@@ -62,6 +102,25 @@ class ZfaStyledNode extends StatelessWidget {
         child: result,
       );
     }
+    final margin = resolved.margin;
+    if (margin != null) {
+      final safe = EdgeInsetsDirectional.only(
+        start: _edge(margin.start),
+        top: _edge(margin.top),
+        end: _edge(margin.end),
+        bottom: _edge(margin.bottom),
+      );
+      if (safe != EdgeInsetsDirectional.zero) {
+        result = Padding(padding: safe, child: result);
+      }
+    }
     return result;
   }
 }
+
+/// A wire length Flutter asserts non-negative on, or null to leave it unset.
+double? _nonNegative(double? value) =>
+    value == null || !value.isFinite || value < 0 ? null : value;
+
+/// One margin edge clamped to a legal inset.
+double _edge(double value) => !value.isFinite || value < 0 ? 0 : value;
