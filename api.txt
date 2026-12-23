@@ -17307,6 +17307,7 @@ package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.61):
   ZfaStackNodeMorphing (see above)
   ZfaTabsNodeMorphing (see above)
   ZfaTextNodeMorphing (see above)
+  ZfaWrapNodeMorphing (see above)
 package:zuraffa_ast/src/ast/ui_projection_guard.dart (^8.0.0-dev.61):
   ProjectionGuard (see above)
   ProjectionViolation (see above)
