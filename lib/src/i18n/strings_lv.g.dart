@@ -42,6 +42,7 @@ class ShadLocalizationsDataLv extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$lv timePicker = _ShadLocalizationsData$timePicker$lv._(_root);
 	@override late final _ShadLocalizationsData$datePicker$lv datePicker = _ShadLocalizationsData$datePicker$lv._(_root);
 	@override late final _ShadLocalizationsData$input$lv input = _ShadLocalizationsData$input$lv._(_root);
+	@override late final _ShadLocalizationsData$priceTag$lv priceTag = _ShadLocalizationsData$priceTag$lv._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$lv keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$lv._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$lv extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataLv _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Lūdzu, ievadiet derīgu vērtību.';
 	@override String get cut => 'Izgriezt';
 	@override String get copy => 'Kopēt';
 	@override String get paste => 'Ielīmēt';
 	@override String get selectAll => 'Atlasīt visu';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$lv extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$lv._(ShadLocalizationsDataLv root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataLv _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Cena';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataLv {
 			'timePicker.period' => 'Periods',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'Atlasīt datumu',
+			'input.invalidValue' => 'Lūdzu, ievadiet derīgu vērtību.',
 			'input.cut' => 'Izgriezt',
 			'input.copy' => 'Kopēt',
 			'input.paste' => 'Ielīmēt',
 			'input.selectAll' => 'Atlasīt visu',
+			'priceTag.label' => 'Cena',
 			'keyboardToolbar.done' => 'Gatavs',
 			_ => null,
 		};

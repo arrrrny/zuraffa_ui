@@ -42,6 +42,7 @@ class ShadLocalizationsDataTh extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$th timePicker = _ShadLocalizationsData$timePicker$th._(_root);
 	@override late final _ShadLocalizationsData$datePicker$th datePicker = _ShadLocalizationsData$datePicker$th._(_root);
 	@override late final _ShadLocalizationsData$input$th input = _ShadLocalizationsData$input$th._(_root);
+	@override late final _ShadLocalizationsData$priceTag$th priceTag = _ShadLocalizationsData$priceTag$th._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$th keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$th._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$th extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataTh _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'โปรดป้อนค่าที่ถูกต้อง';
 	@override String get cut => 'ตัด';
 	@override String get copy => 'คัดลอก';
 	@override String get paste => 'วาง';
 	@override String get selectAll => 'เลือกทั้งหมด';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$th extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$th._(ShadLocalizationsDataTh root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataTh _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'ราคา';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataTh {
 			'timePicker.period' => 'ช่วงเวลา',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'เลือกวันที่',
+			'input.invalidValue' => 'โปรดป้อนค่าที่ถูกต้อง',
 			'input.cut' => 'ตัด',
 			'input.copy' => 'คัดลอก',
 			'input.paste' => 'วาง',
 			'input.selectAll' => 'เลือกทั้งหมด',
+			'priceTag.label' => 'ราคา',
 			'keyboardToolbar.done' => 'เสร็จสิ้น',
 			_ => null,
 		};

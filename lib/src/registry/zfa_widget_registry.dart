@@ -144,6 +144,7 @@ final class ZfaWidgetRegistry {
       // them, so focus, text and scroll offsets survive the patch.
       key: ValueKey<String>(node.contractId),
       contractId: node.contractId,
+      node: node,
       child: ZfaStyledNode(style: node.style, child: rendered),
     );
   }

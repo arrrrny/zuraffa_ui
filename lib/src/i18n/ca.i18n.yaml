@@ -9,10 +9,14 @@ datePicker:
   selectDate: "Selecciona una data"
 
 input:
+  invalidValue: "Introduïu un valor vàlid."
   cut: "Retalla"
   copy: "Copia"
   paste: "Enganxa"
   selectAll: "Selecciona-ho tot"
+
+priceTag:
+  label: "Preu"
 
 keyboardToolbar:
   done: "Fet"

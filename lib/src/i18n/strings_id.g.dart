@@ -42,6 +42,7 @@ class ShadLocalizationsDataId extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$id timePicker = _ShadLocalizationsData$timePicker$id._(_root);
 	@override late final _ShadLocalizationsData$datePicker$id datePicker = _ShadLocalizationsData$datePicker$id._(_root);
 	@override late final _ShadLocalizationsData$input$id input = _ShadLocalizationsData$input$id._(_root);
+	@override late final _ShadLocalizationsData$priceTag$id priceTag = _ShadLocalizationsData$priceTag$id._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$id keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$id._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$id extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataId _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Silakan masukkan nilai yang valid.';
 	@override String get cut => 'Potong';
 	@override String get copy => 'Salin';
 	@override String get paste => 'Tempel';
 	@override String get selectAll => 'Pilih Semua';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$id extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$id._(ShadLocalizationsDataId root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataId _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Harga';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataId {
 			'timePicker.period' => 'Periode',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'Pilih tanggal',
+			'input.invalidValue' => 'Silakan masukkan nilai yang valid.',
 			'input.cut' => 'Potong',
 			'input.copy' => 'Salin',
 			'input.paste' => 'Tempel',
 			'input.selectAll' => 'Pilih Semua',
+			'priceTag.label' => 'Harga',
 			'keyboardToolbar.done' => 'Selesai',
 			_ => null,
 		};

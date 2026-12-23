@@ -9,10 +9,14 @@ datePicker:
   selectDate: "ရက်စွဲရွေးချယ်ပါ"
 
 input:
+  invalidValue: "ကျေးဇူးပြု၍ တရားဝင်တန်ဖိုးတစ်ခု ထည့်ပါ။"
   cut: "ဖြတ်"
   copy: "မိတ္တူကူး"
   paste: "ကူးထည့်"
   selectAll: "အားလုံးရွေးချယ်"
+
+priceTag:
+  label: "ဈေးနှုန်း"
 
 keyboardToolbar:
   done: "ပြီးပြီ"

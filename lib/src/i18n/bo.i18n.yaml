@@ -9,10 +9,14 @@ datePicker:
   selectDate: "ཚེས་གྲངས་འདེམས།"
 
 input:
+  invalidValue: "ཚུལ་ལྡན་གྱི་རིན་ཐང་འཇུག་རོགས།"
   cut: "གཅོད།"
   copy: "བེད་སྤྱོད།"
   paste: "སྦྱར།"
   selectAll: "ཚང་མ་འདེམས།"
+
+priceTag:
+  label: "གོང་ཚད"
 
 keyboardToolbar:
   done: "འགྲུབ།"

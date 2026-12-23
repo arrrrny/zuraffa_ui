@@ -42,6 +42,7 @@ class ShadLocalizationsDataZh extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$zh timePicker = _ShadLocalizationsData$timePicker$zh._(_root);
 	@override late final _ShadLocalizationsData$datePicker$zh datePicker = _ShadLocalizationsData$datePicker$zh._(_root);
 	@override late final _ShadLocalizationsData$input$zh input = _ShadLocalizationsData$input$zh._(_root);
+	@override late final _ShadLocalizationsData$priceTag$zh priceTag = _ShadLocalizationsData$priceTag$zh._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$zh keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$zh._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$zh extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => '请输入有效的值。';
 	@override String get cut => '剪切';
 	@override String get copy => '复制';
 	@override String get paste => '粘贴';
 	@override String get selectAll => '全选';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$zh extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$zh._(ShadLocalizationsDataZh root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => '价格';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataZh {
 			'timePicker.period' => '时段',
 			'timePicker.periodPlaceholder' => '上午',
 			'datePicker.selectDate' => '选择日期',
+			'input.invalidValue' => '请输入有效的值。',
 			'input.cut' => '剪切',
 			'input.copy' => '复制',
 			'input.paste' => '粘贴',
 			'input.selectAll' => '全选',
+			'priceTag.label' => '价格',
 			'keyboardToolbar.done' => '完成',
 			_ => null,
 		};

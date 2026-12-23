@@ -411,6 +411,7 @@ typedef ZfaLocalizationsData$timePicker$en =
 typedef ZfaLocalizationsData$datePicker$en =
     ShadLocalizationsData$datePicker$en;
 typedef ZfaLocalizationsData$input$en = ShadLocalizationsData$input$en;
+typedef ZfaLocalizationsData$priceTag$en = ShadLocalizationsData$priceTag$en;
 typedef ZfaLocalizationsData$keyboardToolbar$en =
     ShadLocalizationsData$keyboardToolbar$en;
 

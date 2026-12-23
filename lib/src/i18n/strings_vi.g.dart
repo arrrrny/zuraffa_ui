@@ -42,6 +42,7 @@ class ShadLocalizationsDataVi extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$vi timePicker = _ShadLocalizationsData$timePicker$vi._(_root);
 	@override late final _ShadLocalizationsData$datePicker$vi datePicker = _ShadLocalizationsData$datePicker$vi._(_root);
 	@override late final _ShadLocalizationsData$input$vi input = _ShadLocalizationsData$input$vi._(_root);
+	@override late final _ShadLocalizationsData$priceTag$vi priceTag = _ShadLocalizationsData$priceTag$vi._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$vi keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$vi._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$vi extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataVi _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Vui lòng nhập một giá trị hợp lệ.';
 	@override String get cut => 'Cắt';
 	@override String get copy => 'Sao chép';
 	@override String get paste => 'Dán';
 	@override String get selectAll => 'Chọn tất cả';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$vi extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$vi._(ShadLocalizationsDataVi root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataVi _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Giá';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataVi {
 			'timePicker.period' => 'Buổi',
 			'timePicker.periodPlaceholder' => 'SA',
 			'datePicker.selectDate' => 'Chọn ngày',
+			'input.invalidValue' => 'Vui lòng nhập một giá trị hợp lệ.',
 			'input.cut' => 'Cắt',
 			'input.copy' => 'Sao chép',
 			'input.paste' => 'Dán',
 			'input.selectAll' => 'Chọn tất cả',
+			'priceTag.label' => 'Giá',
 			'keyboardToolbar.done' => 'Xong',
 			_ => null,
 		};

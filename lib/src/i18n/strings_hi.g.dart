@@ -42,6 +42,7 @@ class ShadLocalizationsDataHi extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$hi timePicker = _ShadLocalizationsData$timePicker$hi._(_root);
 	@override late final _ShadLocalizationsData$datePicker$hi datePicker = _ShadLocalizationsData$datePicker$hi._(_root);
 	@override late final _ShadLocalizationsData$input$hi input = _ShadLocalizationsData$input$hi._(_root);
+	@override late final _ShadLocalizationsData$priceTag$hi priceTag = _ShadLocalizationsData$priceTag$hi._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$hi keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$hi._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$hi extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataHi _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'कृपया एक मान्य मान दर्ज करें।';
 	@override String get cut => 'काटें';
 	@override String get copy => 'कॉपी करें';
 	@override String get paste => 'पेस्ट करें';
 	@override String get selectAll => 'सभी चुनें';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$hi extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$hi._(ShadLocalizationsDataHi root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataHi _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'कीमत';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataHi {
 			'timePicker.period' => 'अवधि',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'तारीख चुनें',
+			'input.invalidValue' => 'कृपया एक मान्य मान दर्ज करें।',
 			'input.cut' => 'काटें',
 			'input.copy' => 'कॉपी करें',
 			'input.paste' => 'पेस्ट करें',
 			'input.selectAll' => 'सभी चुनें',
+			'priceTag.label' => 'कीमत',
 			'keyboardToolbar.done' => 'हो गया',
 			_ => null,
 		};

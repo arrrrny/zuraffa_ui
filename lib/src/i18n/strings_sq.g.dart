@@ -42,6 +42,7 @@ class ShadLocalizationsDataSq extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$sq timePicker = _ShadLocalizationsData$timePicker$sq._(_root);
 	@override late final _ShadLocalizationsData$datePicker$sq datePicker = _ShadLocalizationsData$datePicker$sq._(_root);
 	@override late final _ShadLocalizationsData$input$sq input = _ShadLocalizationsData$input$sq._(_root);
+	@override late final _ShadLocalizationsData$priceTag$sq priceTag = _ShadLocalizationsData$priceTag$sq._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$sq keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$sq._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$sq extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataSq _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Ju lutemi shkruani një vlerë të vlefshme.';
 	@override String get cut => 'Prit';
 	@override String get copy => 'Kopjo';
 	@override String get paste => 'Ngjit';
 	@override String get selectAll => 'Zgjidh të gjitha';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$sq extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$sq._(ShadLocalizationsDataSq root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataSq _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Çmimi';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataSq {
 			'timePicker.period' => 'Periudha',
 			'timePicker.periodPlaceholder' => 'PD',
 			'datePicker.selectDate' => 'Zgjidh datën',
+			'input.invalidValue' => 'Ju lutemi shkruani një vlerë të vlefshme.',
 			'input.cut' => 'Prit',
 			'input.copy' => 'Kopjo',
 			'input.paste' => 'Ngjit',
 			'input.selectAll' => 'Zgjidh të gjitha',
+			'priceTag.label' => 'Çmimi',
 			'keyboardToolbar.done' => 'U krye',
 			_ => null,
 		};

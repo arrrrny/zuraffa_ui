@@ -42,6 +42,7 @@ class ShadLocalizationsDataHy extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$hy timePicker = _ShadLocalizationsData$timePicker$hy._(_root);
 	@override late final _ShadLocalizationsData$datePicker$hy datePicker = _ShadLocalizationsData$datePicker$hy._(_root);
 	@override late final _ShadLocalizationsData$input$hy input = _ShadLocalizationsData$input$hy._(_root);
+	@override late final _ShadLocalizationsData$priceTag$hy priceTag = _ShadLocalizationsData$priceTag$hy._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$hy keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$hy._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$hy extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataHy _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Խնդրում ենք մուտքագրել վավեր արժեք։';
 	@override String get cut => 'Կտրել';
 	@override String get copy => 'Պատճենել';
 	@override String get paste => 'Տեղադրել';
 	@override String get selectAll => 'Ընտրել բոլորը';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$hy extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$hy._(ShadLocalizationsDataHy root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataHy _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Գին';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataHy {
 			'timePicker.period' => 'Ժամաշրջան',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'Ընտրեք ամսաթիվ',
+			'input.invalidValue' => 'Խնդրում ենք մուտքագրել վավեր արժեք։',
 			'input.cut' => 'Կտրել',
 			'input.copy' => 'Պատճենել',
 			'input.paste' => 'Տեղադրել',
 			'input.selectAll' => 'Ընտրել բոլորը',
+			'priceTag.label' => 'Գին',
 			'keyboardToolbar.done' => 'Պատրաստ',
 			_ => null,
 		};

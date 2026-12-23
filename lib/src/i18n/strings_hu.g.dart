@@ -42,6 +42,7 @@ class ShadLocalizationsDataHu extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$hu timePicker = _ShadLocalizationsData$timePicker$hu._(_root);
 	@override late final _ShadLocalizationsData$datePicker$hu datePicker = _ShadLocalizationsData$datePicker$hu._(_root);
 	@override late final _ShadLocalizationsData$input$hu input = _ShadLocalizationsData$input$hu._(_root);
+	@override late final _ShadLocalizationsData$priceTag$hu priceTag = _ShadLocalizationsData$priceTag$hu._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$hu keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$hu._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$hu extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataHu _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Adjon meg egy érvényes értéket.';
 	@override String get cut => 'Kivágás';
 	@override String get copy => 'Másolás';
 	@override String get paste => 'Beillesztés';
 	@override String get selectAll => 'Összes kijelölése';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$hu extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$hu._(ShadLocalizationsDataHu root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataHu _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Ár';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataHu {
 			'timePicker.period' => 'Időszak',
 			'timePicker.periodPlaceholder' => 'DE',
 			'datePicker.selectDate' => 'Válasszon dátumot',
+			'input.invalidValue' => 'Adjon meg egy érvényes értéket.',
 			'input.cut' => 'Kivágás',
 			'input.copy' => 'Másolás',
 			'input.paste' => 'Beillesztés',
 			'input.selectAll' => 'Összes kijelölése',
+			'priceTag.label' => 'Ár',
 			'keyboardToolbar.done' => 'Kész',
 			_ => null,
 		};

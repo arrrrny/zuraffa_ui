@@ -42,6 +42,7 @@ class ShadLocalizationsDataZu extends ShadLocalizationsData with BaseTranslation
 	@override late final _ShadLocalizationsData$timePicker$zu timePicker = _ShadLocalizationsData$timePicker$zu._(_root);
 	@override late final _ShadLocalizationsData$datePicker$zu datePicker = _ShadLocalizationsData$datePicker$zu._(_root);
 	@override late final _ShadLocalizationsData$input$zu input = _ShadLocalizationsData$input$zu._(_root);
+	@override late final _ShadLocalizationsData$priceTag$zu priceTag = _ShadLocalizationsData$priceTag$zu._(_root);
 	@override late final _ShadLocalizationsData$keyboardToolbar$zu keyboardToolbar = _ShadLocalizationsData$keyboardToolbar$zu._(_root);
 }
 
@@ -76,10 +77,21 @@ class _ShadLocalizationsData$input$zu extends ShadLocalizationsData$input$en {
 	final ShadLocalizationsDataZu _root; // ignore: unused_field
 
 	// Translations
+	@override String get invalidValue => 'Sicela ufake inani elivumelekile.';
 	@override String get cut => 'Sika';
 	@override String get copy => 'Kopisha';
 	@override String get paste => 'Namathisela';
 	@override String get selectAll => 'Khetha konke';
+}
+
+// Path: priceTag
+class _ShadLocalizationsData$priceTag$zu extends ShadLocalizationsData$priceTag$en {
+	_ShadLocalizationsData$priceTag$zu._(ShadLocalizationsDataZu root) : this._root = root, super.internal(root);
+
+	final ShadLocalizationsDataZu _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Intengo';
 }
 
 // Path: keyboardToolbar
@@ -106,10 +118,12 @@ extension on ShadLocalizationsDataZu {
 			'timePicker.period' => 'Isikhathi',
 			'timePicker.periodPlaceholder' => 'AM',
 			'datePicker.selectDate' => 'Khetha usuku',
+			'input.invalidValue' => 'Sicela ufake inani elivumelekile.',
 			'input.cut' => 'Sika',
 			'input.copy' => 'Kopisha',
 			'input.paste' => 'Namathisela',
 			'input.selectAll' => 'Khetha konke',
+			'priceTag.label' => 'Intengo',
 			'keyboardToolbar.done' => 'Kuqediwe',
 			_ => null,
 		};

@@ -23,6 +23,8 @@ import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_actions.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_element.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 
@@ -501,6 +503,7 @@ final class _ZfaContractInspectorOverlayState
       _xrayProbe = ZfaXrayProbe(
         surface: ZfaXraySurface.overlay,
         capture: _captureXrayTree,
+        actions: ZfaXrayElementActionHandler(() => context as Element),
       );
       ZfaXraySeam.install(_xrayProbe!);
     }
@@ -516,21 +519,24 @@ final class _ZfaContractInspectorOverlayState
     }
   }
 
-  /// Captures the inspected AST for the X-Ray seam.
+  /// Captures the mounted element tree for the X-Ray seam.
   ///
   /// The overlay has no render context of its own, so a node with a
   /// `visibleWhen` expression is evaluated by the seam's best available
   /// evaluator (the live render context of the renderer mounted around the
   /// same tree); without one the expression is recorded with the static
   /// fallback visibility.
-  ZfaXrayTreeSnapshot _captureXrayTree() => ZfaXrayTreeSnapshot.capture(
-    widget.root,
-    context: ZfaXrayCaptureContext(
-      locale: _xrayLocale,
-      textDirection: _xrayTextDirection,
-      isVisible: ZfaXraySeam.visibilityEvaluator,
-    ),
-  );
+  ZfaXrayTreeSnapshot _captureXrayTree() {
+    if (!mounted) return ZfaXrayTreeSnapshot.empty();
+    return ZfaXrayElementCapture.capture(
+      context as Element,
+      context: ZfaXrayCaptureContext(
+        locale: _xrayLocale,
+        textDirection: _xrayTextDirection,
+        isVisible: ZfaXraySeam.visibilityEvaluator,
+      ),
+    );
+  }
 
   @override
   void dispose() {

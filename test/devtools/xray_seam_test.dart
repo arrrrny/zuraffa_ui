@@ -13,6 +13,7 @@ import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_contract_inspector_overlay.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_actions.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
@@ -51,11 +52,13 @@ UiScreenDocument _document() => UiScreenDocument.fromTrusted(
   ),
 );
 
-final class _RecordingHook implements ZfaXrayHook {
+final class _RecordingHook implements ZfaXrayHook, ZfaXrayActionHook {
   String? Function()? treeProvider;
   String? Function()? diffProvider;
+  ZfaXrayActionHandler? actionHandler;
   int treeUpdates = 0;
   int diffUpdates = 0;
+  int actionUpdates = 0;
 
   @override
   void setTreeProvider(String? Function()? provider) {
@@ -68,6 +71,24 @@ final class _RecordingHook implements ZfaXrayHook {
     diffProvider = provider;
     diffUpdates++;
   }
+
+  @override
+  void setActionHandler(ZfaXrayActionHandler? handler) {
+    actionHandler = handler;
+    actionUpdates++;
+  }
+}
+
+/// A hook generated before the action API: it implements only [ZfaXrayHook].
+final class _LegacyHook implements ZfaXrayHook {
+  String? Function()? treeProvider;
+  String? Function()? diffProvider;
+
+  @override
+  void setTreeProvider(String? Function()? provider) => treeProvider = provider;
+
+  @override
+  void setDiffProvider(String? Function()? provider) => diffProvider = provider;
 }
 
 ZfaXrayTreeSnapshot _capture({String text = 'Hi'}) =>
@@ -76,15 +97,32 @@ ZfaXrayTreeSnapshot _capture({String text = 'Hi'}) =>
       context: const ZfaXrayCaptureContext(locale: 'en'),
     );
 
+final class _StubActions implements ZfaXrayActionHandler {
+  const _StubActions(this.id);
+
+  final String id;
+
+  @override
+  Future<Map<String, Object?>> act(Map<String, Object?> request) async =>
+      <String, Object?>{'ok': true, 'id': id};
+
+  @override
+  Map<String, Object?> query(Map<String, Object?> request) => <String, Object?>{
+    'id': id,
+  };
+}
+
 ZfaXrayProbe _probe({
   ZfaXraySurface surface = ZfaXraySurface.renderer,
   ZfaXrayBuildMode? mode,
   ZfaXrayTreeSnapshot Function()? capture,
+  ZfaXrayActionHandler? actions,
   bool Function(UiNode node)? isVisible,
 }) => ZfaXrayProbe(
   surface: surface,
   mode: mode,
   capture: capture ?? _capture,
+  actions: actions,
   isVisible: isVisible,
 );
 
@@ -215,6 +253,54 @@ void main() {
       expect(ZfaXraySeam.probes, isEmpty);
       expect(hook.treeProvider, isNull);
       expect(hook.diffProvider, isNull);
+    });
+
+    test('the action handler follows the winning probe', () {
+      final hook = _RecordingHook();
+      const rendererActions = _StubActions('renderer');
+      const overlayActions = _StubActions('overlay');
+      final renderer = _probe(actions: rendererActions);
+      final overlay = _probe(
+        surface: ZfaXraySurface.overlay,
+        actions: overlayActions,
+      );
+
+      ZfaXraySeam.attach(hook);
+      ZfaXraySeam.install(renderer);
+      expect(hook.actionHandler, same(rendererActions));
+
+      ZfaXraySeam.install(overlay);
+      expect(hook.actionHandler, same(overlayActions));
+
+      ZfaXraySeam.uninstall(overlay);
+      expect(hook.actionHandler, same(rendererActions));
+
+      ZfaXraySeam.uninstall(renderer);
+      expect(hook.actionHandler, isNull);
+    });
+
+    test('a hook without the action interface still gets tree and diff', () {
+      final hook = _LegacyHook();
+      final probe = _probe(actions: const _StubActions('legacy'));
+
+      ZfaXraySeam.attach(hook);
+      expect(ZfaXraySeam.install(probe), isTrue);
+
+      expect(hook.treeProvider, isNotNull);
+      expect(hook.diffProvider, isNotNull);
+
+      ZfaXraySeam.uninstall(probe);
+      expect(hook.treeProvider, isNull);
+      expect(hook.diffProvider, isNull);
+    });
+
+    test('a release-mode probe exposes no action handler', () {
+      final probe = _probe(
+        mode: ZfaXrayBuildMode.release,
+        actions: const _StubActions('release'),
+      );
+
+      expect(probe.actionHandler, isNull);
     });
 
     test('the visibility evaluator comes from the priority probe', () {
