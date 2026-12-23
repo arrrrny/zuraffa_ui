@@ -74,7 +74,11 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.4
-  mutation_test: ^1.8.1
+  # The shared mutation gate (zuraffa_mutation_gate ^0.18.5) drives the
+  # Zuraffa fork of the engine: its sweep runs `dart run
+  # zuraffa_mutation_test`, so the fork must be the dev dependency. The fork
+  # still exposes the `mutation_test` executable the older docs name.
+  zuraffa_mutation_test: ^2.0.3
   # Floor for the min-deps check (`flutter pub downgrade` in
   # flutter-test.yaml): platform 3.0.0 references io.Platform.packageRoot,
   # removed from the Dart SDK, so anything whose import graph reaches
