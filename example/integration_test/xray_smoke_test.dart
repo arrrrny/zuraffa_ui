@@ -9,6 +9,12 @@
 //
 // The macOS platform folder is not committed: `flutter create --platforms=macos .`
 // generates it on demand inside `example/`.
+//
+// Verified green on macOS 26.7.3 / Flutter 3.50.1 (issue #281):
+//   cd example
+//   flutter create --platforms=macos .
+//   flutter test integration_test/xray_smoke_test.dart -d macos
+//   → 00:05 +1: All tests passed!
 import 'package:example/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
