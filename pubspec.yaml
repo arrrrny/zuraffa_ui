@@ -52,7 +52,7 @@ dependencies:
   # committed generated code under lib/src/ast is regenerated with
   # `dart run build_runner build` after every bump, never hand-edited. Keep
   # `zorphy` (dev_dependencies) in lockstep with this constraint.
-  zorphy_annotation: ^3.11.2
+  zorphy_annotation: ^3.11.3
   # The pure-Dart half of the v8 AST (#194) — a workspace member here, its own
   # publishable archive at release time.
   zuraffa_ast: ^8.0.0-dev.63
@@ -85,10 +85,10 @@ dev_dependencies:
   theme_extensions_builder: ^7.5.2
   very_good_analysis: ^11.0.0
   yaml: ^3.1.4
-  zorphy: ^3.11.2
+  zorphy: ^3.11.3
   zuraffa_ci: ^1.5.7
   zuraffa_mutation_gate: ^0.18.7
-  zuraffa_mutation_test: ^2.0.5
+  zuraffa_mutation_test: ^2.0.6
   zuraffa_ui_testing:
     path: packages/zuraffa_ui_testing
 
@@ -106,6 +106,7 @@ flutter:
 # dependency_overrides are stripped on publish.
 dependency_overrides:
   xml: 7.2.0
+
 
 
 

@@ -17078,27 +17078,27 @@ package:vector_graphics_compiler/src/svg/theme.dart:
   SvgTheme@1 (referenced)
 package:vector_math/vector_math_64.dart:
   Matrix4 (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.11.2):
+package:zorphy_annotation/src/archetype_bases.dart (^3.11.3):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyEntityBase (referenced)
   ZorphyIntentBase (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.11.2):
+package:zorphy_annotation/src/boundary.dart (^3.11.3):
   BoundaryErr (referenced)
   FieldViolation (referenced)
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.11.2):
+package:zorphy_annotation/src/lens.dart (^3.11.3):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/patch.dart (^3.11.2):
+package:zorphy_annotation/src/patch.dart (^3.11.3):
   PatchValue (referenced)
   ZorphyPatch (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.2):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.3):
   ZorphyEntityDescriptor (referenced)
   ZorphySingleKeyDescriptor (referenced)
   ZorphyValueDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.11.2):
+package:zorphy_annotation/src/zorphy_field.dart (^3.11.3):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.2):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.3):
   ZorphyWireMode (referenced)
 package:zuraffa/src/di/zfa_container.dart:
   ZfaContainer (referenced)
