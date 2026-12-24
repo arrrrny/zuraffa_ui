@@ -57,6 +57,8 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
 
   int _pointer = 0x1000;
 
+  final Map<int, HitTestResult> _hitTests = <int, HitTestResult>{};
+
   /// The build mode this handler runs under.
   ZfaXrayBuildMode get mode => _mode ?? ZfaXrayBuildMode.current;
 
@@ -284,8 +286,71 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
     return found;
   }
 
-  void _dispatch(PointerEvent event) =>
-      GestureBinding.instance.handlePointerEvent(event);
+  /// Dispatches [event] through the framework's gesture pipeline.
+  ///
+  /// `GestureBinding.handlePointerEvent` is the public entry point, but a live
+  /// test binding (`LiveTestWidgetsFlutterBinding`, which every integration
+  /// test runs under) overrides it: a default device-source event is routed
+  /// to that binding's `deviceEventDispatcher` (the tester's finder hints)
+  /// instead of the gesture arena. A synthetic tap sent that way therefore
+  /// never fires on a real device, while `tester.tap` — dispatched as a test
+  /// event — does. Hit-testing here and handing the event to every
+  /// [HitTestTarget] in the path (the binding's own entry routes the pointer
+  /// and closes/sweeps the arena) reaches the same recognizers as
+  /// `tester.tap`, on every binding: headless, live, and production.
+  void _dispatch(PointerEvent event) {
+    final binding = GestureBinding.instance;
+    final hitTestResult = _hitTestFor(event, binding);
+    if (hitTestResult == null) return;
+    WidgetsBinding.instance.mouseTracker.updateWithEvent(
+      event,
+      event is PointerMoveEvent ? null : hitTestResult,
+    );
+    for (final entry in hitTestResult.path) {
+      try {
+        entry.target.handleEvent(event.transformed(entry.transform), entry);
+      } catch (exception, stack) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: exception,
+            stack: stack,
+            library: 'zuraffa xray',
+            context: ErrorDescription(
+              'while dispatching an X-Ray pointer event',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  /// The hit-test path [event] belongs to.
+  ///
+  /// Mirrors `GestureBinding.handlePointerEvent`: a down (or signal/hover)
+  /// event is hit-tested and cached on its pointer, and the move/up events
+  /// that follow reuse that same path.
+  HitTestResult? _hitTestFor(PointerEvent event, GestureBinding binding) {
+    if (event is PointerDownEvent ||
+        event is PointerSignalEvent ||
+        event is PointerHoverEvent ||
+        event is PointerPanZoomStartEvent) {
+      final result = HitTestResult();
+      binding.hitTestInView(result, event.position, event.viewId);
+      if (event is PointerDownEvent || event is PointerPanZoomStartEvent) {
+        _hitTests[event.pointer] = result;
+      }
+      return result;
+    }
+    if (event is PointerUpEvent ||
+        event is PointerCancelEvent ||
+        event is PointerPanZoomEndEvent) {
+      return _hitTests.remove(event.pointer);
+    }
+    if (event.down || event is PointerPanZoomUpdateEvent) {
+      return _hitTests[event.pointer];
+    }
+    return null;
+  }
 
   Future<void> _tap(
     Element element, {
