@@ -11,6 +11,7 @@
 /// {"action": "select", "contractId": "form.country", "option": "Türkiye"}
 /// {"action": "scrollIntoView", "contractId": "row.42"}
 /// {"action": "waitFor", "contractId": "toast.saved", "text": "Saved"}
+/// {"action": "waitIdle", "timeoutMs": 5000}
 /// ```
 ///
 /// Every action is answered with a JSON result: `ok`, the addressed
@@ -70,6 +71,7 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
     final action = '${request['action'] ?? ''}';
     if (action.isEmpty) return _refused('request carries no action');
     if (action == 'waitFor') return await _waitFor(request);
+    if (action == 'waitIdle') return await _waitIdle(request);
     final selector = _selectorOf(request);
     final element = _findElement(selector.$1, selector.$2);
     if (element == null) {
@@ -434,6 +436,44 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
     return _refused(
       'timed out after ${timeout.inMilliseconds}ms waiting for '
       '${selector.$1}=${selector.$2}',
+    );
+  }
+
+  /// Waits for the frame scheduler to go idle after an async action.
+  ///
+  /// An async action commonly schedules its rebuild from a microtask after
+  /// the future that started it completes, so a single observation can catch
+  /// a momentary gap between two frames. The scheduler must stay quiet for
+  /// two consecutive polls before this answers `ok`, which makes the result
+  /// mean "settled", not "between two frames".
+  ///
+  /// A continuously animating surface (a progress indicator, a blinking
+  /// cursor) never settles by design: the request's `timeoutMs` (5000 by
+  /// default) bounds the wait and a refusal names the timeout instead of
+  /// hanging the driver.
+  Future<Map<String, Object?>> _waitIdle(Map<String, Object?> request) async {
+    final timeout = Duration(
+      milliseconds: (request['timeoutMs'] as num?)?.toInt() ?? 5000,
+    );
+    const interval = Duration(milliseconds: 50);
+    final attempts = timeout.inMilliseconds ~/ interval.inMilliseconds;
+    final binding = WidgetsBinding.instance;
+    var quietPolls = 0;
+    for (var attempt = 0; attempt <= attempts; attempt++) {
+      if (binding.hasScheduledFrame) {
+        quietPolls = 0;
+      } else {
+        quietPolls++;
+        if (quietPolls >= 2) {
+          return <String, Object?>{'ok': true, 'action': 'waitIdle'};
+        }
+      }
+      if (attempt == attempts) break;
+      await Future<void>.delayed(interval);
+    }
+    return _refused(
+      'timed out after ${timeout.inMilliseconds}ms waiting for the frame '
+      'scheduler to go idle',
     );
   }
 
