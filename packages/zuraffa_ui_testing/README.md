@@ -7,7 +7,7 @@ Consumer apps and `zfa verify` import it from `dev_dependencies`:
 
 ```yaml
 dev_dependencies:
-  zuraffa_ui_testing: ^8.0.0-dev.37
+  zuraffa_ui_testing: ^8.0.0-dev.66
 ```
 
 ```dart
