@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:meta/meta.dart';
 import 'package:zuraffa_ui/src/components/disabled.dart';
 import 'package:zuraffa_ui/src/components/input.dart';
 import 'package:zuraffa_ui/src/theme/components/decorator.dart';
@@ -102,6 +103,7 @@ class _RegisteredOtp {
 }
 
 class ShadInputOTPState extends State<ShadInputOTP> {
+  @internal
   final registeredOTPs = <_RegisteredOtp>[];
 
   late Listenable listenable;

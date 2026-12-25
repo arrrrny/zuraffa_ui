@@ -289,7 +289,6 @@ final class _CachedVisibility {
   }
 }
 
-
 /// The collection row a subtree renders inside, exposed to nested markers.
 ///
 /// A collection renderer scopes every row in this inherited widget, so a
