@@ -4,7 +4,7 @@
   hand-written surface (arrrrny/zuraffa_ui#176).
 
   The scope is the hand-written half of the v8 UI stack:
-  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split) and `lib/src/components/textarea/` (added for #307's split) and `lib/src/components/sonner/` (#312) splits. Generated
+`lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split) and `lib/src/components/textarea/` (added for #307's split) and `lib/src/components/sonner/` (#312) splits and `lib/src/components/input_otp/` (added for #317's split) and `lib/src/identified/app/zuraffa_app/` (added for #319's split). Generated
   `*.zorphy.dart` / `*.g.dart` parts are NOT in scope: their bodies are
   emitted, so a survivor there is a generator defect, and the contract
   suites cover them instead.
@@ -93,6 +93,8 @@
     <file>lib/src/app/shad_app.dart</file>
     <file>lib/src/app/shad_app_state.dart</file>
     <file>lib/src/app/shad_scroll_behavior.dart</file>
+    <!-- #319: part of the split of lib/src/identified/app/zuraffa_app.dart -->
+    <file>lib/src/identified/app/zuraffa_app/_impl.dart</file>
     <file>lib/src/components/table/cells.dart</file>
     <file>lib/src/components/table/state.dart</file>
     # #313: part of the former 692-LOC lib/src/devtools/zfa_contract_inspector_overlay.dart
@@ -139,6 +141,14 @@
     <file>lib/src/components/sonner/sonner_state.dart</file>
     <file>lib/src/components/textarea/textarea_state.dart</file>
     <file>lib/src/components/textarea/textarea_resize_grip.dart</file>
+<!-- #317: parts of the former 643-LOC lib/src/components/input_otp.dart. -->
+    <file>lib/src/components/input_otp/otp_state.dart</file>
+    <file>lib/src/components/input_otp/slot_state.dart</file>
+    <file>lib/src/components/calendar/calendar_params.dart</file>
+    <file>lib/src/components/calendar/calendar_widget.dart</file>
+    <file>lib/src/components/calendar/calendar_state.dart</file>
+    <file>lib/src/components/calendar/calendar_build_setup.dart</file>
+    <file>lib/src/components/calendar/calendar_build_tree.dart</file>
   </files>
   <commands>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components</command>
