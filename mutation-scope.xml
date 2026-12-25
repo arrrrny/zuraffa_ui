@@ -4,13 +4,13 @@
   hand-written surface (arrrrny/zuraffa_ui#176).
 
   The scope is the hand-written half of the v8 UI stack:
-  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (#311) and `lib/src/components/sonner/` (#312) splits. Generated
+  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split) and `lib/src/components/textarea/` (added for #307's split) and `lib/src/components/sonner/` (#312) splits. Generated
   `*.zorphy.dart` / `*.g.dart` parts are NOT in scope: their bodies are
   emitted, so a survivor there is a generator defect, and the contract
   suites cover them instead.
 
   The sweep command is the mirror test slice of the same trees plus the
-  components slices for #311/#312, so a
+  components slices for #311, #307 and #312, so a
   mutant is verified by the tests that own its file rather than the whole
   suite.
 
@@ -95,6 +95,8 @@
     <file>lib/src/app/shad_scroll_behavior.dart</file>
     <file>lib/src/components/table/cells.dart</file>
     <file>lib/src/components/table/state.dart</file>
+    # #313: part of the former 692-LOC lib/src/devtools/zfa_contract_inspector_overlay.dart
+    <file>lib/src/devtools/zfa_contract_inspector_overlay/zfa_inspector_implementation.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/model.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/capture.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/diff.dart</file>
@@ -125,7 +127,9 @@
     <file>lib/src/components/button/shad_button_docs.dart</file>
     <file>lib/src/components/button/shad_button_state.dart</file>
     <file>lib/src/components/slider/slider_state.dart</file>
-    <file>lib/src/components/sonner/sonner_state.dart</file>
+<file>lib/src/components/sonner/sonner_state.dart</file>
+    <file>lib/src/components/textarea/textarea_state.dart</file>
+    <file>lib/src/components/textarea/textarea_resize_grip.dart</file>
   </files>
   <commands>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components</command>
