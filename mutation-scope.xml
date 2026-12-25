@@ -129,6 +129,11 @@
     <file>lib/src/components/slider/slider_state.dart</file>
     <file>lib/src/components/textarea/textarea_state.dart</file>
     <file>lib/src/components/textarea/textarea_resize_grip.dart</file>
+    <file>lib/src/components/calendar/calendar_params.dart</file>
+    <file>lib/src/components/calendar/calendar_widget.dart</file>
+    <file>lib/src/components/calendar/calendar_state.dart</file>
+    <file>lib/src/components/calendar/calendar_build_setup.dart</file>
+    <file>lib/src/components/calendar/calendar_build_tree.dart</file>
   </files>
   <commands>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components</command>
