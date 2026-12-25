@@ -13,5 +13,6 @@ import 'package:zuraffa_ui/src/utils/border.dart';
 import 'package:zuraffa_ui/src/utils/extensions/date_time.dart';
 import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
 part 'calendar/shad_date_time_range.dart';
+part 'calendar/shad_calendar_base.dart';
 part 'calendar/shad_calendar.dart';
 part 'calendar/shad_calendar_state.dart';

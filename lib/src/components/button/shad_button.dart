@@ -1,59 +1,59 @@
 part of '../button.dart';
 
-class ShadButton extends StatefulWidget {
+class ShadButton extends _ShadButtonBase {
   /// Creates a primary variant button widget.
   const ShadButton({
     super.key,
     this.child,
-    this.leading,
-    this.trailing,
-    this.onPressed,
-    this.size,
-    this.cursor,
-    this.width,
-    this.height,
-    this.padding,
-    this.backgroundColor,
-    this.hoverBackgroundColor,
-    this.foregroundColor,
-    this.hoverForegroundColor,
+    super.leading,
+    super.trailing,
+    super.onPressed,
+    super.size,
+    super.cursor,
+    super.width,
+    super.height,
+    super.padding,
+    super.backgroundColor,
+    super.hoverBackgroundColor,
+    super.foregroundColor,
+    super.hoverForegroundColor,
     this.autofocus = false,
-    this.focusNode,
-    this.pressedBackgroundColor,
-    this.pressedForegroundColor,
-    this.shadows,
-    this.gradient,
-    this.textDecoration,
-    this.hoverTextDecoration,
-    this.decoration,
+    super.focusNode,
+    super.pressedBackgroundColor,
+    super.pressedForegroundColor,
+    super.shadows,
+    super.gradient,
+    super.textDecoration,
+    super.hoverTextDecoration,
+    super.decoration,
     this.enabled = true,
-    this.onLongPress,
-    this.statesController,
-    this.mainAxisAlignment,
-    this.crossAxisAlignment,
-    this.hoverStrategies,
-    this.onHoverChange,
-    this.onTapDown,
-    this.onTapUp,
-    this.onTapCancel,
-    this.onSecondaryTapDown,
-    this.onSecondaryTapUp,
-    this.onSecondaryTapCancel,
-    this.onLongPressStart,
-    this.onLongPressCancel,
-    this.onLongPressUp,
-    this.onLongPressDown,
-    this.onLongPressEnd,
-    this.onDoubleTap,
-    this.onDoubleTapDown,
-    this.onDoubleTapCancel,
-    this.longPressDuration,
-    this.textDirection,
-    this.gap,
-    this.onFocusChange,
-    this.expands,
-    this.textStyle,
-    this.canRequestFocus,
+    super.onLongPress,
+    super.statesController,
+    super.mainAxisAlignment,
+    super.crossAxisAlignment,
+    super.hoverStrategies,
+    super.onHoverChange,
+    super.onTapDown,
+    super.onTapUp,
+    super.onTapCancel,
+    super.onSecondaryTapDown,
+    super.onSecondaryTapUp,
+    super.onSecondaryTapCancel,
+    super.onLongPressStart,
+    super.onLongPressCancel,
+    super.onLongPressUp,
+    super.onLongPressDown,
+    super.onLongPressEnd,
+    super.onDoubleTap,
+    super.onDoubleTapDown,
+    super.onDoubleTapCancel,
+    super.longPressDuration,
+    super.textDirection,
+    super.gap,
+    super.onFocusChange,
+    super.expands,
+    super.textStyle,
+    super.canRequestFocus,
   }) : variant = ShadButtonVariant.primary;
 
   /// Creates a button widget with a specified [variant], allowing full control
@@ -61,56 +61,56 @@ class ShadButton extends StatefulWidget {
   const ShadButton.raw({
     super.key,
     required this.variant,
-    this.size,
+    super.size,
     this.child,
-    this.leading,
-    this.trailing,
-    this.onPressed,
-    this.cursor,
-    this.width,
-    this.height,
-    this.padding,
-    this.backgroundColor,
-    this.hoverBackgroundColor,
-    this.foregroundColor,
-    this.hoverForegroundColor,
+    super.leading,
+    super.trailing,
+    super.onPressed,
+    super.cursor,
+    super.width,
+    super.height,
+    super.padding,
+    super.backgroundColor,
+    super.hoverBackgroundColor,
+    super.foregroundColor,
+    super.hoverForegroundColor,
     this.autofocus = false,
-    this.focusNode,
-    this.pressedBackgroundColor,
-    this.pressedForegroundColor,
-    this.shadows,
-    this.gradient,
-    this.textDecoration,
-    this.hoverTextDecoration,
-    this.decoration,
+    super.focusNode,
+    super.pressedBackgroundColor,
+    super.pressedForegroundColor,
+    super.shadows,
+    super.gradient,
+    super.textDecoration,
+    super.hoverTextDecoration,
+    super.decoration,
     this.enabled = true,
-    this.onLongPress,
-    this.statesController,
-    this.mainAxisAlignment,
-    this.crossAxisAlignment,
-    this.hoverStrategies,
-    this.onHoverChange,
-    this.onTapDown,
-    this.onTapUp,
-    this.onTapCancel,
-    this.onSecondaryTapDown,
-    this.onSecondaryTapUp,
-    this.onSecondaryTapCancel,
-    this.onLongPressStart,
-    this.onLongPressCancel,
-    this.onLongPressUp,
-    this.onLongPressDown,
-    this.onLongPressEnd,
-    this.onDoubleTap,
-    this.onDoubleTapDown,
-    this.onDoubleTapCancel,
-    this.longPressDuration,
-    this.textDirection,
-    this.gap,
-    this.onFocusChange,
-    this.expands,
-    this.textStyle,
-    this.canRequestFocus,
+    super.onLongPress,
+    super.statesController,
+    super.mainAxisAlignment,
+    super.crossAxisAlignment,
+    super.hoverStrategies,
+    super.onHoverChange,
+    super.onTapDown,
+    super.onTapUp,
+    super.onTapCancel,
+    super.onSecondaryTapDown,
+    super.onSecondaryTapUp,
+    super.onSecondaryTapCancel,
+    super.onLongPressStart,
+    super.onLongPressCancel,
+    super.onLongPressUp,
+    super.onLongPressDown,
+    super.onLongPressEnd,
+    super.onDoubleTap,
+    super.onDoubleTapDown,
+    super.onDoubleTapCancel,
+    super.longPressDuration,
+    super.textDirection,
+    super.gap,
+    super.onFocusChange,
+    super.expands,
+    super.textStyle,
+    super.canRequestFocus,
   });
 
   /// Creates a destructive variant button widget, typically for warning or
@@ -118,55 +118,55 @@ class ShadButton extends StatefulWidget {
   const ShadButton.destructive({
     super.key,
     this.child,
-    this.leading,
-    this.trailing,
-    this.onPressed,
-    this.size,
-    this.cursor,
-    this.width,
-    this.height,
-    this.padding,
-    this.backgroundColor,
-    this.hoverBackgroundColor,
-    this.foregroundColor,
-    this.hoverForegroundColor,
+    super.leading,
+    super.trailing,
+    super.onPressed,
+    super.size,
+    super.cursor,
+    super.width,
+    super.height,
+    super.padding,
+    super.backgroundColor,
+    super.hoverBackgroundColor,
+    super.foregroundColor,
+    super.hoverForegroundColor,
     this.autofocus = false,
-    this.focusNode,
-    this.pressedBackgroundColor,
-    this.pressedForegroundColor,
-    this.shadows,
-    this.gradient,
-    this.textDecoration,
-    this.hoverTextDecoration,
-    this.decoration,
+    super.focusNode,
+    super.pressedBackgroundColor,
+    super.pressedForegroundColor,
+    super.shadows,
+    super.gradient,
+    super.textDecoration,
+    super.hoverTextDecoration,
+    super.decoration,
     this.enabled = true,
-    this.onLongPress,
-    this.statesController,
-    this.mainAxisAlignment,
-    this.crossAxisAlignment,
-    this.hoverStrategies,
-    this.onHoverChange,
-    this.onTapDown,
-    this.onTapUp,
-    this.onTapCancel,
-    this.onSecondaryTapDown,
-    this.onSecondaryTapUp,
-    this.onSecondaryTapCancel,
-    this.onLongPressStart,
-    this.onLongPressCancel,
-    this.onLongPressUp,
-    this.onLongPressDown,
-    this.onLongPressEnd,
-    this.onDoubleTap,
-    this.onDoubleTapDown,
-    this.onDoubleTapCancel,
-    this.longPressDuration,
-    this.textDirection,
-    this.gap,
-    this.onFocusChange,
-    this.expands,
-    this.textStyle,
-    this.canRequestFocus,
+    super.onLongPress,
+    super.statesController,
+    super.mainAxisAlignment,
+    super.crossAxisAlignment,
+    super.hoverStrategies,
+    super.onHoverChange,
+    super.onTapDown,
+    super.onTapUp,
+    super.onTapCancel,
+    super.onSecondaryTapDown,
+    super.onSecondaryTapUp,
+    super.onSecondaryTapCancel,
+    super.onLongPressStart,
+    super.onLongPressCancel,
+    super.onLongPressUp,
+    super.onLongPressDown,
+    super.onLongPressEnd,
+    super.onDoubleTap,
+    super.onDoubleTapDown,
+    super.onDoubleTapCancel,
+    super.longPressDuration,
+    super.textDirection,
+    super.gap,
+    super.onFocusChange,
+    super.expands,
+    super.textStyle,
+    super.canRequestFocus,
   }) : variant = ShadButtonVariant.destructive;
 
   /// Creates an outline variant button widget, typically with a bordered
@@ -174,55 +174,55 @@ class ShadButton extends StatefulWidget {
   const ShadButton.outline({
     super.key,
     this.child,
-    this.leading,
-    this.trailing,
-    this.onPressed,
-    this.size,
-    this.cursor,
-    this.width,
-    this.height,
-    this.padding,
-    this.backgroundColor,
-    this.hoverBackgroundColor,
-    this.foregroundColor,
-    this.hoverForegroundColor,
+    super.leading,
+    super.trailing,
+    super.onPressed,
+    super.size,
+    super.cursor,
+    super.width,
+    super.height,
+    super.padding,
+    super.backgroundColor,
+    super.hoverBackgroundColor,
+    super.foregroundColor,
+    super.hoverForegroundColor,
     this.autofocus = false,
-    this.focusNode,
-    this.pressedBackgroundColor,
-    this.pressedForegroundColor,
-    this.shadows,
-    this.gradient,
-    this.textDecoration,
-    this.hoverTextDecoration,
-    this.decoration,
+    super.focusNode,
+    super.pressedBackgroundColor,
+    super.pressedForegroundColor,
+    super.shadows,
+    super.gradient,
+    super.textDecoration,
+    super.hoverTextDecoration,
+    super.decoration,
     this.enabled = true,
-    this.onLongPress,
-    this.statesController,
-    this.mainAxisAlignment,
-    this.crossAxisAlignment,
-    this.hoverStrategies,
-    this.onHoverChange,
-    this.onTapDown,
-    this.onTapUp,
-    this.onTapCancel,
-    this.onSecondaryTapDown,
-    this.onSecondaryTapUp,
-    this.onSecondaryTapCancel,
-    this.onLongPressStart,
-    this.onLongPressCancel,
-    this.onLongPressUp,
-    this.onLongPressDown,
-    this.onLongPressEnd,
-    this.onDoubleTap,
-    this.onDoubleTapDown,
-    this.onDoubleTapCancel,
-    this.longPressDuration,
-    this.textDirection,
-    this.gap,
-    this.onFocusChange,
-    this.expands,
-    this.textStyle,
-    this.canRequestFocus,
+    super.onLongPress,
+    super.statesController,
+    super.mainAxisAlignment,
+    super.crossAxisAlignment,
+    super.hoverStrategies,
+    super.onHoverChange,
+    super.onTapDown,
+    super.onTapUp,
+    super.onTapCancel,
+    super.onSecondaryTapDown,
+    super.onSecondaryTapUp,
+    super.onSecondaryTapCancel,
+    super.onLongPressStart,
+    super.onLongPressCancel,
+    super.onLongPressUp,
+    super.onLongPressDown,
+    super.onLongPressEnd,
+    super.onDoubleTap,
+    super.onDoubleTapDown,
+    super.onDoubleTapCancel,
+    super.longPressDuration,
+    super.textDirection,
+    super.gap,
+    super.onFocusChange,
+    super.expands,
+    super.textStyle,
+    super.canRequestFocus,
   }) : variant = ShadButtonVariant.outline;
 
   /// Creates a secondary variant button widget, typically for less prominent
@@ -230,183 +230,170 @@ class ShadButton extends StatefulWidget {
   const ShadButton.secondary({
     super.key,
     this.child,
-    this.leading,
-    this.trailing,
-    this.onPressed,
-    this.size,
-    this.cursor,
-    this.width,
-    this.height,
-    this.padding,
-    this.backgroundColor,
-    this.hoverBackgroundColor,
-    this.foregroundColor,
-    this.hoverForegroundColor,
+    super.leading,
+    super.trailing,
+    super.onPressed,
+    super.size,
+    super.cursor,
+    super.width,
+    super.height,
+    super.padding,
+    super.backgroundColor,
+    super.hoverBackgroundColor,
+    super.foregroundColor,
+    super.hoverForegroundColor,
     this.autofocus = false,
-    this.focusNode,
-    this.pressedBackgroundColor,
-    this.pressedForegroundColor,
-    this.shadows,
-    this.gradient,
-    this.textDecoration,
-    this.hoverTextDecoration,
-    this.decoration,
+    super.focusNode,
+    super.pressedBackgroundColor,
+    super.pressedForegroundColor,
+    super.shadows,
+    super.gradient,
+    super.textDecoration,
+    super.hoverTextDecoration,
+    super.decoration,
     this.enabled = true,
-    this.onLongPress,
-    this.statesController,
-    this.mainAxisAlignment,
-    this.crossAxisAlignment,
-    this.hoverStrategies,
-    this.onHoverChange,
-    this.onTapDown,
-    this.onTapUp,
-    this.onTapCancel,
-    this.onSecondaryTapDown,
-    this.onSecondaryTapUp,
-    this.onSecondaryTapCancel,
-    this.onLongPressStart,
-    this.onLongPressCancel,
-    this.onLongPressUp,
-    this.onLongPressDown,
-    this.onLongPressEnd,
-    this.onDoubleTap,
-    this.onDoubleTapDown,
-    this.onDoubleTapCancel,
-    this.longPressDuration,
-    this.textDirection,
-    this.gap,
-    this.onFocusChange,
-    this.expands,
-    this.textStyle,
-    this.canRequestFocus,
+    super.onLongPress,
+    super.statesController,
+    super.mainAxisAlignment,
+    super.crossAxisAlignment,
+    super.hoverStrategies,
+    super.onHoverChange,
+    super.onTapDown,
+    super.onTapUp,
+    super.onTapCancel,
+    super.onSecondaryTapDown,
+    super.onSecondaryTapUp,
+    super.onSecondaryTapCancel,
+    super.onLongPressStart,
+    super.onLongPressCancel,
+    super.onLongPressUp,
+    super.onLongPressDown,
+    super.onLongPressEnd,
+    super.onDoubleTap,
+    super.onDoubleTapDown,
+    super.onDoubleTapCancel,
+    super.longPressDuration,
+    super.textDirection,
+    super.gap,
+    super.onFocusChange,
+    super.expands,
+    super.textStyle,
+    super.canRequestFocus,
   }) : variant = ShadButtonVariant.secondary;
 
   /// Creates a ghost variant button widget, typically with minimal styling.
   const ShadButton.ghost({
     super.key,
     this.child,
-    this.leading,
-    this.trailing,
-    this.onPressed,
-    this.size,
-    this.cursor,
-    this.width,
-    this.height,
-    this.padding,
-    this.backgroundColor,
-    this.hoverBackgroundColor,
-    this.foregroundColor,
-    this.hoverForegroundColor,
+    super.leading,
+    super.trailing,
+    super.onPressed,
+    super.size,
+    super.cursor,
+    super.width,
+    super.height,
+    super.padding,
+    super.backgroundColor,
+    super.hoverBackgroundColor,
+    super.foregroundColor,
+    super.hoverForegroundColor,
     this.autofocus = false,
-    this.focusNode,
-    this.pressedBackgroundColor,
-    this.pressedForegroundColor,
-    this.shadows,
-    this.gradient,
-    this.textDecoration,
-    this.hoverTextDecoration,
-    this.decoration,
+    super.focusNode,
+    super.pressedBackgroundColor,
+    super.pressedForegroundColor,
+    super.shadows,
+    super.gradient,
+    super.textDecoration,
+    super.hoverTextDecoration,
+    super.decoration,
     this.enabled = true,
-    this.onLongPress,
-    this.statesController,
-    this.mainAxisAlignment,
-    this.crossAxisAlignment,
-    this.hoverStrategies,
-    this.onHoverChange,
-    this.onTapDown,
-    this.onTapUp,
-    this.onTapCancel,
-    this.onSecondaryTapDown,
-    this.onSecondaryTapUp,
-    this.onSecondaryTapCancel,
-    this.onLongPressStart,
-    this.onLongPressCancel,
-    this.onLongPressUp,
-    this.onLongPressDown,
-    this.onLongPressEnd,
-    this.onDoubleTap,
-    this.onDoubleTapDown,
-    this.onDoubleTapCancel,
-    this.longPressDuration,
-    this.textDirection,
-    this.gap,
-    this.onFocusChange,
-    this.expands,
-    this.textStyle,
-    this.canRequestFocus,
+    super.onLongPress,
+    super.statesController,
+    super.mainAxisAlignment,
+    super.crossAxisAlignment,
+    super.hoverStrategies,
+    super.onHoverChange,
+    super.onTapDown,
+    super.onTapUp,
+    super.onTapCancel,
+    super.onSecondaryTapDown,
+    super.onSecondaryTapUp,
+    super.onSecondaryTapCancel,
+    super.onLongPressStart,
+    super.onLongPressCancel,
+    super.onLongPressUp,
+    super.onLongPressDown,
+    super.onLongPressEnd,
+    super.onDoubleTap,
+    super.onDoubleTapDown,
+    super.onDoubleTapCancel,
+    super.longPressDuration,
+    super.textDirection,
+    super.gap,
+    super.onFocusChange,
+    super.expands,
+    super.textStyle,
+    super.canRequestFocus,
   }) : variant = ShadButtonVariant.ghost;
 
   /// Creates a link variant button widget, styled like a hyperlink.
   const ShadButton.link({
     super.key,
     required this.child,
-    this.onPressed,
-    this.size,
-    this.cursor,
-    this.width,
-    this.height,
-    this.padding,
-    this.backgroundColor,
-    this.hoverBackgroundColor,
-    this.foregroundColor,
-    this.hoverForegroundColor,
+    super.onPressed,
+    super.size,
+    super.cursor,
+    super.width,
+    super.height,
+    super.padding,
+    super.backgroundColor,
+    super.hoverBackgroundColor,
+    super.foregroundColor,
+    super.hoverForegroundColor,
     this.autofocus = false,
-    this.focusNode,
-    this.pressedBackgroundColor,
-    this.pressedForegroundColor,
-    this.shadows,
-    this.gradient,
-    this.textDecoration,
-    this.hoverTextDecoration,
-    this.decoration,
+    super.focusNode,
+    super.pressedBackgroundColor,
+    super.pressedForegroundColor,
+    super.shadows,
+    super.gradient,
+    super.textDecoration,
+    super.hoverTextDecoration,
+    super.decoration,
     this.enabled = true,
-    this.onLongPress,
-    this.statesController,
-    this.mainAxisAlignment,
-    this.crossAxisAlignment,
-    this.hoverStrategies,
-    this.onHoverChange,
-    this.onTapDown,
-    this.onTapUp,
-    this.onTapCancel,
-    this.onSecondaryTapDown,
-    this.onSecondaryTapUp,
-    this.onSecondaryTapCancel,
-    this.onLongPressStart,
-    this.onLongPressCancel,
-    this.onLongPressUp,
-    this.onLongPressDown,
-    this.onLongPressEnd,
-    this.onDoubleTap,
-    this.onDoubleTapDown,
-    this.onDoubleTapCancel,
-    this.longPressDuration,
-    this.textDirection,
-    this.gap,
-    this.onFocusChange,
-    this.expands,
-    this.leading,
-    this.trailing,
-    this.textStyle,
-    this.canRequestFocus,
+    super.onLongPress,
+    super.statesController,
+    super.mainAxisAlignment,
+    super.crossAxisAlignment,
+    super.hoverStrategies,
+    super.onHoverChange,
+    super.onTapDown,
+    super.onTapUp,
+    super.onTapCancel,
+    super.onSecondaryTapDown,
+    super.onSecondaryTapUp,
+    super.onSecondaryTapCancel,
+    super.onLongPressStart,
+    super.onLongPressCancel,
+    super.onLongPressUp,
+    super.onLongPressDown,
+    super.onLongPressEnd,
+    super.onDoubleTap,
+    super.onDoubleTapDown,
+    super.onDoubleTapCancel,
+    super.longPressDuration,
+    super.textDirection,
+    super.gap,
+    super.onFocusChange,
+    super.expands,
+    super.leading,
+    super.trailing,
+    super.textStyle,
+    super.canRequestFocus,
   }) : variant = ShadButtonVariant.link;
 
   /// {@template ShadButton.onPressed}
   /// The callback invoked when the button is tapped.
   /// {@endtemplate}
-  final VoidCallback? onPressed;
-
-  /// {@template ShadButton.onLongPress}
-  /// The callback invoked when the button is long-pressed, adding long-press
-  /// functionality if provided. Controlled by [longPressDuration] for timing.
-  /// {@endtemplate}
-  final VoidCallback? onLongPress;
-
-  /// {@template ShadButton.leading}
-  /// The widget displayed before the main [child], typically an icon or small
-  /// graphic. Positioned according to [mainAxisAlignment] and [textDirection].
-  /// {@endtemplate}
-  final Widget? leading;
 
   /// {@template ShadButton.child}
   /// The main content widget of the button, typically a [Text] widget.
@@ -414,11 +401,6 @@ class ShadButton extends StatefulWidget {
   /// {@endtemplate}
   final Widget? child;
 
-  /// {@template ShadButton.trailing}
-  /// The widget displayed after the main [child], typically an icon or small
-  /// graphic. Positioned according to [mainAxisAlignment] and [textDirection].
-  /// {@endtemplate}
-  final Widget? trailing;
 
   /// {@template ShadButton.variant}
   /// The variant of the button, one of [ShadButtonVariant] options (primary,
@@ -427,289 +409,17 @@ class ShadButton extends StatefulWidget {
   /// {@endtemplate}
   final ShadButtonVariant variant;
 
-  /// {@template ShadButton.size}
-  /// The size of the button, one of [ShadButtonSize] options (regular, sm, lg).
-  /// Affects dimensions and padding unless overridden by [width], [height], or
-  /// [padding].
-  /// {@endtemplate}
-  final ShadButtonSize? size;
-
-  /// {@template ShadButton.cursor}
-  /// The mouse cursor displayed over the button, overriding the theme default
-  /// if specified. Typically [SystemMouseCursors.click] when enabled.
-  /// {@endtemplate}
-  final MouseCursor? cursor;
-
-  /// {@template ShadButton.width}
-  /// The explicit minimum width of the button, overriding size-based defaults.
-  /// If null, it falls back to theme or size-specific minimums. When set to 0,
-  /// or a value smaller than the child's width the button's width will be
-  /// determined by its child.
-  /// {@endtemplate}
-  final double? width;
-
-  /// {@template ShadButton.height}
-  /// The explicit minimum height of the button, overriding size-based defaults.
-  /// If null, it falls back to theme or size-specific minimums. When set to 0,
-  /// or a value smaller than the child's height the button's height will be
-  /// determined by its child.
-  /// {@endtemplate}
-  final double? height;
-
-  /// {@template ShadButton.padding}
-  /// Padding around the button's content, overriding size-based defaults
-  /// if specified. Controls internal spacing within the button.
-  /// {@endtemplate}
-  final EdgeInsetsGeometry? padding;
-
-  /// {@template ShadButton.backgroundColor}
-  /// The background color of the button when not hovered or pressed, overriding
-  /// the theme default if provided. Changes based on [variant] if not
-  /// explicitly set.
-  /// {@endtemplate}
-  final Color? backgroundColor;
-
-  /// {@template ShadButton.hoverBackgroundColor}
-  /// The background color of the button when hovered, overriding the theme
-  /// default if provided.
-  /// Applied during mouse hover for visual feedback.
-  /// {@endtemplate}
-  final Color? hoverBackgroundColor;
-
-  /// {@template ShadButton.foregroundColor}
-  /// The color of the button's content (e.g., text, icons) when not hovered or
-  /// pressed.
-  /// Overrides the theme default if provided; required in theme if not set.
-  /// {@endtemplate}
-  final Color? foregroundColor;
-
-  /// {@template ShadButton.hoverForegroundColor}
-  /// The color of the button's content when hovered, overriding the theme
-  /// default if provided.
-  /// Applied during mouse hover for visual feedback.
-  /// {@endtemplate}
-  final Color? hoverForegroundColor;
-
   /// {@template ShadButton.autofocus}
   /// Whether the button should automatically receive focus when the widget is
   /// built. Defaults to false; managed by [focusNode].
   /// {@endtemplate}
   final bool autofocus;
 
-  /// {@template ShadButton.focusNode}
-  /// The focus node for keyboard navigation, created internally if not
-  /// provided. Enables focus handling and shortcuts like Enter key activation.
-  /// {@endtemplate}
-  final FocusNode? focusNode;
-
-  /// {@template ShadButton.pressedBackgroundColor}
-  /// The background color of the button when pressed, overriding the theme
-  /// default if provided. Applied during tap or long-press interactions.
-  /// {@endtemplate}
-  final Color? pressedBackgroundColor;
-
-  /// {@template ShadButton.pressedForegroundColor}
-  /// The foreground color of the button when pressed, overriding the theme
-  /// default if provided. Applied to content during tap or long-press
-  /// interactions.
-  /// {@endtemplate}
-  final Color? pressedForegroundColor;
-
-  /// {@template ShadButton.shadows}
-  /// The list of box shadows applied to the button, overriding the theme
-  /// default if provided. Enhances visual depth and elevation.
-  /// {@endtemplate}
-  final List<BoxShadow>? shadows;
-
-  /// {@template ShadButton.gradient}
-  /// The gradient applied to the button's background, overriding the theme
-  /// default if provided. Supersedes [backgroundColor] if both are set.
-  /// {@endtemplate}
-  final Gradient? gradient;
-
-  /// {@template ShadButton.textDecoration}
-  /// The text decoration applied to the button's text when not hovered,
-  /// overriding the theme default if provided. E.g., [TextDecoration.underline]
-  /// for styling.
-  /// {@endtemplate}
-  final TextDecoration? textDecoration;
-
-  /// {@template ShadButton.hoverTextDecoration}
-  /// The text decoration applied to the button's text when hovered, overriding
-  /// the theme default if provided. Applied during mouse hover for visual
-  /// feedback.
-  /// {@endtemplate}
-  final TextDecoration? hoverTextDecoration;
-
-  /// {@template ShadButton.decoration}
-  /// Custom decoration for the button, merged with theme defaults if provided.
-  /// Allows advanced styling beyond basic colors and shadows.
-  /// {@endtemplate}
-  final ShadDecoration? decoration;
-
   /// {@template ShadButton.enabled}
   /// Whether the button is interactive, defaults to true.
   /// If false, the button is disabled, visually dimmed, and non-responsive.
   /// {@endtemplate}
   final bool enabled;
-
-  /// {@template ShadButton.statesController}
-  /// The controller for managing button states (e.g., hovered, pressed,
-  /// focused). If null, an internal controller is created.
-  /// {@endtemplate}
-  final ShadStatesController? statesController;
-
-  /// {@template ShadButton.gap}
-  /// The gap between the button's items (e.g., [leading], [child], [trailing]).
-  /// Defaults to 8 pixels if not specified.
-  /// {@endtemplate}
-  final double? gap;
-
-  /// {@template ShadButton.mainAxisAlignment}
-  /// The main axis alignment of the button's content within its [Row].
-  /// Defaults to [MainAxisAlignment.center] if not specified.
-  /// {@endtemplate}
-  final MainAxisAlignment? mainAxisAlignment;
-
-  /// {@template ShadButton.crossAxisAlignment}
-  /// The cross axis alignment of the button's content within its [Row].
-  /// Defaults to [CrossAxisAlignment.center] if not specified.
-  /// {@endtemplate}
-  final CrossAxisAlignment? crossAxisAlignment;
-
-  /// {@template ShadButton.hoverStrategies}
-  /// The strategies for handling hover behavior, overriding the theme default
-  /// if provided. Controls how hover states are detected and applied.
-  /// {@endtemplate}
-  final ShadHoverStrategies? hoverStrategies;
-
-  /// {@template ShadButton.onHoverChange}
-  /// Callback invoked when the hover state changes, providing the new hover
-  /// value. Complements internal hover state management.
-  /// {@endtemplate}
-  final ValueChanged<bool>? onHoverChange;
-
-  /// {@template ShadButton.onTapDown}
-  /// Callback invoked when a tap begins, providing tap details.
-  /// Triggers the pressed state visually.
-  /// {@endtemplate}
-  final ValueChanged<TapDownDetails>? onTapDown;
-
-  /// {@template ShadButton.onTapUp}
-  /// Callback invoked when a tap ends, providing tap details.
-  /// Ends the pressed state visually.
-  /// {@endtemplate}
-  final ValueChanged<TapUpDetails>? onTapUp;
-
-  /// {@template ShadButton.onTapCancel}
-  /// Callback invoked when a tap is canceled.
-  /// Resets the pressed state.
-  /// {@endtemplate}
-  final VoidCallback? onTapCancel;
-
-  /// {@template ShadButton.onSecondaryTapDown}
-  /// Callback invoked when a secondary (e.g., right-click) tap begins,
-  /// providing tap details. For advanced gesture handling.
-  /// {@endtemplate}
-  final ValueChanged<TapDownDetails>? onSecondaryTapDown;
-
-  /// {@template ShadButton.onSecondaryTapUp}
-  /// Callback invoked when a secondary tap ends, providing tap details.
-  /// For advanced gesture handling.
-  /// {@endtemplate}
-  final ValueChanged<TapUpDetails>? onSecondaryTapUp;
-
-  /// {@template ShadButton.onSecondaryTapCancel}
-  /// Callback invoked when a secondary tap is canceled.
-  /// For advanced gesture handling.
-  /// {@endtemplate}
-  final VoidCallback? onSecondaryTapCancel;
-
-  /// {@template ShadButton.onLongPressStart}
-  /// Callback invoked when a long press begins, providing details.
-  /// Part of long-press gesture handling.
-  /// {@endtemplate}
-  final ValueChanged<LongPressStartDetails>? onLongPressStart;
-
-  /// {@template ShadButton.onLongPressCancel}
-  /// Callback invoked when a long press is canceled.
-  /// Part of long-press gesture handling.
-  /// {@endtemplate}
-  final VoidCallback? onLongPressCancel;
-
-  /// {@template ShadButton.onLongPressUp}
-  /// Callback invoked when a long press ends by lifting.
-  /// Part of long-press gesture handling.
-  /// {@endtemplate}
-  final VoidCallback? onLongPressUp;
-
-  /// {@template ShadButton.onLongPressDown}
-  /// Callback invoked when a long press is detected, providing details.
-  /// Part of long-press gesture handling.
-  /// {@endtemplate}
-  final ValueChanged<LongPressDownDetails>? onLongPressDown;
-
-  /// {@template ShadButton.onLongPressEnd}
-  /// Callback invoked when a long press ends, providing details.
-  /// Part of long-press gesture handling.
-  /// {@endtemplate}
-  final ValueChanged<LongPressEndDetails>? onLongPressEnd;
-
-  /// {@template ShadButton.onDoubleTap}
-  /// Callback invoked when a double tap occurs.
-  /// For advanced gesture handling.
-  /// {@endtemplate}
-  final VoidCallback? onDoubleTap;
-
-  /// {@template ShadButton.onDoubleTapDown}
-  /// Callback invoked when a double tap begins, providing details.
-  /// For advanced gesture handling.
-  /// {@endtemplate}
-  final ValueChanged<TapDownDetails>? onDoubleTapDown;
-
-  /// {@template ShadButton.onDoubleTapCancel}
-  /// Callback invoked when a double tap is canceled.
-  /// For advanced gesture handling.
-  /// {@endtemplate}
-  final VoidCallback? onDoubleTapCancel;
-
-  /// {@template ShadButton.longPressDuration}
-  /// The duration required to trigger a long press, overriding the theme
-  /// default if provided. Controls the timing of [onLongPress] and related
-  /// callbacks.
-  /// {@endtemplate}
-  final Duration? longPressDuration;
-
-  /// {@template ShadButton.textDirection}
-  /// The text direction for the button's content, overriding the default if
-  /// specified. Can be set to [TextDirection.ltr] or [TextDirection.rtl].
-  /// {@endtemplate}
-  final TextDirection? textDirection;
-
-  /// {@template ShadButton.onFocusChange}
-  /// Callback invoked when the focus state changes, providing the new focus
-  /// value. Complements internal focus state management.
-  /// {@endtemplate}
-  final ValueChanged<bool>? onFocusChange;
-
-  /// {@template ShadButton.expands}
-  /// Whether the [child] expands to fill available space along the main axis.
-  /// Defaults to false if not specified.
-  /// {@endtemplate}
-  final bool? expands;
-
-  /// {@template ShadButton.textStyle}
-  /// The text style applied to the button's [child] when it is a [Text] widget,
-  /// overriding the theme default if provided.
-  /// Allows customization of font size, weight, and other text properties.
-  /// {@endtemplate}
-  final TextStyle? textStyle;
-
-  /// {@template ShadButton.canRequestFocus}
-  /// Whether the button can request focus.
-  /// Defaults to true if [enabled] is true, false otherwise.
-  /// {@endtemplate}
-  final bool? canRequestFocus;
 
   @override
   State<ShadButton> createState() => _ShadButtonState();

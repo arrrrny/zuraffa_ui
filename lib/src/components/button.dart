@@ -12,5 +12,6 @@ import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/separated_iterable.dart';
 part 'button/shad_button_variant.dart';
+part 'button/shad_button_base.dart';
 part 'button/shad_button.dart';
 part 'button/shad_button_state.dart';
