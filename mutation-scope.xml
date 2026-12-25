@@ -95,6 +95,8 @@
     <file>lib/src/app/shad_scroll_behavior.dart</file>
     <file>lib/src/components/table/cells.dart</file>
     <file>lib/src/components/table/state.dart</file>
+    # #313: part of the former 692-LOC lib/src/devtools/zfa_contract_inspector_overlay.dart
+    <file>lib/src/devtools/zfa_contract_inspector_overlay/zfa_inspector_implementation.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/model.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/capture.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/diff.dart</file>
