@@ -307,7 +307,7 @@
   "src/widgets/live_ui_screen_renderer.dart": "cb8b12a4e183153979f3b410dfc3e88704efdaba",
   "src/widgets/layout/layout_node_builders.dart": "84bad2df5dfb0d79e39cf8e0e9fe722a4809f302",
   "src/widgets/layout/responsive_scaffold_builder.dart": "04aeb1be9aec1ea2653ab69741afb797f23dfb89",
-  "src/widgets/display/display_node_builders.dart": "4ee35381f754e22fe4e095d58276aa3d2a656a20",
+  "src/widgets/display/display_node_builders.dart": "3e5c75557d9b5f6cf6f569a76dca1ebf6b53087e",
   "src/widgets/collections/collection_node_builders.dart": "0d12a17be4d06bb907c845edb90a643cd778c631",
   "src/widgets/collections/list_view_node_builder.dart": "6c091f1b887b5aa57b69f92c836a0a097d3bf5ef",
   "src/widgets/collections/data_table_node_builder.dart": "390eb6a137489da908f027bfdab2aef81f91a1ee",
@@ -374,5 +374,9 @@
   "src/registry/zfa_theme_scope.dart": "ef2271e6cfd77ecc9a84bd3db20743ff928afe7f",
   "src/registry/ui_render_context.dart": "1a7f37207b1f5613a6e85250bd0bbc7745f59c05",
   "zfa.dart": "8f8fd9fb6a57dd636fa5127d66c356d9337ea30f",
-  "dynamic_ui.dart": "c846c38608fbe8e2b456c49d2d2e52fc5b62fbd5"
+  "dynamic_ui.dart": "c846c38608fbe8e2b456c49d2d2e52fc5b62fbd5",
+  "src/widgets/display/display_node_builders/text_display.part.dart": "fc0610ae56f863ffcdba251c83e9692a63a16f42",
+  "src/widgets/display/display_node_builders/media_display.part.dart": "21fbad63ca634b70727c251a9b36e546b16fc7db",
+  "src/widgets/display/display_node_builders/price_display.part.dart": "78f5426095fbdfe7ba582b316df85b8211fed790",
+  "src/widgets/display/display_node_builders/data_display.part.dart": "cab69a3839d803a18504ececcf044b48c7d56bf1"
 }
