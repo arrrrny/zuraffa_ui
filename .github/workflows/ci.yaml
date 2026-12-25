@@ -119,3 +119,23 @@ jobs:
           # lowered: only that path leaves the measurement.
           zci coverage --floor-file coverage-floor.txt \
             --exempt-file 'src/**/*_web.dart'
+
+  loc-ceiling:
+    name: 600-LOC ceiling
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Fail on any hand-written lib file over 600 LOC
+        run: |
+          # Generated code is excluded; everything else under lib/ is hand-written
+          # and must respect the 600-LOC ecosystem ceiling (issue #286).
+          viol=$(find lib -name '*.dart' \
+            ! -name '*.g.dart' ! -name '*.zorphy.dart' ! -name '*.g.theme.dart' \
+            -exec wc -l {} + \
+            | awk '$2!="total" && $1>600 {print $1" "$2}')
+          if [ -n "$viol" ]; then
+            echo "::error::The following hand-written lib files exceed 600 LOC:"
+            echo "$viol"
+            exit 1
+          fi
+          echo "OK: no hand-written lib/ file exceeds 600 LOC."
