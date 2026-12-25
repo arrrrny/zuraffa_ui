@@ -52,6 +52,9 @@
     <file>lib/src/binding/zfa_two_way_binding.dart</file>
     <file>lib/src/binding/zfa_ui_state_binder.dart</file>
     <file>lib/src/boundary/ui_boundary_error_card.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/codemod.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/migration.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/node_mapping.dart</file>
 # #301: parts of the former 947-LOC lib/src/components/form/fields/select.dart
     <file>lib/src/components/form/fields/select/single.dart</file>
     <file>lib/src/components/form/fields/select/multiple.dart</file>
