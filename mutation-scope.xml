@@ -51,12 +51,20 @@
     <file>lib/src/binding/zfa_two_way_binding.dart</file>
     <file>lib/src/binding/zfa_ui_state_binder.dart</file>
     <file>lib/src/boundary/ui_boundary_error_card.dart</file>
+# #301: parts of the former 947-LOC lib/src/components/form/fields/select.dart
+    <file>lib/src/components/form/fields/select/single.dart</file>
+    <file>lib/src/components/form/fields/select/multiple.dart</file>
     <file>lib/src/dispatch/ui_action_dispatcher/types.dart</file>
     <file>lib/src/dispatch/ui_action_dispatcher/dispatcher.dart</file>
     <file>lib/src/registry/ui_render_context.dart</file>
     <file>lib/src/registry/zfa_styled_node.dart</file>
     <file>lib/src/registry/zfa_theme_scope.dart</file>
     <file>lib/src/registry/zfa_widget_registry.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/button_badge_nav_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/basic_and_form_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/overlay_progress_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/picker_and_nav_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/items_and_toggle_themes.dart</file>
     <file>lib/src/widgets/async_slot/async_boundary_node_builder.dart</file>
     <file>lib/src/widgets/async_slot/slot_node_builder.dart</file>
     <file>lib/src/widgets/collections/collection_node_builders.dart</file>
@@ -74,8 +82,28 @@
     <file>lib/src/widgets/layout/responsive_scaffold_builder.dart</file>
     <file>lib/src/widgets/live_ui_screen_renderer.dart</file>
     <file>lib/src/widgets/ui_screen_renderer.dart</file>
+    <file>lib/src/app/shad_app.dart</file>
+    <file>lib/src/app/shad_app_state.dart</file>
+    <file>lib/src/app/shad_scroll_behavior.dart</file>
+    <file>lib/src/components/table/cells.dart</file>
+    <file>lib/src/components/table/state.dart</file>
+    <file>lib/src/devtools/zfa_xray_tree/model.dart</file>
+    <file>lib/src/devtools/zfa_xray_tree/capture.dart</file>
+    <file>lib/src/devtools/zfa_xray_tree/diff.dart</file>
+    <file>lib/src/components/dialog.dart</file>
+    <file>lib/src/components/dialog/shad_dialog_route.dart</file>
+    <file>lib/src/components/dialog/shad_dialog.dart</file>
+    <file>lib/src/components/dialog/shad_dialog_content.dart</file>
+    <file>lib/src/theme/themes/default_theme_variant/button_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_variant/data_display_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_variant/overlay_feedback_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_variant/picker_input_themes.dart</file>
+    <file>lib/src/components/date_picker/widget.dart</file>
+    <file>lib/src/components/date_picker/state.dart</file>
   </files>
   <commands>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets</command>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/src/app test/widgets test/src/components test/src/theme test/src/raw_components test/identified test/integration test/e2e test/presentation test/screens test/live_ui test/accessibility test/devtools test/tdd test/testing test/contract test/domain test/agent test/unit test/migration test/packaging test/schema test/scripts test/slice_preview</command>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components test/devtools</command>
   </commands>
 </mutations>
