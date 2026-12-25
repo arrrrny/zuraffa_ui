@@ -51,7 +51,8 @@
     <file>lib/src/binding/zfa_two_way_binding.dart</file>
     <file>lib/src/binding/zfa_ui_state_binder.dart</file>
     <file>lib/src/boundary/ui_boundary_error_card.dart</file>
-    <file>lib/src/dispatch/ui_action_dispatcher.dart</file>
+    <file>lib/src/dispatch/ui_action_dispatcher/types.dart</file>
+    <file>lib/src/dispatch/ui_action_dispatcher/dispatcher.dart</file>
     <file>lib/src/registry/ui_render_context.dart</file>
     <file>lib/src/registry/zfa_styled_node.dart</file>
     <file>lib/src/registry/zfa_theme_scope.dart</file>
