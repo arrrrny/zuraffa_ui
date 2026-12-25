@@ -1,0 +1,222 @@
+part of '../context_menu.dart';
+
+@Deprecated(
+  'Context menus no longer share a tap region group. Each menu uses its own '
+  'group, shared with its submenus.',
+)
+const kContextMenuGroupId = ValueKey('context-menu');
+
+/// {@template ShadContextMenuRegion}
+/// A widget that shows the context menu when the user right clicks the [child]
+/// or long presses it (only on android and ios), unless a value to
+/// [longPressEnabled] is provided.
+///
+/// On Android and iOS, tapping the [child] also shows the context menu by
+/// default. This can be overridden using [tapEnabled].
+/// {@endtemplate}
+class ShadContextMenuRegion extends StatefulWidget {
+  /// {@macro ShadContextMenuRegion}
+  const ShadContextMenuRegion({
+    super.key,
+    required this.child,
+    required this.items,
+    this.visible,
+    this.constraints,
+    this.onHoverArea,
+    this.padding,
+    this.groupId,
+    this.effects,
+    this.shadows,
+    this.decoration,
+    this.filter,
+    this.controller,
+    this.supportedDevices,
+    this.longPressEnabled,
+    this.tapEnabled,
+    this.hitTestBehavior = HitTestBehavior.opaque,
+    this.popoverReverseDuration,
+  });
+
+  /// {@macro ShadPopover.reverseDuration}
+  final Duration? popoverReverseDuration;
+
+  /// {@template ShadContextMenuRegion.child}
+  /// The child that triggers the visibility of the context menu.
+  /// {@endtemplate}
+  final Widget child;
+
+  /// {@macro ShadContextMenu.items}
+  final List<Widget> items;
+
+  /// {@macro ShadContextMenu.visible}
+  final bool? visible;
+
+  /// {@macro ShadContextMenu.constraints}
+  final BoxConstraints? constraints;
+
+  /// {@macro ShadContextMenu.onHoverArea}
+  final ValueChanged<bool>? onHoverArea;
+
+  /// {@macro ShadContextMenu.padding}
+  final EdgeInsetsGeometry? padding;
+
+  /// {@macro ShadMouseArea.groupId}
+  final Object? groupId;
+
+  /// {@macro ShadPopover.effects}
+  final List<Effect<Object?>>? effects;
+
+  /// {@macro ShadPopover.shadows}
+  final List<BoxShadow>? shadows;
+
+  /// {@macro ShadPopover.decoration}
+  final ShadDecoration? decoration;
+
+  /// {@macro ShadPopover.filter}
+  final ImageFilter? filter;
+
+  /// {@macro ShadContextMenu.controller}
+  final ShadContextMenuController? controller;
+
+  /// {@template ShadContextMenuRegion.hitTestBehavior}
+  /// How this gesture detector should behave during hit testing.
+  ///
+  /// This defaults to [HitTestBehavior.opaque].
+  /// {@endtemplate}
+  final HitTestBehavior hitTestBehavior;
+
+  /// The kind of devices that are allowed to be recognized.
+  ///
+  /// If set to null, events from all device types will be recognized. Defaults
+  /// to null.
+  final Set<PointerDeviceKind>? supportedDevices;
+
+  /// {@template ShadContextMenuRegion.longPressEnabled}
+  /// Whether the context menu should be shown when the user long presses the
+  /// child, defaults to true only on Android and iOS.
+  /// {@endtemplate}
+  final bool? longPressEnabled;
+
+  /// {@template ShadContextMenuRegion.tapEnabled}
+  /// Whether the context menu should be shown when the user taps/left-clicks
+  /// the child.
+  ///
+  /// Defaults to true on Android and iOS, false on other platforms.
+  /// {@endtemplate}
+  final bool? tapEnabled;
+
+  @override
+  State<ShadContextMenuRegion> createState() => _ShadContextMenuRegionState();
+}
+
+class _ShadContextMenuRegionState extends State<ShadContextMenuRegion> {
+  ShadContextMenuController? _controller;
+  ShadContextMenuController get controller =>
+      widget.controller ??
+      (_controller ??= ShadContextMenuController(
+        isOpen: widget.visible ?? false,
+      ));
+  Offset? offset;
+
+  final isContextMenuAlreadyDisabled = kIsWeb && !BrowserContextMenu.enabled;
+
+  @override
+  void didUpdateWidget(covariant ShadContextMenuRegion oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.visible != null) {
+      controller.setOpen(widget.visible!);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  void showAtOffset(Offset offset) {
+    if (!mounted) return;
+    setState(() => this.offset = offset);
+    controller.show();
+  }
+
+  void hide() {
+    controller.hide();
+  }
+
+  void show(Offset offset) {
+    showAtOffset(offset);
+  }
+
+  void onLongPress() {
+    assert(offset != null, 'offset must not be null');
+    showAtOffset(offset!);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final effectiveLongPressEnabled =
+        widget.longPressEnabled ??
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
+
+    final effectiveTapEnabled =
+        widget.tapEnabled ??
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
+
+    final isWindows = defaultTargetPlatform == TargetPlatform.windows;
+
+    return ShadContextMenu(
+      anchor: offset == null ? null : ShadGlobalAnchor(offset!),
+      controller: controller,
+      items: widget.items,
+      constraints: widget.constraints,
+      onHoverArea: widget.onHoverArea,
+      padding: widget.padding,
+      groupId: widget.groupId,
+      effects: widget.effects,
+      shadows: widget.shadows,
+      decoration: widget.decoration,
+      filter: widget.filter,
+      popoverReverseDuration: widget.popoverReverseDuration,
+      child: ShadGestureDetector(
+        behavior: widget.hitTestBehavior,
+        supportedDevices: widget.supportedDevices,
+        onTapDown: (d) {
+          if (effectiveTapEnabled) {
+            if (controller.isOpen) {
+              hide();
+            } else {
+              show(d.globalPosition);
+            }
+          } else {
+            hide();
+          }
+        },
+        onSecondaryTapDown: (d) async {
+          if (kIsWeb && !isContextMenuAlreadyDisabled) {
+            await BrowserContextMenu.disableContextMenu();
+          }
+          if (!isWindows) show(d.globalPosition);
+        },
+        onSecondaryTapUp: (d) async {
+          if (isWindows) {
+            show(d.globalPosition);
+            await Future<void>.delayed(Duration.zero);
+          }
+          if (kIsWeb && !isContextMenuAlreadyDisabled) {
+            await BrowserContextMenu.enableContextMenu();
+          }
+        },
+        onLongPressStart: effectiveLongPressEnabled
+            ? (d) {
+                offset = d.globalPosition;
+              }
+            : null,
+        onLongPress: effectiveLongPressEnabled ? onLongPress : null,
+        child: widget.child,
+      ),
+    );
+  }
+}
