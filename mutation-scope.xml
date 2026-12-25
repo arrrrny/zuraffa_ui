@@ -103,6 +103,11 @@
     <file>lib/src/theme/themes/default_theme_variant/data_display_themes.dart</file>
     <file>lib/src/theme/themes/default_theme_variant/overlay_feedback_themes.dart</file>
     <file>lib/src/theme/themes/default_theme_variant/picker_input_themes.dart</file>
+    <!-- #315: part of the former 683-LOC lib/src/theme/text_theme/theme.dart
+         (helpers: OmitFamilyAndPackageExtension, GoogleFontBuilder,
+         GoogleFontTextStyle). The ShadTextTheme class stayed in the root;
+         theme.dart was not previously mutation-scoped. -->
+    <file>lib/src/theme/text_theme/theme/google_font_helpers.dart</file>
     <file>lib/src/components/date_picker/widget.dart</file>
     <file>lib/src/components/date_picker/state.dart</file>
 <file>lib/src/components/input/shad_input.dart</file>
