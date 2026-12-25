@@ -73,6 +73,8 @@
     <file>lib/src/widgets/layout/responsive_scaffold_builder.dart</file>
     <file>lib/src/widgets/live_ui_screen_renderer.dart</file>
     <file>lib/src/widgets/ui_screen_renderer.dart</file>
+    <file>lib/src/components/table/cells.dart</file>
+    <file>lib/src/components/table/state.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/model.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/capture.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/diff.dart</file>
