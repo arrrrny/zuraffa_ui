@@ -25,8 +25,8 @@ final _partDirective = RegExp("^part '([^']+)';", multiLine: true);
 /// generated part as hand-written when the variant lands in root `lib`.
 final _zorphyHeader = RegExp(
   r"^// dart format width=80\npart of '[^']*';\n\n"
-  r"(?:// ignore_for_file: [^\n]*\n)*"
-  r"// ignore_for_file: type=lint",
+  '(?:// ignore_for_file: [^\n]*\n)*'
+  '// ignore_for_file: type=lint',
 );
 
 /// Builds a throwaway package tree in a temp dir and returns its absolute
