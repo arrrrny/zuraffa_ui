@@ -26,6 +26,7 @@ typedef ZfaToastVariant = ShadToastVariant;
 typedef ZfaToast = ShadToast;
 
 // src/components/time_picker.dart
+typedef ZfaTimePickerController = ShadTimePickerController;
 typedef ZfaDayPeriod = ShadDayPeriod;
 typedef ZfaTimeOfDay = ShadTimeOfDay;
 typedef ZfaTimePickerVariant = ShadTimePickerVariant;
@@ -33,7 +34,6 @@ typedef ZfaTimePicker = ShadTimePicker;
 typedef ZfaTimePickerField = ShadTimePickerField;
 typedef ZfaTimePickerTextEditingController =
     ShadTimePickerTextEditingController;
-typedef ZfaTimePickerController = ShadTimePickerController;
 
 // src/components/textarea.dart
 typedef ZfaTextarea = ShadTextarea;
@@ -96,9 +96,9 @@ typedef ZfaSelectController<T> = ShadSelectController<T>;
 typedef ZfaResizeResult = ShadResizeResult;
 typedef ZfaPanelInfo = ShadPanelInfo;
 typedef ZfaResizablePanelGroup = ShadResizablePanelGroup;
-typedef ZfaResizablePanelGroupState = ShadResizablePanelGroupState;
 typedef ZfaResizablePanel = ShadResizablePanel;
 typedef ZfaResizableController = ShadResizableController;
+typedef ZfaResizablePanelGroupState = ShadResizablePanelGroupState;
 
 // src/components/radio.dart
 typedef ZfaRadioGroup<T> = ShadRadioGroup<T>;
@@ -137,9 +137,9 @@ typedef ZfaItemSeparator = ShadItemSeparator;
 
 // src/components/input_otp.dart
 typedef ZfaInputOTP = ShadInputOTP;
-typedef ZfaInputOTPState = ShadInputOTPState;
 typedef ZfaInputOTPGroup = ShadInputOTPGroup;
 typedef ZfaInputOTPSlot = ShadInputOTPSlot;
+typedef ZfaInputOTPState = ShadInputOTPState;
 
 // src/components/input.dart
 typedef ZfaInputState = ShadInputState;
