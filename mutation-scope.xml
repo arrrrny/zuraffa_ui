@@ -47,6 +47,9 @@
     <file>lib/src/binding/ui_expression_parser.part.dart</file>
     <file>lib/src/binding/ui_expression_tokens.part.dart</file>
     <file>lib/src/binding/zfa_binding_resolver.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/core.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/binding_types.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/resolver.dart</file>
     <file>lib/src/binding/zfa_bound_builder.dart</file>
     <file>lib/src/binding/zfa_item_scope.dart</file>
     <file>lib/src/binding/zfa_two_way_binding.dart</file>
