@@ -4,13 +4,13 @@
   hand-written surface (arrrrny/zuraffa_ui#176).
 
   The scope is the hand-written half of the v8 UI stack:
-  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split) and `lib/src/utils/gesture_detector/` (added for #320's split). Generated
+  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split) and `lib/src/components/textarea/` (added for #307's split) and `lib/src/components/sonner/` (#312) splits and `lib/src/identified/app/zuraffa_app/` (added for #319's split) and `lib/src/utils/gesture_detector/` (added for #320's split). Generated
   `*.zorphy.dart` / `*.g.dart` parts are NOT in scope: their bodies are
   emitted, so a survivor there is a generator defect, and the contract
   suites cover them instead.
 
   The sweep command is the mirror test slice of the same trees plus the
-  components slice for #311 and the utils slice for #320, so a
+  components slices for #311, #307 and #312 and the utils slice for #320, so a
   mutant is verified by the tests that own its file rather than the whole
   suite.
 
@@ -52,6 +52,9 @@
     <file>lib/src/binding/zfa_two_way_binding.dart</file>
     <file>lib/src/binding/zfa_ui_state_binder.dart</file>
     <file>lib/src/boundary/ui_boundary_error_card.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/codemod.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/migration.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/node_mapping.dart</file>
 # #301: parts of the former 947-LOC lib/src/components/form/fields/select.dart
     <file>lib/src/components/form/fields/select/single.dart</file>
     <file>lib/src/components/form/fields/select/multiple.dart</file>
@@ -90,8 +93,12 @@
     <file>lib/src/app/shad_app.dart</file>
     <file>lib/src/app/shad_app_state.dart</file>
     <file>lib/src/app/shad_scroll_behavior.dart</file>
+    <!-- #319: part of the split of lib/src/identified/app/zuraffa_app.dart -->
+    <file>lib/src/identified/app/zuraffa_app/_impl.dart</file>
     <file>lib/src/components/table/cells.dart</file>
     <file>lib/src/components/table/state.dart</file>
+    # #313: part of the former 692-LOC lib/src/devtools/zfa_contract_inspector_overlay.dart
+    <file>lib/src/devtools/zfa_contract_inspector_overlay/zfa_inspector_implementation.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/model.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/capture.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/diff.dart</file>
@@ -124,6 +131,9 @@
     <file>lib/src/components/slider/slider_state.dart</file>
     <!-- #320: part of the former 624-LOC lib/src/utils/gesture_detector.dart. -->
     <file>lib/src/utils/gesture_detector/gesture_detector_state.dart</file>
+<file>lib/src/components/sonner/sonner_state.dart</file>
+    <file>lib/src/components/textarea/textarea_state.dart</file>
+    <file>lib/src/components/textarea/textarea_resize_grip.dart</file>
   </files>
   <commands>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components test/src/utils</command>
