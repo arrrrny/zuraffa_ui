@@ -109,6 +109,12 @@
     <file>lib/src/components/time_picker/picker.dart</file>
     <file>lib/src/components/time_picker/state.dart</file>
     <file>lib/src/components/time_picker/field.dart</file>
+    <!-- #296: parts of the former 1197-LOC lib/src/components/button.dart.
+         shad_button_docs.dart is comment-only (the {@template ShadButton.*}
+         doc blocks); shad_button.dart / shad_button_state.dart carry the code. -->
+    <file>lib/src/components/button/shad_button.dart</file>
+    <file>lib/src/components/button/shad_button_docs.dart</file>
+    <file>lib/src/components/button/shad_button_state.dart</file>
     <file>lib/src/components/slider/slider_state.dart</file>
   </files>
   <commands>
