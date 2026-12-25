@@ -59,6 +59,22 @@ void main() {
 
   test('every zorphy-generated part uses the .zorphy.dart suffix', () {
     final partDirective = RegExp("^part '([^']+)';", multiLine: true);
+    // Zorphy stamps generated output with a header as the first non-empty line;
+    // hand-written parts that only reference Zorro annotations/types do not
+    // carry it, so they are not generated output (#125 guards generated parts,
+    // not any part mentioning Zorro).
+    const generatedHeader = '// dart format width=80';
+    // Zorphy-specific generated markers (the value/bounded-wire interfaces and
+    // lenses the codegen emits). Theme-generated `.g.theme.dart` parts carry
+    // the header but not these; hand-written parts carry neither — so only
+    // genuine zorphy output is treated as generated (#125 guards zorphy parts).
+    final zorphyMarkers = RegExp(
+      'ZorphyValueBase|ZorphyBoundedWireEncodable|'
+      'ZorphyLens|ZorroLens|ZorphyValue',
+    );
+    bool isZorphyGenerated(String content) =>
+        content.trimLeft().startsWith(generatedHeader) &&
+        zorphyMarkers.hasMatch(content);
     final offenders = <String>[];
 
     for (final entity in Directory('lib').listSync(recursive: true)) {
@@ -72,7 +88,7 @@ void main() {
         if (!part.existsSync()) {
           continue;
         }
-        if (!part.readAsStringSync().contains('Zorphy')) {
+        if (!isZorphyGenerated(part.readAsStringSync())) {
           continue;
         }
         if (!part.path.endsWith('.zorphy.dart')) {
