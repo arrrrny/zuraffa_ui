@@ -33,6 +33,8 @@ void main() {
   // show why the six expandable goldens report as skipped, not that
   // they regressed. See #7.
   if (skipExpandableGoldens) {
+    // The skip cannot carry a reason string, so print once to show why the
+    // six expandable goldens are skipped, not that they regressed (#7).
     // ignore: avoid_print
     print(
       'sheet_test: 6 expandable goldens skipped — Linux-rendered; '

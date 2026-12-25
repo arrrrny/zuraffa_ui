@@ -4,12 +4,13 @@
   hand-written surface (arrrrny/zuraffa_ui#176).
 
   The scope is the hand-written half of the v8 UI stack:
-  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/`. Generated
+  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split). Generated
   `*.zorphy.dart` / `*.g.dart` parts are NOT in scope: their bodies are
   emitted, so a survivor there is a generator defect, and the contract
   suites cover them instead.
 
-  The sweep command is the mirror test slice of the same six trees, so a
+  The sweep command is the mirror test slice of the same trees plus the
+  components slice for #311, so a
   mutant is verified by the tests that own its file rather than the whole
   suite.
 
@@ -71,6 +72,10 @@
     <file>lib/src/widgets/collections/data_table_node_builder.dart</file>
     <file>lib/src/widgets/collections/list_view_node_builder.dart</file>
     <file>lib/src/widgets/display/display_node_builders.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/text_display.part.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/media_display.part.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/price_display.part.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/data_display.part.dart</file>
     <file>lib/src/widgets/interactive/interactive_button_node.part.dart</file>
     <file>lib/src/widgets/interactive/interactive_input_node.part.dart</file>
     <file>lib/src/widgets/interactive/interactive_node_builders.dart</file>
@@ -106,10 +111,12 @@
     <file>lib/src/components/input/selection_gesture.dart</file>
     <file>lib/src/components/input/selection_toolbar.dart</file>
     <file>lib/src/components/input/toolbar_button.dart</file>
+    <file>lib/src/components/slider/slider_state.dart</file>
   </files>
   <commands>
-    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets</command>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components</command>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/src/app test/widgets test/src/components test/src/theme test/src/raw_components test/identified test/integration test/e2e test/presentation test/screens test/live_ui test/accessibility test/devtools test/tdd test/testing test/contract test/domain test/agent test/unit test/migration test/packaging test/schema test/scripts test/slice_preview</command>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components test/devtools</command>
   </commands>
 </mutations>
+
