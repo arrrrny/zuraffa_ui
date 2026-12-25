@@ -1,3 +1,6 @@
+// Raw-portal tests pass every named argument explicitly — including values
+// that match constructor defaults — so each configuration is pinned and the
+// raw parameter surface is exercised deterministically.
 // ignore_for_file: avoid_redundant_argument_values
 
 import 'package:flutter_test/flutter_test.dart';

@@ -367,6 +367,9 @@ class ShadFormState extends State<ShadForm> {
         return Form(
           key: _formKey,
           autovalidateMode: mode,
+          // `onPopInvoked` is deprecated in favor of `onPopInvokedWithResult`
+          // (same-package deprecation); the legacy callback stays wired for
+          // callers not yet migrated.
           // ignore: deprecated_member_use_from_same_package
           onPopInvoked: widget.onPopInvoked, // ignore: deprecated_member_use
           onPopInvokedWithResult: widget.onPopInvokedWithResult,
