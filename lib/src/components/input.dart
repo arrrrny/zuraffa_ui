@@ -22,6 +22,7 @@ import 'package:zuraffa_ui/src/utils/clipboard/clipboard_service.dart';
 import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
 import 'package:zuraffa_ui/src/utils/separated_iterable.dart';
 part 'input/part_1.dart';
+part 'input/shad_input_base.dart';
 part 'input/shad_input.dart';
 part 'input/shad_input_state.dart';
 part 'input/input_selection_gesture_detector_builder.dart';

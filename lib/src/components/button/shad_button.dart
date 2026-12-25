@@ -714,4 +714,3 @@ class ShadButton extends StatefulWidget {
   @override
   State<ShadButton> createState() => _ShadButtonState();
 }
-

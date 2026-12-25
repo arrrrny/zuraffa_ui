@@ -443,4 +443,3 @@ class _ShadButtonState extends State<ShadButton> {
     );
   }
 }
-
