@@ -1,15 +1,10 @@
 part of '../context_menu.dart';
 
+@Deprecated(
+  'Context menus no longer share a tap region group. Each menu uses its own '
+  'group, shared with its submenus.',
+)
 const kContextMenuGroupId = ValueKey('context-menu');
-
-/// {@template ShadContextMenuRegion}
-/// A widget that shows the context menu when the user right clicks the [child]
-/// or long presses it (only on android and ios), unless a value to
-/// [longPressEnabled] is provided.
-///
-/// On Android and iOS, tapping the [child] also shows the context menu by
-/// default. This can be overridden using [tapEnabled].
-/// {@endtemplate}
 
 /// {@template ShadContextMenuRegion}
 /// A widget that shows the context menu when the user right clicks the [child]

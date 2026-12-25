@@ -90,7 +90,10 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
     final effectiveTrailingTextStyle =
         widget.trailingTextStyle ??
         theme.contextMenuTheme.trailingTextStyle ??
-        theme.textTheme.muted.copyWith(fontSize: 12, height: 1);
+        theme.textTheme.muted.copyWith(
+          fontSize: 12,
+          height: 1,
+        );
 
     final effectiveBackgroundColor =
         widget.backgroundColor ?? theme.contextMenuTheme.backgroundColor;
@@ -155,7 +158,10 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
       child: Row(
         children: [
           if (widget.leading != null)
-            Padding(padding: effectiveLeadingPadding, child: widget.leading),
+            Padding(
+              padding: effectiveLeadingPadding,
+              child: widget.leading,
+            ),
           Expanded(
             child: DefaultTextStyle(
               style: effectiveTextStyle,
@@ -185,7 +191,10 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
     // if the item has at least one submenu item, wrap it in a provider to
     //provide the controller to the submenu items
     if (widget.items.isNotEmpty) {
-      child = ShadProvider(data: controller, child: child);
+      child = ShadProvider(
+        data: controller,
+        child: child,
+      );
     }
 
     return child;
