@@ -21,6 +21,7 @@ import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
 part '../presentation/controllers/select_controller.dart';
 part 'select/shad_selected_option_builder.dart';
+part 'select/shad_select_base.dart';
 part 'select/shad_select.dart';
 part 'select/shad_select_state.dart';
 part 'select/shad_option.dart';
