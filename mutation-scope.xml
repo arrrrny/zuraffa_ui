@@ -4,13 +4,13 @@
   hand-written surface (arrrrny/zuraffa_ui#176).
 
   The scope is the hand-written half of the v8 UI stack:
-  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split). Generated
+  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split) and `lib/src/utils/gesture_detector/` (added for #320's split). Generated
   `*.zorphy.dart` / `*.g.dart` parts are NOT in scope: their bodies are
   emitted, so a survivor there is a generator defect, and the contract
   suites cover them instead.
 
   The sweep command is the mirror test slice of the same trees plus the
-  components slice for #311, so a
+  components slice for #311 and the utils slice for #320, so a
   mutant is verified by the tests that own its file rather than the whole
   suite.
 
@@ -122,9 +122,11 @@
     <file>lib/src/components/button/shad_button_docs.dart</file>
     <file>lib/src/components/button/shad_button_state.dart</file>
     <file>lib/src/components/slider/slider_state.dart</file>
+    <!-- #320: part of the former 624-LOC lib/src/utils/gesture_detector.dart. -->
+    <file>lib/src/utils/gesture_detector/gesture_detector_state.dart</file>
   </files>
   <commands>
-    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components</command>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components test/src/utils</command>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/src/app test/widgets test/src/components test/src/theme test/src/raw_components test/identified test/integration test/e2e test/presentation test/screens test/live_ui test/accessibility test/devtools test/tdd test/testing test/contract test/domain test/agent test/unit test/migration test/packaging test/schema test/scripts test/slice_preview</command>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components test/devtools</command>
   </commands>
