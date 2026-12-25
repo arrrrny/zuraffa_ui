@@ -105,6 +105,12 @@
     <file>lib/src/theme/themes/default_theme_variant/picker_input_themes.dart</file>
     <file>lib/src/components/date_picker/widget.dart</file>
     <file>lib/src/components/date_picker/state.dart</file>
+<file>lib/src/components/input/shad_input.dart</file>
+    <file>lib/src/components/input/shad_input_state.dart</file>
+    <file>lib/src/components/input/shad_input_build.dart</file>
+    <file>lib/src/components/input/selection_gesture.dart</file>
+    <file>lib/src/components/input/selection_toolbar.dart</file>
+    <file>lib/src/components/input/toolbar_button.dart</file>
     <file>lib/src/components/time_picker/models.dart</file>
     <file>lib/src/components/time_picker/picker.dart</file>
     <file>lib/src/components/time_picker/state.dart</file>
