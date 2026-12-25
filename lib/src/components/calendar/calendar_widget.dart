@@ -1,7 +1,7 @@
 part of '../calendar.dart';
 
-// ignore_for_file: use_super_parameters
 // These ctors forward/transform params into the shared base, not identity.
+// ignore_for_file: use_super_parameters
 /// A customizable calendar widget styled to match the Shadcn UI design system.
 class ShadCalendar extends _ShadCalendarParams {
   /// Creates a single-date selection calendar widget.
