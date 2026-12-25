@@ -4,7 +4,7 @@
   hand-written surface (arrrrny/zuraffa_ui#176).
 
   The scope is the hand-written half of the v8 UI stack:
-  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split). Generated
+  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split) and `lib/src/components/toggle_group/` (added for #316's split). Generated
   `*.zorphy.dart` / `*.g.dart` parts are NOT in scope: their bodies are
   emitted, so a survivor there is a generator defect, and the contract
   suites cover them instead.
@@ -122,6 +122,12 @@
     <file>lib/src/components/button/shad_button_docs.dart</file>
     <file>lib/src/components/button/shad_button_state.dart</file>
     <file>lib/src/components/slider/slider_state.dart</file>
+    <!-- #316: parts of the former 650-LOC lib/src/components/toggle_group.dart.
+         toggle_group/state.dart carries ShadToggleGroupState; toggle_group/item.dart
+         carries ShadToggleGroupItem; the root keeps the public widget and the
+         ShadToggleGroupType enum. -->
+    <file>lib/src/components/toggle_group/item.dart</file>
+    <file>lib/src/components/toggle_group/state.dart</file>
   </files>
   <commands>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components</command>
