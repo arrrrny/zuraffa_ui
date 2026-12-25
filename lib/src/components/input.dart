@@ -25,3 +25,4 @@ part 'input/part_1.dart';
 part 'input/shad_input.dart';
 part 'input/shad_input_state.dart';
 part 'input/input_selection_gesture_detector_builder.dart';
+part 'input/ShadInputStateHelpers.dart';

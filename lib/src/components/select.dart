@@ -24,3 +24,4 @@ part 'select/shad_selected_option_builder.dart';
 part 'select/shad_select.dart';
 part 'select/shad_select_state.dart';
 part 'select/shad_option.dart';
+part 'select/ShadSelectStateHelpers.dart';
