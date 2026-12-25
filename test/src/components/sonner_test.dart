@@ -138,6 +138,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350)); // fully shown
 
+    // hide()'s Future is the reverse animation the pump below settles, so not
+    // awaiting it is intentional here.
     // ignore: unawaited_futures
     state.hide(first); // visible=false, reverse in flight
     await tester.pump(const Duration(milliseconds: 50));
