@@ -74,14 +74,39 @@ void main() {
   final extensions = <String>[];
   final seen = <String, String>{};
 
+  final deprecatedAliases = <String>{};
+
   for (final entry in files.entries) {
     final file = entry.key;
     final library = entry.value;
     final source = File('lib/$file').readAsStringSync();
     final declarations = <_Declaration>[];
-    for (final line in source.split('\n')) {
+    final lines = source.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      final line = lines[i];
       final declaration = _parseDeclaration(line);
       if (declaration == null) continue;
+      var deprecated = false;
+      for (var j = i - 1; j >= 0 && j > i - 20; j--) {
+        final t = lines[j].trim();
+        if (t.isEmpty || t.startsWith('///')) continue;
+        if (t.startsWith('@')) {
+          if (t.contains('@Deprecated') || t.contains('@deprecated')) {
+            deprecated = true;
+            break;
+          }
+          continue;
+        }
+        if (RegExp(
+          r'^(?:abstract |final |sealed |base |interface )?(?:class|mixin|enum|typedef|extension)\b',
+        ).hasMatch(t)) {
+          break;
+        }
+        if (t == ')' || t.startsWith("'") || t == ',' || t.endsWith(',')) {
+          continue;
+        }
+        break;
+      }
       if (declaration.kind == 'extension') {
         // Dart cannot alias an extension name; only the Shad-named ones are
         // worth reporting (an unnamed `extension on X` parses as `on`).
@@ -114,6 +139,7 @@ void main() {
       }
       seen[declaration.name] = file;
       declarations.add(declaration);
+      if (deprecated) deprecatedAliases.add(_aliasFor(declaration.name));
     }
     if (declarations.isNotEmpty) {
       declarationsByLibrary.putIfAbsent(library, () => []).addAll(declarations);
@@ -168,9 +194,7 @@ void main() {
   for (final extension in extensions) {
     buffer.writeln('//   $extension');
   }
-  buffer
-    ..writeln('// ignore_for_file: deprecated_member_use_from_same_package')
-    ..writeln();
+  buffer.writeln();
 
   final imports = declarationsByLibrary.keys.toList()..sort();
   for (final file in imports) {
@@ -178,8 +202,10 @@ void main() {
   }
   buffer.writeln();
 
+  final declBuffer = StringBuffer();
+
   for (final file in declarationsByLibrary.keys) {
-    buffer.writeln('// $file');
+    declBuffer.writeln('// $file');
     for (final declaration in declarationsByLibrary[file]!) {
       final alias = _aliasFor(declaration.name);
       final parameters = declaration.typeParameters;
@@ -192,23 +218,54 @@ void main() {
       switch (declaration.kind) {
         case 'type':
           _write(
-            buffer,
+            declBuffer,
             'typedef $alias$aliasParameters = ${declaration.name}$arguments;',
           );
         case 'function':
-          _write(buffer, 'const $alias = ${declaration.name};');
+          _write(declBuffer, 'const $alias = ${declaration.name};');
         default:
-          _write(buffer, 'final $alias = ${declaration.name};');
+          _write(declBuffer, 'final $alias = ${declaration.name};');
       }
     }
-    buffer.writeln();
+    declBuffer.writeln();
   }
 
-  final output = File(
-    'lib/$_mappingPath',
-  );
+  // Split the declaration body into ceiling-compliant part files so no
+  // generated file exceeds the 600-LOC ceiling; the barrel (header + imports
+  // + part directives) stays the library entry point.
+  final declLines = declBuffer.toString().trimRight().split('\n');
+  const maxPartLines = 500;
+  final chunks = <List<String>>[];
+  for (var i = 0; i < declLines.length; i += maxPartLines) {
+    final end = (i + maxPartLines).clamp(0, declLines.length);
+    chunks.add(declLines.sublist(i, end));
+  }
+  if (chunks.isEmpty) chunks.add(<String>[]);
+
+  final out = StringBuffer()..write(buffer.toString());
+  for (var i = 0; i < chunks.length; i++) {
+    out.writeln("part 'zfa_engine_aliases_part${i + 1}.dart';");
+  }
+  final output = File('lib/$_mappingPath');
   output.parent.createSync(recursive: true);
-  output.writeAsStringSync('${buffer.toString().trimRight()}\n');
+  output.writeAsStringSync('${out.toString().trimRight()}\n');
+  const plainHeader = "part of 'zfa_engine_aliases.dart';\n\n";
+  const ignoreHeader =
+      "part of 'zfa_engine_aliases.dart';\n"
+      '// ignore_for_file: deprecated_member_use_from_same_package\n\n';
+  for (var i = 0; i < chunks.length; i++) {
+    final chunkText = chunks[i].join('\n').trimRight();
+    final needsIgnore = deprecatedAliases.any(
+      (alias) => RegExp(r'\b' + alias + r'\b').hasMatch(chunkText),
+    );
+    final header = needsIgnore ? ignoreHeader : plainHeader;
+    final partName = 'zfa_engine_aliases_part${i + 1}.dart';
+    final relative = _mappingPath.replaceFirst(
+      'zfa_engine_aliases.dart',
+      partName,
+    );
+    File('lib/$relative').writeAsStringSync('$header$chunkText\n');
+  }
 
   final aliasCount = seen.length;
   stdout.writeln(

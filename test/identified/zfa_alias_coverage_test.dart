@@ -52,7 +52,24 @@ const _mappingPath = 'lib/src/identified/mapping/zfa_engine_aliases.dart';
 const _mappingExportPath = 'src/identified/mapping/zfa_engine_aliases.dart';
 
 void main() {
-  final mapping = File(_mappingPath).readAsStringSync();
+  final mappingFile = File(_mappingPath);
+  final mappingBuffer = StringBuffer(mappingFile.readAsStringSync());
+  // The generator emits the map as a barrel plus ≤600-LOC part files; read
+  // them all so the drift check sees the whole map, not just the barrel.
+  final mappingParts =
+      mappingFile.parent
+          .listSync()
+          .whereType<File>()
+          .where(
+            (f) =>
+                f.uri.pathSegments.last.startsWith('zfa_engine_aliases_part'),
+          )
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+  for (final part in mappingParts) {
+    mappingBuffer.write(part.readAsStringSync());
+  }
+  final mapping = mappingBuffer.toString();
   final engine = _engineDeclarations();
 
   // alias -> engine name, from `typedef ZfaX<T> = ShadX<T>;` and the

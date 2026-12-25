@@ -44,10 +44,26 @@ extension $$ShadNodeExt on ShadNode {}
       reason: 'generator failed on the fixture: ${result.stderr}',
     );
 
-    final mapping = File(
-      '${fixture.path}/lib/src/identified/mapping/'
-      'zfa_engine_aliases.dart',
-    ).readAsStringSync();
+    final mappingDir = Directory(
+      '${fixture.path}/lib/src/identified/mapping/',
+    );
+    final mappingBuffer = StringBuffer(
+      File('${mappingDir.path}/zfa_engine_aliases.dart').readAsStringSync(),
+    );
+    final mappingParts =
+        mappingDir
+            .listSync()
+            .whereType<File>()
+            .where(
+              (f) =>
+                  f.uri.pathSegments.last.startsWith('zfa_engine_aliases_part'),
+            )
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
+    for (final part in mappingParts) {
+      mappingBuffer.write(part.readAsStringSync());
+    }
+    final mapping = mappingBuffer.toString();
     final emitted = mapping
         .split('\n')
         .where((line) => line.contains(r'$$'))
