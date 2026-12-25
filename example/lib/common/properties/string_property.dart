@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class MyStringProperty extends StatelessWidget {
   const MyStringProperty({
@@ -32,7 +32,7 @@ class MyStringProperty extends StatelessWidget {
           onChanged: onChanged,
           placeholder: placeholder,
           inputFormatters: inputFormatters,
-        )
+        ),
       ],
     );
   }

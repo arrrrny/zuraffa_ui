@@ -1,13 +1,13 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/src/components/button.dart';
-import 'package:shadcn_ui/src/theme/components/button.dart';
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-import 'package:shadcn_ui/src/theme/data.dart';
-import 'package:shadcn_ui/src/theme/theme.dart';
-import 'package:shadcn_ui/src/utils/debug_check.dart';
-import 'package:shadcn_ui/src/utils/gesture_detector.dart';
-import 'package:shadcn_ui/src/utils/states_controller.dart';
+import 'package:flutter/widgets.dart';
+import 'package:zuraffa_ui/src/components/button.dart';
+import 'package:zuraffa_ui/src/presentation/controllers/states_controller.dart';
+import 'package:zuraffa_ui/src/theme/components/button.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/theme/data.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/utils/debug_check.dart';
+import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 
 /// A customizable icon-only button widget with variant styling.
 ///
@@ -107,9 +107,9 @@ class ShadIconButton extends StatelessWidget {
     this.onDoubleTapCancel,
     this.longPressDuration,
   }) : assert(
-          variant != ShadButtonVariant.link,
-          "ShadIconButton doesn't support the link variant",
-        );
+         variant != ShadButtonVariant.link,
+         "ShadIconButton doesn't support the link variant",
+       );
 
   /// Creates a destructive variant icon button widget, typically for warning or
   /// error actions.
@@ -433,7 +433,6 @@ class ShadIconButton extends StatelessWidget {
     assert(debugCheckHasShadTheme(context));
 
     final theme = ShadTheme.of(context);
-    final materialTheme = Theme.of(context);
 
     final defaultSize =
         buttonTheme(theme).sizesTheme?.icon ?? theme.buttonSizesTheme.icon!;
@@ -444,7 +443,7 @@ class ShadIconButton extends StatelessWidget {
     final effectiveHeight = height ?? defaultSize.height;
 
     return IconTheme(
-      data: materialTheme.iconTheme.copyWith(size: iconSize),
+      data: IconThemeData(size: iconSize),
       child: ShadButton.raw(
         variant: variant,
         width: effectiveWidth,

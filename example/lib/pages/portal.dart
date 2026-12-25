@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class ShadPortalPage extends StatefulWidget {
   const ShadPortalPage({super.key});
@@ -15,15 +15,15 @@ class _ShadPortalPageState extends State<ShadPortalPage> {
   late final Timer timer;
   var alignmentIndex = 0;
   final alignments = [
-    Alignment.topLeft,
-    Alignment.topCenter,
-    Alignment.topRight,
-    Alignment.centerLeft,
-    Alignment.center,
-    Alignment.centerRight,
-    Alignment.bottomLeft,
-    Alignment.bottomCenter,
-    Alignment.bottomRight,
+    AlignmentGeometry.topStart,
+    AlignmentGeometry.topCenter,
+    AlignmentGeometry.topEnd,
+    AlignmentGeometry.centerStart,
+    AlignmentGeometry.center,
+    AlignmentGeometry.centerEnd,
+    AlignmentGeometry.bottomStart,
+    AlignmentGeometry.bottomCenter,
+    AlignmentGeometry.bottomEnd,
   ];
 
   @override

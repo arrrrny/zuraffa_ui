@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shadcn_ui/src/app.dart';
-import 'package:shadcn_ui/src/components/disabled.dart';
-import 'package:shadcn_ui/src/components/radio.dart';
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-
-import '../../extra/pump_async_widget.dart'; // Assuming this is available in your project
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/src/app.dart';
+import 'package:zuraffa_ui/src/components/disabled.dart';
+import 'package:zuraffa_ui/src/components/form/fields/radio.dart';
+import 'package:zuraffa_ui/src/components/form/form.dart';
+import 'package:zuraffa_ui/src/components/radio.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 
 void main() {
   // Helper method to create a test widget wrapped in ShadApp and Scaffold
@@ -18,9 +18,10 @@ void main() {
   }
 
   group('ShadRadioGroup and ShadRadio', () {
-    testWidgets('renders with no initial selection correctly',
-        (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+    testWidgets('renders with no initial selection correctly', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
         createTestWidget(
           const ShadRadioGroup<String>(
             items: [
@@ -61,9 +62,10 @@ void main() {
       expect(wrapFinder, findsOneWidget);
     });
 
-    testWidgets('renders with initial selection correctly',
-        (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+    testWidgets('renders with initial selection correctly', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
         createTestWidget(
           const ShadRadioGroup<String>(
             initialValue: 'option1',
@@ -89,7 +91,7 @@ void main() {
 
     testWidgets('toggles selection on tap', (WidgetTester tester) async {
       String? selectedValue;
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           ShadRadioGroup<String>(
             onChanged: (value) => selectedValue = value,
@@ -135,10 +137,11 @@ void main() {
       expect(selectedValue, 'option2');
     });
 
-    testWidgets('handles disabled state correctly',
-        (WidgetTester tester) async {
+    testWidgets('handles disabled state correctly', (
+      WidgetTester tester,
+    ) async {
       String? selectedValue;
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           ShadRadioGroup<String>(
             enabled: false,
@@ -196,7 +199,7 @@ void main() {
 
     testWidgets('applies custom size correctly', (WidgetTester tester) async {
       const customSize = 24.0;
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadRadioGroup<String>(
             items: [
@@ -249,7 +252,7 @@ void main() {
 
     testWidgets('applies custom color correctly', (WidgetTester tester) async {
       const customColor = Colors.red;
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadRadioGroup<String>(
             initialValue: 'option1',
@@ -270,16 +273,17 @@ void main() {
         matching: find.byType(DecoratedBox),
       );
       expect(decoratedBoxFinder, findsOneWidget);
-      final decoratedBox = tester
-          .widget<DecoratedBox>(decoratedBoxFinder)
-          .decoration as BoxDecoration;
+      final decoratedBox =
+          tester.widget<DecoratedBox>(decoratedBoxFinder).decoration
+              as BoxDecoration;
       expect(decoratedBox.color, customColor);
     });
 
-    testWidgets('applies custom spacing correctly',
-        (WidgetTester tester) async {
+    testWidgets('applies custom spacing correctly', (
+      WidgetTester tester,
+    ) async {
       const customSpacing = 16.0;
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadRadioGroup<String>(
             spacing: customSpacing,
@@ -300,7 +304,7 @@ void main() {
 
     testWidgets('handles focus correctly', (WidgetTester tester) async {
       final focusNode = FocusNode();
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           ShadRadioGroup<String>(
             items: [
@@ -329,7 +333,7 @@ void main() {
     });
 
     testWidgets('renders with label and sublabel', (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadRadioGroup<String>(
             items: [
@@ -350,13 +354,15 @@ void main() {
       // Check layout includes radio, label, and sublabel
       final rowFinder = find.byType(Row);
       expect(rowFinder, findsOneWidget);
-      final columnFinder =
-          find.descendant(of: rowFinder, matching: find.byType(Column));
+      final columnFinder = find.descendant(
+        of: rowFinder,
+        matching: find.byType(Column),
+      );
       expect(columnFinder, findsOneWidget);
     });
 
     testWidgets('updates initialValue correctly', (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadRadioGroup<String>(
             key: ValueKey('initial'),
@@ -379,7 +385,7 @@ void main() {
       );
 
       // Update with new initialValue
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadRadioGroup<String>(
             key: ValueKey('updated'),
@@ -402,7 +408,7 @@ void main() {
     });
 
     testWidgets('ShadRadio matches goldens', (tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           ShadRadioGroup<bool>(
             items: List.generate(
@@ -422,5 +428,471 @@ void main() {
         matchesGoldenFile('goldens/radio.png'),
       );
     });
+  });
+
+  // https://github.com/nank1ro/flutter-shadcn-ui/issues/734
+  group('ShadRadioGroup initialValue and controller', () {
+    const items = <Widget>[
+      ShadRadio<String>(value: 'a', label: Text('A')),
+      ShadRadio<String>(value: 'b', label: Text('B')),
+      ShadRadio<String>(value: 'c', label: Text('C')),
+    ];
+
+    Widget buildGroup({
+      required String? initialValue,
+      ShadRadioController<String>? controller,
+    }) {
+      return createTestWidget(
+        ShadRadioGroup<String>(
+          controller: controller,
+          initialValue: initialValue,
+          items: items,
+        ),
+      );
+    }
+
+    testWidgets(
+      'external controller is not overwritten when initialValue changes',
+      (tester) async {
+        final controller = ShadRadioController<String>(value: 'b');
+
+        await tester.pumpWidget(
+          buildGroup(initialValue: 'a', controller: controller),
+        );
+        expect(controller.value, 'b');
+
+        await tester.pumpWidget(
+          buildGroup(initialValue: 'c', controller: controller),
+        );
+        expect(controller.value, 'b');
+
+        await tester.pumpWidget(const SizedBox());
+        controller.dispose();
+      },
+    );
+
+    testWidgets('initialValue updates the internal controller', (tester) async {
+      await tester.pumpWidget(buildGroup(initialValue: 'a'));
+
+      ShadRadioController<String> internal() {
+        return tester
+            .state<ShadRadioGroupState<String>>(
+              find.byType(ShadRadioGroup<String>),
+            )
+            .effectiveController;
+      }
+
+      expect(internal().value, 'a');
+
+      await tester.pumpWidget(buildGroup(initialValue: 'c'));
+      expect(internal().value, 'c');
+    });
+
+    testWidgets(
+      'form field external controller is not overwritten by initialValue',
+      (tester) async {
+        final controller = ShadRadioController<String>(value: 'b');
+
+        Widget field(String? initialValue) {
+          return createTestWidget(
+            ShadRadioGroupFormField<String>(
+              controller: controller,
+              initialValue: initialValue,
+              items: items,
+            ),
+          );
+        }
+
+        await tester.pumpWidget(field('a'));
+        expect(controller.value, 'b');
+
+        await tester.pumpWidget(field('c'));
+        expect(controller.value, 'b');
+
+        await tester.pumpWidget(const SizedBox());
+        controller.dispose();
+      },
+    );
+
+    testWidgets(
+      'form field initialValue updates the internal controller',
+      (tester) async {
+        Widget field(String? initialValue) {
+          return createTestWidget(
+            ShadRadioGroupFormField<String>(
+              initialValue: initialValue,
+              items: items,
+            ),
+          );
+        }
+
+        await tester.pumpWidget(field('a'));
+
+        ShadRadioController<String> internal() {
+          return tester
+              .state<ShadFormBuilderRadioGroupState<String>>(
+                find.byType(ShadRadioGroupFormField<String>),
+              )
+              .controller;
+        }
+
+        expect(internal().value, 'a');
+
+        await tester.pumpWidget(field('c'));
+        expect(internal().value, 'c');
+      },
+    );
+
+    testWidgets(
+      'form field initialValue change does not call onChanged during build',
+      (tester) async {
+        final formKey = GlobalKey<ShadFormState>();
+        final fieldKey = GlobalKey<ShadFormBuilderRadioGroupState<String>>();
+        late StateSetter parentSetState;
+        var initialValue = 'a';
+        final changes = <String?>[];
+
+        Widget field() {
+          return createTestWidget(
+            StatefulBuilder(
+              builder: (context, setState) {
+                parentSetState = setState;
+                return ShadForm(
+                  key: formKey,
+                  child: ShadRadioGroupFormField<String>(
+                    key: fieldKey,
+                    id: 'choice',
+                    initialValue: initialValue,
+                    onChanged: (value) {
+                      changes.add(value);
+                      // Would throw "setState() called during build" if
+                      // didUpdateWidget invoked onChanged synchronously.
+                      parentSetState(() {});
+                    },
+                    items: items,
+                  ),
+                );
+              },
+            ),
+          );
+        }
+
+        await tester.pumpWidget(field());
+        expect(tester.takeException(), isNull);
+        expect(changes, isEmpty);
+        expect(formKey.currentState!.value['choice'], 'a');
+
+        final stateBefore = fieldKey.currentState!;
+        expect(stateBefore.controller.value, 'a');
+
+        initialValue = 'c';
+        await tester.pumpWidget(field());
+
+        expect(tester.takeException(), isNull);
+        expect(changes, isEmpty);
+        expect(formKey.currentState!.value['choice'], 'c');
+        expect(fieldKey.currentState, same(stateBefore));
+        expect(stateBefore.value, 'c');
+        expect(stateBefore.controller.value, 'c');
+
+        // The listener must still be attached after the initialValue update.
+        stateBefore.controller.value = 'b';
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(changes, ['b']);
+        expect(stateBefore.value, 'b');
+        expect(formKey.currentState!.value['choice'], 'b');
+      },
+    );
+
+    testWidgets(
+      'removing the external controller keeps the current field value',
+      (tester) async {
+        final formKey = GlobalKey<ShadFormState>();
+        final external = ShadRadioController<String>(value: 'b');
+        ShadRadioController<String>? controller = external;
+
+        Widget field() {
+          return createTestWidget(
+            ShadForm(
+              key: formKey,
+              child: ShadRadioGroupFormField<String>(
+                id: 'choice',
+                controller: controller,
+                initialValue: 'a',
+                items: items,
+              ),
+            ),
+          );
+        }
+
+        await tester.pumpWidget(field());
+        expect(tester.takeException(), isNull);
+        expect(external.value, 'b');
+        expect(formKey.currentState!.value['choice'], 'b');
+
+        controller = null;
+        await tester.pumpWidget(field());
+        expect(tester.takeException(), isNull);
+
+        final state = tester.state<ShadFormBuilderRadioGroupState<String>>(
+          find.byType(ShadRadioGroupFormField<String>),
+        );
+        expect(state.controller.value, 'b');
+        expect(state.controller, isNot(same(external)));
+        expect(state.value, 'b');
+        expect(formKey.currentState!.value['choice'], 'b');
+
+        await tester.pumpWidget(const SizedBox());
+        external.dispose();
+      },
+    );
+  });
+
+  group('ShadRadioGroupFormField', () {
+    testWidgets('calls onChanged once per selection change', (
+      WidgetTester tester,
+    ) async {
+      // Repro from https://github.com/nank1ro/flutter-shadcn-ui/issues/735.
+      final controller = ShadRadioController<String>(value: 'a');
+      final calls = <String?>[];
+      final formKey = GlobalKey<ShadFormState>();
+
+      await tester.pumpWidget(
+        createTestWidget(
+          ShadForm(
+            key: formKey,
+            child: ShadRadioGroupFormField<String>(
+              id: 'r',
+              controller: controller,
+              onChanged: calls.add,
+              items: const [
+                ShadRadio(value: 'a', label: Text('A')),
+                ShadRadio(value: 'b', label: Text('B')),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      ShadFormBuilderRadioGroupState<String> fieldState() {
+        return tester.state<ShadFormBuilderRadioGroupState<String>>(
+          find.byType(ShadRadioGroupFormField<String>),
+        );
+      }
+
+      expect(calls, isEmpty);
+      expect(fieldState().value, 'a');
+      expect(controller.value, 'a');
+      expect(formKey.currentState!.value['r'], 'a');
+
+      controller.value = 'b';
+      await tester.pump();
+
+      expect(calls, ['b']);
+      expect(fieldState().value, 'b');
+      expect(controller.value, 'b');
+      expect(formKey.currentState!.value['r'], 'b');
+
+      calls.clear();
+      await tester.tap(find.text('A'));
+      await tester.pump();
+
+      expect(calls, ['a']);
+      expect(fieldState().value, 'a');
+      expect(controller.value, 'a');
+      expect(formKey.currentState!.value['r'], 'a');
+
+      // Selecting the current value again must not notify.
+      calls.clear();
+      await tester.tap(find.text('A'));
+      await tester.pump();
+      controller.value = 'a';
+      await tester.pump();
+
+      expect(calls, isEmpty);
+      expect(fieldState().value, 'a');
+      expect(controller.value, 'a');
+      expect(formKey.currentState!.value['r'], 'a');
+
+      calls.clear();
+      controller.value = 'b';
+      await tester.pump();
+      expect(calls, ['b']);
+
+      calls.clear();
+      formKey.currentState!.reset();
+      await tester.pump();
+
+      expect(calls, ['a']);
+      expect(fieldState().value, 'a');
+      expect(controller.value, 'a');
+      expect(formKey.currentState!.value['r'], 'a');
+    });
+
+    testWidgets('updates the field after the controller is swapped', (
+      WidgetTester tester,
+    ) async {
+      final calls = <String?>[];
+      final formKey = GlobalKey<ShadFormState>();
+      final fieldKey = GlobalKey<ShadFormBuilderRadioGroupState<String>>();
+      // Matches the value selected while the field still owns its controller.
+      final external = ShadRadioController<String>(value: 'b');
+      addTearDown(external.dispose);
+
+      Widget buildField({ShadRadioController<String>? controller}) {
+        return createTestWidget(
+          ShadForm(
+            key: formKey,
+            child: ShadRadioGroupFormField<String>(
+              key: fieldKey,
+              id: 'r',
+              initialValue: 'a',
+              controller: controller,
+              onChanged: calls.add,
+              items: const [
+                ShadRadio(value: 'a', label: Text('A')),
+                ShadRadio(value: 'b', label: Text('B')),
+              ],
+            ),
+          ),
+        );
+      }
+
+      await tester.pumpWidget(buildField());
+
+      final fieldState = fieldKey.currentState!;
+      expect(calls, isEmpty);
+      expect(fieldState.value, 'a');
+      expect(fieldState.controller.value, 'a');
+
+      await tester.tap(find.text('B'));
+      await tester.pump();
+
+      expect(calls, ['b']);
+      expect(fieldState.value, 'b');
+      expect(fieldState.controller.value, 'b');
+      expect(formKey.currentState!.value['r'], 'b');
+
+      // Owned -> external. The same state must keep listening on the new
+      // controller, or later writes and taps never reach the field.
+      calls.clear();
+      await tester.pumpWidget(buildField(controller: external));
+
+      expect(fieldKey.currentState, same(fieldState));
+      expect(fieldState.controller, same(external));
+      expect(calls, isEmpty);
+
+      external.value = 'a';
+      await tester.pump();
+
+      expect(calls, ['a']);
+      expect(fieldState.value, 'a');
+      expect(external.value, 'a');
+      expect(formKey.currentState!.value['r'], 'a');
+
+      calls.clear();
+      await tester.tap(find.text('B'));
+      await tester.pump();
+
+      expect(calls, ['b']);
+      expect(fieldState.value, 'b');
+      expect(external.value, 'b');
+      expect(formKey.currentState!.value['r'], 'b');
+
+      // External -> owned. Selections and writes must follow the new internal
+      // controller, and the detached external controller must not notify.
+      calls.clear();
+      await tester.pumpWidget(buildField());
+
+      final owned = fieldState.controller;
+      expect(fieldKey.currentState, same(fieldState));
+      expect(owned, isNot(same(external)));
+      expect(owned.value, 'b');
+      expect(calls, isEmpty);
+
+      owned.value = 'a';
+      await tester.pump();
+
+      expect(calls, ['a']);
+      expect(fieldState.value, 'a');
+      expect(owned.value, 'a');
+      expect(formKey.currentState!.value['r'], 'a');
+
+      calls.clear();
+      await tester.tap(find.text('B'));
+      await tester.pump();
+
+      expect(calls, ['b']);
+      expect(fieldState.value, 'b');
+      expect(owned.value, 'b');
+      expect(formKey.currentState!.value['r'], 'b');
+
+      calls.clear();
+      external.value = 'a';
+      await tester.pump();
+
+      expect(calls, isEmpty);
+      expect(fieldState.value, 'b');
+      expect(owned.value, 'b');
+      expect(formKey.currentState!.value['r'], 'b');
+    });
+
+    testWidgets(
+      'syncs the field when a replacement controller already differs',
+      (WidgetTester tester) async {
+        final calls = <String?>[];
+        final formKey = GlobalKey<ShadFormState>();
+        final fieldKey = GlobalKey<ShadFormBuilderRadioGroupState<String>>();
+        final external = ShadRadioController<String>(value: 'b');
+        addTearDown(external.dispose);
+
+        Widget buildField({ShadRadioController<String>? controller}) {
+          return createTestWidget(
+            ShadForm(
+              key: formKey,
+              child: ShadRadioGroupFormField<String>(
+                key: fieldKey,
+                id: 'r',
+                initialValue: 'a',
+                controller: controller,
+                onChanged: calls.add,
+                items: const [
+                  ShadRadio(value: 'a', label: Text('A')),
+                  ShadRadio(value: 'b', label: Text('B')),
+                ],
+              ),
+            ),
+          );
+        }
+
+        await tester.pumpWidget(buildField());
+
+        final fieldState = fieldKey.currentState!;
+        expect(calls, isEmpty);
+        expect(fieldState.value, 'a');
+        expect(formKey.currentState!.value['r'], 'a');
+
+        // Owned -> external, where the external controller already holds a
+        // different selection than the field.
+        await tester.pumpWidget(buildField(controller: external));
+
+        expect(fieldKey.currentState, same(fieldState));
+        expect(fieldState.controller, same(external));
+        expect(fieldState.value, 'b');
+        expect(external.value, 'b');
+        expect(formKey.currentState!.value['r'], 'b');
+        // Attaching the controller is not a selection change.
+        expect(calls, isEmpty);
+
+        external.value = 'a';
+        await tester.pump();
+
+        expect(calls, ['a']);
+        expect(fieldState.value, 'a');
+        expect(external.value, 'a');
+        expect(formKey.currentState!.value['r'], 'a');
+      },
+    );
   });
 }

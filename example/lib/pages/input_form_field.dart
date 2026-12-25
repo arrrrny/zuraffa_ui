@@ -1,13 +1,10 @@
-// ignore_for_file: avoid_print
-
 import 'dart:convert';
-
 import 'package:example/common/base_scaffold.dart';
 import 'package:example/common/properties/bool_property.dart';
 import 'package:example/common/properties/enum_property.dart';
 import 'package:example/common/properties/string_property.dart';
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class InputFormFieldPage extends StatefulWidget {
   const InputFormFieldPage({super.key});
@@ -30,7 +27,10 @@ class _InputFormFieldPageState extends State<InputFormFieldPage> {
       key: formKey,
       enabled: enabled,
       autovalidateMode: autovalidateMode,
-      initialValue: {if (initialValue != null) 'username': initialValue},
+      initialValue: {
+        if (initialValue != null) 'username': initialValue,
+        'profile': {'age': 18},
+      },
       child: BaseScaffold(
         appBarTitle: 'InputFormField',
         editable: [
@@ -54,13 +54,7 @@ class _InputFormFieldPageState extends State<InputFormFieldPage> {
             initialValue: initialValue,
             placeholder: const Text('Name'),
             onChanged: (value) {
-              setState(() {
-                value.isEmpty ? initialValue = null : initialValue = value;
-              });
-              // Reset the form
-              WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-                formKey.currentState!.reset();
-              });
+              formKey.currentState!.setFieldValue('username', value);
             },
           ),
         ],
@@ -69,6 +63,7 @@ class _InputFormFieldPageState extends State<InputFormFieldPage> {
             constraints: const BoxConstraints(maxWidth: 350),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 16,
               children: [
                 ShadInputFormField(
                   id: 'username',
@@ -83,7 +78,17 @@ class _InputFormFieldPageState extends State<InputFormFieldPage> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 16),
+                ShadInputFormField(
+                  id: 'profile.age',
+                  fromValueTransformer: (v) => v?.toString(),
+                  toValueTransformer: (String? v) => int.tryParse(v ?? ''),
+                  keyboardType: TextInputType.number,
+                  label: const Text('Age (dot notation)'),
+                  placeholder: const Text('Enter your age'),
+                  description: const Text(
+                    'This field uses dot notation: profile.age',
+                  ),
+                ),
                 ShadButton(
                   child: const Text('Submit'),
                   onPressed: () {
@@ -97,6 +102,7 @@ class _InputFormFieldPageState extends State<InputFormFieldPage> {
                     }
                   },
                 ),
+
                 if (formValue.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 24, left: 12),
@@ -106,8 +112,9 @@ class _InputFormFieldPageState extends State<InputFormFieldPage> {
                         Text('FormValue', style: theme.textTheme.p),
                         const SizedBox(height: 4),
                         SelectableText(
-                          const JsonEncoder.withIndent('    ')
-                              .convert(formValue),
+                          const JsonEncoder.withIndent(
+                            '    ',
+                          ).convert(formValue),
                           style: theme.textTheme.small,
                         ),
                       ],

@@ -1,11 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shadcn_ui/src/app.dart';
-import 'package:shadcn_ui/src/components/button.dart'; // Adjust import path based on your project structure
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-import 'package:shadcn_ui/src/theme/theme.dart';
-
-import '../../extra/pump_async_widget.dart'; // Assuming this is available in your project
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/src/app.dart';
+import 'package:zuraffa_ui/src/components/button.dart'; // Adjust import path based on your project structure
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
 
 void main() {
   // Helper method to create a test widget wrapped in ShadApp and Scaffold
@@ -18,9 +16,10 @@ void main() {
   }
 
   group('ShadButton', () {
-    testWidgets('renders primary variant correctly',
-        (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+    testWidgets('renders primary variant correctly', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton(
             child: Text('Primary Button'),
@@ -41,9 +40,10 @@ void main() {
       expect(button.enabled, true);
     });
 
-    testWidgets('renders destructive variant correctly',
-        (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+    testWidgets('renders destructive variant correctly', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton.destructive(
             child: Text('Destructive Button'),
@@ -59,9 +59,10 @@ void main() {
       expect(rowFinder, findsOneWidget);
     });
 
-    testWidgets('renders outline variant correctly',
-        (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+    testWidgets('renders outline variant correctly', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton.outline(
             child: Text('Outline Button'),
@@ -77,9 +78,10 @@ void main() {
       expect(rowFinder, findsOneWidget);
     });
 
-    testWidgets('renders secondary variant correctly',
-        (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+    testWidgets('renders secondary variant correctly', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton.secondary(
             child: Text('Secondary Button'),
@@ -96,7 +98,7 @@ void main() {
     });
 
     testWidgets('renders ghost variant correctly', (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton.ghost(
             child: Text('Ghost Button'),
@@ -113,7 +115,7 @@ void main() {
     });
 
     testWidgets('renders link variant correctly', (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton.link(
             child: Text('Link Button'),
@@ -129,9 +131,10 @@ void main() {
       expect(rowFinder, findsOneWidget);
     });
 
-    testWidgets('renders with leading and trailing widgets',
-        (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+    testWidgets('renders with leading and trailing widgets', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton(
             leading: Icon(Icons.star),
@@ -167,7 +170,7 @@ void main() {
       const customPadding = EdgeInsets.all(20);
       const customWidth = 200.0;
 
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton(
             backgroundColor: customBackgroundColor,
@@ -182,18 +185,20 @@ void main() {
       final buttonFinder = find.byType(ShadButton);
       expect(buttonFinder, findsOneWidget);
 
-      // Find the SizedBox that applies width and padding
-      final sizedBoxFinder = find.descendant(
+      // Find the ConstrainedBox that applies width constraints
+      final constrainedBoxFinder = find.descendant(
         of: buttonFinder,
-        matching: find.byType(SizedBox),
+        matching: find.byType(ConstrainedBox),
       );
-      expect(sizedBoxFinder, findsOneWidget);
-      final sizedBox = tester.widget<SizedBox>(sizedBoxFinder);
-      expect(sizedBox.width, customWidth);
+      expect(constrainedBoxFinder, findsOneWidget);
+      final constrainedBox = tester.widget<ConstrainedBox>(
+        constrainedBoxFinder,
+      );
+      expect(constrainedBox.constraints.minWidth, customWidth);
 
       // Find the Padding widget
       final paddingFinder = find.descendant(
-        of: sizedBoxFinder,
+        of: constrainedBoxFinder,
         matching: find.byType(Padding),
       );
       expect(paddingFinder, findsOneWidget);
@@ -210,10 +215,11 @@ void main() {
       expect(decorator.decoration?.color, customBackgroundColor);
     });
 
-    testWidgets('handles disabled state correctly',
-        (WidgetTester tester) async {
+    testWidgets('handles disabled state correctly', (
+      WidgetTester tester,
+    ) async {
       var pressed = false;
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           ShadButton(
             enabled: false,
@@ -250,7 +256,7 @@ void main() {
 
     testWidgets('handles focus correctly', (WidgetTester tester) async {
       final focusNode = FocusNode();
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           ShadButton(
             focusNode: focusNode,
@@ -276,9 +282,50 @@ void main() {
       expect(decorator.focused, true);
     });
 
-    testWidgets('handles text direction correctly',
-        (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+    testWidgets('attaches to a focus node passed after the first build', (
+      WidgetTester tester,
+    ) async {
+      final focusChanges = <bool>[];
+      final externalNode = FocusNode();
+      addTearDown(externalNode.dispose);
+      await tester.pumpWidget(
+        createTestWidget(
+          ShadButton(
+            onFocusChange: focusChanges.add,
+            child: const Text('Focusable Button'),
+          ),
+        ),
+      );
+
+      // The button starts on its own internal node; swapping in an external
+      // one must move the listener, so the focus ring follows the new node.
+      await tester.pumpWidget(
+        createTestWidget(
+          ShadButton(
+            focusNode: externalNode,
+            onFocusChange: focusChanges.add,
+            child: const Text('Focusable Button'),
+          ),
+        ),
+      );
+
+      expect(focusChanges, isEmpty);
+
+      externalNode.requestFocus();
+      await tester.pumpAndSettle();
+
+      expect(focusChanges, [true]);
+      final decoratorFinder = find.descendant(
+        of: find.byType(ShadButton),
+        matching: find.byType(ShadDecorator),
+      );
+      expect(tester.widget<ShadDecorator>(decoratorFinder).focused, isTrue);
+    });
+
+    testWidgets('handles text direction correctly', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton(
             textDirection: TextDirection.rtl,
@@ -297,14 +344,17 @@ void main() {
 
       expect(row.children.elementAt(0), isA<Icon>()); // trailing
       expect(row.children.elementAt(1), isA<SizedBox>()); // space
-      expect(row.children.elementAt(2), isA<Text>()); // child
+      final label = row.children.elementAt(2);
+      expect(label, isA<Flexible>()); // child, allowed to wrap
+      expect((label as Flexible).child, isA<Text>());
       expect(row.children.elementAt(3), isA<SizedBox>()); // space
       expect(row.children.elementAt(4), isA<Icon>()); // leading
     });
 
-    testWidgets('handles size variations correctly',
-        (WidgetTester tester) async {
-      await tester.pumpAsyncWidget(
+    testWidgets('handles size variations correctly', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton(
             size: ShadButtonSize.lg,
@@ -314,20 +364,26 @@ void main() {
       );
 
       // Verify the button renders with large size
-      final sizedBoxFinder = find.descendant(
+      final constrainedBoxFinder = find.descendant(
         of: find.byType(ShadButton),
-        matching: find.byType(SizedBox),
+        matching: find.byType(ConstrainedBox),
       );
-      expect(sizedBoxFinder, findsOneWidget);
-      final sizedBox = tester.widget<SizedBox>(sizedBoxFinder);
+      expect(constrainedBoxFinder, findsOneWidget);
+      final constrainedBox = tester.widget<ConstrainedBox>(
+        constrainedBoxFinder,
+      );
       final theme = ShadTheme.of(tester.element(find.byType(ShadButton)));
-      expect(sizedBox.height, theme.buttonSizesTheme.lg?.height);
+      expect(
+        constrainedBox.constraints.minHeight,
+        theme.buttonSizesTheme.lg?.height,
+      );
     });
 
-    testWidgets('executes onPressed callback on tap',
-        (WidgetTester tester) async {
+    testWidgets('executes onPressed callback on tap', (
+      WidgetTester tester,
+    ) async {
       var pressed = false;
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           ShadButton(
             child: const Text('Press Me'),
@@ -345,7 +401,7 @@ void main() {
     });
 
     testWidgets('ShadButton matches goldens', (tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton(
             leading: Icon(Icons.star),
@@ -362,7 +418,7 @@ void main() {
     });
 
     testWidgets('ShadButton.destructive matches goldens', (tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton.destructive(
             leading: Icon(Icons.star),
@@ -379,7 +435,7 @@ void main() {
     });
 
     testWidgets('ShadButton.outline matches goldens', (tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton.outline(
             leading: Icon(Icons.star),
@@ -396,7 +452,7 @@ void main() {
     });
 
     testWidgets('ShadButton.secondary matches goldens', (tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton.secondary(
             leading: Icon(Icons.star),
@@ -413,7 +469,7 @@ void main() {
     });
 
     testWidgets('ShadButton.ghost matches goldens', (tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton.ghost(
             leading: Icon(Icons.star),
@@ -430,7 +486,7 @@ void main() {
     });
 
     testWidgets('ShadButton.link matches goldens', (tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadButton.link(
             leading: Icon(Icons.star),

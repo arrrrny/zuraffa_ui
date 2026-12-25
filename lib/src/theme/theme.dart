@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/src/theme/data.dart';
+import 'package:zuraffa_ui/src/theme/data.dart';
 
 class ShadTheme extends StatelessWidget {
   const ShadTheme({
@@ -24,6 +24,24 @@ class ShadTheme extends StatelessWidget {
       );
     }
     return provider;
+  }
+
+  /// Creates a [ShadThemeData] that overrides the [ShadThemeData] in
+  /// scope at this point in the widget tree.
+  ///
+  /// The given [data] is merged with the [data] from the default [ShadTheme]
+  /// for the [BuildContext] where the widget is inserted.
+  static Widget merge({
+    Key? key,
+    ShadThemeData? data,
+    required Widget child,
+  }) {
+    return Builder(
+      builder: (BuildContext context) {
+        final parent = ShadTheme.of(context);
+        return ShadTheme(data: parent.merge(data), child: child);
+      },
+    );
   }
 
   static ShadThemeData? maybeOf(
@@ -86,7 +104,7 @@ class ShadThemeDataTween extends Tween<ShadThemeData> {
   ShadThemeDataTween({super.begin, super.end});
 
   @override
-  ShadThemeData lerp(double t) => ShadThemeData.lerp(begin!, end!, t);
+  ShadThemeData lerp(double t) => ShadThemeData.lerp(begin, end, t)!;
 }
 
 /// Animated version of [ShadTheme] which automatically transitions the colors
@@ -120,12 +138,22 @@ class _ShadAnimatedThemeState
   ShadThemeDataTween? _data;
 
   @override
-  void forEachTween(TweenVisitor<dynamic> visitor) {
-    _data = visitor(
-      _data,
-      widget.data,
-      (dynamic value) => ShadThemeDataTween(begin: value as ShadThemeData),
-    )! as ShadThemeDataTween;
+  void forEachTween(TweenVisitor<Object?> visitor) {
+    _data =
+        visitor(
+              _data,
+              widget.data,
+              (Object? value) => ShadThemeDataTween(
+                begin: value is ShadThemeData
+                    ? value
+                    : throw ArgumentError.value(
+                        value,
+                        'value',
+                        'expected ShadThemeData',
+                      ),
+              ),
+            )!
+            as ShadThemeDataTween;
   }
 
   @override

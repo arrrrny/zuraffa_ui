@@ -1,0 +1,22 @@
+timePicker:
+  hours: "שעות"
+  minutes: "דקות"
+  seconds: "שניות"
+  period: "תקופה"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "בחר תאריך"
+
+input:
+  invalidValue: "נא להזין ערך תקין."
+  cut: "גזור"
+  copy: "העתק"
+  paste: "הדבק"
+  selectAll: "בחר הכל"
+
+priceTag:
+  label: "מחיר"
+
+keyboardToolbar:
+  done: "סיום"

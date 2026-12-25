@@ -1,19 +1,22 @@
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/src/components/form/field.dart';
-import 'package:shadcn_ui/src/components/switch.dart';
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-import 'package:shadcn_ui/src/theme/theme.dart';
+import 'package:flutter/widgets.dart';
+import 'package:zuraffa_ui/src/components/form/field.dart';
+import 'package:zuraffa_ui/src/components/switch.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
 
 class ShadSwitchFormField extends ShadFormBuilderField<bool> {
   ShadSwitchFormField({
     super.id,
     super.key,
     super.onSaved,
+    super.forceErrorText,
     super.label,
     super.error,
     super.description,
     void Function(bool)? onChanged,
-    super.valueTransformer,
+    @Deprecated('Use toValueTransformer instead') super.valueTransformer,
+    super.toValueTransformer,
+    super.fromValueTransformer,
     super.onReset,
     super.enabled,
     super.autovalidateMode,
@@ -54,51 +57,51 @@ class ShadSwitchFormField extends ShadFormBuilderField<bool> {
     Widget? inputSublabel,
 
     /// {@macro ShadSwitch.padding}
-    EdgeInsets? padding,
+    EdgeInsetsGeometry? padding,
 
     /// {@macro ShadSwitch.direction}
     TextDirection? direction,
   }) : super(
-          initialValue: initialValue,
-          onChanged: (!enabled || onChanged == null)
-              ? null
-              : (v) => onChanged(v ?? false),
-          validator: validator == null
-              ? null
-              : (v) {
-                  return validator(v ?? false);
-                },
-          decorationBuilder: (context) =>
-              (ShadTheme.of(context).switchTheme.decoration ??
-                      const ShadDecoration())
-                  .mergeWith(decoration),
-          builder: (field) {
-            final state = field as _ShadFormBuilderSwitchState;
+         initialValue: initialValue,
+         onChanged: (!enabled || onChanged == null)
+             ? null
+             : (v) => onChanged(v ?? false),
+         validator: validator == null
+             ? null
+             : (v) {
+                 return validator(v ?? false);
+               },
+         decorationBuilder: (context) =>
+             (ShadTheme.of(context).switchTheme.decoration ??
+                     const ShadDecoration())
+                 .merge(decoration),
+         builder: (state) {
+           state as ShadFormBuilderSwitchState;
 
-            return ShadSwitch(
-              value: state.value!,
-              onChanged: state.didChange,
-              enabled: state.enabled,
-              focusNode: state.focusNode,
-              decoration: state.decoration,
-              duration: duration,
-              label: inputLabel,
-              sublabel: inputSublabel,
-              padding: padding,
-              direction: direction,
-              width: width,
-              margin: margin,
-              thumbColor: thumbColor,
-              uncheckedTrackColor: uncheckedTrackColor,
-              checkedTrackColor: checkedTrackColor,
-            );
-          },
-        );
+           return ShadSwitch(
+             value: state.value!,
+             onChanged: state.didChange,
+             enabled: state.enabled,
+             focusNode: state.focusNode,
+             decoration: state.decoration,
+             duration: duration,
+             label: inputLabel,
+             sublabel: inputSublabel,
+             padding: padding,
+             direction: direction,
+             width: width,
+             margin: margin,
+             thumbColor: thumbColor,
+             uncheckedTrackColor: uncheckedTrackColor,
+             checkedTrackColor: checkedTrackColor,
+           );
+         },
+       );
 
   @override
   ShadFormBuilderFieldState<ShadSwitchFormField, bool> createState() =>
-      _ShadFormBuilderSwitchState();
+      ShadFormBuilderSwitchState();
 }
 
-class _ShadFormBuilderSwitchState
+class ShadFormBuilderSwitchState
     extends ShadFormBuilderFieldState<ShadSwitchFormField, bool> {}

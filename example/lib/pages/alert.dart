@@ -1,7 +1,7 @@
 import 'package:example/common/base_scaffold.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class AlertPage extends StatelessWidget {
   const AlertPage({super.key});
@@ -14,16 +14,17 @@ class AlertPage extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: const ShadAlert(
-            iconData: LucideIcons.terminal,
+            icon: Icon(LucideIcons.terminal),
             title: Text('Heads up!'),
-            description:
-                Text('You can add components to your app using the cli.'),
+            description: Text(
+              'You can add components to your app using the cli.',
+            ),
           ),
         ),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: const ShadAlert.destructive(
-            iconData: LucideIcons.circleAlert,
+            icon: Icon(LucideIcons.circleAlert),
             title: Text('Error'),
             description: Text('Your session has expired. Please log in again.'),
           ),

@@ -1,47 +1,16 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:shadcn_ui/src/raw_components/portal.dart';
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-import 'package:shadcn_ui/src/theme/theme.dart';
-import 'package:shadcn_ui/src/theme/themes/shadows.dart';
-import 'package:shadcn_ui/src/utils/border.dart';
-import 'package:shadcn_ui/src/utils/mouse_area.dart';
-
-/// Controls the visibility of a [ShadPopover].
-class ShadPopoverController extends ChangeNotifier {
-  ShadPopoverController({bool isOpen = false}) : _isOpen = isOpen;
-
-  bool _isOpen = false;
-
-  /// Indicates if the popover is visible.
-  bool get isOpen => _isOpen;
-
-  /// Displays the popover.
-  void show() {
-    if (_isOpen) return;
-    _isOpen = true;
-    notifyListeners();
-  }
-
-  /// Hides the popover.
-  void hide() {
-    if (!_isOpen) return;
-    _isOpen = false;
-    notifyListeners();
-  }
-
-  void setOpen(bool open) {
-    if (_isOpen == open) return;
-    _isOpen = open;
-    notifyListeners();
-  }
-
-  /// Toggles the visibility of the popover.
-  void toggle() => _isOpen ? hide() : show();
-}
+import 'package:zuraffa_ui/src/raw_components/portal.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/theme/themes/shadows.dart';
+import 'package:zuraffa_ui/src/utils/animate.dart';
+import 'package:zuraffa_ui/src/utils/border.dart';
+import 'package:zuraffa_ui/src/utils/mouse_area.dart';
+part '../presentation/controllers/popover_controller.dart';
 
 class ShadPopover extends StatefulWidget {
   const ShadPopover({
@@ -54,6 +23,7 @@ class ShadPopover extends StatefulWidget {
     this.focusNode,
     this.anchor,
     this.effects,
+    this.reverseDuration,
     this.shadows,
     this.padding,
     this.decoration,
@@ -62,9 +32,9 @@ class ShadPopover extends StatefulWidget {
     this.areaGroupId,
     this.useSameGroupIdForChild = true,
   }) : assert(
-          (controller != null) ^ (visible != null),
-          'Either controller or visible must be provided',
-        );
+         (controller != null) ^ (visible != null),
+         'Either controller or visible must be provided',
+       );
 
   /// {@template ShadPopover.popover}
   /// The widget displayed as a popover.
@@ -109,7 +79,7 @@ class ShadPopover extends StatefulWidget {
   /// [FadeEffect(), ScaleEffect(begin: Offset(.95, .95), end: Offset(1, 1)),
   /// MoveEffect(begin: Offset(0, 2), end: Offset(0, 0))].
   /// {@endtemplate}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@template ShadPopover.shadows}
   /// The shadows applied to the [popover], defaults to
@@ -129,7 +99,7 @@ class ShadPopover extends StatefulWidget {
   final ShadDecoration? decoration;
 
   /// {@template ShadPopover.filter}
-  /// The filter of the [popover], defaults to `null`.
+  /// The filter of the [popover]. If `null`, falls back to `ShadPopoverTheme`.
   /// {@endtemplate}
   final ImageFilter? filter;
 
@@ -150,16 +120,31 @@ class ShadPopover extends StatefulWidget {
   /// {@endtemplate}
   final bool useSameGroupIdForChild;
 
+  /// {@template ShadPopover.reverseDuration}
+  /// The duration of the popover's exit animation.
+  ///
+  /// Defaults to [Duration(milliseconds: 150)].
+  ///
+  /// To customize the opening animation duration,
+  /// use [Effect.duration] in specified [effects].
+  /// {@endtemplate}
+  final Duration? reverseDuration;
+
   @override
   State<ShadPopover> createState() => _ShadPopoverState();
 }
 
-class _ShadPopoverState extends State<ShadPopover> {
+class _ShadPopoverState extends State<ShadPopover>
+    with SingleTickerProviderStateMixin {
+  final _popoverKey = UniqueKey();
   ShadPopoverController? _controller;
   ShadPopoverController get controller => widget.controller ?? _controller!;
-  bool animating = false;
 
-  late final _popoverKey = UniqueKey();
+  late final AnimationController animationController;
+
+  // The focus node of the popover.
+  // It's used to be able to focus the popover and receive key events.
+  final _popoverFocusNode = FocusNode();
 
   Object get groupId => widget.groupId ?? _popoverKey;
 
@@ -167,13 +152,36 @@ class _ShadPopoverState extends State<ShadPopover> {
   void initState() {
     super.initState();
     if (widget.controller == null) {
-      _controller = ShadPopoverController();
+      _controller = ShadPopoverController(isOpen: widget.visible ?? false);
     }
+    animationController = AnimationController(
+      vsync: this,
+      // This duration will be overridden later
+      // by the [Animate] widget based on the effects.
+      duration: Animate.defaultDuration,
+    );
+    controller.addListener(_onPopoverToggle);
+    _onPopoverToggle();
   }
 
   @override
   void didUpdateWidget(covariant ShadPopover oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.controller != oldWidget.controller) {
+      oldWidget.controller?.removeListener(_onPopoverToggle);
+      if (oldWidget.controller == null) {
+        // The internal controller is no longer in use: it is ours to dispose.
+        _controller?.removeListener(_onPopoverToggle);
+        _controller?.dispose();
+        _controller = null;
+      }
+      if (widget.controller == null) {
+        _controller = ShadPopoverController(isOpen: widget.visible ?? false);
+      }
+      controller.addListener(_onPopoverToggle);
+      _onPopoverToggle();
+    }
+
     if (widget.visible != null) {
       if (widget.visible! && !controller.isOpen) {
         controller.show();
@@ -185,35 +193,102 @@ class _ShadPopoverState extends State<ShadPopover> {
 
   @override
   void dispose() {
+    // Remove the listener from the provided `ShadPopoverController`
+    // or our internal controller.
+    controller.removeListener(_onPopoverToggle);
+
+    animationController.dispose();
+    _popoverFocusNode.dispose();
     _controller?.dispose();
     super.dispose();
+  }
+
+  /// Whether the platform asked for reduced motion.
+  ///
+  /// Kept in a field because [_onPopoverToggle] runs from `initState` too,
+  /// where depending on an inherited widget is not allowed.
+  bool _disableAnimations = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final disableAnimations =
+        MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (disableAnimations == _disableAnimations) return;
+    _disableAnimations = disableAnimations;
+    // [_onPopoverToggle] ran from `initState`, before this flag was known, so
+    // a popover visible at first build animated despite reduced motion.
+    // Re-apply the toggle now that the flag is accurate.
+    _onPopoverToggle();
+  }
+
+  void _onPopoverToggle() {
+    if (_disableAnimations) {
+      animationController.value = controller.isOpen ? 1 : 0;
+      if (controller.isOpen) _popoverFocusNode.requestFocus();
+      return;
+    }
+    if (controller.isOpen) {
+      animationController.forward(from: 0);
+      // When the popover is opened, request focus
+      // to be able to receive key events.
+      _popoverFocusNode.requestFocus();
+    } else {
+      animationController.reverse();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
 
-    final effectiveEffects = widget.effects ?? theme.popoverTheme.effects ?? [];
-    final effectivePadding = widget.padding ??
+    final effectiveReverseDuration =
+        widget.reverseDuration ?? theme.popoverTheme.reverseDuration;
+
+    animationController.reverseDuration = _disableAnimations
+        ? Duration.zero
+        : effectiveReverseDuration;
+
+    // Reduced motion: an empty effect list makes the animation zero-length.
+    final effectiveEffects = _disableAnimations
+        ? const <Effect<Object?>>[]
+        : widget.effects ?? theme.popoverTheme.effects ?? [];
+
+    final effectivePadding =
+        widget.padding ??
         theme.popoverTheme.padding ??
         const EdgeInsets.symmetric(horizontal: 12, vertical: 6);
+
     final effectiveShadows = widget.shadows ?? theme.popoverTheme.shadows;
     var effectiveDecoration =
         (theme.popoverTheme.decoration ?? const ShadDecoration())
-            .mergeWith(widget.decoration)
+            .merge(widget.decoration)
             .copyWith(shadows: effectiveShadows);
     // remove the top padding of the popover
     effectiveDecoration = effectiveDecoration.copyWith(
       secondaryBorder: ShadBorder(
-        padding: theme.decoration.secondaryBorder?.padding?.copyWith(top: 0),
+        padding: theme.decoration.secondaryBorder?.padding
+            ?.resolve(Directionality.of(context))
+            .copyWith(top: 0),
       ),
     );
 
-    final effectiveAnchor = widget.anchor ??
+    final effectiveAnchor =
+        widget.anchor ??
         theme.popoverTheme.anchor ??
-        const ShadAnchorAuto(offset: Offset(0, 4));
+        const ShadAnchorAuto(
+          offset: Offset(0, 4),
+          fallback: ShadAnchorAuto(
+            offset: Offset(0, -4),
+            followerAnchor: Alignment.topCenter,
+            targetAnchor: Alignment.topCenter,
+          ),
+        );
 
     final effectiveFilter = widget.filter ?? theme.popoverTheme.filter;
+
+    final effectiveFilterRadius =
+        effectiveDecoration.border?.radius ?? BorderRadius.zero;
 
     Widget popover = ShadMouseArea(
       groupId: widget.areaGroupId,
@@ -223,7 +298,7 @@ class _ShadPopoverState extends State<ShadPopover> {
           padding: effectivePadding,
           child: DefaultTextStyle(
             style: TextStyle(
-              color: theme.colorScheme.popoverForeground,
+              color: ShadTheme.of(context).colorScheme.popoverForeground,
             ),
             textAlign: TextAlign.center,
             child: Builder(
@@ -235,15 +310,20 @@ class _ShadPopoverState extends State<ShadPopover> {
     );
 
     if (effectiveFilter != null) {
-      popover = BackdropFilter(
-        filter: widget.filter!,
-        child: popover,
+      popover = ClipRRect(
+        borderRadius: effectiveFilterRadius,
+        child: BackdropFilter(
+          filter: effectiveFilter,
+          child: popover,
+        ),
       );
     }
 
     if (effectiveEffects.isNotEmpty) {
-      popover = Animate(
+      popover = ShadAnimate(
+        controller: animationController,
         effects: effectiveEffects,
+        autoPlay: false,
         child: popover,
       );
     }
@@ -257,23 +337,32 @@ class _ShadPopoverState extends State<ShadPopover> {
       );
     }
 
-    Widget child = ListenableBuilder(
-      listenable: controller,
-      builder: (context, _) {
-        return CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.escape): () {
-              controller.hide();
+    Widget child = CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () {
+          controller.hide();
+        },
+      },
+      child: AnimatedBuilder(
+        animation: animationController,
+        builder: (context, _) {
+          return ShadPortal(
+            portalBuilder: (_) {
+              // used to trap the focus inside the popover.
+              return FocusScope(
+                child: Focus(
+                  skipTraversal: true,
+                  focusNode: _popoverFocusNode,
+                  child: popover,
+                ),
+              );
             },
-          },
-          child: ShadPortal(
-            portalBuilder: (_) => popover,
-            visible: controller.isOpen,
+            visible: !animationController.isDismissed,
             anchor: effectiveAnchor,
             child: widget.child,
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
     if (widget.useSameGroupIdForChild) {
       child = TapRegion(

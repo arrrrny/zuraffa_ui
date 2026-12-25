@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Ore"
+  minutes: "Minute"
+  seconds: "Secunde"
+  period: "Perioadă"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "Selectați data"
+
+input:
+  invalidValue: "Introduceți o valoare validă."
+  cut: "Taie"
+  copy: "Copiază"
+  paste: "Lipește"
+  selectAll: "Selectează tot"
+
+priceTag:
+  label: "Preț"
+
+keyboardToolbar:
+  done: "Terminat"

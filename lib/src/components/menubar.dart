@@ -2,37 +2,20 @@ import 'dart:ui';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:shadcn_ui/src/components/button.dart';
-import 'package:shadcn_ui/src/components/context_menu.dart';
-import 'package:shadcn_ui/src/components/popover.dart';
-import 'package:shadcn_ui/src/raw_components/portal.dart';
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-import 'package:shadcn_ui/src/theme/theme.dart';
-import 'package:shadcn_ui/src/utils/border.dart';
-import 'package:shadcn_ui/src/utils/gesture_detector.dart';
-import 'package:shadcn_ui/src/utils/provider.dart';
-import 'package:shadcn_ui/src/utils/provider_index.dart';
-import 'package:shadcn_ui/src/utils/states_controller.dart';
-
-/// {@template ShadMenubarController}
-/// The controller for managing the selected item of the menubar
-/// {@endtemplate}
-class ShadMenubarController extends ChangeNotifier {
-  int? _selectedIndex;
-
-  /// Returns the selected index of the menubar
-  int? get selectedIndex => _selectedIndex;
-
-  /// Sets the selected index of the menubar
-  set selectedIndex(int? value) {
-    if (_selectedIndex == value) return;
-    _selectedIndex = value;
-    notifyListeners();
-  }
-}
+import 'package:zuraffa_ui/src/components/button.dart';
+import 'package:zuraffa_ui/src/components/context_menu.dart';
+import 'package:zuraffa_ui/src/components/popover.dart';
+import 'package:zuraffa_ui/src/presentation/controllers/states_controller.dart';
+import 'package:zuraffa_ui/src/raw_components/portal.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/utils/border.dart';
+import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
+import 'package:zuraffa_ui/src/utils/provider.dart';
+import 'package:zuraffa_ui/src/utils/provider_index.dart';
+part '../presentation/controllers/menubar_controller.dart';
 
 /// A menubar that contains a list of items, typically a list of
 /// [ShadMenubarItem].
@@ -101,6 +84,22 @@ class _ShadMenubarState extends State<ShadMenubar> {
   }
 
   @override
+  void didUpdateWidget(covariant ShadMenubar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.controller != oldWidget.controller) {
+      if (oldWidget.controller == null) {
+        // The internal controller is no longer in use: it is ours to dispose.
+        _controller?.dispose();
+        _controller = null;
+      }
+      if (widget.controller == null) {
+        _controller = ShadMenubarController();
+      }
+      focusedIndex = null;
+    }
+  }
+
+  @override
   void dispose() {
     _controller?.dispose();
     super.dispose();
@@ -115,10 +114,10 @@ class _ShadMenubarState extends State<ShadMenubar> {
         widget.padding ?? theme.menubarTheme.padding ?? const EdgeInsets.all(4);
     final effectiveBackgroundColor =
         widget.backgroundColor ?? theme.menubarTheme.backgroundColor;
-    final effectiveBorder =
-        ShadBorder.all(color: theme.colorScheme.border, width: 1)
-            .mergeWith(theme.menubarTheme.border)
-            .mergeWith(widget.border);
+    final effectiveBorder = ShadBorder.all(
+      color: theme.colorScheme.border,
+      width: 1,
+    ).merge(theme.menubarTheme.border).merge(widget.border);
 
     return ShadProvider(
       data: this,
@@ -234,7 +233,7 @@ class ShadMenubarItem extends StatefulWidget {
   final Object? groupId;
 
   /// {@macro ShadPopover.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro ShadPopover.shadows}
   final List<BoxShadow>? shadows;
@@ -423,6 +422,9 @@ class _ShadMenubarItemState extends State<ShadMenubarItem> {
   ShadPopoverController get popoverController =>
       widget.controller ?? _popoverController!;
 
+  late ShadMenubarController menubarController;
+  late int index;
+
   @override
   void initState() {
     super.initState();
@@ -431,8 +433,24 @@ class _ShadMenubarItemState extends State<ShadMenubarItem> {
     }
   }
 
+  void onSelectedIndexChange() {
+    final selected = menubarController.selectedIndex == index;
+    popoverController.setOpen(selected);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    menubarController = context.watch<_ShadMenubarState>().controller;
+    index = context.watch<ShadProviderIndex>().index;
+
+    menubarController.removeListener(onSelectedIndexChange);
+    menubarController.addListener(onSelectedIndexChange);
+  }
+
   @override
   void dispose() {
+    menubarController.removeListener(onSelectedIndexChange);
     _popoverController?.dispose();
     super.dispose();
   }
@@ -440,40 +458,38 @@ class _ShadMenubarItemState extends State<ShadMenubarItem> {
   @override
   Widget build(BuildContext context) {
     final inherited = context.watch<_ShadMenubarState>();
-    final controller = inherited.controller;
-    final index = context.watch<ShadProviderIndex>().index;
-
     final theme = ShadTheme.of(context);
-    final effectiveAnchor = widget.anchor ??
+    final effectiveAnchor =
+        widget.anchor ??
         theme.menubarTheme.anchor ??
-        const ShadAnchorAuto(
+        const ShadAnchor(
           offset: Offset(-4, 8),
-          followerAnchor: Alignment.bottomRight,
-          targetAnchor: Alignment.bottomLeft,
+          childAlignment: AlignmentDirectional.topStart,
+          overlayAlignment: AlignmentDirectional.bottomStart,
         );
 
     final effectiveHeight =
         widget.height ?? theme.menubarTheme.buttonHeight ?? 32;
-    final effectiveVariant = widget.variant ??
+    final effectiveVariant =
+        widget.variant ??
         theme.menubarTheme.buttonVariant ??
         ShadButtonVariant.ghost;
-    final effectiveSelectedBackgroundColor = widget.selectedBackgroundColor ??
+    final effectiveSelectedBackgroundColor =
+        widget.selectedBackgroundColor ??
         theme.menubarTheme.buttonSelectedBackgroundColor ??
         theme.colorScheme.accent;
     final effectiveButtonDecoration = const ShadDecoration(
       disableSecondaryBorder: true,
-    )
-        .mergeWith(theme.menubarTheme.buttonDecoration)
-        .mergeWith(widget.buttonDecoration);
-    final effectiveSelectOnHover = inherited.widget.selectOnHover ??
+    ).merge(theme.menubarTheme.buttonDecoration).merge(widget.buttonDecoration);
+    final effectiveSelectOnHover =
+        inherited.widget.selectOnHover ??
         theme.menubarTheme.selectOnHover ??
         true;
 
     return ListenableBuilder(
-      listenable: controller,
+      listenable: menubarController,
       builder: (context, child) {
-        final selected = controller.selectedIndex == index;
-        popoverController.setOpen(selected);
+        final selected = menubarController.selectedIndex == index;
         return ShadContextMenu(
           anchor: effectiveAnchor,
           controller: popoverController,
@@ -487,10 +503,10 @@ class _ShadMenubarItemState extends State<ShadMenubarItem> {
           decoration: widget.decoration ?? theme.menubarTheme.decoration,
           filter: widget.filter ?? theme.menubarTheme.filter,
           onTapUpInside: (_) {
-            controller.selectedIndex = null;
+            menubarController.selectedIndex = index;
           },
           onTapOutside: (_) {
-            controller.selectedIndex = null;
+            menubarController.selectedIndex = null;
           },
           child: ShadButton.raw(
             variant: effectiveVariant,
@@ -498,26 +514,26 @@ class _ShadMenubarItemState extends State<ShadMenubarItem> {
             backgroundColor: selected
                 ? effectiveSelectedBackgroundColor
                 : widget.backgroundColor ??
-                    theme.menubarTheme.buttonBackgroundColor,
+                      theme.menubarTheme.buttonBackgroundColor,
             focusNode: widget.focusNode,
             onFocusChange: (focused) {
               widget.onFocusChange?.call(focused);
               // Set the selected index
               if (focused) {
-                controller.selectedIndex = index;
+                menubarController.selectedIndex = index;
               }
             },
             onHoverChange: (hovered) {
               widget.onHoverChange?.call(hovered);
               if (!hovered) return;
               if (!effectiveSelectOnHover) return;
-              controller.selectedIndex = index;
+              menubarController.selectedIndex = index;
             },
             onPressed: () {
-              if (!popoverController.isOpen && selected) {
+              menubarController.selectedIndex = index;
+              // If selected and popover is not open, open it
+              if (selected && !popoverController.isOpen) {
                 popoverController.show();
-              } else {
-                controller.selectedIndex = selected ? null : index;
               }
             },
             onLongPress: widget.onLongPress,
@@ -527,32 +543,42 @@ class _ShadMenubarItemState extends State<ShadMenubarItem> {
             cursor: widget.cursor ?? theme.menubarTheme.buttonCursor,
             width: widget.width ?? theme.menubarTheme.buttonWidth,
             padding: widget.buttonPadding ?? theme.menubarTheme.buttonPadding,
-            hoverBackgroundColor: widget.hoverBackgroundColor ??
+            hoverBackgroundColor:
+                widget.hoverBackgroundColor ??
                 theme.menubarTheme.buttonHoverBackgroundColor,
-            foregroundColor: widget.foregroundColor ??
+            foregroundColor:
+                widget.foregroundColor ??
                 theme.menubarTheme.buttonForegroundColor,
-            hoverForegroundColor: widget.hoverForegroundColor ??
+            hoverForegroundColor:
+                widget.hoverForegroundColor ??
                 theme.menubarTheme.buttonHoverForegroundColor,
             autofocus: widget.autofocus,
-            pressedBackgroundColor: widget.pressedBackgroundColor ??
+            pressedBackgroundColor:
+                widget.pressedBackgroundColor ??
                 theme.menubarTheme.buttonPressedBackgroundColor,
-            pressedForegroundColor: widget.pressedForegroundColor ??
+            pressedForegroundColor:
+                widget.pressedForegroundColor ??
                 theme.menubarTheme.buttonPressedForegroundColor,
             shadows: widget.buttonShadows ?? theme.menubarTheme.buttonShadows,
             gradient: widget.gradient ?? theme.menubarTheme.buttonGradient,
-            textDecoration: widget.textDecoration ??
+            textDecoration:
+                widget.textDecoration ??
                 theme.menubarTheme.buttonTextDecoration,
-            hoverTextDecoration: widget.hoverTextDecoration ??
+            hoverTextDecoration:
+                widget.hoverTextDecoration ??
                 theme.menubarTheme.buttonHoverTextDecoration,
             decoration: effectiveButtonDecoration,
             enabled: widget.enabled,
             statesController: widget.statesController,
             gap: widget.gap ?? theme.menubarTheme.buttonGap,
-            mainAxisAlignment: widget.mainAxisAlignment ??
+            mainAxisAlignment:
+                widget.mainAxisAlignment ??
                 theme.menubarTheme.buttonMainAxisAlignment,
-            crossAxisAlignment: widget.crossAxisAlignment ??
+            crossAxisAlignment:
+                widget.crossAxisAlignment ??
                 theme.menubarTheme.buttonCrossAxisAlignment,
-            hoverStrategies: widget.hoverStrategies ??
+            hoverStrategies:
+                widget.hoverStrategies ??
                 theme.menubarTheme.buttonHoverStrategies,
             onTapDown: widget.onTapDown,
             onTapUp: widget.onTapUp,

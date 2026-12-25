@@ -1,30 +1,30 @@
 import 'dart:ui';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:shadcn_ui/src/components/button.dart';
-import 'package:shadcn_ui/src/components/calendar.dart';
-import 'package:shadcn_ui/src/components/date_picker.dart';
-import 'package:shadcn_ui/src/components/form/field.dart';
-import 'package:shadcn_ui/src/components/popover.dart';
-import 'package:shadcn_ui/src/raw_components/portal.dart';
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-import 'package:shadcn_ui/src/utils/gesture_detector.dart';
-import 'package:shadcn_ui/src/utils/states_controller.dart';
+import 'package:zuraffa_ui/src/components/button.dart';
+import 'package:zuraffa_ui/src/components/calendar.dart';
+import 'package:zuraffa_ui/src/components/date_picker.dart';
+import 'package:zuraffa_ui/src/components/form/field.dart';
+import 'package:zuraffa_ui/src/components/popover.dart';
+import 'package:zuraffa_ui/src/presentation/controllers/states_controller.dart';
+import 'package:zuraffa_ui/src/raw_components/portal.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 
 class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
   ShadDatePickerFormField({
     super.id,
     super.key,
     super.onSaved,
+    super.forceErrorText,
     super.label,
     super.error,
     super.description,
 
     /// {@macro ShadCalendar.onChanged}
     super.onChanged,
-    super.valueTransformer,
     super.onReset,
     super.enabled,
     super.autovalidateMode,
@@ -34,6 +34,9 @@ class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
     super.focusNode,
     super.validator,
     super.initialValue,
+    @Deprecated('Use toValueTransformer instead') super.valueTransformer,
+    super.toValueTransformer,
+    super.fromValueTransformer,
 
     /// {@macro ShadDatePicker.placeholder}
     Widget? placeholder,
@@ -63,7 +66,7 @@ class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
     ShadDecoration? calendarDecoration,
 
     /// {@macro ShadPopover.padding}
-    EdgeInsets? popoverPadding,
+    EdgeInsetsGeometry? popoverPadding,
 
     /// {@macro ShadCalendar.multipleSelected}
     List<DateTime>? multipleSelected,
@@ -123,7 +126,7 @@ class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
     int? max,
 
     /// {@macro ShadCalendar.selectableDayPredicate}
-    SelectableDayPredicate? selectableDayPredicate,
+    bool Function(DateTime day)? selectableDayPredicate,
 
     /// {@macro ShadCalendar.captionLayout}
     ShadCalendarCaptionLayout? captionLayout,
@@ -138,10 +141,10 @@ class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
     double? monthSelectorMinWidth,
 
     /// {@macro ShadCalendar.yearSelectorPadding}
-    EdgeInsets? yearSelectorPadding,
+    EdgeInsetsGeometry? yearSelectorPadding,
 
     /// {@macro ShadCalendar.monthSelectorPadding}
-    EdgeInsets? monthSelectorPadding,
+    EdgeInsetsGeometry? monthSelectorPadding,
 
     /// {@macro ShadCalendar.navigationButtonSize}
     double? navigationButtonSize,
@@ -156,7 +159,7 @@ class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
     IconData? forwardNavigationButtonIconData,
 
     /// {@macro ShadCalendar.navigationButtonPadding}
-    EdgeInsets? navigationButtonPadding,
+    EdgeInsetsGeometry? navigationButtonPadding,
 
     /// {@macro ShadCalendar.navigationButtonDisabledOpacity}
     double? navigationButtonDisabledOpacity,
@@ -174,7 +177,7 @@ class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
     double? calendarHeaderHeight,
 
     /// {@macro ShadCalendar.headerPadding}
-    EdgeInsets? calendarHeaderPadding,
+    EdgeInsetsGeometry? calendarHeaderPadding,
 
     /// {@macro ShadCalendar.captionLayoutGap}
     double? captionLayoutGap,
@@ -210,7 +213,7 @@ class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
     double? dayButtonOutsideMonthOpacity,
 
     /// {@macro ShadCalendar.dayButtonPadding}
-    EdgeInsets? dayButtonPadding,
+    EdgeInsetsGeometry? dayButtonPadding,
 
     /// {@macro ShadCalendar.dayButtonDecoration}
     ShadDecoration? dayButtonDecoration,
@@ -256,7 +259,7 @@ class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
     ShadAnchorBase? anchor,
 
     /// {@macro ShadPopover.effects}
-    List<Effect<dynamic>>? effects,
+    List<Effect<Object?>>? effects,
 
     /// {@macro ShadPopover.shadows}
     List<BoxShadow>? shadows,
@@ -283,8 +286,11 @@ class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
     /// {@macro ShadButton.onLongPress}
     VoidCallback? onLongPress,
 
-    /// {@macro ShadButton.icon}
-    Widget? icon,
+    /// {@macro ShadButton.leading}
+    Widget? leading,
+
+    /// {@macro ShadButton.trailing}
+    Widget? trailing,
 
     /// {@macro ShadDatePicker.iconData}
     IconData? iconData,
@@ -420,150 +426,155 @@ class ShadDatePickerFormField extends ShadFormBuilderField<DateTime> {
 
     /// {@macro ShadButton.expands}
     bool? expands,
+
+    /// {@macro ShadButton.textStyle}
+    TextStyle? buttonTextStyle,
   }) : super(
-          builder: (field) {
-            final state = field as _ShadFormBuilderDatePickerState;
-            return ShadDatePicker(
-              onChanged: state.didChange,
-              enabled: state.enabled,
-              focusNode: state.focusNode,
-              icon: icon,
-              decoration: state.decoration,
-              selected: state.value,
-              popoverController: popoverController,
-              closeOnSelection: closeOnSelection,
-              formatDate: formatDate,
-              allowDeselection: allowDeselection,
-              header: header,
-              footer: footer,
-              groupId: groupId,
-              calendarDecoration: calendarDecoration,
-              popoverPadding: popoverPadding,
-              multipleSelected: multipleSelected,
-              onMultipleChanged: onMultipleChanged,
-              showOutsideDays: showOutsideDays,
-              initialMonth: initialMonth,
-              formatMonthYear: formatMonthYear,
-              formatMonth: formatMonth,
-              formatYear: formatYear,
-              formatWeekday: formatWeekday,
-              showWeekNumbers: showWeekNumbers,
-              weekStartsOn: weekStartsOn,
-              fixedWeeks: fixedWeeks,
-              hideWeekdayNames: hideWeekdayNames,
-              numberOfMonths: numberOfMonths,
-              fromMonth: fromMonth,
-              toMonth: toMonth,
-              onMonthChanged: onMonthChanged,
-              reverseMonths: reverseMonths,
-              min: min,
-              max: max,
-              selectableDayPredicate: selectableDayPredicate,
-              captionLayout: captionLayout,
-              hideNavigation: hideNavigation,
-              yearSelectorMinWidth: yearSelectorMinWidth,
-              monthSelectorMinWidth: monthSelectorMinWidth,
-              yearSelectorPadding: yearSelectorPadding,
-              monthSelectorPadding: monthSelectorPadding,
-              navigationButtonSize: navigationButtonSize,
-              navigationButtonIconSize: navigationButtonIconSize,
-              backNavigationButtonIconData: backNavigationButtonIconData,
-              forwardNavigationButtonIconData: forwardNavigationButtonIconData,
-              navigationButtonPadding: navigationButtonPadding,
-              navigationButtonDisabledOpacity: navigationButtonDisabledOpacity,
-              spacingBetweenMonths: spacingBetweenMonths,
-              runSpacingBetweenMonths: runSpacingBetweenMonths,
-              monthConstraints: monthConstraints,
-              calendarHeaderHeight: calendarHeaderHeight,
-              calendarHeaderPadding: calendarHeaderPadding,
-              captionLayoutGap: captionLayoutGap,
-              calendarHeaderTextStyle: calendarHeaderTextStyle,
-              weekdaysPadding: weekdaysPadding,
-              weekdaysTextStyle: weekdaysTextStyle,
-              weekdaysTextAlign: weekdaysTextAlign,
-              weekNumbersHeaderText: weekNumbersHeaderText,
-              weekNumbersHeaderTextStyle: weekNumbersHeaderTextStyle,
-              weekNumbersTextStyle: weekNumbersTextStyle,
-              weekNumbersTextAlign: weekNumbersTextAlign,
-              dayButtonSize: dayButtonSize,
-              dayButtonOutsideMonthOpacity: dayButtonOutsideMonthOpacity,
-              dayButtonPadding: dayButtonPadding,
-              dayButtonDecoration: dayButtonDecoration,
-              selectedDayButtonTextStyle: selectedDayButtonTextStyle,
-              dayButtonTextStyle: dayButtonTextStyle,
-              dayButtonVariant: dayButtonVariant,
-              selectedDayButtonVariant: selectedDayButtonVariant,
-              todayButtonVariant: todayButtonVariant,
-              gridMainAxisSpacing: gridMainAxisSpacing,
-              gridCrossAxisSpacing: gridCrossAxisSpacing,
-              dayButtonOutsideMonthTextStyle: dayButtonOutsideMonthTextStyle,
-              dayButtonOutsideMonthVariant: dayButtonOutsideMonthVariant,
-              selectedDayButtonOusideMonthVariant:
-                  selectedDayButtonOusideMonthVariant,
-              closeOnTapOutside: closeOnTapOutside,
-              anchor: anchor,
-              effects: effects,
-              shadows: shadows,
-              popoverDecoration: popoverDecoration,
-              filter: filter,
-              areaGroupId: areaGroupId,
-              useSameGroupIdForChild: useSameGroupIdForChild,
-              onPressed: onPressed,
-              onLongPress: onLongPress,
-              iconData: iconData,
-              buttonChild: buttonChild,
-              buttonVariant: buttonVariant,
-              size: size,
-              cursor: cursor,
-              width: width,
-              height: height,
-              buttonPadding: buttonPadding,
-              backgroundColor: backgroundColor,
-              hoverBackgroundColor: hoverBackgroundColor,
-              foregroundColor: foregroundColor,
-              hoverForegroundColor: hoverForegroundColor,
-              autofocus: autofocus,
-              buttonFocusNode: buttonFocusNode,
-              pressedBackgroundColor: pressedBackgroundColor,
-              pressedForegroundColor: pressedForegroundColor,
-              buttonShadows: buttonShadows,
-              gradient: gradient,
-              textDecoration: textDecoration,
-              hoverTextDecoration: hoverTextDecoration,
-              buttonDecoration: buttonDecoration,
-              statesController: statesController,
-              gap: gap,
-              mainAxisAlignment: mainAxisAlignment,
-              crossAxisAlignment: crossAxisAlignment,
-              hoverStrategies: hoverStrategies,
-              onHoverChange: onHoverChange,
-              onTapDown: onTapDown,
-              onTapUp: onTapUp,
-              onTapCancel: onTapCancel,
-              onSecondaryTapDown: onSecondaryTapDown,
-              onSecondaryTapUp: onSecondaryTapUp,
-              onSecondaryTapCancel: onSecondaryTapCancel,
-              onLongPressStart: onLongPressStart,
-              onLongPressCancel: onLongPressCancel,
-              onLongPressUp: onLongPressUp,
-              onLongPressDown: onLongPressDown,
-              onLongPressEnd: onLongPressEnd,
-              onDoubleTap: onDoubleTap,
-              onDoubleTapDown: onDoubleTapDown,
-              onDoubleTapCancel: onDoubleTapCancel,
-              longPressDuration: longPressDuration,
-              textDirection: textDirection,
-              onFocusChange: onFocusChange,
-              placeholder: placeholder,
-              expands: expands,
-            );
-          },
-        );
+         builder: (state) {
+           state as ShadFormBuilderDatePickerState;
+           return ShadDatePicker(
+             onChanged: state.didChange,
+             enabled: state.enabled,
+             focusNode: state.focusNode,
+             leading: leading,
+             trailing: trailing,
+             decoration: state.decoration,
+             selected: state.value,
+             popoverController: popoverController,
+             closeOnSelection: closeOnSelection,
+             formatDate: formatDate,
+             allowDeselection: allowDeselection,
+             header: header,
+             footer: footer,
+             groupId: groupId,
+             calendarDecoration: calendarDecoration,
+             popoverPadding: popoverPadding,
+             multipleSelected: multipleSelected,
+             onMultipleChanged: onMultipleChanged,
+             showOutsideDays: showOutsideDays,
+             initialMonth: initialMonth,
+             formatMonthYear: formatMonthYear,
+             formatMonth: formatMonth,
+             formatYear: formatYear,
+             formatWeekday: formatWeekday,
+             showWeekNumbers: showWeekNumbers,
+             weekStartsOn: weekStartsOn,
+             fixedWeeks: fixedWeeks,
+             hideWeekdayNames: hideWeekdayNames,
+             numberOfMonths: numberOfMonths,
+             fromMonth: fromMonth,
+             toMonth: toMonth,
+             onMonthChanged: onMonthChanged,
+             reverseMonths: reverseMonths,
+             min: min,
+             max: max,
+             selectableDayPredicate: selectableDayPredicate,
+             captionLayout: captionLayout,
+             hideNavigation: hideNavigation,
+             yearSelectorMinWidth: yearSelectorMinWidth,
+             monthSelectorMinWidth: monthSelectorMinWidth,
+             yearSelectorPadding: yearSelectorPadding,
+             monthSelectorPadding: monthSelectorPadding,
+             navigationButtonSize: navigationButtonSize,
+             navigationButtonIconSize: navigationButtonIconSize,
+             backNavigationButtonIconData: backNavigationButtonIconData,
+             forwardNavigationButtonIconData: forwardNavigationButtonIconData,
+             navigationButtonPadding: navigationButtonPadding,
+             navigationButtonDisabledOpacity: navigationButtonDisabledOpacity,
+             spacingBetweenMonths: spacingBetweenMonths,
+             runSpacingBetweenMonths: runSpacingBetweenMonths,
+             monthConstraints: monthConstraints,
+             calendarHeaderHeight: calendarHeaderHeight,
+             calendarHeaderPadding: calendarHeaderPadding,
+             captionLayoutGap: captionLayoutGap,
+             calendarHeaderTextStyle: calendarHeaderTextStyle,
+             weekdaysPadding: weekdaysPadding,
+             weekdaysTextStyle: weekdaysTextStyle,
+             weekdaysTextAlign: weekdaysTextAlign,
+             weekNumbersHeaderText: weekNumbersHeaderText,
+             weekNumbersHeaderTextStyle: weekNumbersHeaderTextStyle,
+             weekNumbersTextStyle: weekNumbersTextStyle,
+             weekNumbersTextAlign: weekNumbersTextAlign,
+             dayButtonSize: dayButtonSize,
+             dayButtonOutsideMonthOpacity: dayButtonOutsideMonthOpacity,
+             dayButtonPadding: dayButtonPadding,
+             dayButtonDecoration: dayButtonDecoration,
+             selectedDayButtonTextStyle: selectedDayButtonTextStyle,
+             dayButtonTextStyle: dayButtonTextStyle,
+             dayButtonVariant: dayButtonVariant,
+             selectedDayButtonVariant: selectedDayButtonVariant,
+             todayButtonVariant: todayButtonVariant,
+             gridMainAxisSpacing: gridMainAxisSpacing,
+             gridCrossAxisSpacing: gridCrossAxisSpacing,
+             dayButtonOutsideMonthTextStyle: dayButtonOutsideMonthTextStyle,
+             dayButtonOutsideMonthVariant: dayButtonOutsideMonthVariant,
+             selectedDayButtonOusideMonthVariant:
+                 selectedDayButtonOusideMonthVariant,
+             closeOnTapOutside: closeOnTapOutside,
+             anchor: anchor,
+             effects: effects,
+             shadows: shadows,
+             popoverDecoration: popoverDecoration,
+             filter: filter,
+             areaGroupId: areaGroupId,
+             useSameGroupIdForChild: useSameGroupIdForChild,
+             onPressed: onPressed,
+             onLongPress: onLongPress,
+             iconData: iconData,
+             buttonChild: buttonChild,
+             buttonVariant: buttonVariant,
+             size: size,
+             cursor: cursor,
+             width: width,
+             height: height,
+             buttonPadding: buttonPadding,
+             backgroundColor: backgroundColor,
+             hoverBackgroundColor: hoverBackgroundColor,
+             foregroundColor: foregroundColor,
+             hoverForegroundColor: hoverForegroundColor,
+             autofocus: autofocus,
+             buttonFocusNode: buttonFocusNode,
+             pressedBackgroundColor: pressedBackgroundColor,
+             pressedForegroundColor: pressedForegroundColor,
+             buttonShadows: buttonShadows,
+             gradient: gradient,
+             textDecoration: textDecoration,
+             hoverTextDecoration: hoverTextDecoration,
+             buttonDecoration: buttonDecoration,
+             statesController: statesController,
+             gap: gap,
+             mainAxisAlignment: mainAxisAlignment,
+             crossAxisAlignment: crossAxisAlignment,
+             hoverStrategies: hoverStrategies,
+             onHoverChange: onHoverChange,
+             onTapDown: onTapDown,
+             onTapUp: onTapUp,
+             onTapCancel: onTapCancel,
+             onSecondaryTapDown: onSecondaryTapDown,
+             onSecondaryTapUp: onSecondaryTapUp,
+             onSecondaryTapCancel: onSecondaryTapCancel,
+             onLongPressStart: onLongPressStart,
+             onLongPressCancel: onLongPressCancel,
+             onLongPressUp: onLongPressUp,
+             onLongPressDown: onLongPressDown,
+             onLongPressEnd: onLongPressEnd,
+             onDoubleTap: onDoubleTap,
+             onDoubleTapDown: onDoubleTapDown,
+             onDoubleTapCancel: onDoubleTapCancel,
+             longPressDuration: longPressDuration,
+             textDirection: textDirection,
+             onFocusChange: onFocusChange,
+             placeholder: placeholder,
+             expands: expands,
+             buttonTextStyle: buttonTextStyle,
+           );
+         },
+       );
 
   @override
   ShadFormBuilderFieldState<ShadDatePickerFormField, DateTime> createState() =>
-      _ShadFormBuilderDatePickerState();
+      ShadFormBuilderDatePickerState();
 }
 
-class _ShadFormBuilderDatePickerState
+class ShadFormBuilderDatePickerState
     extends ShadFormBuilderFieldState<ShadDatePickerFormField, DateTime> {}

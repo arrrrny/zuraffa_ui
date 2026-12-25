@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class CalendarPage extends StatelessWidget {
   const CalendarPage({
@@ -33,22 +33,22 @@ class CalendarPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(40, 40, 40, 0),
           child: switch (style) {
             ShadCalendarVariant.single => SingleCalendar(
-                captionLayout: captionLayout,
-                hideNavigation: hideNavigation,
-                showWeekNumbers: showWeekNumbers,
-                showOutsideDays: showOutsideDays,
-                fixedWeeks: fixedWeeks,
-                hideWeekdayNames: hideWeekdayNames,
-              ),
+              captionLayout: captionLayout,
+              hideNavigation: hideNavigation,
+              showWeekNumbers: showWeekNumbers,
+              showOutsideDays: showOutsideDays,
+              fixedWeeks: fixedWeeks,
+              hideWeekdayNames: hideWeekdayNames,
+            ),
             ShadCalendarVariant.multiple => MultipleCalendar(
-                captionLayout: captionLayout,
-                hideNavigation: hideNavigation,
-                showWeekNumbers: showWeekNumbers,
-                showOutsideDays: showOutsideDays,
-                fixedWeeks: fixedWeeks,
-                hideWeekdayNames: hideWeekdayNames,
-                reverseMonths: reverseMonths ?? false,
-              ),
+              captionLayout: captionLayout,
+              hideNavigation: hideNavigation,
+              showWeekNumbers: showWeekNumbers,
+              showOutsideDays: showOutsideDays,
+              fixedWeeks: fixedWeeks,
+              hideWeekdayNames: hideWeekdayNames,
+              reverseMonths: reverseMonths ?? false,
+            ),
             ShadCalendarVariant.range => const RangeCalendar(),
           },
         ),
@@ -149,9 +149,6 @@ class RangeCalendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ShadCalendar.range(
-      min: 2,
-      max: 5,
-    );
+    return const ShadCalendar.range(min: 2, max: 5);
   }
 }

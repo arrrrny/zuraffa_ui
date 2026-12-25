@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Гадзіны"
+  minutes: "Хвіліны"
+  seconds: "Секунды"
+  period: "Перыяд"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "Выберыце дату"
+
+input:
+  invalidValue: "Калі ласка, увядзіце дапушчальнае значэнне."
+  cut: "Выразаць"
+  copy: "Капіяваць"
+  paste: "Уставіць"
+  selectAll: "Вылучыць усё"
+
+priceTag:
+  label: "Цана"
+
+keyboardToolbar:
+  done: "Гатова"

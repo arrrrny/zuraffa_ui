@@ -1,19 +1,40 @@
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/src/raw_components/focusable.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:zuraffa_ui/src/raw_components/focusable.dart';
 
-import 'package:shadcn_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
+part '../presentation/controllers/slider_controller.dart';
+part 'slider/slider_state.dart';
 
-/// {@template ShadSliderController}
-/// A controller for the [ShadSlider] widget, managing its value.
-///
-/// Extends [ValueNotifier] to provide reactive updates when the slider value
-/// changes.
-/// {@endtemplate}
-class ShadSliderController extends ValueNotifier<double> {
-  /// Creates a [ShadSliderController] with an initial value.
-  ShadSliderController({
-    required double initialValue,
-  }) : super(initialValue);
+/// Possible ways for a user to interact with a [ShadSlider].
+enum ShadSliderInteraction {
+  /// Allows the user to interact with a [ShadSlider] by tapping or sliding
+  /// anywhere on the track.
+  ///
+  /// Essentially all possible interactions are allowed.
+  ///
+  /// This is different from [ShadSliderInteraction.slideOnly] as when you try
+  /// to slide anywhere other than the thumb, the thumb will move to the first
+  /// point of contact.
+  tapAndSlide,
+
+  /// Allows the user to interact with a [ShadSlider] by only tapping anywhere
+  /// on the track.
+  ///
+  /// Sliding interaction is ignored.
+  tapOnly,
+
+  /// Allows the user to interact with a [ShadSlider] only by sliding anywhere
+  /// on the track.
+  ///
+  /// Tapping interaction is ignored.
+  slideOnly,
+
+  /// Allows the user to interact with a [ShadSlider] only by sliding the thumb.
+  ///
+  /// Tapping and sliding interactions on the track are ignored.
+  slideThumb,
 }
 
 /// A customizable slider widget styled to match the Shadcn UI design system.
@@ -54,9 +75,9 @@ class ShadSlider extends StatefulWidget {
     this.allowedInteraction,
     this.controller,
   }) : assert(
-          (initialValue != null) ^ (controller != null),
-          'Either initialValue or controller must be specified',
-        );
+         (initialValue != null) ^ (controller != null),
+         'Either initialValue or controller must be specified',
+       );
 
   /// {@template ShadSlider.initialValue}
   /// The initial value of the slider.
@@ -221,249 +242,18 @@ class ShadSlider extends StatefulWidget {
   /// {@template ShadSlider.semanticFormatterCallback}
   /// A semantic formatter to be called by assistive technologies.
   /// {@endtemplate}
-  final SemanticFormatterCallback? semanticFormatterCallback;
+  final String Function(double value)? semanticFormatterCallback;
 
   /// {@template ShadSlider.allowedInteraction}
   /// Configures how the user can interact with the slider.
   ///
-  /// Defaults to `SliderInteraction.continuous`.
+  /// Defaults to `ShadSliderInteraction.tapAndSlide`.
   /// {@endtemplate}
-  final SliderInteraction? allowedInteraction;
+  final ShadSliderInteraction? allowedInteraction;
 
   /// {@macro ShadSliderController}
   final ShadSliderController? controller;
 
   @override
   State<ShadSlider> createState() => _ShadSliderState();
-}
-
-class _ShadSliderState extends State<ShadSlider> {
-  late final controller = widget.controller ??
-      ShadSliderController(
-        initialValue: widget.initialValue!,
-      );
-
-  @override
-  void dispose() {
-    // dispose the internal controller
-    if (widget.controller == null) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-    final mTheme = Theme.of(context);
-
-    final effectiveMouseCursor = widget.mouseCursor ??
-        theme.sliderTheme.mouseCursor ??
-        SystemMouseCursors.click;
-    final effectiveDisabledMouseCursor = widget.disabledMouseCursor ??
-        theme.sliderTheme.disabledMouseCursor ??
-        SystemMouseCursors.forbidden;
-
-    final effectiveMin = widget.min ?? theme.sliderTheme.min ?? 0;
-    final effectiveMax = widget.max ?? theme.sliderTheme.max ?? 1;
-
-    final effectiveThumbColor = widget.thumbColor ??
-        theme.sliderTheme.thumbColor ??
-        theme.colorScheme.background;
-
-    final effectiveThumbBorderColor = widget.thumbBorderColor ??
-        theme.sliderTheme.thumbBorderColor ??
-        theme.colorScheme.primary;
-
-    final effectiveDisabledThumbColor = widget.disabledThumbColor ??
-        theme.sliderTheme.disabledThumbColor ??
-        theme.colorScheme.background;
-
-    final effectiveDisabledThumbBorderColor = widget.disabledThumbBorderColor ??
-        theme.sliderTheme.disabledThumbBorderColor ??
-        theme.colorScheme.primary.withValues(alpha: .5);
-
-    final effectiveActiveTrackColor = widget.activeTrackColor ??
-        theme.sliderTheme.activeTrackColor ??
-        theme.colorScheme.primary;
-
-    final effectiveInactiveTrackColor = widget.inactiveTrackColor ??
-        theme.sliderTheme.inactiveTrackColor ??
-        theme.colorScheme.secondary;
-
-    final effectiveDisabledActiveTrackColor = widget.disabledActiveTrackColor ??
-        theme.sliderTheme.disabledActiveTrackColor ??
-        theme.colorScheme.primary.withValues(alpha: .5);
-
-    final effectiveDisabledInactiveTrackColor =
-        widget.disabledInactiveTrackColor ??
-            theme.sliderTheme.disabledInactiveTrackColor ??
-            theme.colorScheme.secondary.withValues(alpha: .5);
-
-    final effectiveTrackHeight =
-        widget.trackHeight ?? theme.sliderTheme.trackHeight ?? 8;
-
-    final effectiveThumbRadius =
-        widget.thumbRadius ?? theme.sliderTheme.thumbRadius ?? 10.0;
-
-    return ShadFocusable(
-      skipTraversal: true,
-      builder: (context, focused, child) {
-        return Theme(
-          data: mTheme.copyWith(
-            sliderTheme: mTheme.sliderTheme.copyWith(
-              trackHeight: effectiveTrackHeight,
-              thumbShape: ShadSliderThumbShape(
-                focused: focused,
-                radius: effectiveThumbRadius,
-                borderColor: effectiveThumbBorderColor,
-                disabledBorderColor: effectiveDisabledThumbBorderColor,
-                thumbColor: effectiveThumbColor,
-                disabledThumbColor: effectiveDisabledThumbColor,
-              ),
-              overlayShape: SliderComponentShape.noOverlay,
-              activeTrackColor: effectiveActiveTrackColor,
-              disabledActiveTrackColor: effectiveDisabledActiveTrackColor,
-              inactiveTrackColor: effectiveInactiveTrackColor,
-              disabledInactiveTrackColor: effectiveDisabledInactiveTrackColor,
-              disabledThumbColor: effectiveDisabledThumbColor,
-            ),
-          ),
-          child: ValueListenableBuilder(
-            valueListenable: controller,
-            builder: (context, value, child) {
-              return Slider(
-                value: value,
-                min: effectiveMin,
-                max: effectiveMax,
-                mouseCursor: widget.enabled
-                    ? effectiveMouseCursor
-                    : effectiveDisabledMouseCursor,
-                onChanged: widget.enabled
-                    ? (v) {
-                        controller.value = v;
-                        widget.onChanged?.call(v);
-                      }
-                    : null,
-                autofocus: widget.autofocus,
-                focusNode: widget.focusNode,
-                onChangeStart: widget.onChangeStart,
-                onChangeEnd: widget.onChangeEnd,
-                divisions: widget.divisions,
-                label: widget.label,
-                semanticFormatterCallback: widget.semanticFormatterCallback,
-                allowedInteraction: widget.allowedInteraction,
-              );
-            },
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// {@template ShadSliderThumbShape}
-/// Custom thumb shape for the [ShadSlider] to match the Shadcn UI style.
-///
-/// Defines how the slider thumb is painted, including border and focus states.
-/// {@endtemplate}
-class ShadSliderThumbShape extends SliderComponentShape {
-  /// {@macro ShadSliderThumbShape}
-  const ShadSliderThumbShape({
-    required this.radius,
-    required this.borderColor,
-    required this.disabledBorderColor,
-    required this.thumbColor,
-    required this.disabledThumbColor,
-    required this.focused,
-  });
-
-  /// {@template ShadSliderThumbShape.radius}
-  /// The radius of the thumb.
-  /// {@endtemplate}
-  final double radius;
-
-  /// {@template ShadSliderThumbShape.borderColor}
-  /// The border color of the thumb when enabled and not focused.
-  /// {@endtemplate}
-  final Color borderColor;
-
-  /// {@template ShadSliderThumbShape.disabledBorderColor}
-  /// The border color of the thumb when disabled.
-  /// {@endtemplate}
-  final Color disabledBorderColor;
-
-  /// {@template ShadSliderThumbShape.thumbColor}
-  /// The fill color of the thumb when enabled.
-  /// {@endtemplate}
-  final Color thumbColor;
-
-  /// {@template ShadSliderThumbShape.disabledThumbColor}
-  /// The fill color of the thumb when disabled.
-  /// {@endtemplate}
-  final Color disabledThumbColor;
-
-  /// {@template ShadSliderThumbShape.focused}
-  /// Whether the slider is currently focused.
-  /// {@endtemplate}
-  final bool focused;
-
-  @override
-  Size getPreferredSize(bool isEnabled, bool isDiscrete) {
-    return Size.fromRadius(radius);
-  }
-
-  @override
-  void paint(
-    PaintingContext context,
-    Offset center, {
-    required Animation<double> activationAnimation,
-    required Animation<double> enableAnimation,
-    required bool isDiscrete,
-    required TextPainter labelPainter,
-    required RenderBox parentBox,
-    required SliderThemeData sliderTheme,
-    required TextDirection textDirection,
-    required double value,
-    required double textScaleFactor,
-    required Size sizeWithOverflow,
-  }) {
-    final canvas = context.canvas;
-
-    final colorTween = ColorTween(
-      begin: disabledThumbColor,
-      end: thumbColor,
-    );
-
-    final color = colorTween.evaluate(enableAnimation)!;
-
-    canvas.drawCircle(
-      center,
-      radius + (focused ? 4 : 0),
-      Paint()..color = color,
-    );
-
-    final borderColorTween = ColorTween(
-      begin: disabledBorderColor,
-      end: borderColor,
-    );
-
-    final effectiveBorderColor = borderColorTween.evaluate(enableAnimation)!;
-
-    final paintBorder = Paint()
-      ..color = effectiveBorderColor
-      ..strokeWidth = 2
-      ..style = PaintingStyle.stroke;
-
-    canvas.drawCircle(center, radius, paintBorder);
-
-    if (focused) {
-      final paintFocus = Paint()
-        ..color = borderColor
-        ..strokeWidth = 2
-        ..style = PaintingStyle.stroke;
-
-      canvas.drawCircle(center, radius + 4, paintFocus);
-    }
-  }
 }

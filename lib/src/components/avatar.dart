@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
-import 'package:shadcn_ui/src/utils/debug_check.dart';
+import 'package:flutter/widgets.dart';
+import 'package:universal_image/universal_image.dart';
+import 'package:zuraffa_ui/src/theme/data.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/utils/debug_check.dart';
 
 /// A widget that displays an avatar image with customizable size, shape, and
 /// fallback.
@@ -25,7 +27,7 @@ class ShadAvatar extends StatelessWidget {
   /// path, or other supported types.
   /// Handled by [UniversalImage] for rendering.
   /// {@endtemplate}
-  final dynamic src;
+  final Object? src;
 
   /// {@template ShadAvatar.placeholder}
   /// The widget to display while the image is loading or if it fails to load.
@@ -108,13 +110,17 @@ class ShadAvatar extends StatelessWidget {
         shape: effectiveShape(theme),
         color: effectiveBackgroundColor(theme),
       ),
-      child: UniversalImage(
-        src,
-        width: size.width,
-        height: size.height,
-        placeholder: placeholder != null ? Center(child: placeholder) : null,
-        fit: effectiveFit(theme),
-      ),
+      child: src == null
+          ? placeholder
+          : UniversalImage(
+              src,
+              width: size.width,
+              height: size.height,
+              placeholder: placeholder != null
+                  ? Center(child: placeholder)
+                  : null,
+              fit: effectiveFit(theme),
+            ),
     );
   }
 }

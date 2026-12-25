@@ -1,0 +1,22 @@
+timePicker:
+  hours: "ཆུ་ཚོད།"
+  minutes: "སྐར་མ།"
+  seconds: "སྐར་ཆ།"
+  period: "དུས་ཚོད།"
+  periodPlaceholder: "སྔ་དྲོ།"
+
+datePicker:
+  selectDate: "ཚེས་གྲངས་འདེམས།"
+
+input:
+  invalidValue: "ཚུལ་ལྡན་གྱི་རིན་ཐང་འཇུག་རོགས།"
+  cut: "གཅོད།"
+  copy: "བེད་སྤྱོད།"
+  paste: "སྦྱར།"
+  selectAll: "ཚང་མ་འདེམས།"
+
+priceTag:
+  label: "གོང་ཚད"
+
+keyboardToolbar:
+  done: "འགྲུབ།"

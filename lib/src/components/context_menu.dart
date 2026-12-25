@@ -2,25 +2,34 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:shadcn_ui/src/components/button.dart';
-import 'package:shadcn_ui/src/components/popover.dart';
-import 'package:shadcn_ui/src/raw_components/portal.dart';
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-import 'package:shadcn_ui/src/theme/theme.dart';
-import 'package:shadcn_ui/src/utils/border.dart';
-import 'package:shadcn_ui/src/utils/gesture_detector.dart';
-import 'package:shadcn_ui/src/utils/mouse_area.dart';
-import 'package:shadcn_ui/src/utils/provider.dart';
+import 'package:zuraffa_ui/src/components/button.dart';
+import 'package:zuraffa_ui/src/components/popover.dart';
+import 'package:zuraffa_ui/src/raw_components/portal.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/utils/border.dart';
+import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
+import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
+import 'package:zuraffa_ui/src/utils/mouse_area.dart';
+import 'package:zuraffa_ui/src/utils/provider.dart';
+part '../presentation/controllers/context_menu_controller.dart';
 
+@Deprecated(
+  'Context menus no longer share a tap region group. Each menu uses its own '
+  'group, shared with its submenus.',
+)
 const kContextMenuGroupId = ValueKey('context-menu');
 
 /// {@template ShadContextMenuRegion}
 /// A widget that shows the context menu when the user right clicks the [child]
 /// or long presses it (only on android and ios), unless a value to
 /// [longPressEnabled] is provided.
+///
+/// On Android and iOS, tapping the [child] also shows the context menu by
+/// default. This can be overridden using [tapEnabled].
 /// {@endtemplate}
 class ShadContextMenuRegion extends StatefulWidget {
   /// {@macro ShadContextMenuRegion}
@@ -40,8 +49,13 @@ class ShadContextMenuRegion extends StatefulWidget {
     this.controller,
     this.supportedDevices,
     this.longPressEnabled,
+    this.tapEnabled,
     this.hitTestBehavior = HitTestBehavior.opaque,
+    this.popoverReverseDuration,
   });
+
+  /// {@macro ShadPopover.reverseDuration}
+  final Duration? popoverReverseDuration;
 
   /// {@template ShadContextMenuRegion.child}
   /// The child that triggers the visibility of the context menu.
@@ -67,7 +81,7 @@ class ShadContextMenuRegion extends StatefulWidget {
   final Object? groupId;
 
   /// {@macro ShadPopover.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro ShadPopover.shadows}
   final List<BoxShadow>? shadows;
@@ -100,6 +114,14 @@ class ShadContextMenuRegion extends StatefulWidget {
   /// {@endtemplate}
   final bool? longPressEnabled;
 
+  /// {@template ShadContextMenuRegion.tapEnabled}
+  /// Whether the context menu should be shown when the user taps/left-clicks
+  /// the child.
+  ///
+  /// Defaults to true on Android and iOS, false on other platforms.
+  /// {@endtemplate}
+  final bool? tapEnabled;
+
   @override
   State<ShadContextMenuRegion> createState() => _ShadContextMenuRegionState();
 }
@@ -108,8 +130,9 @@ class _ShadContextMenuRegionState extends State<ShadContextMenuRegion> {
   ShadContextMenuController? _controller;
   ShadContextMenuController get controller =>
       widget.controller ??
-      (_controller ??=
-          ShadContextMenuController(isOpen: widget.visible ?? false));
+      (_controller ??= ShadContextMenuController(
+        isOpen: widget.visible ?? false,
+      ));
   Offset? offset;
 
   final isContextMenuAlreadyDisabled = kIsWeb && !BrowserContextMenu.enabled;
@@ -149,11 +172,17 @@ class _ShadContextMenuRegionState extends State<ShadContextMenuRegion> {
 
   @override
   Widget build(BuildContext context) {
-    final platform = Theme.of(context).platform;
-    final effectiveLongPressEnabled = widget.longPressEnabled ??
-        (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
+    final effectiveLongPressEnabled =
+        widget.longPressEnabled ??
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
 
-    final isWindows = platform == TargetPlatform.windows;
+    final effectiveTapEnabled =
+        widget.tapEnabled ??
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS);
+
+    final isWindows = defaultTargetPlatform == TargetPlatform.windows;
 
     return ShadContextMenu(
       anchor: offset == null ? null : ShadGlobalAnchor(offset!),
@@ -167,10 +196,21 @@ class _ShadContextMenuRegionState extends State<ShadContextMenuRegion> {
       shadows: widget.shadows,
       decoration: widget.decoration,
       filter: widget.filter,
+      popoverReverseDuration: widget.popoverReverseDuration,
       child: ShadGestureDetector(
         behavior: widget.hitTestBehavior,
         supportedDevices: widget.supportedDevices,
-        onTapDown: (_) => hide(),
+        onTapDown: (d) {
+          if (effectiveTapEnabled) {
+            if (controller.isOpen) {
+              hide();
+            } else {
+              show(d.globalPosition);
+            }
+          } else {
+            hide();
+          }
+        },
         onSecondaryTapDown: (d) async {
           if (kIsWeb && !isContextMenuAlreadyDisabled) {
             await BrowserContextMenu.disableContextMenu();
@@ -220,7 +260,11 @@ class ShadContextMenu extends StatefulWidget {
     this.onTapInside,
     this.onTapUpInside,
     this.onTapUpOutside,
+    this.popoverReverseDuration,
   });
+
+  /// {@macro ShadPopover.reverseDuration}
+  final Duration? popoverReverseDuration;
 
   /// {@template ShadContextMenu.child}
   /// The child of the context menu.
@@ -263,7 +307,7 @@ class ShadContextMenu extends StatefulWidget {
   final Object? groupId;
 
   /// {@macro ShadPopover.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro ShadPopover.shadows}
   final List<BoxShadow>? shadows;
@@ -345,14 +389,93 @@ class ShadContextMenu extends StatefulWidget {
 
 class ShadContextMenuState extends State<ShadContextMenu> {
   ShadContextMenuController? _controller;
+
+  /// The focus node of the menu content.
+  ///
+  /// The popover focuses its own node when it opens, but that node is an
+  /// ANCESTOR of the items: key events travel from the focused node upward, so
+  /// the menu's arrow-key and accelerator bindings would never see them. The
+  /// menu therefore grabs focus itself once its content is mounted.
+  final _menuFocusNode = FocusNode(debugLabel: 'ShadContextMenu');
+
+  /// The index the keyboard highlight is on, `-1` before the first movement.
+  int _highlighted = -1;
+
+  /// One focus node per menu item, so the arrow keys move the highlight
+  /// deterministically instead of relying on geometric traversal.
+  final List<FocusNode> _itemFocusNodes = [];
+
+  void _syncItemFocusNodes() {
+    while (_itemFocusNodes.length < widget.items.length) {
+      _itemFocusNodes.add(FocusNode(debugLabel: 'ShadContextMenuItem'));
+    }
+    while (_itemFocusNodes.length > widget.items.length) {
+      _itemFocusNodes.removeLast().dispose();
+    }
+  }
+
+  void _moveHighlight(int delta) {
+    final count = widget.items.length;
+    if (count == 0) return;
+    var index = _highlighted;
+    for (var step = 0; step < count; step++) {
+      index = (index + delta) % count;
+      if (index < 0) index += count;
+      final item = widget.items[index];
+      if (item is! ShadContextMenuItem || item.enabled) break;
+    }
+    setState(() => _highlighted = index);
+    _itemFocusNodes[index].requestFocus();
+  }
+
+  void _activateHighlighted() {
+    final index = _highlighted;
+    if (index < 0 || index >= widget.items.length) return;
+    final item = widget.items[index];
+    if (item is! ShadContextMenuItem || !item.enabled) return;
+    item.onPressed?.call();
+    if (item.closeOnTap ?? item.items.isEmpty) controller.setOpen(false);
+  }
+
+  KeyEventResult _onMenuKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowDown:
+        _moveHighlight(1);
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.arrowUp:
+        _moveHighlight(-1);
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.enter:
+      case LogicalKeyboardKey.numpadEnter:
+      case LogicalKeyboardKey.space:
+        _activateHighlighted();
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.escape:
+        controller.setOpen(false);
+        return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
   ShadContextMenuController get controller =>
       widget.controller ??
-      (_controller ??=
-          ShadContextMenuController(isOpen: widget.visible ?? false));
+      (_controller ??= ShadContextMenuController(
+        isOpen: widget.visible ?? false,
+      ));
+
+  @override
+  void initState() {
+    super.initState();
+    _syncItemFocusNodes();
+  }
 
   @override
   void didUpdateWidget(covariant ShadContextMenu oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _syncItemFocusNodes();
     if (widget.visible != null) {
       controller.setOpen(widget.visible!);
     }
@@ -360,13 +483,71 @@ class ShadContextMenuState extends State<ShadContextMenu> {
 
   @override
   void dispose() {
+    for (final node in _itemFocusNodes) {
+      node.dispose();
+    }
+    _itemFocusNodes.clear();
+    _menuFocusNode.dispose();
     _controller?.dispose();
     super.dispose();
   }
 
-  // ignore: use_setters_to_change_properties
   void setVisible(bool visible) {
     controller.setOpen(visible);
+  }
+
+  /// Arrow-key traversal, Enter activation and per-item accelerators.
+  ///
+  /// The items are focusable buttons, so `NextFocusIntent`/`PreviousFocusIntent`
+  /// move the highlight in menu order and the focused button handles Enter.
+  /// Each item's [ShadContextMenuItem.shortcut] is bound here, at the menu
+  /// level, because a shortcut must fire wherever the focus is inside the menu.
+  Widget _keyboardNavigable() {
+    // The content is only mounted while the menu is visible, so this runs on
+    // every open. A request issued from `initState` is one-shot: the focus
+    // manager honors `_requestFocusWhenReparented` only at the next attach,
+    // so after a close/reopen nothing would focus the menu again. Requesting
+    // per build (guarded so it never steals focus from a focused item) keeps
+    // keyboard navigation and accelerators alive on every open.
+    if (!_menuFocusNode.hasFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _menuFocusNode.context != null) {
+          _menuFocusNode.requestFocus();
+        }
+      });
+    }
+    final accelerators = <ShortcutActivator, VoidCallback>{};
+    for (final item in widget.items) {
+      if (item is! ShadContextMenuItem) continue;
+      final shortcut = item.shortcut;
+      if (shortcut == null || !item.enabled) continue;
+      accelerators[shortcut] = () {
+        item.onPressed?.call();
+        if (item.closeOnTap ?? item.items.isEmpty) controller.setOpen(false);
+      };
+    }
+    return CallbackShortcuts(
+      bindings: accelerators,
+      child: Focus(
+        focusNode: _menuFocusNode,
+        onKeyEvent: _onMenuKey,
+        child: FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < widget.items.length; i++)
+                Focus(
+                  focusNode: _itemFocusNodes[i],
+                  skipTraversal: true,
+                  child: widget.items[i],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -376,17 +557,20 @@ class ShadContextMenuState extends State<ShadContextMenu> {
 
     final theme = ShadTheme.of(context);
 
-    final effectiveConstraints = widget.constraints ??
+    final effectiveConstraints =
+        widget.constraints ??
         theme.contextMenuTheme.constraints ??
         const BoxConstraints(minWidth: 128);
 
-    final effectivePadding = widget.padding ??
+    final effectivePadding =
+        widget.padding ??
         theme.contextMenuTheme.padding ??
         const EdgeInsets.symmetric(vertical: 4);
 
     final effectiveDecoration =
-        (theme.contextMenuTheme.decoration ?? const ShadDecoration())
-            .mergeWith(widget.decoration);
+        (theme.contextMenuTheme.decoration ?? const ShadDecoration()).merge(
+          widget.decoration,
+        );
 
     final effectiveFilter = widget.filter ?? theme.contextMenuTheme.filter;
 
@@ -394,16 +578,23 @@ class ShadContextMenuState extends State<ShadContextMenu> {
 
     final effectiveShadows = widget.shadows ?? theme.contextMenuTheme.shadows;
 
+    // the root context menu, if this one is a submenu; its state is the tap
+    // region group shared with its submenus, so a tap inside a submenu does
+    // not close it
+    final contextMenu = context.maybeRead<ShadContextMenuState>();
+    final tapGroupId = contextMenu ?? this;
+
     Widget child = ShadPopover(
       controller: controller,
       padding: effectivePadding,
       areaGroupId: widget.groupId,
-      groupId: kContextMenuGroupId,
+      groupId: tapGroupId,
       anchor: widget.anchor,
       decoration: effectiveDecoration,
       effects: effectiveEffects,
       shadows: effectiveShadows,
       filter: effectiveFilter,
+      reverseDuration: widget.popoverReverseDuration,
       useSameGroupIdForChild: false,
       popover: (context) {
         return ShadMouseArea(
@@ -417,15 +608,8 @@ class ShadContextMenuState extends State<ShadContextMenu> {
                 onTapOutside: widget.onTapOutside,
                 onTapUpInside: widget.onTapUpInside,
                 onTapUpOutside: widget.onTapUpOutside,
-                groupId: kContextMenuGroupId,
-                child: FocusTraversalGroup(
-                  policy: OrderedTraversalPolicy(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: widget.items,
-                  ),
-                ),
+                groupId: tapGroupId,
+                child: _keyboardNavigable(),
               ),
             ),
           ),
@@ -435,58 +619,16 @@ class ShadContextMenuState extends State<ShadContextMenu> {
         groupId: widget.groupId,
         onEnter: (_) => widget.onHoverArea?.call(true),
         onExit: (_) => widget.onHoverArea?.call(false),
-        child: widget.child,
+        child: TapRegion(groupId: tapGroupId, child: widget.child),
       ),
     );
 
     // just put one context menu inherited widget.
-    final contextMenu = context.maybeRead<ShadContextMenuState>();
     if (contextMenu == null) {
       child = ShadProvider(data: this, child: child);
     }
 
     return child;
-  }
-}
-
-class ShadContextMenuItemController extends ChangeNotifier {
-  ShadContextMenuItemController({
-    required this.itemKey,
-    bool hovered = false,
-    bool focused = false,
-  })  : _hovered = hovered,
-        _focused = focused;
-
-  bool _hovered = false;
-  bool get hovered => _hovered;
-  void setHovered(bool hovered) {
-    if (hovered == _hovered) return;
-    _hovered = hovered;
-    notifyListeners();
-  }
-
-  bool _focused = false;
-  bool get focused => _focused;
-  void setFocused(bool focused) {
-    if (focused == _focused) return;
-    _focused = focused;
-    notifyListeners();
-  }
-
-  final Key itemKey;
-
-  /// Maps the item key to the item controller
-  final Map<Key, ShadContextMenuItemController> items = {};
-
-  bool get selected =>
-      _hovered || _focused || items.values.any((e) => e.selected);
-
-  void registerSubItem(ShadContextMenuItemController controller) {
-    items[controller.itemKey] = controller;
-  }
-
-  void unregisterSubItem(ShadContextMenuItemController controller) {
-    items.remove(controller.itemKey);
   }
 }
 
@@ -508,6 +650,7 @@ class ShadContextMenuItem extends StatefulWidget {
     this.trailingPadding,
     this.padding,
     this.onPressed,
+    this.onTapDown,
     this.anchor,
     this.showDelay,
     this.height,
@@ -520,8 +663,9 @@ class ShadContextMenuItem extends StatefulWidget {
     this.backgroundColor,
     this.selectedBackgroundColor,
     this.closeOnTap,
-  })  : variant = ShadContextMenuItemVariant.primary,
-        insetPadding = null;
+    this.shortcut,
+  }) : variant = ShadContextMenuItemVariant.primary,
+       insetPadding = null;
 
   const ShadContextMenuItem.raw({
     super.key,
@@ -536,6 +680,7 @@ class ShadContextMenuItem extends StatefulWidget {
     this.padding,
     this.insetPadding,
     this.onPressed,
+    this.onTapDown,
     this.anchor,
     this.showDelay,
     this.height,
@@ -548,6 +693,7 @@ class ShadContextMenuItem extends StatefulWidget {
     this.backgroundColor,
     this.selectedBackgroundColor,
     this.closeOnTap,
+    this.shortcut,
   });
 
   const ShadContextMenuItem.inset({
@@ -562,6 +708,7 @@ class ShadContextMenuItem extends StatefulWidget {
     this.padding,
     this.insetPadding,
     this.onPressed,
+    this.onTapDown,
     this.anchor,
     this.showDelay,
     this.height,
@@ -574,6 +721,7 @@ class ShadContextMenuItem extends StatefulWidget {
     this.backgroundColor,
     this.selectedBackgroundColor,
     this.closeOnTap,
+    this.shortcut,
   }) : variant = ShadContextMenuItemVariant.inset;
 
   /// {@template ShadContextMenuItem.variant}
@@ -631,6 +779,13 @@ class ShadContextMenuItem extends StatefulWidget {
   /// The callback called when the context menu item is pressed.
   /// {@endtemplate}
   final VoidCallback? onPressed;
+
+  /// {@template ShadContextMenuItem.onTapDown}
+  /// The callback called when a pointer down event is detected on the context
+  /// menu item. Useful when the action must fire immediately before the
+  /// overlay is dismissed (e.g. text selection context menus).
+  /// {@endtemplate}
+  final ValueChanged<TapDownDetails>? onTapDown;
 
   /// {@template ShadContextMenuItem.anchor}
   /// The anchor of the context menu item, defaults to
@@ -710,6 +865,15 @@ class ShadContextMenuItem extends StatefulWidget {
   /// {@endtemplate}
   final List<Widget> items;
 
+  /// {@template ShadContextMenuItem.shortcut}
+  /// The keyboard accelerator that activates this item while the menu is
+  /// open, e.g. `SingleActivator(LogicalKeyboardKey.keyC, meta: true)`.
+  ///
+  /// Its label (`⌘C`) is rendered at the trailing edge when no [trailing]
+  /// widget is given, and pressing it runs [onPressed] exactly like a tap.
+  /// {@endtemplate}
+  final ShortcutActivator? shortcut;
+
   @override
   State<ShadContextMenuItem> createState() => _ShadContextMenuItemState();
 }
@@ -718,8 +882,8 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
   final itemKey = UniqueKey();
   late final controller = ShadContextMenuItemController(itemKey: itemKey);
   // get the parent item controller, if any, meaning this item is a submenu
-  late final parentItemController =
-      context.maybeRead<ShadContextMenuItemController>();
+  late final parentItemController = context
+      .maybeRead<ShadContextMenuItemController>();
 
   bool get hasTrailingIcon => widget.items.isNotEmpty;
 
@@ -738,35 +902,43 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
   }
 
   @override
-  Widget build(BuildContext contex) {
+  Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
 
     final contextMenu = context.read<ShadContextMenuState>();
 
-    final effectivePadding = widget.padding ??
+    final effectivePadding =
+        widget.padding ??
         theme.contextMenuTheme.itemPadding ??
         const EdgeInsets.symmetric(horizontal: 4);
 
     final defaultInsetPadding = switch (widget.variant) {
-      ShadContextMenuItemVariant.primary =>
-        const EdgeInsets.symmetric(horizontal: 8),
-      ShadContextMenuItemVariant.inset =>
-        const EdgeInsets.only(left: 32, right: 8),
+      ShadContextMenuItemVariant.primary => const EdgeInsets.symmetric(
+        horizontal: 8,
+      ),
+      ShadContextMenuItemVariant.inset => const EdgeInsetsDirectional.only(
+        start: 32,
+        end: 8,
+      ),
     };
 
-    final effectiveInsetPadding = widget.insetPadding ??
+    final effectiveInsetPadding =
+        widget.insetPadding ??
         theme.contextMenuTheme.insetPadding ??
         defaultInsetPadding;
 
-    final effectiveLeadingPadding = widget.leadingPadding ??
+    final effectiveLeadingPadding =
+        widget.leadingPadding ??
         theme.contextMenuTheme.leadingPadding ??
-        const EdgeInsets.only(right: 8);
+        const EdgeInsetsDirectional.only(end: 8);
 
-    final effectiveTrailingPadding = widget.trailingPadding ??
+    final effectiveTrailingPadding =
+        widget.trailingPadding ??
         theme.contextMenuTheme.trailingPadding ??
-        const EdgeInsets.only(left: 8);
+        const EdgeInsetsDirectional.only(start: 8);
 
-    final effectiveAnchor = widget.anchor ??
+    final effectiveAnchor =
+        widget.anchor ??
         theme.contextMenuTheme.anchor ??
         ShadAnchorAuto(
           offset: Offset(-8, parentItemController != null ? -5 : -3),
@@ -777,22 +949,24 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
     final effectiveHeight =
         widget.height ?? theme.contextMenuTheme.height ?? 32;
 
-    final effectiveButtonVariant = widget.buttonVariant ??
+    final effectiveButtonVariant =
+        widget.buttonVariant ??
         theme.contextMenuTheme.buttonVariant ??
         ShadButtonVariant.ghost;
 
     final effectiveDecoration = const ShadDecoration(
       secondaryBorder: ShadBorder.none,
       secondaryFocusedBorder: ShadBorder.none,
-    )
-        .mergeWith(theme.contextMenuTheme.itemDecoration)
-        .mergeWith(widget.decoration);
+    ).merge(theme.contextMenuTheme.itemDecoration).merge(widget.decoration);
 
-    final effectiveTextStyle = widget.textStyle ??
-        theme.contextMenuTheme.textStyle ??
-        theme.textTheme.small.copyWith(fontWeight: FontWeight.normal);
+    final effectiveTextStyle =
+        (widget.textStyle ??
+                theme.contextMenuTheme.textStyle ??
+                theme.textTheme.small.copyWith(fontWeight: FontWeight.normal))
+            .fallback(color: theme.colorScheme.foreground);
 
-    final effectiveTrailingTextStyle = widget.trailingTextStyle ??
+    final effectiveTrailingTextStyle =
+        widget.trailingTextStyle ??
         theme.contextMenuTheme.trailingTextStyle ??
         theme.textTheme.muted.copyWith(
           fontSize: 12,
@@ -802,11 +976,13 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
     final effectiveBackgroundColor =
         widget.backgroundColor ?? theme.contextMenuTheme.backgroundColor;
 
-    final effectiveSelectedBackgroundColor = widget.selectedBackgroundColor ??
+    final effectiveSelectedBackgroundColor =
+        widget.selectedBackgroundColor ??
         theme.contextMenuTheme.selectedBackgroundColor ??
         theme.colorScheme.accent;
 
-    final effectiveCloseOnTap = widget.closeOnTap ??
+    final effectiveCloseOnTap =
+        widget.closeOnTap ??
         theme.contextMenuTheme.closeOnTap ??
         widget.items.isEmpty;
 
@@ -842,6 +1018,12 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
                   : effectiveBackgroundColor,
               hoverBackgroundColor: effectiveSelectedBackgroundColor,
               onFocusChange: controller.setFocused,
+              onTapDown: widget.onTapDown != null
+                  ? (details) {
+                      widget.onTapDown!(details);
+                      if (effectiveCloseOnTap) contextMenu.setVisible(false);
+                    }
+                  : null,
               onPressed: () {
                 widget.onPressed?.call();
                 if (effectiveCloseOnTap) contextMenu.setVisible(false);
@@ -851,30 +1033,36 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
           ),
         );
       },
-      child: Expanded(
-        child: Row(
-          children: [
-            if (widget.leading != null)
-              Padding(
-                padding: effectiveLeadingPadding,
-                child: widget.leading,
-              ),
-            Expanded(
+      child: Row(
+        children: [
+          if (widget.leading != null)
+            Padding(
+              padding: effectiveLeadingPadding,
+              child: widget.leading,
+            ),
+          Expanded(
+            child: DefaultTextStyle(
+              style: effectiveTextStyle,
+              child: widget.child,
+            ),
+          ),
+          if (widget.trailing != null)
+            Padding(
+              padding: effectiveTrailingPadding,
               child: DefaultTextStyle(
-                style: effectiveTextStyle,
-                child: widget.child,
+                style: effectiveTrailingTextStyle,
+                child: widget.trailing!,
+              ),
+            )
+          else if (widget.shortcut != null)
+            Padding(
+              padding: effectiveTrailingPadding,
+              child: DefaultTextStyle(
+                style: effectiveTrailingTextStyle,
+                child: Text(_shortcutLabel(widget.shortcut!)),
               ),
             ),
-            if (widget.trailing != null)
-              Padding(
-                padding: effectiveTrailingPadding,
-                child: DefaultTextStyle(
-                  style: effectiveTrailingTextStyle,
-                  child: widget.trailing!,
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
 
@@ -889,4 +1077,19 @@ class _ShadContextMenuItemState extends State<ShadContextMenuItem> {
 
     return child;
   }
+}
+
+/// A compact label for [activator], e.g. `⌘⇧K`.
+///
+/// Only [SingleActivator] has a readable form; any other activator returns an
+/// empty label (the shortcut still fires, it just has no printed hint).
+String _shortcutLabel(ShortcutActivator activator) {
+  if (activator is! SingleActivator) return '';
+  final modifiers = <String>[
+    if (activator.control) '⌃',
+    if (activator.alt) '⌥',
+    if (activator.shift) '⇧',
+    if (activator.meta) '⌘',
+  ].join();
+  return '$modifiers${activator.trigger.keyLabel}';
 }

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  mutation-scope.xml — the mutation gate's sweep config for the v8
+  hand-written surface (arrrrny/zuraffa_ui#176).
+
+  The scope is the hand-written half of the v8 UI stack:
+  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split) and `lib/src/components/textarea/` (added for #307's split) and `lib/src/components/sonner/` (#312) splits and `lib/src/identified/app/zuraffa_app/` (added for #319's split). Generated
+  `*.zorphy.dart` / `*.g.dart` parts are NOT in scope: their bodies are
+  emitted, so a survivor there is a generator defect, and the contract
+  suites cover them instead.
+
+  The sweep command is the mirror test slice of the same trees plus the
+  components slices for #311, #307 and #312, so a
+  mutant is verified by the tests that own its file rather than the whole
+  suite.
+
+  The hand-written AST implementation moved to the `zuraffa_ast` workspace
+  member (#194): `lib/src/ast/*.dart` are now re-export shims with nothing to
+  mutate, so they are no longer scoped here. #196 moved the remaining
+  pure-Dart v8 libraries (binding URI, schema version, boundary parser,
+  action template, JSON-pointer/template-span helpers) there too, so
+  `lib/src/{binding/zfa_binding_uri,boundary/ui_screen_boundary_parser,dispatch/ui_action_template}.dart`
+  are shims as well. The member's own contract suite
+  (`packages/zuraffa_ast/test/`, run by CI) guards that code.
+  This is an EXPLICIT exemption, not a silent gap: sweeping the member needs
+  its own manifest and a `lib-path` of packages/zuraffa_ast/lib.
+  `ui_theme_tokens.dart` stays in scope: it is Flutter-bound and still lives
+  here.
+
+  Run from the package root:
+
+    dart run mutation_test -f all -o mutation-out mutation-scope.xml
+
+  or through the shared adapter, which also does diff scoping and grading:
+
+    bash scripts/mutation_gate.sh --list-scope
+    bash scripts/mutation_gate.sh --run mutation-out/changed-scope.xml --out mutation-out
+
+  The gate fails closed below 100%: a missing, stale or gapped report is a
+  gap, never an assumption.
+-->
+<mutations version="1.2">
+  <files>
+    <file>lib/src/ast/ui_theme_tokens.dart</file>
+    <file>lib/src/binding/ui_expression_compiler.part.dart</file>
+    <file>lib/src/binding/ui_expression_evaluator.dart</file>
+    <file>lib/src/binding/ui_expression_parser.part.dart</file>
+    <file>lib/src/binding/ui_expression_tokens.part.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver.dart</file>
+    <file>lib/src/binding/zfa_bound_builder.dart</file>
+    <file>lib/src/binding/zfa_item_scope.dart</file>
+    <file>lib/src/binding/zfa_two_way_binding.dart</file>
+    <file>lib/src/binding/zfa_ui_state_binder.dart</file>
+    <file>lib/src/boundary/ui_boundary_error_card.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/codemod.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/migration.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/node_mapping.dart</file>
+# #301: parts of the former 947-LOC lib/src/components/form/fields/select.dart
+    <file>lib/src/components/form/fields/select/single.dart</file>
+    <file>lib/src/components/form/fields/select/multiple.dart</file>
+    <file>lib/src/dispatch/ui_action_dispatcher/types.dart</file>
+    <file>lib/src/dispatch/ui_action_dispatcher/dispatcher.dart</file>
+    <file>lib/src/registry/ui_render_context.dart</file>
+    <file>lib/src/registry/zfa_styled_node.dart</file>
+    <file>lib/src/registry/zfa_theme_scope.dart</file>
+    <file>lib/src/registry/zfa_widget_registry.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/button_badge_nav_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/basic_and_form_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/overlay_progress_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/picker_and_nav_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/items_and_toggle_themes.dart</file>
+    <file>lib/src/widgets/async_slot/async_boundary_node_builder.dart</file>
+    <file>lib/src/widgets/async_slot/slot_node_builder.dart</file>
+    <file>lib/src/widgets/collections/collection_node_builders.dart</file>
+    <file>lib/src/widgets/collections/data_table_node_builder.dart</file>
+    <file>lib/src/widgets/collections/list_view_node_builder.dart</file>
+    <file>lib/src/widgets/display/display_node_builders.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/text_display.part.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/media_display.part.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/price_display.part.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/data_display.part.dart</file>
+    <file>lib/src/widgets/interactive/interactive_button_node.part.dart</file>
+    <file>lib/src/widgets/interactive/interactive_input_node.part.dart</file>
+    <file>lib/src/widgets/interactive/interactive_node_builders.dart</file>
+    <file>lib/src/widgets/interactive/interactive_select_node.part.dart</file>
+    <file>lib/src/widgets/interactive/interactive_slider_node.part.dart</file>
+    <file>lib/src/widgets/interactive/interactive_support.part.dart</file>
+    <file>lib/src/widgets/interactive/interactive_toggle_node.part.dart</file>
+    <file>lib/src/widgets/layout/layout_node_builders.dart</file>
+    <file>lib/src/widgets/layout/responsive_scaffold_builder.dart</file>
+    <file>lib/src/widgets/live_ui_screen_renderer.dart</file>
+    <file>lib/src/widgets/ui_screen_renderer.dart</file>
+    <file>lib/src/app/shad_app.dart</file>
+    <file>lib/src/app/shad_app_state.dart</file>
+    <file>lib/src/app/shad_scroll_behavior.dart</file>
+    <!-- #319: part of the split of lib/src/identified/app/zuraffa_app.dart -->
+    <file>lib/src/identified/app/zuraffa_app/_impl.dart</file>
+    <file>lib/src/components/table/cells.dart</file>
+    <file>lib/src/components/table/state.dart</file>
+    # #313: part of the former 692-LOC lib/src/devtools/zfa_contract_inspector_overlay.dart
+    <file>lib/src/devtools/zfa_contract_inspector_overlay/zfa_inspector_implementation.dart</file>
+    <file>lib/src/devtools/zfa_xray_tree/model.dart</file>
+    <file>lib/src/devtools/zfa_xray_tree/capture.dart</file>
+    <file>lib/src/devtools/zfa_xray_tree/diff.dart</file>
+    <file>lib/src/components/dialog.dart</file>
+    <file>lib/src/components/dialog/shad_dialog_route.dart</file>
+    <file>lib/src/components/dialog/shad_dialog.dart</file>
+    <file>lib/src/components/dialog/shad_dialog_content.dart</file>
+    <file>lib/src/theme/themes/default_theme_variant/button_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_variant/data_display_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_variant/overlay_feedback_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_variant/picker_input_themes.dart</file>
+    <file>lib/src/components/date_picker/widget.dart</file>
+    <file>lib/src/components/date_picker/state.dart</file>
+<file>lib/src/components/input/shad_input.dart</file>
+    <file>lib/src/components/input/shad_input_state.dart</file>
+    <file>lib/src/components/input/shad_input_build.dart</file>
+    <file>lib/src/components/input/selection_gesture.dart</file>
+    <file>lib/src/components/input/selection_toolbar.dart</file>
+    <file>lib/src/components/input/toolbar_button.dart</file>
+    <file>lib/src/components/time_picker/models.dart</file>
+    <file>lib/src/components/time_picker/picker.dart</file>
+    <file>lib/src/components/time_picker/state.dart</file>
+    <file>lib/src/components/time_picker/field.dart</file>
+    <!-- #296: parts of the former 1197-LOC lib/src/components/button.dart.
+         shad_button_docs.dart is comment-only (the {@template ShadButton.*}
+         doc blocks); shad_button.dart / shad_button_state.dart carry the code. -->
+    <file>lib/src/components/button/shad_button.dart</file>
+    <file>lib/src/components/button/shad_button_docs.dart</file>
+    <file>lib/src/components/button/shad_button_state.dart</file>
+    <file>lib/src/components/slider/slider_state.dart</file>
+<file>lib/src/components/sonner/sonner_state.dart</file>
+    <file>lib/src/components/textarea/textarea_state.dart</file>
+    <file>lib/src/components/textarea/textarea_resize_grip.dart</file>
+  </files>
+  <commands>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components</command>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/src/app test/widgets test/src/components test/src/theme test/src/raw_components test/identified test/integration test/e2e test/presentation test/screens test/live_ui test/accessibility test/devtools test/tdd test/testing test/contract test/domain test/agent test/unit test/migration test/packaging test/schema test/scripts test/slice_preview</command>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components test/devtools</command>
+  </commands>
+</mutations>
+

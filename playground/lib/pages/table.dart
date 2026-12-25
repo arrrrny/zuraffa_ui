@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 const invoices = [
   (
@@ -47,9 +47,7 @@ const invoices = [
 ];
 
 class TablePage extends StatelessWidget {
-  const TablePage({
-    super.key,
-  });
+  const TablePage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -96,18 +94,14 @@ class TablePage extends StatelessWidget {
                 ShadTableCell(
                   child: Text(
                     invoice.invoice,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                 ),
                 ShadTableCell(child: Text(invoice.paymentStatus)),
                 ShadTableCell(child: Text(invoice.paymentMethod)),
                 ShadTableCell(
                   alignment: Alignment.centerRight,
-                  child: Text(
-                    invoice.totalAmount,
-                  ),
+                  child: Text(invoice.totalAmount),
                 ),
               ],
             ),

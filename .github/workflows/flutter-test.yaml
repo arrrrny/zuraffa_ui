@@ -1,50 +1,184 @@
 name: Flutter test
 
 on:
-  pull_request_target:
+  pull_request:
     paths-ignore:
       - "**.md"
   push:
     branches:
-      - main
+      - master
       - dev
     paths-ignore:
       - "**.md"
 
+# Default to read-only; the called build-runner workflow needs write for the
+# regenerated-output push and declares it on its own job.
+permissions:
+  contents: read
+
+# A superseded push must not keep a runner. Every other fleet pipeline groups by
+# workflow and ref; this one had no group at all, so each push to a busy branch
+# queued another full run (five jobs, one of them a sweep) and nothing retired
+# the previous one. `pull_request` cancels, `push` does not: a run on master or
+# dev is the record of what landed and must finish — the rule zuraffa states in
+# its own ci.yaml (1e215d2bf).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  check-imports:
+    uses: ./.github/workflows/check-imports.yaml
+  build-runner:
+    # The called workflow pushes regenerated output back to the PR branch.
+    # Dependabot PRs otherwise get a read-only token, so the caller must
+    # grant contents: write explicitly.
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build-runner.yml
+
   build:
     name: Flutter test
     runs-on: ubuntu-latest
+    needs:
+      - check-imports
+      - build-runner
     concurrency:
       group: ${{ github.head_ref || github.run_id }}
       cancel-in-progress: true
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: subosito/flutter-action@v2.18.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: "stable"
           cache: true
 
-      - name: Clean
-        run: flutter clean
-        
       - name: Install and analyze
         run: |
           flutter pub get
-          cd cli && dart pub get
-          cd ../playground && flutter pub get
+          cd playground && flutter pub get
           cd ..
-          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter analyze --fatal-infos
 
       - name: Test
-        run: flutter test
-        
+        run: flutter test --concurrency=2 -r github --fail-fast
+
+      - name: Test zuraffa_ast member
+        # The root `flutter test` never descends into workspace members, so
+        # the pure-Dart AST's own suite runs explicitly (#194 review).
+        run: |
+          cd packages/zuraffa_ast
+          dart test -j 2
+
       - name: Downgrade dependencies
         run: |
           flutter pub downgrade
           flutter analyze --no-fatal-infos --no-fatal-warnings
-      
-      
-      
+
+  # The public API is a contract: `api.txt` is its committed golden, and a
+  # change that adds, removes or reshapes an exported declaration fails here
+  # until the golden is regenerated (`zci api-golden write`) in the same PR.
+  # `zci api-golden check` regenerates the golden and compares the normalized
+  # contract: the environment:/dependencies: blocks and the
+  # ` (^<version>)` annotations are invisible, so a family version bump no
+  # longer reddens this job, while a renamed/added/removed/retyped declaration
+  # still fails with the isolated -/+ lines (zuraffa_ci#70).
+  api:
+    name: api.txt golden is current
+    runs-on: ubuntu-latest
+    env:
+      # The engine pin the fleet's adapters resolve (the fleet activation
+      # contract): a caret so the latest 1.x carrying `api-golden` activates.
+      ZURAFFA_CI_VERSION: ^1.0.0
+      # `zci api-golden` ships in zuraffa_ci 1.2.0. Without this floor a 1.1.x
+      # engine treats `api-golden` as no subcommand and silently runs the
+      # whole local_ci gate instead; the floor refuses (exit 2) and names the
+      # activation remedy until the release lands.
+      ZCI_MIN_VERSION: 1.2.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Activate the zci engine
+        run: dart pub global activate zuraffa_ci "$ZURAFFA_CI_VERSION"
+      - name: Public API golden is current
+        run: |
+          # The activated executables live in the pub-cache bin.
+          export PATH="${PUB_CACHE:-$HOME/.pub-cache}/bin:$PATH"
+          zci api-golden check
+
+  # Mutation gate over the v8 hand-written surface
+  # (`lib/src/{ast,binding,boundary,dispatch,registry,widgets}/`).
+  #
+  # The AST implementation now lives in the `zuraffa_ast` workspace member
+  # (#194) and is explicitly exempt here (see `mutation-scope.xml`): the
+  # `lib/src/ast/` files left in this package are re-export shims plus the
+  # Flutter-bound theme tokens.
+  #
+  # A PR sweeps only the scoped files its diff touches: the manifest is
+  # `mutation-scope.xml`, the engine is the shared `zuraffa_mutation_gate`,
+  # and `scripts/mutation_gate.sh` is this repo's thin adapter. A diff that
+  # reaches no scoped file passes loudly instead of burning a sweep.
+  mutation:
+    name: mutation gate (v8 hand-written surface)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The gate diffs against the merge base, so both the base tip and
+          # the commits under test must be present.
+          fetch-depth: 0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Resolve the swept scope
+        id: scope
+        env:
+          # Untrusted input reaches the shell only through the environment,
+          # never interpolated into the script text.
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p mutation-out
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="$(git merge-base "origin/$BASE_REF" HEAD)"
+          else
+            # A push to master or dev carries no base_ref, so `origin/$BASE_REF`
+            # expanded to a bare `origin/` and the step died with
+            # `fatal: Not a valid object name origin/` (exit 128) before it
+            # could report anything. Grade the pushed range against the tip the
+            # branch had before the push, and fall back to the previous commit
+            # when GitHub reports no usable `before` (a first push, or a
+            # force-push whose old tip was garbage-collected).
+            base="${{ github.event.before }}"
+            if [ -z "$base" ] ||
+               [ "$base" = "0000000000000000000000000000000000000000" ] ||
+               ! git rev-parse --verify -q "$base^{commit}" >/dev/null; then
+              base="HEAD~1"
+            fi
+          fi
+          bash scripts/mutation_gate.sh \
+            --emit-changed-config mutation-out/changed-scope.xml \
+            --base "$base" --head HEAD
+          if grep -q '<file>' mutation-out/changed-scope.xml; then
+            echo "sweep=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "sweep=false" >> "$GITHUB_OUTPUT"
+            echo "the diff touches no scoped file — nothing to sweep"
+          fi
+      - name: Sweep and grade
+        if: steps.scope.outputs.sweep == 'true'
+        run: |
+          bash scripts/mutation_gate.sh \
+            --run mutation-out/changed-scope.xml \
+            --out mutation-out \
+            --require-cover

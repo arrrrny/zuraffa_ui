@@ -24,7 +24,7 @@ The supported color schemes are:
 ## Usage
 
 ```diff lang="dart"
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 @override
 Widget build(BuildContext context) {
@@ -41,7 +41,7 @@ Widget build(BuildContext context) {
 You can override specific properties of the selected theme/color scheme:
 
 ```diff lang="dart"
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 @override
 Widget build(BuildContext context) {
@@ -94,7 +94,7 @@ In this way you can easily create a select to change the color scheme, for examp
 
 ```dart
 import 'package:awesome_flutter_extensions/awesome_flutter_extensions.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 // Somewhere in your app
 ShadSelect<String>(
@@ -117,7 +117,32 @@ ShadSelect<String>(
 ),
 ```
 
-For example I'm using solidart as state management, here it is the example code used to rebuild the app widget when the user changes the theme mode.
-<https://docs.page/nank1ro/solidart/examples/toggle-theme>
+For example I'm using solidart as state management, here it is the example code used to rebuild the app widget when the user changes the theme mode. Check the "Toggle Theme" example at <https://solidart.mariuti.com/examples>
 
 The same can be done for the color scheme, using a `Signal<String>()`
+
+## Extend with custom colors
+
+You can extend the `ShadColorScheme` with your own custom colors by using the `custom` parameter.
+```diff lang="dart"
+return ShadApp(
+  theme: ShadThemeData(
++    colorScheme: const ShadZincColorScheme.light(
++      custom: {
++        'myCustomColor': Color.fromARGB(255, 177, 4, 196),
++      },
++    ),
+  ),
+);
+```
+
+Then you can access it like this `ShadTheme.of(context).colorScheme.custom['myCustomColor']!`.
+
+Or you can create an extension on `ShadColorScheme` to make it easier to access:
+```dart
+extension CustomColorExtension on ShadColorScheme {
+  Color get myCustomColor => custom['myCustomColor']!;
+}
+```
+
+In this way you can access it like other colors `ShadTheme.of(context).colorScheme.myCustomColor`.

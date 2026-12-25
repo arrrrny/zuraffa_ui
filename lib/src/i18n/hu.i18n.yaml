@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Óra"
+  minutes: "Perc"
+  seconds: "Másodperc"
+  period: "Időszak"
+  periodPlaceholder: "DE"
+
+datePicker:
+  selectDate: "Válasszon dátumot"
+
+input:
+  invalidValue: "Adjon meg egy érvényes értéket."
+  cut: "Kivágás"
+  copy: "Másolás"
+  paste: "Beillesztés"
+  selectAll: "Összes kijelölése"
+
+priceTag:
+  label: "Ár"
+
+keyboardToolbar:
+  done: "Kész"

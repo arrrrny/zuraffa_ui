@@ -5,8 +5,8 @@ import 'dart:convert';
 import 'package:example/common/base_scaffold.dart';
 import 'package:example/common/properties/bool_property.dart';
 import 'package:example/common/properties/enum_property.dart';
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class SelectFormFieldPage extends StatefulWidget {
   const SelectFormFieldPage({super.key});
@@ -61,11 +61,7 @@ class _SelectFormFieldPageState extends State<SelectFormFieldPage> {
             initialValue: initialValue,
             placeholder: const Text('Form Initial Value'),
             onChanged: (v) {
-              setState(() => initialValue = v);
-              // Reset the form
-              WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-                formKey.currentState!.reset();
-              });
+              formKey.currentState!.setFieldValue('email', v);
             },
             selectedOptionBuilder: (context, value) => Text(
               value.toString(),
@@ -90,8 +86,9 @@ class _SelectFormFieldPageState extends State<SelectFormFieldPage> {
                   initialValue: initialValue,
                   onChanged: print,
                   options: verifiedEmails
-                      .map((email) =>
-                          ShadOption(value: email, child: Text(email)))
+                      .map(
+                        (email) => ShadOption(value: email, child: Text(email)),
+                      )
                       .toList(),
                   selectedOptionBuilder: (context, value) => value == 'none'
                       ? const Text('Select a verified email to display')
@@ -127,8 +124,9 @@ class _SelectFormFieldPageState extends State<SelectFormFieldPage> {
                         Text('FormValue', style: theme.textTheme.p),
                         const SizedBox(height: 4),
                         SelectableText(
-                          const JsonEncoder.withIndent('    ')
-                              .convert(formValue),
+                          const JsonEncoder.withIndent(
+                            '    ',
+                          ).convert(formValue),
                           style: theme.textTheme.small,
                         ),
                       ],

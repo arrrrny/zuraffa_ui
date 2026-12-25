@@ -1,80 +1,108 @@
-name: shadcn_ui
-description: shadcn/ui ported in Flutter. Awesome UI components for Flutter, fully customizable.
-version: 0.28.0
-homepage: https://flutter-shadcn-ui.mariuti.com
-repository: https://github.com/nank1ro/flutter-shadcn-ui
-documentation: https://flutter-shadcn-ui.mariuti.com
+name: zuraffa_ui
+description: Zuraffa UI - identified Zfa components and ZuraffaApp. The skin lane certified vocabulary, repackaged end to end from the shadcn_ui Flutter port.
+version: 8.0.0-dev.66
+repository: https://github.com/arrrrny/zuraffa_ui
+homepage: https://zuraffa.com
+issue_tracker: https://github.com/arrrrny/zuraffa_ui/issues
+documentation: https://github.com/arrrrny/zuraffa_ui/tree/master/docs
 topics:
   - user-interface
   - design-system
-  - shadcn-ui
+  - zuraffa-ui
   - material-alternative
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
-  flutter: ">=3.32.0"
+  sdk: ">=3.11.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+# The pure-Dart AST is its own workspace member (#194): it is resolved from
+# this checkout during development, and published as its own archive.
+workspace:
+  - packages/zuraffa_ast
+  - packages/zuraffa_ui_testing
+  - example
+  - playground
 
 dependencies:
-  boxy: ">=2.0.0 <3.0.0"
+  boxy: ">=2.1.2 <3.0.0"
   collection: ">=1.0.0 <2.0.0"
+  cupertino_ui: ^1.1.7
   flutter:
     sdk: flutter
-  flutter_animate: ">=4.1.0 <5.0.0"
+  flutter_animate: ">=4.4.0 <5.0.0"
   flutter_localizations:
     sdk: flutter
-  flutter_svg: ">=2.0.0 <3.0.0"
+  flutter_svg: ">=2.6.0 <3.0.0"
   intl: ">=0.19.0 <1.0.0"
-  lucide_icons_flutter: ">=3.0.0 <4.0.0"
+  lucide_icons_flutter: ">=4.0.5 <5.0.0"
+  material_ui: ^1.11.1
+  slang: ^4.19.4
+  slang_flutter: ^4.13.0
   # used by Table
-  two_dimensional_scrollables: ">=0.2.0 <1.0.0"
+  theme_extensions_builder_annotation: ^7.1.0
+  two_dimensional_scrollables: ">=0.5.9 <1.0.0"
   universal_image: ">=1.0.3 <2.0.0"
-  vector_graphics: ">=1.0.0 <2.0.0"
+  vector_graphics: ">=1.3.2 <2.0.0"
+  web: ^1.1.1
+  # Aligned with the dws_* v8 family (arrrrny/zuraffa#2444): zorphy_annotation
+  # follows the family's ^3.9.1 line and zuraffa_flutter its 8.0.0-dev line, so
+  # dws_screen_flutter can share one resolution. zuraffa_flutter is the Layer-3
+  # facade that re-exports zuraffa (and through it zuraffa_core): the UI stack
+  # consumes the facade instead of reaching past it to the kernel. The
+  # committed generated code under lib/src/ast is regenerated with
+  # `dart run build_runner build` after every bump, never hand-edited. Keep
+  # `zorphy` (dev_dependencies) in lockstep with this constraint.
+  zorphy_annotation: ^3.11.4
+  # The pure-Dart half of the v8 AST (#194) — a workspace member here, its own
+  # publishable archive at release time.
+  zuraffa_ast: ^8.0.0-dev.66
+  # The dev.52-era cap is lifted: the published zuraffa facade at dev.58 is
+  # re-emitted from this core line (arrrrny/zuraffa#2507,
+  # arrrrny/zuraffa_codegen#1179), so a fresh resolve can no longer pick a
+  # core the facade cannot compile against.
+  zuraffa_core: ">=8.0.0-dev.58 <9.0.0"
+  # The Layer-3 Flutter runtime facade (ZfaScope, ZuraffaAppRunner, …). The
+  # UI stack composes with it instead of parallel-wiring a second app/runtime
+  # mechanism: ZuraffaApp scopes the runtime container and the navigation port
+  # through ZfaScope, and UiRenderContext resolves them from there
+  # (arrrrny/zuraffa_ui#186, arrrrny/zuraffa_flutter#48).
+  zuraffa_flutter: ^8.0.0-dev.66
 
 dev_dependencies:
+  api_summary: ^1.3.1
+  build_runner: ^2.12.2
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.4
-  very_good_analysis: ^7.0.0
+  # Floor for the min-deps check (`flutter pub downgrade` in
+  # flutter-test.yaml): platform 3.0.0 references io.Platform.packageRoot,
+  # removed from the Dart SDK, so anything whose import graph reaches
+  # package:platform fails to compile. Expressed as a direct dev constraint
+  # instead of a `dependency_overrides:` entry (the fleet manifest guard
+  # rejects committed overrides), and it keeps #34's downgrade floor intact.
+  platform: ^3.2.0
+  slang_build_runner: ^4.13.0
+  theme_extensions_builder: ^7.5.2
+  very_good_analysis: ^11.0.0
+  yaml: ^3.1.4
+  zorphy: ^3.11.4
+  zuraffa_ci: ^1.5.8
+  zuraffa_mutation_gate: ^0.19.0
+  zuraffa_mutation_test: ^2.0.7
+  zuraffa_ui_testing:
+    path: packages/zuraffa_ui_testing
 
 flutter:
   fonts:
     - family: Geist
       fonts:
-        - asset: fonts/Geist-Thin.otf
-          weight: 100
-        - asset: fonts/Geist-UltraLight.otf
-          weight: 200
-        - asset: fonts/Geist-Light.otf
-          weight: 300
-        - asset: fonts/Geist-Regular.otf
-          weight: 400
-        - asset: fonts/Geist-Medium.otf
-          weight: 500
-        - asset: fonts/Geist-SemiBold.otf
-          weight: 600
-        - asset: fonts/Geist-Bold.otf
-          weight: 700
-        - asset: fonts/Geist-Black.otf
-          weight: 800
-        - asset: fonts/Geist-UltraBlack.otf
-          weight: 900
+        - asset: fonts/Geist[wght].ttf
     - family: GeistMono
       fonts:
-        - asset: fonts/GeistMono-Thin.otf
-          weight: 100
-        - asset: fonts/GeistMono-UltraLight.otf
-          weight: 200
-        - asset: fonts/GeistMono-Light.otf
-          weight: 300
-        - asset: fonts/GeistMono-Regular.otf
-          weight: 400
-        - asset: fonts/GeistMono-Medium.otf
-          weight: 500
-        - asset: fonts/GeistMono-SemiBold.otf
-          weight: 600
-        - asset: fonts/GeistMono-Bold.otf
-          weight: 700
-        - asset: fonts/GeistMono-Black.otf
-          weight: 800
-        - asset: fonts/GeistMono-UltraBlack.otf
-          weight: 900
+        - asset: fonts/GeistMono[wght].ttf
+
+# Fleet dev policy: xml pinned to the latest release; sibling fleet
+# checkouts resolve not-yet-published constraints locally.
+# dependency_overrides are stripped on publish.
+dependency_overrides:
+  xml: 7.2.0

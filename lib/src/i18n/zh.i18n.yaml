@@ -1,0 +1,22 @@
+timePicker:
+  hours: "时"
+  minutes: "分"
+  seconds: "秒"
+  period: "时段"
+  periodPlaceholder: "上午"
+
+datePicker:
+  selectDate: "选择日期"
+
+input:
+  invalidValue: "请输入有效的值。"
+  cut: "剪切"
+  copy: "复制"
+  paste: "粘贴"
+  selectAll: "全选"
+
+priceTag:
+  label: "价格"
+
+keyboardToolbar:
+  done: "完成"

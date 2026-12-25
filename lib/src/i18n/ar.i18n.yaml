@@ -1,0 +1,22 @@
+timePicker:
+  hours: "ساعات"
+  minutes: "دقائق"
+  seconds: "ثواني"
+  period: "الفترة"
+  periodPlaceholder: "ص"
+
+datePicker:
+  selectDate: "اختر تاريخاً"
+
+input:
+  invalidValue: "يرجى إدخال قيمة صالحة."
+  cut: "قص"
+  copy: "نسخ"
+  paste: "لصق"
+  selectAll: "تحديد الكل"
+
+priceTag:
+  label: "السعر"
+
+keyboardToolbar:
+  done: "تم"

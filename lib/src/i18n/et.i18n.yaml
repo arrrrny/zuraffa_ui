@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Tunnid"
+  minutes: "Minutid"
+  seconds: "Sekundid"
+  period: "Periood"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "Vali kuupäev"
+
+input:
+  invalidValue: "Palun sisestage kehtiv väärtus."
+  cut: "Lõika"
+  copy: "Kopeeri"
+  paste: "Kleebi"
+  selectAll: "Vali kõik"
+
+priceTag:
+  label: "Hind"
+
+keyboardToolbar:
+  done: "Valmis"

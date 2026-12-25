@@ -1,13 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shadcn_ui/src/components/form/field.dart';
-import 'package:shadcn_ui/src/components/input_otp.dart';
+import 'package:flutter/widgets.dart';
+import 'package:zuraffa_ui/src/components/form/field.dart';
+import 'package:zuraffa_ui/src/components/input_otp.dart';
 
 class ShadInputOTPFormField extends ShadFormBuilderField<String> {
   ShadInputOTPFormField({
     super.id,
     super.key,
     super.onSaved,
+    super.forceErrorText,
 
     /// {@macro ShadFormBuilderField.validator}
     String? Function(String)? validator,
@@ -25,7 +26,9 @@ class ShadInputOTPFormField extends ShadFormBuilderField<String> {
 
     /// {@macro ShadInputOTP.onChanged}
     void Function(String)? onChanged,
-    super.valueTransformer,
+    @Deprecated('Use toValueTransformer instead') super.valueTransformer,
+    super.toValueTransformer,
+    super.fromValueTransformer,
     super.onReset,
     super.readOnly,
 
@@ -47,26 +50,32 @@ class ShadInputOTPFormField extends ShadFormBuilderField<String> {
     /// {@macro ShadInputOTP.keyboardType}
     TextInputType? keyboardType,
   }) : super(
-          validator: validator == null
-              ? null
-              : (v) => validator(v ?? ''.padRight(maxLength)),
-          onChanged: onChanged == null
-              ? null
-              : (v) => onChanged(v ?? ''.padRight(maxLength)),
-          builder: (field) {
-            final state = field as ShadFormBuilderFieldState<
-                ShadFormBuilderField<String>, String>;
-            return ShadInputOTP(
-              enabled: state.enabled,
-              keyboardType: keyboardType,
-              inputFormatters: inputFormatters,
-              gap: gap,
-              maxLength: maxLength,
-              jumpToNextWhenFilled: jumpToNextWhenFilled,
-              onChanged: state.didChange,
-              initialValue: state.initialValue,
-              children: children,
-            );
-          },
-        );
+         validator: validator == null
+             ? null
+             : (v) => validator(v ?? ''.padRight(maxLength)),
+         onChanged: onChanged == null
+             ? null
+             : (v) => onChanged(v ?? ''.padRight(maxLength)),
+         builder: (state) {
+           state as ShadFormBuilderInputOTPState;
+           return ShadInputOTP(
+             enabled: state.enabled,
+             keyboardType: keyboardType,
+             inputFormatters: inputFormatters,
+             gap: gap,
+             maxLength: maxLength,
+             jumpToNextWhenFilled: jumpToNextWhenFilled,
+             onChanged: state.didChange,
+             initialValue: state.initialValue,
+             children: children,
+           );
+         },
+       );
+
+  @override
+  ShadFormBuilderFieldState<ShadInputOTPFormField, String> createState() =>
+      ShadFormBuilderInputOTPState();
 }
+
+class ShadFormBuilderInputOTPState
+    extends ShadFormBuilderFieldState<ShadInputOTPFormField, String> {}

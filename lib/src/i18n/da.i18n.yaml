@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Timer"
+  minutes: "Minutter"
+  seconds: "Sekunder"
+  period: "Periode"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "Vælg dato"
+
+input:
+  invalidValue: "Indtast venligst en gyldig værdi."
+  cut: "Klip"
+  copy: "Kopiér"
+  paste: "Sæt ind"
+  selectAll: "Vælg alt"
+
+priceTag:
+  label: "Pris"
+
+keyboardToolbar:
+  done: "Færdig"

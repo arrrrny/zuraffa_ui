@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class MyBoolProperty extends StatelessWidget {
   const MyBoolProperty({
@@ -24,7 +24,7 @@ class MyBoolProperty extends StatelessWidget {
           style: const TextStyle(fontSize: 20),
         ),
         const SizedBox(height: 8),
-        ShadSwitch(value: value, onChanged: onChanged, enabled: enabled)
+        ShadSwitch(value: value, onChanged: onChanged, enabled: enabled),
       ],
     );
   }

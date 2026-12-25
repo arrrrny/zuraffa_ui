@@ -1,13 +1,8 @@
 import 'package:awesome_flutter_extensions/awesome_flutter_extensions.dart';
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
-enum SelectVariant {
-  fruits,
-  timezone,
-  frameworks,
-  multiple,
-}
+enum SelectVariant { fruits, timezone, frameworks, multiple }
 
 final fruits = {
   'apple': 'Apple',
@@ -58,10 +53,7 @@ final timezones = {
 };
 
 class SelectPage extends StatelessWidget {
-  const SelectPage({
-    super.key,
-    required this.variant,
-  });
+  const SelectPage({super.key, required this.variant});
 
   final SelectVariant variant;
 
@@ -75,63 +67,69 @@ class SelectPage extends StatelessWidget {
           alignment: Alignment.topCenter,
           child: switch (variant) {
             SelectVariant.fruits => ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 180),
-                child: ShadSelect<String>(
-                  placeholder: const Text('Select a fruit'),
-                  options: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(32, 6, 6, 6),
-                      child: Text(
-                        'Fruits',
-                        style: theme.textTheme.muted.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: theme.colorScheme.popoverForeground,
-                        ),
-                        textAlign: TextAlign.start,
-                      ),
+              constraints: const BoxConstraints(minWidth: 180),
+              child: ShadSelect<String>(
+                placeholder: const Text('Select a fruit'),
+                options: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
                     ),
-                    ...fruits.entries.map(
-                        (e) => ShadOption(value: e.key, child: Text(e.value))),
-                  ],
-                  selectedOptionBuilder: (context, value) =>
-                      Text(fruits[value]!),
-                  onChanged: print,
-                ),
-              ),
-            SelectVariant.timezone => ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 280),
-                child: ShadSelect<String>(
-                  placeholder: const Text('Select a timezone'),
-                  options: timezones.entries.map(
-                    (zone) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(32, 6, 6, 6),
-                          child: Text(
-                            zone.key,
-                            style: theme.textTheme.muted.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: theme.colorScheme.popoverForeground,
-                            ),
-                            textAlign: TextAlign.start,
-                          ),
-                        ),
-                        ...zone.value.entries.map((e) =>
-                            ShadOption(value: e.key, child: Text(e.value)))
-                      ],
+                    child: Text(
+                      'Fruits',
+                      style: theme.textTheme.muted.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.popoverForeground,
+                      ),
+                      textAlign: TextAlign.start,
                     ),
                   ),
-                  onChanged: print,
-                  selectedOptionBuilder: (context, value) {
-                    final timezone = timezones.entries
-                        .firstWhere(
-                            (element) => element.value.containsKey(value))
-                        .value[value];
-                    return Text(timezone!);
-                  },
-                ),
+                  ...fruits.entries.map(
+                    (e) => ShadOption(value: e.key, child: Text(e.value)),
+                  ),
+                ],
+                selectedOptionBuilder: (context, value) => Text(fruits[value]!),
+                onChanged: print,
               ),
+            ),
+            SelectVariant.timezone => ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 280),
+              child: ShadSelect<String>(
+                placeholder: const Text('Select a timezone'),
+                options: timezones.entries.map(
+                  (zone) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        child: Text(
+                          zone.key,
+                          style: theme.textTheme.muted.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.popoverForeground,
+                          ),
+                          textAlign: TextAlign.start,
+                        ),
+                      ),
+                      ...zone.value.entries.map(
+                        (e) => ShadOption(value: e.key, child: Text(e.value)),
+                      ),
+                    ],
+                  ),
+                ),
+                onChanged: print,
+                selectedOptionBuilder: (context, value) {
+                  final timezone = timezones.entries
+                      .firstWhere((element) => element.value.containsKey(value))
+                      .value[value];
+                  return Text(timezone!);
+                },
+              ),
+            ),
             SelectVariant.frameworks => const SelectWithSearch(),
             SelectVariant.multiple => const SelectMultiple(),
           },
@@ -160,10 +158,10 @@ class _SelectWithSearchState extends State<SelectWithSearch> {
   var searchValue = '';
 
   Map<String, String> get filteredFrameworks => {
-        for (final framework in frameworks.entries)
-          if (framework.value.toLowerCase().contains(searchValue.toLowerCase()))
-            framework.key: framework.value
-      };
+    for (final framework in frameworks.entries)
+      if (framework.value.toLowerCase().contains(searchValue.toLowerCase()))
+        framework.key: framework.value,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -178,19 +176,17 @@ class _SelectWithSearchState extends State<SelectWithSearch> {
             padding: EdgeInsets.symmetric(vertical: 24),
             child: Text('No framework found'),
           ),
-        ...frameworks.entries.map(
-          (framework) {
-            // this offstage is used to avoid the focus loss when the search results appear again
-            // because it keeps the widget in the tree.
-            return Offstage(
-              offstage: !filteredFrameworks.containsKey(framework.key),
-              child: ShadOption(
-                value: framework.key,
-                child: Text(framework.value),
-              ),
-            );
-          },
-        )
+        ...frameworks.entries.map((framework) {
+          // this offstage is used to avoid the focus loss when the search results appear again
+          // because it keeps the widget in the tree.
+          return Offstage(
+            offstage: !filteredFrameworks.containsKey(framework.key),
+            child: ShadOption(
+              value: framework.key,
+              child: Text(framework.value),
+            ),
+          );
+        }),
       ],
       selectedOptionBuilder: (context, value) => Text(frameworks[value]!),
     );
@@ -211,7 +207,7 @@ class SelectMultiple extends StatelessWidget {
       placeholder: const Text('Select multiple fruits'),
       options: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(32, 6, 6, 6),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Text(
             'Fruits',
             style: theme.textTheme.large,
@@ -219,10 +215,7 @@ class SelectMultiple extends StatelessWidget {
           ),
         ),
         ...fruits.entries.map(
-          (e) => ShadOption(
-            value: e.key,
-            child: Text(e.value),
-          ),
+          (e) => ShadOption(value: e.key, child: Text(e.value)),
         ),
       ],
       selectedOptionsBuilder: (context, values) =>

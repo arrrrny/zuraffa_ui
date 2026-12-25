@@ -3,8 +3,8 @@
 import 'package:example/common/base_scaffold.dart';
 import 'package:example/common/properties/bool_property.dart';
 import 'package:example/common/properties/enum_property.dart';
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class DatePickerFormFieldPage extends StatefulWidget {
   const DatePickerFormFieldPage({super.key});
@@ -17,7 +17,6 @@ class DatePickerFormFieldPage extends StatefulWidget {
 class _DatePickerFormFieldPageState extends State<DatePickerFormFieldPage> {
   bool enabled = true;
   var autovalidateMode = ShadAutovalidateMode.alwaysAfterFirstValidation;
-  DateTime? initialValue;
   Map<Object, dynamic> formValue = {};
   final formKey = GlobalKey<ShadFormState>();
 
@@ -28,7 +27,6 @@ class _DatePickerFormFieldPageState extends State<DatePickerFormFieldPage> {
       key: formKey,
       enabled: enabled,
       autovalidateMode: autovalidateMode,
-      initialValue: {'date': initialValue},
       child: BaseScaffold(
         appBarTitle: 'DatePickerFormField',
         editable: [
@@ -57,11 +55,11 @@ class _DatePickerFormFieldPageState extends State<DatePickerFormFieldPage> {
                 Text('Single', style: theme.textTheme.h4),
                 ShadDatePickerFormField(
                   id: 'date',
-                  initialValue: initialValue,
                   label: const Text('Date of birth'),
                   onChanged: print,
                   description: const Text(
-                      'Your date of birth is used to calculate your age.'),
+                    'Your date of birth is used to calculate your age.',
+                  ),
                   validator: (v) {
                     if (v == null) {
                       return 'A date of birth is required.';
@@ -76,7 +74,8 @@ class _DatePickerFormFieldPageState extends State<DatePickerFormFieldPage> {
                   label: const Text('Range of dates'),
                   onChanged: print,
                   description: const Text(
-                      'Select the range of dates you want to search between.'),
+                    'Select the range of dates you want to search between.',
+                  ),
                   validator: (v) {
                     if (v == null) return 'A range of dates is required.';
                     if (v.start == null) return 'The start date is required.';

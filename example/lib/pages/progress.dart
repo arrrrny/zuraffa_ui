@@ -1,6 +1,6 @@
 import 'package:example/common/base_scaffold.dart';
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class ProgressPage extends StatefulWidget {
   const ProgressPage({super.key});
@@ -17,6 +17,7 @@ class _ProgressPageState extends State<ProgressPage> {
     return BaseScaffold(
       appBarTitle: 'Progress',
       children: [
+        Text('Determinate Progress'),
         ShadProgress(
           value: value / 100,
         ),
@@ -34,7 +35,9 @@ class _ProgressPageState extends State<ProgressPage> {
               icon: const Icon(Icons.add),
             ),
           ],
-        )
+        ),
+        Text('Indeterminate Progress'),
+        ShadProgress(),
       ],
     );
   }

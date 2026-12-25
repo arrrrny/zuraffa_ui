@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class MenubarPage extends StatelessWidget {
   const MenubarPage({super.key});
@@ -10,10 +10,7 @@ class MenubarPage extends StatelessWidget {
     return const Scaffold(
       body: Padding(
         padding: EdgeInsets.all(40),
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: MenubarExample(),
-        ),
+        child: Align(alignment: Alignment.topCenter, child: MenubarExample()),
       ),
     );
   }
@@ -103,25 +100,28 @@ class MenubarExample extends StatelessWidget {
             divider,
             const ShadContextMenuItem.inset(child: Text('Reload')),
             const ShadContextMenuItem.inset(
-                enabled: false, child: Text('Force Reload')),
-            divider,
-            const ShadContextMenuItem.inset(
-              child: Text('Toggle Full Screen'),
+              enabled: false,
+              child: Text('Force Reload'),
             ),
+            divider,
+            const ShadContextMenuItem.inset(child: Text('Toggle Full Screen')),
             divider,
             const ShadContextMenuItem.inset(child: Text('Hide Sidebar')),
           ],
           child: const Text('View'),
         ),
-        ShadMenubarItem(items: [
-          const ShadContextMenuItem.inset(child: Text('Andy')),
-          ShadContextMenuItem(leading: square, child: const Text('Benoit')),
-          const ShadContextMenuItem.inset(child: Text('Luis')),
-          divider,
-          const ShadContextMenuItem.inset(child: Text('Edit...')),
-          divider,
-          const ShadContextMenuItem.inset(child: Text('Add Profile...')),
-        ], child: const Text('Profiles')),
+        ShadMenubarItem(
+          items: [
+            const ShadContextMenuItem.inset(child: Text('Andy')),
+            ShadContextMenuItem(leading: square, child: const Text('Benoit')),
+            const ShadContextMenuItem.inset(child: Text('Luis')),
+            divider,
+            const ShadContextMenuItem.inset(child: Text('Edit...')),
+            divider,
+            const ShadContextMenuItem.inset(child: Text('Add Profile...')),
+          ],
+          child: const Text('Profiles'),
+        ),
       ],
     );
   }

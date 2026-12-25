@@ -1,10 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class TooltipPage extends StatefulWidget {
-  const TooltipPage({
-    super.key,
-  });
+  const TooltipPage({super.key});
 
   @override
   State<TooltipPage> createState() => _TooltipPageState();

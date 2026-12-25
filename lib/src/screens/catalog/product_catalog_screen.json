@@ -1,0 +1,74 @@
+{
+  "screenId": "catalog.products",
+  "title": "Product Catalog",
+  "schemaVersion": 8,
+  "initialLocalParams": {
+    "draft": {
+      "name": "Wireless Mouse",
+      "price": 39.9
+    }
+  },
+  "root": {
+    "nodeType": "zfa_responsive_scaffold_node",
+    "contractId": "catalog.screen",
+    "children": [],
+    "appBar": {
+      "nodeType": "zfa_row_node",
+      "contractId": "catalog.appbar",
+      "mainAxisAlignment": "spaceBetween",
+      "children": [
+        {
+          "nodeType": "zfa_text_node",
+          "text": "Product Catalog",
+          "contractId": "catalog.appbar.title"
+        },
+        {
+          "nodeType": "zfa_badge_node",
+          "text": "live",
+          "contractId": "catalog.appbar.badge"
+        }
+      ]
+    },
+    "body": {
+      "nodeType": "zfa_column_node",
+      "contractId": "catalog.body",
+      "children": [
+        {
+          "nodeType": "zfa_text_node",
+          "bind": "domain:/catalogStatus",
+          "contractId": "catalog.status"
+        },
+        {
+          "nodeType": "collection_ui_node",
+          "contractId": "catalog.products",
+          "collectionType": "listView",
+          "bind": "store-query:Product",
+          "entityType": "Product",
+          "items": [],
+          "itemTemplate": {
+            "nodeType": "zfa_text_node",
+            "template": "{{name}}",
+            "contractId": "catalog.products.item.name"
+          }
+        },
+        {
+          "nodeType": "zfa_price_tag_node",
+          "contractId": "catalog.draft.price",
+          "bind": "store:Product/draft-1/price",
+          "compareAtBind": "store:Product/draft-1/compareAtPrice",
+          "currency": "USD"
+        },
+        {
+          "nodeType": "interactive_ui_node",
+          "contractId": "catalog.draft.name",
+          "enabled": true,
+          "interactiveType": "input",
+          "label": "Name",
+          "bind": "ui:/draft/name",
+          "valueType": "string",
+          "helperText": "Two-way bound to ui:/draft/name"
+        }
+      ]
+    }
+  }
+}

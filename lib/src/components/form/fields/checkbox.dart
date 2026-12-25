@@ -1,24 +1,27 @@
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/src/components/checkbox.dart';
-import 'package:shadcn_ui/src/components/form/field.dart';
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-import 'package:shadcn_ui/src/theme/theme.dart';
+import 'package:flutter/widgets.dart';
+import 'package:zuraffa_ui/src/components/checkbox.dart';
+import 'package:zuraffa_ui/src/components/form/field.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
 
 class ShadCheckboxFormField extends ShadFormBuilderField<bool> {
   ShadCheckboxFormField({
     super.id,
     super.key,
     super.onSaved,
+    super.forceErrorText,
     super.label,
     super.error,
     super.description,
     void Function(bool)? onChanged,
-    super.valueTransformer,
+    @Deprecated('Use toValueTransformer instead') super.valueTransformer,
+    super.toValueTransformer,
+    super.fromValueTransformer,
     super.onReset,
     super.enabled,
     super.autovalidateMode,
     super.restorationId,
-    required bool initialValue,
+    required bool super.initialValue,
     super.focusNode,
 
     /// {@macro ShadCheckbox.decoration}
@@ -57,39 +60,38 @@ class ShadCheckboxFormField extends ShadFormBuilderField<bool> {
     /// {@macro ShadCheckbox.checkboxPadding}
     EdgeInsetsGeometry? checkboxPadding,
   }) : super(
-          initialValue: initialValue,
-          onChanged: onChanged == null ? null : (v) => onChanged(v ?? false),
-          validator: validator == null ? null : (v) => validator(v ?? false),
-          decorationBuilder: (context) =>
-              (ShadTheme.of(context).checkboxTheme.decoration ??
-                      const ShadDecoration())
-                  .mergeWith(decoration),
-          builder: (field) {
-            final state = field as _ShadFormBuilderCheckboxState;
-            return ShadCheckbox(
-              value: state.value!,
-              onChanged: state.didChange,
-              enabled: state.enabled,
-              focusNode: state.focusNode,
-              size: size,
-              duration: duration,
-              icon: icon,
-              color: color,
-              label: inputLabel,
-              sublabel: inputSublabel,
-              padding: padding,
-              direction: direction,
-              decoration: state.decoration,
-              crossAxisAlignment: crossAxisAlignment,
-              checkboxPadding: checkboxPadding,
-            );
-          },
-        );
+         onChanged: onChanged == null ? null : (v) => onChanged(v ?? false),
+         validator: validator == null ? null : (v) => validator(v ?? false),
+         decorationBuilder: (context) =>
+             (ShadTheme.of(context).checkboxTheme.decoration ??
+                     const ShadDecoration())
+                 .merge(decoration),
+         builder: (state) {
+           state as ShadFormBuilderCheckboxState;
+           return ShadCheckbox(
+             value: state.value!,
+             onChanged: state.didChange,
+             enabled: state.enabled,
+             focusNode: state.focusNode,
+             size: size,
+             duration: duration,
+             icon: icon,
+             color: color,
+             label: inputLabel,
+             sublabel: inputSublabel,
+             padding: padding,
+             direction: direction,
+             decoration: state.decoration,
+             crossAxisAlignment: crossAxisAlignment,
+             checkboxPadding: checkboxPadding,
+           );
+         },
+       );
 
   @override
   ShadFormBuilderFieldState<ShadCheckboxFormField, bool> createState() =>
-      _ShadFormBuilderCheckboxState();
+      ShadFormBuilderCheckboxState();
 }
 
-class _ShadFormBuilderCheckboxState
+class ShadFormBuilderCheckboxState
     extends ShadFormBuilderFieldState<ShadCheckboxFormField, bool> {}

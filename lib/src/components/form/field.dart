@@ -1,14 +1,23 @@
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/src/components/form/form.dart';
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-import 'package:shadcn_ui/src/theme/components/input_decorator.dart';
+import 'package:zuraffa_ui/src/components/form/form.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/theme/components/input_decorator.dart';
 
 /// A function that transforms the value of a form field into a different
 /// format.
 ///
 /// Takes a value of type [T] and returns a transformed value of any type.
 /// Used to convert field values before saving or processing
-typedef ValueTransformer<T> = dynamic Function(T value);
+typedef ToValueTransformer<T> = Object? Function(T value);
+
+/// A function that transforms a value from a different format into the form
+/// field's expected type.
+///
+/// Takes a value of any type and returns a transformed value of type [T].
+/// Used to convert values before populating the form field.
+typedef FromValueTransformer<T> = T Function(Object? value);
+
+const _internalIdPrefix = '__shad_field_';
 
 /// A customizable form field widget with built-in decoration and state
 /// management.
@@ -36,34 +45,45 @@ class ShadFormBuilderField<T> extends FormField<T> {
     this.error,
     this.description,
     this.onChanged,
-    this.valueTransformer,
-    this.onReset,
+    @Deprecated('Use toValueTransformer instead') this.valueTransformer,
+    this.toValueTransformer,
+    this.fromValueTransformer,
+    super.onReset,
     this.decorationBuilder,
+    super.forceErrorText,
   }) : super(
-          builder: (field) {
-            final state =
-                field as ShadFormBuilderFieldState<ShadFormBuilderField<T>, T>;
-            final hasError = field.hasError;
+         builder: (state) {
+           state as ShadFormBuilderFieldState<ShadFormBuilderField<T>, T>;
+           final hasError = state.hasError;
 
-            final effectiveError = hasError
-                ? error?.call(field.errorText!) ?? Text(field.errorText!)
-                : null;
+           final effectiveError = hasError
+               ? error?.call(state.errorText!) ?? Text(state.errorText!)
+               : null;
 
-            return ShadInputDecorator(
-              label: label,
-              error: effectiveError,
-              description: description,
-              decoration: state.decoration,
-              child: builder(field),
-            );
-          },
-        );
+           return ShadInputDecorator(
+             label: label,
+             error: effectiveError,
+             description: description,
+             decoration: state.decoration,
+             child: builder(state),
+           );
+         },
+       ) {
+    final effectiveId = id;
+    if (effectiveId != null && effectiveId.startsWith(_internalIdPrefix)) {
+      throw ArgumentError.value(
+        effectiveId,
+        'id',
+        'Ids starting with "$_internalIdPrefix" are reserved',
+      );
+    }
+  }
 
   /// {@template ShadFormBuilderField.id}
   /// An optional identifier used to reference the field within a [ShadForm].
   /// Enables form data retrieval or field manipulation post-submission.
   /// {@endtemplate}
-  final Object? id;
+  final String? id;
 
   /// {@template ShadFormBuilderField.focusNode}
   /// The focus node for keyboard navigation and focus handling.
@@ -100,13 +120,22 @@ class ShadFormBuilderField<T> extends FormField<T> {
   /// Useful for formatting or converting data; defaults to null
   /// (no transformation).
   /// {@endtemplate}
-  final ValueTransformer<T?>? valueTransformer;
+  @Deprecated('Use toValueTransformer instead')
+  final ToValueTransformer<T?>? valueTransformer;
 
-  /// {@template ShadFormBuilderField.onReset}
-  /// Callback invoked when the field is reset to its initial value.
-  /// Allows additional reset logic; defaults to null.
+  /// {@template ShadFormBuilderField.toValueTransformer}
+  /// A function to transform the field’s value before saving or processing.
+  /// Useful for formatting or converting data; defaults to null
+  /// (no transformation).
   /// {@endtemplate}
-  final VoidCallback? onReset;
+  final ToValueTransformer<T?>? toValueTransformer;
+
+  /// {@template ShadFormBuilderField.fromValueTransformer}
+  /// A function to transform a value into the field’s expected type.
+  /// Useful for converting data before populating the field; defaults to null
+  /// (no transformation).
+  /// {@endtemplate}
+  final FromValueTransformer<T?>? fromValueTransformer;
 
   /// {@template ShadFormBuilderField.decorationBuilder}
   /// A function that builds a custom [ShadDecoration] for the field.
@@ -134,8 +163,14 @@ class ShadFormBuilderField<T> extends FormField<T> {
 /// form.
 class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
     extends FormFieldState<T> {
+  static int _nextInternalId = 0;
+  final String _internalId = '$_internalIdPrefix${_nextInternalId++}';
   FocusNode? _focusNode;
   ShadFormState? _parentForm;
+
+  /// The id used to register the field when [ShadFormBuilderField.id] is null.
+  @visibleForTesting
+  String get internalId => _internalId;
 
   /// The effective focus node, either provided or internally managed.
   FocusNode get focusNode => widget.focusNode ?? _focusNode!;
@@ -145,16 +180,46 @@ class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
       (widget.decorationBuilder?.call(context) ?? const ShadDecoration())
           .copyWith(hasError: hasError);
 
+  String? _forceErrorText;
+
+  String? get forceErrorText => widget.forceErrorText ?? _forceErrorText;
+
+  @override
+  String? get errorText => forceErrorText ?? super.errorText;
+
+  @override
+  bool get hasError => forceErrorText != null || super.hasError;
+
+  /// Sets an internal error message that overrides validation errors.
+  void setError(String? error) {
+    setState(() {
+      _forceErrorText = error;
+    });
+  }
+
   @override
   F get widget => super.widget as F;
 
   /// The initial value of the field, sourced from widget or parent form.
-  T? get initialValue =>
-      widget.initialValue ??
-      (_parentForm?.widget.initialValue[widget.id] as T?);
+  T? get initialValue {
+    if (widget.initialValue != null) return widget.initialValue;
+
+    // Use getFieldValue to support nested initial values with dot notation
+    if (widget.id == null || _parentForm == null) return null;
+
+    final value = _parentForm!.getFieldValue(widget.id!);
+    if (widget.fromValueTransformer != null) {
+      return widget.fromValueTransformer!(value);
+    }
+    return value as T?;
+  }
 
   /// Whether the field is enabled, factoring in parent form state.
   bool get enabled => widget.enabled && (_parentForm?.enabled ?? true);
+
+  /// The effective identifier for the field, using the provided ID or an
+  /// auto-generated one.
+  String get effectiveId => widget.id ?? _internalId;
 
   @override
   void initState() {
@@ -164,7 +229,7 @@ class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
     }
     // Register this field when there is a parent ShadForm
     _parentForm = ShadForm.maybeOf(context);
-    if (widget.id != null) _parentForm?.registerField(widget.id!, this);
+    _parentForm?.registerField(effectiveId, this);
   }
 
   @override
@@ -173,8 +238,14 @@ class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
     if (widget.id != oldWidget.id) {
       if (oldWidget.id != null) {
         _parentForm?.unregisterField(oldWidget.id!, this);
+      } else {
+        _parentForm?.unregisterField(_internalId, this);
       }
-      if (widget.id != null) _parentForm?.registerField(widget.id!, this);
+      if (widget.id != null) {
+        _parentForm?.registerField(widget.id!, this);
+      } else {
+        _parentForm?.registerField(_internalId, this);
+      }
     }
 
     if (oldWidget.focusNode != null && widget.focusNode == null) {
@@ -182,14 +253,14 @@ class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
     }
 
     if (widget.readOnly != oldWidget.readOnly) {
-      _focusNode?.canRequestFocus = widget.readOnly;
+      _focusNode?.canRequestFocus = !widget.readOnly;
     }
   }
 
   @override
   void didChange(T? value) {
+    _parentForm?.setFieldValue<T>(effectiveId, value, notifyField: false);
     super.didChange(value);
-    _informFormForFieldChange();
     widget.onChanged?.call(value);
   }
 
@@ -202,7 +273,7 @@ class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
 
   @override
   void dispose() {
-    if (widget.id != null) _parentForm?.unregisterField(widget.id!, this);
+    _parentForm?.unregisterField(effectiveId, this);
     _focusNode?.dispose();
     super.dispose();
   }
@@ -226,23 +297,25 @@ class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
   }
 
   void _informFormForFieldChange() {
-    if (_parentForm != null) {
-      if (enabled) {
-        if (widget.id != null) {
-          _parentForm!.setInternalFieldValue<T>(widget.id!, value);
-        }
-        return;
-      }
-      if (widget.id != null) _parentForm!.removeInternalFieldValue(widget.id!);
-    }
+    _parentForm?.setFieldValue<T>(
+      effectiveId,
+      value,
+      notifyField: false,
+    );
   }
 
   /// Registers the field’s value transformer with the provided map.
-  void registerTransformer(Map<Object, Function> map) {
-    if (widget.id == null) return;
-    final fun = widget.valueTransformer;
-    if (fun != null) {
-      map[widget.id!] = fun;
-    }
+  void registerToValueTransformer(Map<String, Function> map) {
+    // Read only as the fallback of its replacement, for callers still using
+    // the deprecated valueTransformer.
+    // ignore: deprecated_member_use_from_same_package
+    final fun = widget.valueTransformer ?? widget.toValueTransformer;
+    if (fun != null) map[effectiveId] = fun;
+  }
+
+  /// Registers the field’s from value transformer with the provided map.
+  void registerFromValueTransformer(Map<String, Function> map) {
+    final fun = widget.fromValueTransformer;
+    if (fun != null) map[effectiveId] = fun;
   }
 }

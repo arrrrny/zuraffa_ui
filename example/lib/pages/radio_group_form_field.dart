@@ -5,8 +5,8 @@ import 'dart:convert';
 import 'package:example/common/base_scaffold.dart';
 import 'package:example/common/properties/bool_property.dart';
 import 'package:example/common/properties/enum_property.dart';
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 enum NotifyAbout {
   all,
@@ -68,13 +68,7 @@ class _RadioGroupFormFieldPageState extends State<RadioGroupFormFieldPage> {
             value: NotifyAbout.nothing,
             values: NotifyAbout.values,
             onChanged: (value) {
-              setState(() {
-                initialValue = value;
-              });
-              // Reset the form
-              WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-                formKey.currentState!.reset();
-              });
+              formKey.currentState!.setFieldValue('notify', value);
             },
           ),
         ],
@@ -88,7 +82,7 @@ class _RadioGroupFormFieldPageState extends State<RadioGroupFormFieldPage> {
                   id: 'notify',
                   enabled: enabled,
                   initialValue: initialValue,
-                  valueTransformer: (value) => value?.name,
+                  toValueTransformer: (value) => value?.name,
                   items: NotifyAbout.values.map(
                     (e) => ShadRadio(
                       value: e,
@@ -126,8 +120,9 @@ class _RadioGroupFormFieldPageState extends State<RadioGroupFormFieldPage> {
                         Text('FormValue', style: theme.textTheme.p),
                         const SizedBox(height: 4),
                         SelectableText(
-                          const JsonEncoder.withIndent('    ')
-                              .convert(formValue),
+                          const JsonEncoder.withIndent(
+                            '    ',
+                          ).convert(formValue),
                           style: theme.textTheme.small,
                         ),
                       ],

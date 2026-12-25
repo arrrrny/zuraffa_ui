@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Oras"
+  minutes: "Minuto"
+  seconds: "Segundo"
+  period: "Panahon"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "Pumili ng petsa"
+
+input:
+  invalidValue: "Mangyaring magpasok ng wastong halaga."
+  cut: "Gupitin"
+  copy: "Kopyahin"
+  paste: "I-paste"
+  selectAll: "Piliin lahat"
+
+priceTag:
+  label: "Presyo"
+
+keyboardToolbar:
+  done: "Tapos"

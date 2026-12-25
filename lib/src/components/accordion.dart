@@ -1,14 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:shadcn_ui/src/components/separator.dart';
-import 'package:shadcn_ui/src/raw_components/focusable.dart';
-import 'package:shadcn_ui/src/theme/theme.dart';
-import 'package:shadcn_ui/src/utils/animation_builder.dart';
-import 'package:shadcn_ui/src/utils/effects.dart';
-import 'package:shadcn_ui/src/utils/gesture_detector.dart';
-import 'package:shadcn_ui/src/utils/provider.dart';
+import 'package:zuraffa_ui/src/components/separator.dart';
+import 'package:zuraffa_ui/src/raw_components/focusable.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/utils/animate.dart';
+import 'package:zuraffa_ui/src/utils/animation_builder.dart';
+import 'package:zuraffa_ui/src/utils/effects.dart';
+import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
+import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
+import 'package:zuraffa_ui/src/utils/provider.dart';
+part '../presentation/controllers/accordion_controller.dart';
 
 /// Variants available for the [ShadAccordion] widget.
 enum ShadAccordionVariant {
@@ -30,17 +33,30 @@ class ShadAccordion<T> extends StatefulWidget {
     required this.children,
     T? initialValue,
     this.maintainState,
-  })  : variant = ShadAccordionVariant.single,
-        initialValue = initialValue == null ? <T>[] : <T>[initialValue];
+    this.controller,
+  }) : variant = ShadAccordionVariant.single,
+       initialValue = <T>[?initialValue],
+       assert(
+         controller == null ||
+             controller._variant == ShadAccordionVariant.single,
+         'Pass a single-mode ShadAccordionController to ShadAccordion(...)',
+       );
 
   /// Creates a multiple-type accordion where multiple items can be expanded
   /// simultaneously.
-  const ShadAccordion.multiple({
+  ShadAccordion.multiple({
     super.key,
     required this.children,
     this.initialValue,
     this.maintainState,
-  }) : variant = ShadAccordionVariant.multiple;
+    this.controller,
+  }) : variant = ShadAccordionVariant.multiple,
+       assert(
+         controller == null ||
+             controller._variant == ShadAccordionVariant.multiple,
+         'Pass a multiple-mode ShadAccordionController to '
+         'ShadAccordion.multiple(...)',
+       );
 
   /// {@template ShadAccordion.variant}
   /// The type of accordion, either [ShadAccordionVariant.single] or
@@ -69,12 +85,53 @@ class ShadAccordion<T> extends StatefulWidget {
   /// {@endtemplate}
   final bool? maintainState;
 
+  /// {@macro ShadAccordionController}
+  final ShadAccordionController<T>? controller;
+
   @override
   State<ShadAccordion<T>> createState() => ShadAccordionState<T>();
 }
 
 class ShadAccordionState<T> extends State<ShadAccordion<T>> {
-  late List<T> values = widget.initialValue?.toList() ?? <T>[];
+  ShadAccordionController<T>? _controller;
+
+  ShadAccordionController<T> get effectiveController {
+    if (widget.controller != null) return widget.controller!;
+    if (_controller != null) return _controller!;
+    return switch (widget.variant) {
+      ShadAccordionVariant.single => _controller ??= ShadAccordionController<T>(
+        widget.initialValue != null && widget.initialValue!.isNotEmpty
+            ? widget.initialValue!.first
+            : null,
+      ),
+      ShadAccordionVariant.multiple =>
+        _controller ??= ShadAccordionController<T>.multiple(
+          widget.initialValue,
+        ),
+    };
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant ShadAccordion<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Switched from internal to external controller: dispose internal.
+    if (oldWidget.controller == null && widget.controller != null) {
+      _controller?.dispose();
+      _controller = null;
+    }
+    // Switched from external to internal or variant changed: recreate lazily.
+    if ((oldWidget.controller != null && widget.controller == null) ||
+        (oldWidget.variant != widget.variant && widget.controller == null)) {
+      _controller?.dispose();
+      _controller = null;
+    }
+  }
 
   bool get maintainState {
     return widget.maintainState ??
@@ -82,29 +139,10 @@ class ShadAccordionState<T> extends State<ShadAccordion<T>> {
         false;
   }
 
-  void toggle(T value) {
-    setState(() {
-      switch (widget.variant) {
-        case ShadAccordionVariant.single:
-          if (values.contains(value)) {
-            values = <T>[];
-          } else {
-            values = <T>[value];
-          }
-        case ShadAccordionVariant.multiple:
-          if (values.contains(value)) {
-            values.remove(value);
-          } else {
-            values.add(value);
-          }
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return ShadProvider(
-      data: this as ShadAccordionState<dynamic>,
+      data: this as ShadAccordionState<Object?>,
       notifyUpdate: (_) => true,
       child: FocusTraversalGroup(
         child: Column(
@@ -163,7 +201,7 @@ class ShadAccordionItem<T> extends StatefulWidget {
 
   /// {@template ShadAccordionItem.separator}
   /// The widget displayed below the item as a separator, defaults to a
-  /// [Divider] if null.
+  /// Divider if null.
   /// {@endtemplate}
   final Widget? separator;
 
@@ -185,14 +223,14 @@ class ShadAccordionItem<T> extends StatefulWidget {
   /// collapses.
   /// Defaults to a rotation effect if not specified.
   /// {@endtemplate}
-  final List<Effect<dynamic>>? iconEffects;
+  final List<Effect<Object?>>? iconEffects;
 
   /// {@template ShadAccordionItem.padding}
   /// Padding around the header content, defaults to vertical padding of 16 if
   /// not specified.
   /// Controls the spacing within the item's header.
   /// {@endtemplate}
-  final EdgeInsets? padding;
+  final EdgeInsetsGeometry? padding;
 
   /// {@template ShadAccordionItem.underlineTitleOnHover}
   /// Whether to underline the title when hovered, defaults to true if not
@@ -230,7 +268,7 @@ class ShadAccordionItem<T> extends StatefulWidget {
   /// The animation effects applied to the content when expanding or collapsing.
   /// Defaults to padding, slide, and size effects if not specified.
   /// {@endtemplate}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   @override
   State<ShadAccordionItem<T>> createState() => _ShadAccordionItemState<T>();
@@ -253,6 +291,14 @@ class _ShadAccordionItemState<T> extends State<ShadAccordionItem<T>>
   @override
   void didUpdateWidget(covariant ShadAccordionItem<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Internal -> external: detach from internal, attach to external.
+    if (oldWidget.focusNode == null && widget.focusNode != null) {
+      _focusNode?.removeListener(onFocusChange);
+      _focusNode?.dispose();
+      _focusNode = null;
+      widget.focusNode!.addListener(onFocusChange);
+    }
+    // External -> internal: detach from external, create internal, attach.
     if (oldWidget.focusNode != null && widget.focusNode == null) {
       oldWidget.focusNode!.removeListener(onFocusChange);
       _focusNode?.dispose();
@@ -276,149 +322,176 @@ class _ShadAccordionItemState<T> extends State<ShadAccordionItem<T>>
   @override
   Widget build(BuildContext context) {
     final inherited =
-        context.watch<ShadAccordionState<dynamic>>() as ShadAccordionState<T>;
-    final expanded = inherited.values.contains(widget.value);
-    final theme = ShadTheme.of(context);
-    final effectiveSeparator =
-        widget.separator ?? const ShadSeparator.horizontal();
+        context.watch<ShadAccordionState<Object?>>() as ShadAccordionState<T>;
 
-    final effectiveDuration =
-        widget.duration ?? theme.accordionTheme.duration ?? 300.milliseconds;
+    final keyboardTriggers = <ShortcutActivator>[
+      const SingleActivator(LogicalKeyboardKey.enter),
+      const SingleActivator(LogicalKeyboardKey.space),
+    ];
 
-    final effectiveCurve = widget.curve ??
-        theme.accordionTheme.curve ??
-        const Cubic(0.87, 0, 0.13, 1);
+    return ValueListenableBuilder(
+      valueListenable: inherited.effectiveController,
+      builder: (context, value, child) {
+        final expanded = value.contains(widget.value);
+        final theme = ShadTheme.of(context);
+        final effectiveSeparator =
+            widget.separator ?? const ShadSeparator.horizontal();
 
-    final effectiveTitleStyle = widget.titleStyle ??
-        theme.accordionTheme.titleStyle ??
-        theme.textTheme.list.copyWith(
-          fontWeight: FontWeight.w500,
-        );
+        final effectiveDuration =
+            widget.duration ??
+            theme.accordionTheme.duration ??
+            300.milliseconds;
 
-    final effectiveUnderlineTitleOnHover = widget.underlineTitleOnHover ??
-        theme.accordionTheme.underlineTitleOnHover ??
-        true;
+        final effectiveCurve =
+            widget.curve ??
+            theme.accordionTheme.curve ??
+            const Cubic(0.87, 0, 0.13, 1);
 
-    final effectiveIconEffects = widget.iconEffects ??
-        theme.accordionTheme.iconEffects ??
-        [
-          RotateEffect(
-            begin: 0,
-            end: .5,
-            duration: 300.milliseconds,
-            curve: effectiveCurve,
-          ),
-        ];
+        final effectiveTitleStyle =
+            (widget.titleStyle ??
+                    theme.accordionTheme.titleStyle ??
+                    theme.textTheme.list.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ))
+                .fallback(color: theme.colorScheme.foreground);
 
-    final effectiveIconData = widget.iconData ??
-        theme.accordionTheme.iconData ??
-        LucideIcons.chevronDown;
+        final effectiveUnderlineTitleOnHover =
+            widget.underlineTitleOnHover ??
+            theme.accordionTheme.underlineTitleOnHover ??
+            true;
 
-    final effectiveIcon = widget.icon ??
-        Icon(
-          effectiveIconData,
-          color: theme.colorScheme.foreground,
-          size: 16,
-        );
+        final effectiveIconEffects =
+            widget.iconEffects ??
+            theme.accordionTheme.iconEffects ??
+            [
+              RotateEffect(
+                begin: 0,
+                end: .5,
+                duration: 300.milliseconds,
+                curve: effectiveCurve,
+              ),
+            ];
 
-    final effectivePadding = widget.padding ??
-        theme.accordionTheme.padding ??
-        const EdgeInsets.symmetric(vertical: 16);
+        final effectiveIconData =
+            widget.iconData ??
+            theme.accordionTheme.iconData ??
+            LucideIcons.chevronDown;
 
-    final effectiveEffects = widget.effects ??
-        theme.accordionTheme.effects ??
-        [
-          PaddingEffect(
-            padding: const EdgeInsets.only(bottom: 8),
-            curve: effectiveCurve,
-            duration: effectiveDuration,
-          ),
-          SlideEffect(
-            curve: effectiveCurve,
-            begin: const Offset(0, -1),
-            end: Offset.zero,
-            duration: effectiveDuration,
-          ),
-          SizeEffect(
-            curve: effectiveCurve,
-            duration: effectiveDuration,
-          ),
-        ];
+        final effectiveIcon =
+            widget.icon ??
+            Icon(
+              effectiveIconData,
+              color: theme.colorScheme.foreground,
+              size: 16,
+            );
 
-    return ShadAnimationBuilder(
-      duration: effectiveDuration,
-      builder: (context, controller) {
-        if (expanded && !controller.isCompleted) {
-          // animates the opened item, to show it
-          controller.forward();
-        } else if (!expanded && !controller.isDismissed) {
-          // animates the closed item, to hide it
-          controller.reverse();
-        }
+        final effectivePadding =
+            widget.padding ??
+            theme.accordionTheme.padding ??
+            const EdgeInsets.symmetric(vertical: 16);
 
-        final closed = !expanded && controller.isDismissed;
-        final shouldRemoveChild = closed && !inherited.maintainState;
+        final effectiveEffects =
+            widget.effects ??
+            theme.accordionTheme.effects ??
+            [
+              PaddingEffect(
+                padding: const EdgeInsets.only(bottom: 8),
+                curve: effectiveCurve,
+                duration: effectiveDuration,
+              ),
+              SlideEffect(
+                curve: effectiveCurve,
+                begin: const Offset(0, -1),
+                end: Offset.zero,
+                duration: effectiveDuration,
+              ),
+              SizeEffect(
+                curve: effectiveCurve,
+                duration: effectiveDuration,
+              ),
+            ];
 
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ShadGestureDetector(
-              cursor: SystemMouseCursors.click,
-              onHoverChange: (value) => hovered.value = value,
-              behavior: HitTestBehavior.opaque,
-              onTap: () => inherited.toggle(widget.value),
-              child: Padding(
-                padding: effectivePadding,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: CallbackShortcuts(
-                        bindings: {
-                          const SingleActivator(LogicalKeyboardKey.enter): () {
-                            inherited.toggle(widget.value);
-                          },
-                        },
-                        child: ShadFocusable(
-                          focusNode: focusNode,
-                          builder: (context, focused, child) {
-                            return ValueListenableBuilder(
-                              valueListenable: hovered,
-                              builder: (context, hovered, child) {
-                                return DefaultTextStyle(
-                                  style: effectiveTitleStyle.copyWith(
-                                    decoration: hovered &&
-                                            effectiveUnderlineTitleOnHover
-                                        ? TextDecoration.underline
-                                        : null,
-                                  ),
-                                  child: child!,
+        return ShadAnimationBuilder(
+          duration: effectiveDuration,
+          builder: (context, controller) {
+            if (expanded && !controller.isCompleted) {
+              // animates the opened item, to show it
+              controller.forward();
+            } else if (!expanded && !controller.isDismissed) {
+              // animates the closed item, to hide it
+              controller.reverse();
+            }
+
+            final closed = !expanded && controller.isDismissed;
+            final shouldRemoveChild = closed && !inherited.maintainState;
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ShadGestureDetector(
+                  cursor: SystemMouseCursors.click,
+                  onHoverChange: (value) => hovered.value = value,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () =>
+                      inherited.effectiveController.toggle(widget.value),
+                  child: Padding(
+                    padding: effectivePadding,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: CallbackShortcuts(
+                            bindings: {
+                              for (final trigger in keyboardTriggers)
+                                trigger: () {
+                                  inherited.effectiveController.toggle(
+                                    widget.value,
+                                  );
+                                },
+                            },
+                            child: ShadFocusable(
+                              focusNode: focusNode,
+                              builder: (context, focused, child) {
+                                return ValueListenableBuilder(
+                                  valueListenable: hovered,
+                                  builder: (context, hovered, child) {
+                                    return DefaultTextStyle(
+                                      style: effectiveTitleStyle.copyWith(
+                                        decoration:
+                                            hovered &&
+                                                effectiveUnderlineTitleOnHover
+                                            ? TextDecoration.underline
+                                            : null,
+                                      ),
+                                      child: child!,
+                                    );
+                                  },
+                                  child: widget.title,
                                 );
                               },
-                              child: widget.title,
-                            );
-                          },
+                            ),
+                          ),
                         ),
-                      ),
+                        ShadAnimate(
+                          target: expanded ? 1 : 0,
+                          effects: effectiveIconEffects,
+                          child: effectiveIcon,
+                        ),
+                      ],
                     ),
-                    Animate(
-                      target: expanded ? 1 : 0,
-                      effects: effectiveIconEffects,
-                      child: effectiveIcon,
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            if (!shouldRemoveChild)
-              Animate(
-                controller: controller,
-                effects: effectiveEffects,
-                child: widget.child,
-              ),
-            effectiveSeparator,
-          ],
+                if (!shouldRemoveChild)
+                  ShadAnimate(
+                    controller: controller,
+                    effects: effectiveEffects,
+                    child: widget.child,
+                  ),
+                effectiveSeparator,
+              ],
+            );
+          },
         );
       },
     );

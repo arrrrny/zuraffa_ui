@@ -1,0 +1,22 @@
+timePicker:
+  hours: "ঘণ্টা"
+  minutes: "মিনিট"
+  seconds: "ছেকেণ্ড"
+  period: "সময়কাল"
+  periodPlaceholder: "পূৰ্বাহ্ন"
+
+datePicker:
+  selectDate: "তাৰিখ বাছক"
+
+input:
+  invalidValue: "অনুগ্ৰহ কৰি এটা বৈধ মান দিয়ক।"
+  cut: "কাট"
+  copy: "কপি"
+  paste: "পেষ্ট"
+  selectAll: "সকলো বাছক"
+
+priceTag:
+  label: "মূল্য"
+
+keyboardToolbar:
+  done: "সম্পন্ন"

@@ -1,21 +1,6 @@
-import 'package:flutter/material.dart';
-
-import 'package:shadcn_ui/shadcn_ui.dart';
-
-class ShadMouseCursorController extends ChangeNotifier {
-  ShadMouseCursorController({MouseCursor cursor = MouseCursor.defer})
-      : _cursor = cursor;
-
-  late MouseCursor _cursor;
-
-  MouseCursor get cursor => _cursor;
-
-  set cursor(MouseCursor cursor) {
-    if (cursor == _cursor) return;
-    _cursor = cursor;
-    notifyListeners();
-  }
-}
+import 'package:flutter/widgets.dart';
+import 'package:zuraffa_ui/src/utils/provider.dart';
+part '../presentation/controllers/mouse_cursor_controller.dart';
 
 class ShadMouseCursorProvider extends StatefulWidget {
   const ShadMouseCursorProvider({

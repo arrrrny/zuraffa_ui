@@ -1,9 +1,9 @@
 import 'package:example/common/base_scaffold.dart';
 import 'package:example/common/properties/bool_property.dart';
 import 'package:example/common/properties/enum_property.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 final details = [
   (
@@ -30,7 +30,7 @@ class AccordionPage extends StatefulWidget {
 }
 
 class _AccordionPageState extends State<AccordionPage> {
-  var type = ShadAccordionVariant.multiple;
+  var type = ShadAccordionVariant.single;
   var underlineTitle = true;
 
   @override

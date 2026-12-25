@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Hodiny"
+  minutes: "Minuty"
+  seconds: "Sekundy"
+  period: "Perioda"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "Vyberte datum"
+
+input:
+  invalidValue: "Zadejte prosím platnou hodnotu."
+  cut: "Vyjmout"
+  copy: "Kopírovat"
+  paste: "Vložit"
+  selectAll: "Vybrat vše"
+
+priceTag:
+  label: "Cena"
+
+keyboardToolbar:
+  done: "Hotovo"

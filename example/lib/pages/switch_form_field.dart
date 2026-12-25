@@ -5,8 +5,8 @@ import 'dart:convert';
 import 'package:example/common/base_scaffold.dart';
 import 'package:example/common/properties/bool_property.dart';
 import 'package:example/common/properties/enum_property.dart';
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class SwitchFormFieldPage extends StatefulWidget {
   const SwitchFormFieldPage({super.key});
@@ -52,12 +52,9 @@ class _SwitchFormFieldPageState extends State<SwitchFormFieldPage> {
             label: 'Form Initial Value',
             value: initialValue,
             onChanged: (value) {
+              formKey.currentState!.setFieldValue('terms', value);
               setState(() {
                 initialValue = value;
-              });
-              // Reset the form
-              WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-                formKey.currentState!.reset();
               });
             },
           ),
@@ -73,8 +70,9 @@ class _SwitchFormFieldPageState extends State<SwitchFormFieldPage> {
                   initialValue: initialValue,
                   inputLabel: const Text('I accept the terms and conditions'),
                   onChanged: (v) {},
-                  inputSublabel:
-                      const Text('You agree to our Terms and Conditions'),
+                  inputSublabel: const Text(
+                    'You agree to our Terms and Conditions',
+                  ),
                   validator: (v) {
                     if (!v) {
                       return 'You must accept the terms and conditions';
@@ -105,8 +103,9 @@ class _SwitchFormFieldPageState extends State<SwitchFormFieldPage> {
                         Text('FormValue', style: theme.textTheme.p),
                         const SizedBox(height: 4),
                         SelectableText(
-                          const JsonEncoder.withIndent('    ')
-                              .convert(formValue),
+                          const JsonEncoder.withIndent(
+                            '    ',
+                          ).convert(formValue),
                           style: theme.textTheme.small,
                         ),
                       ],

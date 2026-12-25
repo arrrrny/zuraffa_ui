@@ -6,8 +6,8 @@ import 'package:example/common/base_scaffold.dart';
 import 'package:example/common/properties/bool_property.dart';
 import 'package:example/common/properties/enum_property.dart';
 import 'package:example/common/properties/string_property.dart';
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class TextareaFormFieldPage extends StatefulWidget {
   const TextareaFormFieldPage({super.key});
@@ -55,12 +55,7 @@ class _TextareaFormFieldPageState extends State<TextareaFormFieldPage> {
             initialValue: initialValue,
             placeholder: const Text('Enter your bio...'),
             onChanged: (value) {
-              setState(() {
-                value.isEmpty ? initialValue = null : initialValue = value;
-              });
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                formKey.currentState!.reset();
-              });
+              formKey.currentState!.setFieldValue('bio', value);
             },
           ),
         ],
@@ -88,20 +83,17 @@ class _TextareaFormFieldPageState extends State<TextareaFormFieldPage> {
                 ShadButton(
                   child: const Text('Submit'),
                   onPressed: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Form submitted successfully')),
-                    );
                     if (formKey.currentState!.saveAndValidate()) {
+                      ShadToaster.of(context).show(
+                        ShadToast(title: Text('Form submitted successfully')),
+                      );
                       setState(() {
                         formValue = formKey.currentState!.value;
                       });
                     } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content:
-                              Text('Please correct the errors in the form'),
-                          backgroundColor: Colors.red,
+                      ShadToaster.of(context).show(
+                        ShadToast.destructive(
+                          title: Text('Please correct the errors in the form'),
                         ),
                       );
                     }
@@ -116,8 +108,9 @@ class _TextareaFormFieldPageState extends State<TextareaFormFieldPage> {
                         Text('FormValue', style: theme.textTheme.p),
                         const SizedBox(height: 4),
                         SelectableText(
-                          const JsonEncoder.withIndent('    ')
-                              .convert(formValue),
+                          const JsonEncoder.withIndent(
+                            '    ',
+                          ).convert(formValue),
                           style: theme.textTheme.small,
                         ),
                       ],

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/src/components/form/field.dart';
+import 'package:zuraffa_ui/src/components/form/field.dart';
+import 'package:zuraffa_ui/src/utils/extensions/map.dart';
 
 /// Used to configure the auto validation of [FormField and [ShadForm]
 /// widgets.
@@ -21,8 +22,11 @@ enum ShadAutovalidateMode {
 }
 
 /// A typedef representing a map of form field states with dynamic values.
-typedef ShadFormFields = Map<Object,
-    ShadFormBuilderFieldState<ShadFormBuilderField<dynamic>, dynamic>>;
+typedef ShadFormFields =
+    Map<
+      String,
+      ShadFormBuilderFieldState<ShadFormBuilderField<Object?>, Object?>
+    >;
 
 /// A stateful widget that manages a form with validation and field management.
 class ShadForm extends StatefulWidget {
@@ -37,6 +41,8 @@ class ShadForm extends StatefulWidget {
     this.initialValue = const {},
     this.enabled = true,
     this.skipDisabled = false,
+    this.clearValueOnUnregister = false,
+    this.fieldIdSeparator = '.',
   });
 
   /// Callback when form value changes
@@ -57,13 +63,24 @@ class ShadForm extends StatefulWidget {
   final Widget child;
 
   /// Initial values for form fields
-  final Map<Object, dynamic> initialValue;
+  final Map<String, Object?> initialValue;
 
   /// Whether the form fields are enabled
   final bool enabled;
 
   /// Whether to skip disabled fields during validation
   final bool skipDisabled;
+
+  /// Whether to clear the value of fields when they are unregistered, defaults
+  /// to false;
+  final bool clearValueOnUnregister;
+
+  /// The separator to use for nested maps in the resulting form
+  /// [ShadFormState.value].
+  ///
+  /// Defaults to '.', but can be customized to any string (e.g., '/', ':').
+  /// Pass `null` to disable dot notation support.
+  final String? fieldIdSeparator;
 
   @override
   State<ShadForm> createState() => ShadFormState();
@@ -80,8 +97,9 @@ class ShadForm extends StatefulWidget {
   /// found
   static ShadFormState? maybeOf(BuildContext context) {
     return (context
-            .getElementForInheritedWidgetOfExactType<ShadFormScope>()
-            ?.widget as ShadFormScope?)
+                .getElementForInheritedWidgetOfExactType<ShadFormScope>()
+                ?.widget
+            as ShadFormScope?)
         ?._formState;
   }
 }
@@ -90,28 +108,54 @@ class ShadForm extends StatefulWidget {
 class ShadFormState extends State<ShadForm> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final ShadFormFields _fields = {};
-  final Map<Object, dynamic> _value = {};
-  final Map<Object, Function> _transformers = {};
+  final Map<String, Object?> _value = {};
+  final Map<String, Function> _toValueTransformers = {};
+  final Map<String, Function> _fromValueTransformers = {};
   late final ValueNotifier<AutovalidateMode> autovalidateMode;
 
   /// Returns the registered form fields
   ShadFormFields get fields => _fields;
 
   /// Returns the initial form values
-  Map<Object, dynamic> get initialValue => widget.initialValue;
+  Map<String, Object?> get initialValue => widget.initialValue;
 
   /// Whether the form is enabled
   bool get enabled => widget.enabled;
 
+  /// Returns an unmodifiable view of the current form values without
+  /// transformations applied
+  Map<String, Object?> get rawValue {
+    final base = Map<String, Object?>.from(initialValue.deepCopy());
+    final result = widget.fieldIdSeparator != null
+        ? base.deepMerge(
+            _value.toNestedMap(separator: widget.fieldIdSeparator!),
+          )
+        : base.deepMerge(_value);
+    return Map<String, Object?>.unmodifiable(result);
+  }
+
   /// Returns an unmodifiable view of the current form values with
   /// transformations applied
-  Map<Object, dynamic> get value => Map<Object, dynamic>.unmodifiable(
-        _value.map(
-          (key, value) =>
-              // ignore: avoid_dynamic_calls
-              MapEntry(key, _transformers[key]?.call(value) ?? value),
-        ),
-      );
+  Map<String, Object?> get value {
+    final base = Map<String, Object?>.from(initialValue.deepCopy());
+    final transformedValue = _value.map(
+      (key, value) => MapEntry(
+        key,
+        // Transformers are user-supplied untyped Function values; casting to
+        // a callable type throws for signatures like (String?) => String?.
+        // Function.apply performs the same runtime-checked invocation.
+        _toValueTransformers[key] == null
+            ? value
+            : Function.apply(_toValueTransformers[key]!, [value]) ?? value,
+      ),
+    );
+    final result = widget.fieldIdSeparator != null
+        ? base.deepMerge(
+            transformedValue.toNestedMap(separator: widget.fieldIdSeparator!),
+          )
+        : base.deepMerge(transformedValue);
+    return Map<String, Object?>.unmodifiable(result);
+  }
 
   @override
   void initState() {
@@ -121,8 +165,7 @@ class ShadFormState extends State<ShadForm> {
       ShadAutovalidateMode.onUserInteraction =>
         AutovalidateMode.onUserInteraction,
       ShadAutovalidateMode.alwaysAfterFirstValidation ||
-      ShadAutovalidateMode.disabled =>
-        AutovalidateMode.disabled,
+      ShadAutovalidateMode.disabled => AutovalidateMode.disabled,
     };
     autovalidateMode = ValueNotifier(mode);
   }
@@ -135,36 +178,129 @@ class ShadFormState extends State<ShadForm> {
 
   /// Registers a form field with the specified id
   void registerField(
-    Object id,
-    ShadFormBuilderFieldState<ShadFormBuilderField<dynamic>, dynamic> field,
+    String id,
+    ShadFormBuilderFieldState<ShadFormBuilderField<Object?>, Object?> field,
   ) {
-    final oldField = _fields[id];
     _fields[id] = field;
+
+    // The field.initialValue already applies fromValueTransformer
+    // We just need to provide the nested value or use field's initialValue
+    _value[id] = field.initialValue ?? getFieldValue(id);
+
     field
-      ..registerTransformer(_transformers)
-      ..setValue(
-        oldField?.value ?? (_value[id] ??= field.initialValue),
-      );
+      ..registerToValueTransformer(_toValueTransformers)
+      ..registerFromValueTransformer(_fromValueTransformers)
+      ..setValue(_value[id]);
   }
 
-  void setInternalFieldValue<T>(Object id, T? value) {
+  /// Gets a value from the nested map value map using `fieldIdSeparator`.
+  ///
+  /// This method is public so that form fields can access it to get their
+  /// values from the nested structure.
+  Object? getFieldValue(String id) {
+    // If no separator, just use the ID directly
+    if (widget.fieldIdSeparator == null) return rawValue[id];
+    // Otherwise, use getByPath to navigate the nested structure
+    return rawValue.getByPath(id, separator: widget.fieldIdSeparator!);
+  }
+
+  /// Sets the value for a form field with the specified id
+  ///
+  /// The [value] parameter is the new value to set for the field.
+  /// If [notifyField] is true (the default), this will call the `didChange`
+  /// method of the field state to update its value and all the side effects,
+  /// like validation and notifying listeners.
+  ///
+  /// If you don't want to trigger those side effects, but only want to change
+  /// the form's map value set [notifyField] to false.
+  void setFieldValue<T>(String id, T? value, {bool notifyField = true}) {
     _value[id] = value;
-    widget.onChanged?.call();
+    if (notifyField) {
+      _fields[id]?.didChange(
+        // Same untyped user callback as above.
+        _fromValueTransformers[id] == null
+            ? value
+            : Function.apply(_fromValueTransformers[id]!, [value]) ?? value,
+      );
+    }
+  }
+
+  /// Merges the provided entries into the form value; optionally removes keys
+  /// missing from the provided map.
+  ///
+  /// If [notifyFields] is true (the default), this will call the `didChange`
+  /// method of each field state to update its value and all the side effects,
+  /// like validation and notifying listeners.
+  ///
+  /// Only the fields with an updated value will be notified.
+  void setValue(
+    Map<String, Object?> value, {
+
+    /// When true, notifies the changed form fields of the value changes
+    bool notifyFields = true,
+
+    /// When true, removes keys from the form value that are not present in
+    /// the provided [value] map.
+    bool removeMissing = false,
+
+    /// When true (and `removeMissing` is true), notifies removed fields.
+    bool notifyRemovedFields = false,
+  }) {
+    if (removeMissing) {
+      final keysToRemove = _value.keys
+          .where((key) => !value.containsKey(key))
+          .toList();
+      for (final id in keysToRemove) {
+        removeFieldValue(id, notifyField: notifyRemovedFields);
+      }
+    }
+    for (final entry in value.entries) {
+      final field = _fields[entry.key];
+      final oldValue = _value[entry.key];
+      _value[entry.key] = entry.value;
+      if (notifyFields && field != null && oldValue != entry.value) {
+        field.didChange(entry.value);
+      }
+    }
+  }
+
+  /// Sets forced internal error for a form field
+  /// Throws if the field with [id] is not registered with the form.
+  void setFieldError(String id, String? error) {
+    final field = _fields[id];
+    if (field == null) {
+      throw FlutterError(
+        'Field with id "$id" not found. '
+        'Make sure the field is registered with the form.',
+      );
+    }
+    field.setError(error);
   }
 
   /// Removes internal field value
-  void removeInternalFieldValue(Object id) {
+  ///
+  /// If [notifyField] is true, this will call the form field `didChange` method
+  /// with a `null` value
+  void removeFieldValue(String id, {bool notifyField = false}) {
     _value.remove(id);
+    if (notifyField) {
+      final field = _fields[id];
+      if (field != null) field.didChange(null);
+    }
   }
 
   /// Unregisters a form field
   void unregisterField(
-    Object id,
-    ShadFormBuilderFieldState<ShadFormBuilderField<dynamic>, dynamic> field,
+    String id,
+    ShadFormBuilderFieldState<ShadFormBuilderField<Object?>, Object?> field,
   ) {
     _fields.remove(id);
-    _value.remove(id);
-    _transformers.remove(id);
+    _toValueTransformers.remove(id);
+    _fromValueTransformers.remove(id);
+
+    if (widget.clearValueOnUnregister) {
+      removeFieldValue(id);
+    }
   }
 
   /// Validates the form with optional focus and scroll behavior
@@ -178,8 +314,9 @@ class ShadFormState extends State<ShadForm> {
     }
     final hasError = !_formKey.currentState!.validate();
     if (hasError) {
-      final wrongFields =
-          _fields.values.where((element) => element.hasError).toList();
+      final wrongFields = _fields.values
+          .where((element) => element.hasError)
+          .toList();
       if (wrongFields.isNotEmpty) {
         if (focusOnInvalid) {
           wrongFields.first.focus();
@@ -211,9 +348,9 @@ class ShadFormState extends State<ShadForm> {
       ShadAutovalidateMode.onUserInteraction =>
         AutovalidateMode.onUserInteraction,
       ShadAutovalidateMode.alwaysAfterFirstValidation ||
-      ShadAutovalidateMode.disabled =>
-        AutovalidateMode.disabled,
+      ShadAutovalidateMode.disabled => AutovalidateMode.disabled,
     };
+    _value.clear();
     _formKey.currentState?.reset();
   }
 
@@ -230,10 +367,14 @@ class ShadFormState extends State<ShadForm> {
         return Form(
           key: _formKey,
           autovalidateMode: mode,
-          // ignore: deprecated_member_use_from_same_package, deprecated_member_use
-          onPopInvoked: widget.onPopInvoked,
+          // `onPopInvoked` is deprecated in favor of `onPopInvokedWithResult`
+          // (Flutter SDK deprecation); the legacy callback stays wired for
+          // callers not yet migrated.
+          // ignore: deprecated_member_use_from_same_package
+          onPopInvoked: widget.onPopInvoked, // ignore: deprecated_member_use
           onPopInvokedWithResult: widget.onPopInvokedWithResult,
           canPop: widget.canPop,
+          onChanged: widget.onChanged,
           child: child!,
         );
       },

@@ -1,17 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
-enum SheetStyle {
-  primary,
-  side,
-}
+enum SheetStyle { primary, side, expandable }
 
 class SheetPage extends StatelessWidget {
-  const SheetPage({
-    super.key,
-    required this.style,
-  });
+  const SheetPage({super.key, required this.style});
 
   final SheetStyle style;
 
@@ -23,73 +17,90 @@ class SheetPage extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 40),
           child: switch (style) {
             SheetStyle.primary => ShadButton.outline(
-                child: const Text('Open'),
-                onPressed: () => showShadSheet(
-                  side: ShadSheetSide.right,
-                  context: context,
-                  builder: (context) => const EditProfileSheet(
-                    side: ShadSheetSide.right,
-                  ),
+              child: const Text('Open'),
+              onPressed: () => showShadSheet(
+                side: ShadSheetSide.right,
+                context: context,
+                builder: (context) =>
+                    const EditProfileSheet(side: ShadSheetSide.right),
+              ),
+            ),
+            SheetStyle.expandable => ShadButton.outline(
+              child: const Text('Open expandable sheet'),
+              onPressed: () => showShadSheet(
+                side: ShadSheetSide.bottom,
+                context: context,
+                builder: (context) => const ShadSheet(
+                  expandable: true,
+                  snap: true,
+                  snapSizes: [0.3, 0.6, 0.9],
+                  initialSize: 0.3,
+                  minSize: 0.3,
+                  maxSize: 0.9,
+                  title: Text('Expandable Sheet'),
+                  description: Text('Drag the handle to resize'),
+                  child: Text('Content here'),
                 ),
               ),
+            ),
             SheetStyle.side => Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 16,
-                children: [
-                  Column(
-                    spacing: 16,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ShadButton.outline(
-                        width: 100,
-                        child: const Text('Top'),
-                        onPressed: () => showShadSheet(
-                          side: ShadSheetSide.top,
-                          context: context,
-                          builder: (context) =>
-                              const EditProfileSheet(side: ShadSheetSide.top),
-                        ),
+              mainAxisSize: MainAxisSize.min,
+              spacing: 16,
+              children: [
+                Column(
+                  spacing: 16,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ShadButton.outline(
+                      width: 100,
+                      child: const Text('Top'),
+                      onPressed: () => showShadSheet(
+                        side: ShadSheetSide.top,
+                        context: context,
+                        builder: (context) =>
+                            const EditProfileSheet(side: ShadSheetSide.top),
                       ),
-                      ShadButton.outline(
-                        width: 100,
-                        child: const Text('Bottom'),
-                        onPressed: () => showShadSheet(
-                          side: ShadSheetSide.bottom,
-                          context: context,
-                          builder: (context) => const EditProfileSheet(
-                              side: ShadSheetSide.bottom),
-                        ),
+                    ),
+                    ShadButton.outline(
+                      width: 100,
+                      child: const Text('Bottom'),
+                      onPressed: () => showShadSheet(
+                        side: ShadSheetSide.bottom,
+                        context: context,
+                        builder: (context) =>
+                            const EditProfileSheet(side: ShadSheetSide.bottom),
                       ),
-                    ],
-                  ),
-                  Column(
-                    spacing: 16,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ShadButton.outline(
-                        width: 100,
-                        child: const Text('Right'),
-                        onPressed: () => showShadSheet(
-                          side: ShadSheetSide.right,
-                          context: context,
-                          builder: (context) =>
-                              const EditProfileSheet(side: ShadSheetSide.right),
-                        ),
+                    ),
+                  ],
+                ),
+                Column(
+                  spacing: 16,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ShadButton.outline(
+                      width: 100,
+                      child: const Text('Right'),
+                      onPressed: () => showShadSheet(
+                        side: ShadSheetSide.right,
+                        context: context,
+                        builder: (context) =>
+                            const EditProfileSheet(side: ShadSheetSide.right),
                       ),
-                      ShadButton.outline(
-                        width: 100,
-                        child: const Text('Left'),
-                        onPressed: () => showShadSheet(
-                          side: ShadSheetSide.left,
-                          context: context,
-                          builder: (context) =>
-                              const EditProfileSheet(side: ShadSheetSide.left),
-                        ),
+                    ),
+                    ShadButton.outline(
+                      width: 100,
+                      child: const Text('Left'),
+                      onPressed: () => showShadSheet(
+                        side: ShadSheetSide.left,
+                        context: context,
+                        builder: (context) =>
+                            const EditProfileSheet(side: ShadSheetSide.left),
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           },
         ),
       ),
@@ -103,10 +114,7 @@ final profile = [
 ];
 
 class EditProfileSheet extends StatelessWidget {
-  const EditProfileSheet({
-    super.key,
-    required this.side,
-  });
+  const EditProfileSheet({super.key, required this.side});
 
   final ShadSheetSide side;
 
@@ -119,10 +127,9 @@ class EditProfileSheet extends StatelessWidget {
           : null,
       title: const Text('Edit Profile'),
       description: const Text(
-          "Make changes to your profile here. Click save when you're done"),
-      actions: const [
-        ShadButton(child: Text('Save changes')),
-      ],
+        "Make changes to your profile here. Click save when you're done",
+      ),
+      actions: const [ShadButton(child: Text('Save changes'))],
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Column(
@@ -141,10 +148,7 @@ class EditProfileSheet extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 16),
-                    Expanded(
-                      flex: 5,
-                      child: ShadInput(initialValue: p.value),
-                    ),
+                    Expanded(flex: 5, child: ShadInput(initialValue: p.value)),
                   ],
                 ),
               )

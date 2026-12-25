@@ -1,0 +1,22 @@
+timePicker:
+  hours: "ชั่วโมง"
+  minutes: "นาที"
+  seconds: "วินาที"
+  period: "ช่วงเวลา"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "เลือกวันที่"
+
+input:
+  invalidValue: "โปรดป้อนค่าที่ถูกต้อง"
+  cut: "ตัด"
+  copy: "คัดลอก"
+  paste: "วาง"
+  selectAll: "เลือกทั้งหมด"
+
+priceTag:
+  label: "ราคา"
+
+keyboardToolbar:
+  done: "เสร็จสิ้น"

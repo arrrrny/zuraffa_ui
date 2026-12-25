@@ -1,8 +1,14 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:zuraffa_ui/src/components/input.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/utils/clipboard/clipboard_service.dart';
+
+part 'textarea/textarea_state.dart';
+part 'textarea/textarea_resize_grip.dart';
 
 /// A customizable multiline textarea widget with
 /// adjustable height and optional resizing grip.
@@ -40,7 +46,7 @@ class ShadTextarea extends StatefulWidget {
     this.showCursor,
     this.autofocus = false,
     this.enabled = true,
-    this.cursorWidth = 2.0,
+    this.cursorWidth,
     this.cursorHeight,
     this.cursorRadius,
     this.cursorOpacityAnimates,
@@ -70,6 +76,7 @@ class ShadTextarea extends StatefulWidget {
     this.padding,
     this.mainAxisAlignment,
     this.crossAxisAlignment,
+    this.alignment,
     this.placeholderStyle,
     this.placeholderAlignment,
     this.inputPadding,
@@ -79,17 +86,28 @@ class ShadTextarea extends StatefulWidget {
         EditableText.defaultStylusHandwritingEnabled,
     this.groupId,
     this.readOnly = false,
+    this.maxLength,
     this.minHeight = 80,
     this.maxHeight = 500,
     this.resizable = true,
     this.onHeightChanged,
     this.resizeHandleBuilder,
     this.scrollbarPadding,
-  })  : enableInteractiveSelection = enableInteractiveSelection ?? !readOnly,
-        assert(
-          initialValue == null || controller == null,
-          'Either initialValue or controller must be specified',
-        );
+    this.keyboardToolbarBuilder,
+    this.top,
+    this.bottom,
+    this.leading,
+    this.trailing,
+    this.onLineCountChange,
+    this.verticalGap,
+    this.useBrowserContextMenu,
+    this.onPasteFiles,
+    this.onPasteFilesError,
+  }) : enableInteractiveSelection = enableInteractiveSelection ?? !readOnly,
+       assert(
+         initialValue == null || controller == null,
+         'Either initialValue or controller must be specified',
+       );
 
   /// {@template ShadTextarea.initialValue}
   /// The initial text value of the textarea.
@@ -122,9 +140,17 @@ class ShadTextarea extends StatefulWidget {
 
   /// {@template ShadTextarea.placeholderAlignment}
   /// Alignment for the placeholder inside the field.
+  ///
+  /// Defaults to direction-aware top start:
+  /// [Alignment.topLeft] in LTR, [Alignment.topRight] in RTL.
+  /// {@endtemplate}
+  final AlignmentGeometry? placeholderAlignment;
+
+  /// {@template ShadTextarea.alignment}
+  /// Alignment for the input field.
   /// Defaults to [Alignment.topLeft].
   /// {@endtemplate}
-  final Alignment? placeholderAlignment;
+  final AlignmentGeometry? alignment;
 
   /// {@template ShadTextarea.decoration}
   /// Optional visual decoration for the textarea.
@@ -206,7 +232,7 @@ class ShadTextarea extends StatefulWidget {
   /// {@template ShadTextarea.cursorWidth}
   /// Width of the cursor.
   /// {@endtemplate}
-  final double cursorWidth;
+  final double? cursorWidth;
 
   /// {@template ShadTextarea.cursorHeight}
   /// Height of the cursor.
@@ -343,12 +369,12 @@ class ShadTextarea extends StatefulWidget {
   /// Padding around the field.
   /// This is outer padding including borders and input.
   /// {@endtemplate}
-  final EdgeInsets? padding;
+  final EdgeInsetsGeometry? padding;
 
   /// {@template ShadTextarea.inputPadding}
   /// Inner padding between text and decoration inside the textarea.
   /// {@endtemplate}
-  final EdgeInsets? inputPadding;
+  final EdgeInsetsGeometry? inputPadding;
 
   /// {@template ShadTextarea.gap}
   /// Horizontal spacing between text and any leading/trailing elements.
@@ -374,6 +400,12 @@ class ShadTextarea extends StatefulWidget {
   /// ID used to group text fields for focus/interaction.
   /// {@endtemplate}
   final Object? groupId;
+
+  /// {@template ShadTextarea.maxLength}
+  /// The maximum length of the textarea.
+  /// Defaults to null (no limit).
+  /// {@endtemplate}
+  final int? maxLength;
 
   /// {@template ShadTextarea.minHeight}
   /// The minimum height of the textarea (default is 80).
@@ -405,294 +437,38 @@ class ShadTextarea extends StatefulWidget {
   ///
   /// Defaults to `EdgeInsets.only(bottom: 10)`.
   /// {@endtemplate}
-  final EdgeInsets? scrollbarPadding;
+  final EdgeInsetsGeometry? scrollbarPadding;
+
+  /// {@macro ShadKeyboardToolbar.toolbarBuilder}
+  final WidgetBuilder? keyboardToolbarBuilder;
+
+  /// {@macro ShadInput.leading}
+  final Widget? leading;
+
+  /// {@macro ShadInput.trailing}
+  final Widget? trailing;
+
+  /// {@macro ShadInput.top}
+  final Widget? top;
+
+  /// {@macro ShadInput.bottom}
+  final Widget? bottom;
+
+  /// {@macro ShadInput.verticalGap}
+  final double? verticalGap;
+
+  /// {@macro ShadInput.onLineCountChange}
+  final ValueChanged<int>? onLineCountChange;
+
+  /// {@macro ShadInput.useBrowserContextMenu}
+  final bool? useBrowserContextMenu;
+
+  /// {@macro ShadInput.onPasteFiles}
+  final ValueChanged<List<ShadClipboardItem>>? onPasteFiles;
+
+  /// {@macro ShadInput.onPasteFilesError}
+  final ValueChanged<Object>? onPasteFilesError;
 
   @override
   State<ShadTextarea> createState() => _ShadTextareaState();
-}
-
-class _ShadTextareaState extends State<ShadTextarea> {
-  late double _textareaHeight;
-  FocusNode? _focusNode;
-
-  FocusNode get focusNode => widget.focusNode ?? _focusNode!;
-
-  @override
-  void initState() {
-    super.initState();
-    _textareaHeight = widget.minHeight;
-    if (widget.focusNode == null) {
-      _focusNode = FocusNode();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant ShadTextarea oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final clamped = _textareaHeight.clamp(widget.minHeight, widget.maxHeight);
-    if (clamped != _textareaHeight) {
-      setState(() => _textareaHeight = clamped);
-      widget.onHeightChanged?.call(clamped);
-    }
-  }
-
-  @override
-  void dispose() {
-    _focusNode?.dispose();
-    super.dispose();
-  }
-
-  /// Handles the drag gesture to resize the textarea.
-  ///
-  /// Updates [_textareaHeight] based on the vertical drag delta
-  /// and clamps the result
-  void _handleResize(DragUpdateDetails details) {
-    focusNode.requestFocus();
-    final newHeight = (_textareaHeight + details.delta.dy)
-        .clamp(widget.minHeight, widget.maxHeight);
-    if (newHeight != _textareaHeight) {
-      setState(() => _textareaHeight = newHeight);
-      widget.onHeightChanged?.call(newHeight);
-    }
-  }
-
-  /// Calculates the number of visible text lines that can fit in
-  /// the current [_textareaHeight], based on the given [TextStyle].
-  ///
-  /// Falls back to the theme's [Theme.of(context).textTheme.bodyMedium] style
-  /// or a default
-  /// size of 14px and line height of 20/4 if not provided.
-  ///
-  /// Returns a clamped value between 1 and 100.
-  int _calculateLineCount(TextStyle style) {
-    final fontSize = style.fontSize ?? 14;
-    final heightFactor = style.height ?? 20 / 4;
-    final lineHeight = fontSize * heightFactor;
-    return (_textareaHeight / lineHeight).floor().clamp(1, 100);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-
-    final effectiveTextStyle = theme.textTheme.muted
-        .copyWith(
-          color: theme.colorScheme.foreground,
-        )
-        .merge(theme.textareaTheme.style)
-        .merge(widget.style);
-
-    final lineCount = _calculateLineCount(effectiveTextStyle);
-
-    final effectiveDecoration =
-        (theme.textareaTheme.decoration ?? const ShadDecoration())
-            .mergeWith(widget.decoration);
-
-    final effectivePadding = widget.padding ??
-        theme.inputTheme.padding ??
-        const EdgeInsets.symmetric(horizontal: 12, vertical: 8);
-
-    final effectiveInputPadding =
-        widget.inputPadding ?? theme.inputTheme.inputPadding ?? EdgeInsets.zero;
-
-    final effectivePlaceholderStyle = theme.textTheme.muted
-        .merge(theme.inputTheme.placeholderStyle)
-        .merge(widget.placeholderStyle);
-
-    final effectivePlaceholderAlignment = widget.placeholderAlignment ??
-        theme.inputTheme.placeholderAlignment ??
-        Alignment.topLeft;
-
-    final effectiveMainAxisAlignment = widget.mainAxisAlignment ??
-        theme.inputTheme.mainAxisAlignment ??
-        MainAxisAlignment.start;
-
-    final effectiveCrossAxisAlignment = widget.crossAxisAlignment ??
-        theme.inputTheme.crossAxisAlignment ??
-        CrossAxisAlignment.center;
-    final effectiveMouseCursor =
-        widget.mouseCursor ?? WidgetStateMouseCursor.textable;
-
-    final effectiveGap = widget.gap ?? theme.inputTheme.gap ?? 8.0;
-
-    final textScaler = MediaQuery.textScalerOf(context);
-
-    final maxFontSize = math.max(
-      (effectivePlaceholderStyle.fontSize ?? 0) *
-          (effectivePlaceholderStyle.height ?? 0),
-      (effectiveTextStyle.fontSize ?? 0) * (effectiveTextStyle.height ?? 0),
-    );
-    final maxFontSizeScaled = textScaler.scale(maxFontSize);
-
-    final effectiveConstraints = widget.constraints ??
-        BoxConstraints(
-          minHeight: maxFontSizeScaled,
-        );
-
-    final effectiveScrollbarPadding = widget.scrollbarPadding ??
-        theme.textareaTheme.scrollbarPadding ??
-        const EdgeInsets.only(bottom: 10);
-
-    final input = SizedBox(
-      height: _textareaHeight,
-      child: ShadInput(
-        initialValue: widget.initialValue,
-        controller: widget.controller,
-        focusNode: focusNode,
-        placeholder: widget.placeholder,
-        placeholderAlignment: effectivePlaceholderAlignment,
-        maxLines: lineCount,
-        minLines: lineCount,
-        keyboardType: TextInputType.multiline,
-        readOnly: widget.readOnly,
-        enabled: widget.enabled,
-        autofocus: widget.autofocus,
-        onChanged: widget.onChanged,
-        onEditingComplete: widget.onEditingComplete,
-        onSubmitted: widget.onSubmitted,
-        onAppPrivateCommand: widget.onAppPrivateCommand,
-        style: effectiveTextStyle,
-        strutStyle: widget.strutStyle,
-        textAlign: widget.textAlign,
-        textDirection: widget.textDirection,
-        showCursor: widget.showCursor,
-        cursorWidth: widget.cursorWidth,
-        cursorHeight: widget.cursorHeight,
-        cursorRadius: widget.cursorRadius,
-        cursorOpacityAnimates: widget.cursorOpacityAnimates,
-        cursorColor: widget.cursorColor,
-        selectionHeightStyle: widget.selectionHeightStyle,
-        selectionWidthStyle: widget.selectionWidthStyle,
-        keyboardAppearance: widget.keyboardAppearance,
-        scrollPadding: widget.scrollPadding,
-        dragStartBehavior: widget.dragStartBehavior,
-        enableInteractiveSelection: widget.enableInteractiveSelection,
-        selectionControls: widget.selectionControls,
-        onPressed: widget.onPressed,
-        onPressedAlwaysCalled: widget.onPressedAlwaysCalled,
-        onPressedOutside: widget.onPressedOutside,
-        mouseCursor: effectiveMouseCursor,
-        scrollController: widget.scrollController,
-        scrollPhysics: widget.scrollPhysics,
-        contentInsertionConfiguration: widget.contentInsertionConfiguration,
-        clipBehavior: widget.clipBehavior,
-        restorationId: widget.restorationId,
-        scribbleEnabled: widget.scribbleEnabled,
-        stylusHandwritingEnabled: widget.stylusHandwritingEnabled,
-        enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
-        contextMenuBuilder: widget.contextMenuBuilder,
-        spellCheckConfiguration: widget.spellCheckConfiguration,
-        magnifierConfiguration: widget.magnifierConfiguration,
-        selectionColor: widget.selectionColor,
-        padding: effectivePadding,
-        decoration: effectiveDecoration,
-        mainAxisAlignment: effectiveMainAxisAlignment,
-        crossAxisAlignment: effectiveCrossAxisAlignment,
-        placeholderStyle: effectivePlaceholderStyle,
-        inputPadding: effectiveInputPadding,
-        gap: effectiveGap,
-        constraints: effectiveConstraints,
-        groupId: widget.groupId,
-        undoController: widget.undoController,
-        scrollbarPadding: effectiveScrollbarPadding,
-      ),
-    );
-
-    return Stack(
-      children: [
-        input,
-        if (widget.resizable)
-          Positioned(
-            bottom: 2,
-            right: 2,
-            child: MouseRegion(
-              cursor: SystemMouseCursors.resizeUpDown,
-              child: GestureDetector(
-                onPanUpdate: _handleResize,
-                behavior: HitTestBehavior.translucent,
-                child: widget.resizeHandleBuilder != null
-                    ? Builder(builder: widget.resizeHandleBuilder!)
-                    : const ShadDefaultResizeGrip(),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// A small visual grip used to indicate that the [ShadTextarea]
-/// is resizable by the user.
-///
-/// This widget appears in the bottom-right corner and allows
-/// the user to drag and resize the textarea vertically.
-class ShadDefaultResizeGrip extends StatelessWidget {
-  const ShadDefaultResizeGrip({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = ShadTheme.of(context);
-
-    return SizedBox(
-      width: 8,
-      height: 8,
-      child: CustomPaint(
-        painter: ShadResizeGripPainter(color: theme.colorScheme.ring),
-      ),
-    );
-  }
-}
-
-/// A customizable painter for drawing diagonal resize grip lines,
-/// typically used in the bottom-right corner of a resizable widget.
-class ShadResizeGripPainter extends CustomPainter {
-  /// Creates a painter that draws multiple diagonal lines to represent a resize
-  /// grip.
-  ///
-  /// - [color]: The color of the lines.
-  /// - [strokeWidth]: Thickness of each grip line. Default is 0.8.
-  /// - [lineCount]: Number of diagonal lines to draw. Default is 3.
-  /// - [spacing]: Spacing between each line. Default is 4.0.
-  const ShadResizeGripPainter({
-    required this.color,
-    this.strokeWidth = 0.8,
-    this.lineCount = 3,
-    this.spacing = 4.0,
-  });
-
-  /// The color of the grip lines.
-  final Color color;
-
-  /// The thickness of the lines.
-  final double strokeWidth;
-
-  /// The number of diagonal lines in the grip.
-  final int lineCount;
-
-  /// The spacing between each grip line.
-  final double spacing;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = strokeWidth;
-
-    for (var i = 0; i < lineCount; i++) {
-      final offset = spacing * i;
-      canvas.drawLine(
-        Offset(size.width - offset, size.height),
-        Offset(size.width, size.height - offset),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant ShadResizeGripPainter oldDelegate) {
-    return oldDelegate.color != color ||
-        oldDelegate.strokeWidth != strokeWidth ||
-        oldDelegate.lineCount != lineCount ||
-        oldDelegate.spacing != spacing;
-  }
 }

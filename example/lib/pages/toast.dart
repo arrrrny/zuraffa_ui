@@ -1,8 +1,8 @@
 import 'package:example/common/base_scaffold.dart';
 import 'package:example/common/properties/enum_property.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 enum Alignm {
   topRight,
@@ -45,16 +45,17 @@ class _ToastPageState extends State<ToastPage> {
       appBarTitle: 'Toast',
       editable: [
         MyEnumProperty<Alignm>(
-            label: 'Alignment',
-            value: alignment,
-            values: Alignm.values,
-            onChanged: (v) {
-              if (v != null) {
-                setState(() {
-                  alignment = v;
-                });
-              }
-            })
+          label: 'Alignment',
+          value: alignment,
+          values: Alignm.values,
+          onChanged: (v) {
+            if (v != null) {
+              setState(() {
+                alignment = v;
+              });
+            }
+          },
+        ),
       ],
       children: [
         ShadButton.outline(
@@ -73,7 +74,7 @@ class _ToastPageState extends State<ToastPage> {
               ),
             );
           },
-        )
+        ),
       ],
     );
   }

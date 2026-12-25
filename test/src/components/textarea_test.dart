@@ -1,9 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shadcn_ui/src/app.dart';
-import 'package:shadcn_ui/src/components/textarea.dart';
-
-import '../../extra/pump_async_widget.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/src/app.dart';
+import 'package:zuraffa_ui/src/components/textarea.dart';
 
 void main() {
   Widget createTestWidget(Widget child) {
@@ -12,7 +10,7 @@ void main() {
 
   group('ShadTextarea', () {
     testWidgets('ShadTextarea matches golden', (tester) async {
-      await tester.pumpAsyncWidget(
+      await tester.pumpWidget(
         createTestWidget(
           const ShadTextarea(
             placeholder: Text('Enter your message'),

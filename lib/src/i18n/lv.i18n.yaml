@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Stundas"
+  minutes: "Minūtes"
+  seconds: "Sekundes"
+  period: "Periods"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "Atlasīt datumu"
+
+input:
+  invalidValue: "Lūdzu, ievadiet derīgu vērtību."
+  cut: "Izgriezt"
+  copy: "Kopēt"
+  paste: "Ielīmēt"
+  selectAll: "Atlasīt visu"
+
+priceTag:
+  label: "Cena"
+
+keyboardToolbar:
+  done: "Gatavs"

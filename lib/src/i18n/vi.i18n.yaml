@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Giờ"
+  minutes: "Phút"
+  seconds: "Giây"
+  period: "Buổi"
+  periodPlaceholder: "SA"
+
+datePicker:
+  selectDate: "Chọn ngày"
+
+input:
+  invalidValue: "Vui lòng nhập một giá trị hợp lệ."
+  cut: "Cắt"
+  copy: "Sao chép"
+  paste: "Dán"
+  selectAll: "Chọn tất cả"
+
+priceTag:
+  label: "Giá"
+
+keyboardToolbar:
+  done: "Xong"

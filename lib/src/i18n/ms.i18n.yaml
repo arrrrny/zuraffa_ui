@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Jam"
+  minutes: "Minit"
+  seconds: "Saat"
+  period: "Tempoh"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "Pilih tarikh"
+
+input:
+  invalidValue: "Sila masukkan nilai yang sah."
+  cut: "Potong"
+  copy: "Salin"
+  paste: "Tampal"
+  selectAll: "Pilih Semua"
+
+priceTag:
+  label: "Harga"
+
+keyboardToolbar:
+  done: "Selesai"

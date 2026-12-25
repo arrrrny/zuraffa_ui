@@ -1,0 +1,22 @@
+timePicker:
+  hours: "ساعت"
+  minutes: "دقیقه"
+  seconds: "ثانیه"
+  period: "دوره"
+  periodPlaceholder: "ق.ظ"
+
+datePicker:
+  selectDate: "انتخاب تاریخ"
+
+input:
+  invalidValue: "لطفاً یک مقدار معتبر وارد کنید."
+  cut: "برش"
+  copy: "کپی"
+  paste: "چسباندن"
+  selectAll: "انتخاب همه"
+
+priceTag:
+  label: "قیمت"
+
+keyboardToolbar:
+  done: "تمام"

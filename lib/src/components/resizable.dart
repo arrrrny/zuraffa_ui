@@ -1,13 +1,14 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:shadcn_ui/src/components/separator.dart';
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-import 'package:shadcn_ui/src/theme/theme.dart';
-import 'package:shadcn_ui/src/utils/border.dart';
-import 'package:shadcn_ui/src/utils/extensions/double.dart';
-import 'package:shadcn_ui/src/utils/mouse_cursor_provider.dart';
-import 'package:shadcn_ui/src/utils/provider.dart';
+import 'package:zuraffa_ui/src/components/separator.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/utils/border.dart';
+import 'package:zuraffa_ui/src/utils/extensions/double.dart';
+import 'package:zuraffa_ui/src/utils/mouse_cursor_provider.dart';
+import 'package:zuraffa_ui/src/utils/provider.dart';
+part '../presentation/controllers/resizable_controller.dart';
 
 /// The result of resizing a panel
 enum ShadResizeResult {
@@ -23,16 +24,18 @@ class ShadPanelInfo {
     required this.defaultSize,
     this.minSize = 0,
     this.maxSize = 0,
-  })  : _size = defaultSize,
-        assert(
-          minSize >= 0 && minSize <= 1.0,
-          'minSize must be between 0 and 1',
-        ),
-        assert(
-          maxSize >= 0 && maxSize <= 1.0,
-          'maxSize must be between 0 and 1',
-        ),
-        assert(defaultSize >= 0 && defaultSize <= 1);
+    this.pixelSize,
+    this.collapsible = false,
+  }) : _size = defaultSize,
+       assert(
+         minSize >= 0 && minSize <= 1.0,
+         'minSize must be between 0 and 1',
+       ),
+       assert(
+         maxSize >= 0 && maxSize <= 1.0,
+         'maxSize must be between 0 and 1',
+       ),
+       assert(defaultSize >= 0 && defaultSize <= 1);
 
   double get size => _size;
 
@@ -65,129 +68,25 @@ class ShadPanelInfo {
   /// This must be unique among all panels in the group.
   /// {@endtemplate}
   final Object id;
+
+  /// A fixed pixel extent for the panel, when it is pixel-locked.
+  ///
+  /// A pixel-locked panel keeps exactly this many logical pixels regardless of
+  /// the group's size; a divider touching it is inert, so a drag resizes the
+  /// free neighbour instead of squeezing the locked panel.
+  final double? pixelSize;
+
+  /// Whether the panel can collapse to zero.
+  ///
+  /// A collapsible panel toggles between zero and its default size on a
+  /// double-tap of its divider.
+  final bool collapsible;
   double _size;
 
   @override
   String toString() {
     return '''ShadPanelInfo(size: $size, minSize: $minSize, maxSize: $maxSize, defaultSize: $defaultSize)''';
   }
-}
-
-class ShadResizableController extends ChangeNotifier {
-  ShadResizableController();
-
-  final panelsInfo = <ShadPanelInfo>[];
-  final defaultSizes = <double>[];
-
-  /// {@template ShadResizableController.registerPanel}
-  /// This method adds a new panel to the controller and returns its index.
-  /// {@endtemplate}
-  int registerPanel(ShadPanelInfo info) {
-    panelsInfo.add(info);
-    defaultSizes.add(info.defaultSize);
-    return panelsInfo.length - 1;
-  }
-
-  void insertPanel(int index, ShadPanelInfo info) {
-    panelsInfo.insert(index, info);
-    defaultSizes.insert(index, info.defaultSize);
-    notifyListeners();
-  }
-
-  void unregisterPanel(Object id) {
-    final index = panelsInfo.indexWhere((e) => e.id == id);
-    if (index == -1) return;
-    panelsInfo.removeAt(index);
-    defaultSizes.removeAt(index);
-    notifyListeners();
-  }
-
-  /// {@template ShadResizableController.getPanelInfo}
-  /// This method retrieves the information of a panel at the specified index.
-  /// Throws an exception if the index is out of bounds.
-  /// {@endtemplate}
-  ShadPanelInfo getPanelInfo(int index) {
-    final contains = panelsInfo.length > index;
-    if (!contains) throw Exception('Panel info not found for index: $index');
-    return panelsInfo[index];
-  }
-
-  /// Update the panel info with the given [panels]
-  void update(List<ShadPanelInfo> panels) {
-    clear();
-    for (final panel in panels) {
-      registerPanel(panel);
-    }
-    notifyListeners();
-  }
-
-  /// Clear all the panel info and default sizes
-  void clear() {
-    panelsInfo.clear();
-    defaultSizes.clear();
-  }
-
-  /// Sets the [size] of the panel at the given [index].
-  ///
-  /// Returns the result of the resize operation:
-  /// - If the resize operation is successful, the panel info will be updated
-  /// - If the resize operation is unsuccessful, the panel info will not b
-  /// updated and the result will be [ShadResizeResult.failedLeading or
-  /// [ShadResizeResult.failedTrailing] depending on the resize direction
-  ShadResizeResult resize({
-    required int index,
-    required double size,
-  }) {
-    final leadingPanelInfo = getPanelInfo(index);
-    final trailingPanelInfo = getPanelInfo(index + 1);
-    final newLeadingSize = size;
-    final offset = (-((leadingPanelInfo.size - newLeadingSize) *
-            (totalAvailableWidth * base)))
-        .asFixed(6);
-    final newTrailingSize =
-        (trailingPanelInfo.size * totalAvailableWidth - offset) /
-            totalAvailableWidth /
-            base;
-
-    if (newLeadingSize < leadingPanelInfo.minSize ||
-        newTrailingSize > trailingPanelInfo.maxSize) {
-      return ShadResizeResult.failedLeading;
-    }
-
-    if (newTrailingSize < trailingPanelInfo.minSize ||
-        newLeadingSize > leadingPanelInfo.maxSize) {
-      return ShadResizeResult.failedTrailing;
-    }
-
-    leadingPanelInfo.size = newLeadingSize;
-    trailingPanelInfo.size = newTrailingSize;
-    notifyListeners();
-    return ShadResizeResult.success;
-  }
-
-  /// Reset the default sizes of the leading and trailing panels.
-  void resetDefaultSizes(int leadingIndex, int trailingIndex) {
-    assert(
-      (leadingIndex - trailingIndex).abs() == 1,
-      'The indexes resized must be adjacent',
-    );
-    final leadingPanelInfo = getPanelInfo(leadingIndex);
-    final trailingPanelInfo = getPanelInfo(trailingIndex);
-    leadingPanelInfo.size = defaultSizes[leadingIndex];
-    trailingPanelInfo.size = defaultSizes[trailingIndex];
-    notifyListeners();
-  }
-
-  double totalAvailableWidth = 0;
-
-  /// The total size of all registered panels, used to calculate available
-  /// space for resizing.
-  double get base => panelsInfo
-      .fold<double>(
-        0,
-        (previousValue, element) => previousValue + element.size,
-      )
-      .asFixed(6);
 }
 
 /// {@template ShadResizablePanelGroup}
@@ -321,7 +220,7 @@ class ShadResizablePanelGroup extends StatefulWidget {
   /// {@template ShadResizablePanelGroup.handlePadding}
   /// Padding around the resize handle.
   /// {@endtemplate}
-  final EdgeInsets? handlePadding;
+  final EdgeInsetsGeometry? handlePadding;
 
   /// {@template ShadResizablePanelGroup.handleSize}
   /// The size of the resize handle icon.
@@ -340,6 +239,12 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
   final dragging = ValueNotifier<bool>(false);
 
   BoxConstraints? currentConstraints;
+
+  /// Snapshot of panel sizes at drag start (absolute-delta approach).
+  List<double>? _initialLayout;
+
+  /// Global pointer position at drag start.
+  double? _pointerDownPosition;
 
   bool get isHorizontal => widget.axis == Axis.horizontal;
 
@@ -366,13 +271,10 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
     super.didUpdateWidget(oldWidget);
     // Adding and removing panels
     if (oldWidget.children.length != widget.children.length) {
-      final removedIds = oldWidget.children
+      oldWidget.children
           .map((e) => e.id)
           .where((e) => !widget.children.map((e) => e.id).contains(e))
-          .toList();
-      for (final id in removedIds) {
-        controller.unregisterPanel(id);
-      }
+          .forEach(controller.unregisterPanel);
       final addedIds = widget.children
           .map((e) => e.id)
           .where((e) => !oldWidget.children.map((e) => e.id).contains(e))
@@ -394,6 +296,8 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
             defaultSize: availableSizePerPanel,
             minSize: info.minSize,
             maxSize: info.maxSize,
+            pixelSize: info.pixelSize,
+            collapsible: info.collapsible,
           ),
         );
       }
@@ -415,6 +319,8 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
           defaultSize: c.defaultSize,
           minSize: c.minSize,
           maxSize: c.maxSize,
+          pixelSize: c.pixelSize,
+          collapsible: c.collapsible,
         ),
       );
     }
@@ -424,21 +330,57 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
 
   ShadPanelInfo getPanelInfo(int index) => controller.getPanelInfo(index);
 
-  void onHandleDrag({
+  void onHandleDragStart({
     required int index,
-    required Offset offset,
+    required DragStartDetails details,
   }) {
-    final axisOffset =
-        (widget.axis == Axis.horizontal ? offset.dx : offset.dy).asFixed(6);
-    final leadingPanelInfo = getPanelInfo(index);
-    final newLeadingSize =
-        (leadingPanelInfo.size * controller.totalAvailableWidth + axisOffset) /
-            controller.totalAvailableWidth;
+    dragging.value = true;
+    _initialLayout = controller.panelsInfo.map((p) => p.size).toList();
+    _pointerDownPosition = widget.axis == Axis.horizontal
+        ? details.globalPosition.dx
+        : details.globalPosition.dy;
+  }
+
+  void onHandleDragEnd() {
+    dragging.value = false;
+    _initialLayout = null;
+    _pointerDownPosition = null;
+  }
+
+  void onHandleDragUpdate({
+    required int index,
+    required DragUpdateDetails details,
+  }) {
+    if (_initialLayout == null || _pointerDownPosition == null) return;
+
+    // A divider that touches a pixel-locked panel is inert: the locked panel
+    // keeps its exact pixel extent, so there is nothing to redistribute.
+    if (widget.children[index].pixelSize != null ||
+        widget.children[index + 1].pixelSize != null) {
+      return;
+    }
+
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final currentPosition = widget.axis == Axis.horizontal
+        ? details.globalPosition.dx
+        : details.globalPosition.dy;
+
+    var pixelDelta = (currentPosition - _pointerDownPosition!).asFixed(6);
+
+    // Invert the offset for RTL horizontal dragging
+    if (rtl && widget.axis == Axis.horizontal) {
+      pixelDelta = -pixelDelta;
+    }
+
+    // Convert pixel delta to percentage of total available width.
+    final delta = (pixelDelta / controller.totalAvailableWidth).asFixed(6);
 
     final result = controller.resize(
-      index: index,
-      size: newLeadingSize,
+      delta: delta,
+      initialLayout: _initialLayout!,
+      pivotIndices: [index, index + 1],
     );
+
     switch (result) {
       case ShadResizeResult.success:
         final cursor = switch (widget.axis) {
@@ -466,6 +408,13 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
     controller.resetDefaultSizes(leadingIndex, trailingIndex);
   }
 
+  /// Toggles a collapsible panel between zero and its default size.
+  ///
+  /// Writes the panel size directly instead of through the [ShadPanelInfo.size]
+  /// setter, which rejects anything below `minSize`: collapsing to zero is the
+  /// whole point of a collapsible panel, independent of its configured floor.
+  void toggleCollapsed(int index) => controller.toggleCollapsed(index);
+
   @override
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
@@ -476,26 +425,30 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
 
     final effectiveDividerThickness =
         widget.dividerThickness ?? theme.resizableTheme.dividerThickness ?? 1.0;
-    final effectiveResetOnDoubleTap = widget.resetOnDoubleTap ??
+    final effectiveResetOnDoubleTap =
+        widget.resetOnDoubleTap ??
         theme.resizableTheme.resetOnDoubleTap ??
         true;
 
-    final effectiveDividerColor = widget.dividerColor ??
+    final effectiveDividerColor =
+        widget.dividerColor ??
         theme.resizableTheme.dividerColor ??
         theme.colorScheme.border;
 
-    final effectiveHandleDecoration = ShadDecoration(
-      color: theme.colorScheme.border,
-      border: ShadBorder.all(
-        radius: const BorderRadius.all(Radius.circular(4)),
-        width: 0,
-      ),
-      disableSecondaryBorder: true,
-    )
-        .mergeWith(theme.resizableTheme.handleDecoration)
-        .mergeWith(widget.handleDecoration);
+    final effectiveHandleDecoration =
+        ShadDecoration(
+              color: theme.colorScheme.border,
+              border: ShadBorder.all(
+                radius: const BorderRadius.all(Radius.circular(4)),
+                width: 0,
+              ),
+              disableSecondaryBorder: true,
+            )
+            .merge(theme.resizableTheme.handleDecoration)
+            .merge(widget.handleDecoration);
 
-    final effectiveHandlePadding = widget.handlePadding ??
+    final effectiveHandlePadding =
+        widget.handlePadding ??
         theme.resizableTheme.handlePadding ??
         EdgeInsets.symmetric(
           horizontal: widget.axis == Axis.vertical ? 3 : 1,
@@ -504,16 +457,20 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
     final effectiveHandleSize =
         widget.handleSize ?? theme.resizableTheme.handleSize ?? 10;
 
-    final effectiveMainAxisAlignment = widget.mainAxisAlignment ??
+    final effectiveMainAxisAlignment =
+        widget.mainAxisAlignment ??
         theme.resizableTheme.mainAxisAlignment ??
         MainAxisAlignment.start;
-    final effectiveCrossAxisAlignment = widget.crossAxisAlignment ??
+    final effectiveCrossAxisAlignment =
+        widget.crossAxisAlignment ??
         theme.resizableTheme.crossAxisAlignment ??
         CrossAxisAlignment.center;
-    final effectiveMainAxisSize = widget.mainAxisSize ??
+    final effectiveMainAxisSize =
+        widget.mainAxisSize ??
         theme.resizableTheme.mainAxisSize ??
         MainAxisSize.max;
-    final effectiveVerticalDirection = widget.verticalDirection ??
+    final effectiveVerticalDirection =
+        widget.verticalDirection ??
         theme.resizableTheme.verticalDirection ??
         VerticalDirection.down;
     final effectiveTextDirection =
@@ -522,39 +479,85 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, child) {
-        var effectivesSizes = controller.panelsInfo.map((e) => e.size).toList();
-
         final rtl = Directionality.of(context) == TextDirection.rtl;
-        if (rtl && isHorizontal) {
-          effectivesSizes = effectivesSizes.reversed.toList();
-        }
 
         final divider = switch (widget.axis) {
           Axis.horizontal => ShadSeparator.vertical(
-              margin:
-                  EdgeInsets.symmetric(horizontal: effectiveDividerSize / 2),
+            margin: EdgeInsets.symmetric(horizontal: effectiveDividerSize / 2),
+            thickness: effectiveDividerThickness,
+            color: effectiveDividerColor,
+          ),
+          Axis.vertical => SizedBox(
+            // double.infinity doesn't work, just providing a big number
+            width: 50000,
+            child: ShadSeparator.horizontal(
+              margin: EdgeInsets.symmetric(vertical: effectiveDividerSize / 2),
               thickness: effectiveDividerThickness,
               color: effectiveDividerColor,
             ),
-          Axis.vertical => SizedBox(
-              // double.infinity doesn't work, just providing a big number
-              width: 50000,
-              child: ShadSeparator.horizontal(
-                margin:
-                    EdgeInsets.symmetric(vertical: effectiveDividerSize / 2),
-                thickness: effectiveDividerThickness,
-                color: effectiveDividerColor,
-              ),
-            ),
+          ),
         };
 
         return LayoutBuilder(
           builder: (context, constraints) {
             currentConstraints = constraints;
 
-            controller.totalAvailableWidth = isHorizontal
+            final total = isHorizontal
                 ? currentConstraints!.maxWidth
                 : currentConstraints!.maxHeight;
+            controller.totalAvailableWidth = total;
+
+            // Pixel-locked panels take exactly their pixel extent as
+            // non-flexible children; every other panel shares what is left,
+            // normalized over the free panels only. A collapsed panel (size
+            // zero) is a zero-size box, not an `Expanded` with flex 0.
+            final infos = controller.panelsInfo;
+            final lockedPixels = <int, double>{};
+            var lockedTotal = 0.0;
+            if (total.isFinite) {
+              for (var i = 0; i < infos.length; i++) {
+                final pixel = infos[i].pixelSize;
+                if (pixel == null) continue;
+                final clamped = pixel.clamp(0.0, total);
+                lockedPixels[i] = clamped;
+                lockedTotal += clamped;
+              }
+              // Clamp the locked extents JOINTLY: two locked panes can each
+              // fit under `total` while their sum exceeds it, which would
+              // starve the free panes and overflow the Flex.
+              if (lockedTotal > total) {
+                final scale = total / lockedTotal;
+                for (final key in lockedPixels.keys.toList()) {
+                  lockedPixels[key] = lockedPixels[key]! * scale;
+                }
+                lockedTotal = total;
+              }
+            }
+            final freeTotal = (total - lockedTotal).clamp(0.0, total);
+            final freeSizes = <double>[
+              for (var i = 0; i < infos.length; i++)
+                if (!lockedPixels.containsKey(i)) infos[i].size,
+            ];
+            final freeSum = freeSizes.fold<double>(0, (a, b) => a + b);
+
+            final effectivePixels = <double>[];
+            var freeIndex = 0;
+            for (var i = 0; i < infos.length; i++) {
+              final locked = lockedPixels[i];
+              if (locked != null) {
+                effectivePixels.add(locked);
+                continue;
+              }
+              final size = freeSizes[freeIndex++];
+              // A zero free sum means every free pane is collapsed (or
+              // configured at zero) on purpose: keep them collapsed. Panel
+              // sizes are always initialized from their defaultSize, so there
+              // is no "not laid out yet" state to resurrect.
+              effectivePixels.add(
+                freeSum > 0 ? size / freeSum * freeTotal : 0,
+              );
+            }
+
             final child = Flex(
               direction: widget.axis,
               mainAxisAlignment: effectiveMainAxisAlignment,
@@ -564,25 +567,37 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
               verticalDirection: effectiveVerticalDirection,
               children: widget.children.mapIndexed(
                 (i, e) {
-                  final flex =
-                      ((effectivesSizes.elementAtOrNull(i) ?? 1) * 1000)
-                          .toInt();
-                  return KeyedSubtree(
-                    key: ValueKey(e.id),
-                    child: Expanded(
-                      flex: flex,
-                      child: Offstage(
-                        offstage: flex <= 0.015,
+                  final pixels = effectivePixels.elementAtOrNull(i) ?? 0;
+                  if (pixels <= 0) {
+                    return KeyedSubtree(
+                      key: ValueKey(e.id),
+                      child: const SizedBox.shrink(),
+                    );
+                  }
+                  if (lockedPixels.containsKey(i)) {
+                    return KeyedSubtree(
+                      key: ValueKey(e.id),
+                      child: SizedBox(
+                        width: isHorizontal ? pixels : null,
+                        height: isVertical ? pixels : null,
                         child: e,
                       ),
-                    ),
+                    );
+                  }
+                  final flex = (pixels / (freeTotal > 0 ? freeTotal : 1) * 1000)
+                      .round()
+                      .clamp(1, 1 << 30);
+                  return KeyedSubtree(
+                    key: ValueKey(e.id),
+                    child: Expanded(flex: flex, child: e),
                   );
                 },
               ).toList(),
             );
 
             // lazy, will be initialized when the handle is needed
-            late final handle = widget.handleIcon ??
+            late final handle =
+                widget.handleIcon ??
                 ShadDecorator(
                   decoration: effectiveHandleDecoration,
                   child: Padding(
@@ -599,15 +614,12 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
 
             final dividers = <Widget>[];
             for (var i = 0; i < dividersCount; i++) {
-              var leadingPosition =
-                  effectivesSizes.sublist(0, i + 1).fold<double>(
-                        0,
-                        (previousValue, element) => previousValue + element,
-                      );
-
-              leadingPosition = isHorizontal
-                  ? leadingPosition * constraints.maxWidth / controller.base
-                  : leadingPosition * constraints.maxHeight / controller.base;
+              var leadingPosition = effectivePixels
+                  .sublist(0, i + 1)
+                  .fold<double>(
+                    0,
+                    (previousValue, element) => previousValue + element,
+                  );
 
               leadingPosition -= effectiveDividerSize > effectiveHandleSize
                   ? effectiveDividerSize / 2
@@ -620,32 +632,47 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
                   right: isHorizontal && rtl ? leadingPosition : null,
                   bottom: isHorizontal ? 0 : null,
                   child: GestureDetector(
-                    onDoubleTap: widget.onDividerDoubleTap ??
+                    onDoubleTap:
+                        widget.onDividerDoubleTap ??
                         () {
+                          final collapsibleIndex =
+                              widget.children[i].collapsible
+                              ? i
+                              : widget.children[i + 1].collapsible
+                              ? i + 1
+                              : null;
+                          if (collapsibleIndex != null) {
+                            toggleCollapsed(collapsibleIndex);
+                            return;
+                          }
                           if (!effectiveResetOnDoubleTap) return;
                           resetDefaultSizes(i, i + 1);
                         },
-                    onHorizontalDragStart:
-                        isHorizontal ? (_) => dragging.value = true : null,
+                    onHorizontalDragStart: isHorizontal
+                        ? (details) =>
+                              onHandleDragStart(index: i, details: details)
+                        : null,
                     onHorizontalDragEnd: (_) =>
-                        isHorizontal ? dragging.value = false : null,
+                        isHorizontal ? onHandleDragEnd() : null,
                     onHorizontalDragCancel: () =>
-                        isHorizontal ? dragging.value = false : null,
+                        isHorizontal ? onHandleDragEnd() : null,
                     onHorizontalDragUpdate: (details) => isHorizontal
-                        ? onHandleDrag(
-                            offset: details.delta,
+                        ? onHandleDragUpdate(
+                            details: details,
                             index: i,
                           )
                         : null,
-                    onVerticalDragStart:
-                        isVertical ? (_) => dragging.value = true : null,
+                    onVerticalDragStart: isVertical
+                        ? (details) =>
+                              onHandleDragStart(index: i, details: details)
+                        : null,
                     onVerticalDragEnd: (_) =>
-                        isVertical ? dragging.value = false : null,
+                        isVertical ? onHandleDragEnd() : null,
                     onVerticalDragCancel: () =>
-                        isVertical ? dragging.value = false : null,
+                        isVertical ? onHandleDragEnd() : null,
                     onVerticalDragUpdate: (details) => isVertical
-                        ? onHandleDrag(
-                            offset: details.delta,
+                        ? onHandleDragUpdate(
+                            details: details,
                             index: i,
                           )
                         : null,
@@ -709,23 +736,29 @@ class ShadResizablePanel extends StatelessWidget {
     required this.defaultSize,
     this.minSize = 0.0,
     this.maxSize = 1.0,
-  })  : assert(
-          minSize >= 0,
-          'minSize must be greater than or equal to 0',
-        ),
-        assert(
-          maxSize >= 0,
-          'maxSize must be greater than or equal to 0',
-        ),
-        assert(
-          minSize <= maxSize,
-          'minSize must be less than or equal to maxSize',
-        ),
-        assert(
-          defaultSize >= minSize && defaultSize <= maxSize,
-          'defaultSize must be greater than or equal to minSize and less than'
-          ' or equal to maxSize',
-        );
+    this.pixelSize,
+    this.collapsible = false,
+  }) : assert(
+         pixelSize == null || pixelSize >= 0,
+         'pixelSize must be greater than or equal to 0',
+       ),
+       assert(
+         minSize >= 0,
+         'minSize must be greater than or equal to 0',
+       ),
+       assert(
+         maxSize >= 0,
+         'maxSize must be greater than or equal to 0',
+       ),
+       assert(
+         minSize <= maxSize,
+         'minSize must be less than or equal to maxSize',
+       ),
+       assert(
+         defaultSize >= minSize && defaultSize <= maxSize,
+         'defaultSize must be greater than or equal to minSize and less than'
+         ' or equal to maxSize',
+       );
 
   /// {@template ShadResizablePanel.id}
   /// The unique identifier for the panel.
@@ -757,6 +790,16 @@ class ShadResizablePanel extends StatelessWidget {
   /// This value must be greater than or equal to 0.
   /// {@endtemplate}
   final double maxSize;
+
+  /// A fixed pixel extent, when the panel is pixel-locked.
+  ///
+  /// The panel keeps exactly this many logical pixels whatever the group's
+  /// size, and a divider touching it does not resize it.
+  final double? pixelSize;
+
+  /// Whether a double-tap of the divider can collapse this panel to zero
+  /// (and expand it back to its default size).
+  final bool collapsible;
 
   @override
   Widget build(BuildContext context) {

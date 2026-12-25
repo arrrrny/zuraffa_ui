@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Ժամ"
+  minutes: "Րոպե"
+  seconds: "Վայրկյան"
+  period: "Ժամաշրջան"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "Ընտրեք ամսաթիվ"
+
+input:
+  invalidValue: "Խնդրում ենք մուտքագրել վավեր արժեք։"
+  cut: "Կտրել"
+  copy: "Պատճենել"
+  paste: "Տեղադրել"
+  selectAll: "Ընտրել բոլորը"
+
+priceTag:
+  label: "Գին"
+
+keyboardToolbar:
+  done: "Պատրաստ"

@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Ώρες"
+  minutes: "Λεπτά"
+  seconds: "Δευτερόλεπτα"
+  period: "Περίοδος"
+  periodPlaceholder: "πμ"
+
+datePicker:
+  selectDate: "Επιλογή ημερομηνίας"
+
+input:
+  invalidValue: "Εισαγάγετε μια έγκυρη τιμή."
+  cut: "Αποκοπή"
+  copy: "Αντιγραφή"
+  paste: "Επικόλληση"
+  selectAll: "Επιλογή όλων"
+
+priceTag:
+  label: "Τιμή"
+
+keyboardToolbar:
+  done: "Τέλος"

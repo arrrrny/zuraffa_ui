@@ -1,0 +1,93 @@
+{
+  "screenId": "score-card",
+  "title": "Product score card",
+  "schemaVersion": 8,
+  "initialLocalParams": {
+    "title": "Aurora Headphones",
+    "summary": {
+      "score": 0.76,
+      "label": "Strong buy"
+    },
+    "criteria": [
+      {
+        "id": "battery",
+        "label": "Battery",
+        "score": 0.92,
+        "verdict": "Best in class"
+      },
+      {
+        "id": "display",
+        "label": "Display",
+        "score": 0.81,
+        "verdict": "Excellent"
+      },
+      {
+        "id": "price",
+        "label": "Price",
+        "score": 0.55,
+        "verdict": "Fair"
+      }
+    ]
+  },
+  "root": {
+    "nodeType": "zfa_card_node",
+    "contractId": "score.card",
+    "children": [
+      {
+        "nodeType": "zfa_text_node",
+        "contractId": "score.title",
+        "template": "${local:/title}"
+      },
+      {
+        "nodeType": "zfa_text_node",
+        "contractId": "score.summary",
+        "template": "${local:/summary/label} (${local:/summary/score})"
+      },
+      {
+        "nodeType": "collection_ui_node",
+        "contractId": "score.criteria",
+        "items": [],
+        "collectionType": "listView",
+        "bind": "local:/criteria",
+        "itemTemplate": {
+          "nodeType": "zfa_column_node",
+          "contractId": "score.criterion",
+          "children": [
+            {
+              "nodeType": "zfa_text_node",
+              "contractId": "score.criterion.label",
+              "template": "${item.label} — ${item.verdict}"
+            },
+            {
+              "nodeType": "zfa_text_node",
+              "contractId": "score.criterion.score",
+              "template": "score ${item.score}"
+            },
+            {
+              "nodeType": "interactive_ui_node",
+              "contractId": "score.criterion.details",
+              "enabled": true,
+              "interactiveType": "button",
+              "label": "Details",
+              "onTapIntent": {
+                "kind": "test_intent",
+                "id": "${item.id}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "nodeType": "interactive_ui_node",
+        "contractId": "score.compare",
+        "enabled": true,
+        "interactiveType": "button",
+        "label": "Compare",
+        "onTapIntent": {
+          "kind": "test_intent",
+          "id": "overall"
+        }
+      }
+    ]
+  }
+}

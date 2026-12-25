@@ -1,6 +1,15 @@
 // @ts-check
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+
+// The "Apps created with Flutter Shadcn UI" entries live in a plain JSON data
+// file. They are appended by .github/scripts/add-app-to-docs.js from issue
+// submissions. Loading them as data (JSON.parse), rather than generating/eval'ing
+// JS, keeps attacker-influenced values inert. See GHSA-r2gv-jrj7-hp4v.
+const apps = JSON.parse(
+  readFileSync(new URL('./apps.json', import.meta.url), 'utf8'),
+);
 
 // https://astro.build/config
 export default defineConfig({
@@ -9,21 +18,38 @@ export default defineConfig({
       title: 'Flutter Shadcn UI docs',
       components: {
         LanguageSelect: './src/components/SelectColor.astro',
-
       },
+      customCss: ['./src/fonts.css'],
       social: {
         github: 'https://github.com/nank1ro',
         twitter: 'https://twitter.com/nank1ro'
       },
-      head: [{
-        tag: 'meta',
-        attrs: {
-          property: 'og:image',
-          content: 'https://flutter-shadcn-ui.mariuti.com/shadcn-banner.png',
-        }
-      }],
+      head: [
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image',
+            content: 'https://mariuti.com/flutter-shadcn-ui/shadcn-banner.png',
+          }
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'preconnect',
+            href: 'https://cdn.jsdelivr.net',
+            crossorigin: ''
+          },
+        },
+        {
+          tag: 'script',
+          attrs: {
+            defer: true,
+            src: 'https://umami.mariuti.com/script.js',
+            'data-website-id': '682aff24-32d8-48eb-b29a-a8ec596dc1e4',
+          },
+        },
+      ],
       sidebar: [
-       
         {
           label: 'mariuti.com',
           link: 'https://mariuti.com',
@@ -61,66 +87,16 @@ export default defineConfig({
         {
           label: 'Apps created with Flutter Shadcn UI',
           collapsed: false,
-          items: [
-            {
-              label: 'Submit your app',
-              link: 'submit-your-app',
-            },
-            {
-              label: 'Notes Calculator',
-              link: 'https://notescalculator.com',
-              attrs: { target: '_blank' },
-            },
-            {
-              label: 'Pic Gen',
-              link: 'https://apps.apple.com/ca/app/pic-gen-generate-ai-pictures/id6670408981',
-              attrs: { target: '_blank', rel: 'noopener noreferrer' },
-            },
-            {
-              label: 'ATColombia',
-              link: 'https://atcolombia.co',
-              attrs: { target: '_blank', rel: 'noopener noreferrer' },
-            },
-            {
-              label: 'Prompt Builder',
-              link: 'https://promptbuilder.site/',
-              attrs: { target: '_blank', rel: 'noopener noreferrer' },
-            },
-            {
-              label: 'buildr.studio',
-              link: 'https://github.com/code-on-sunday/buildr.studio',
-              attrs: { target: '_blank', rel: 'noopener noreferrer' },
-            },
-            {
-              label: 'Yandex Eats Clone',
-              link: 'https://github.com/itsezlife/yandex-eats-clone',
-              attrs: { target: '_blank', rel: 'noopener noreferrer' },
-            },
-            {
-              label: 'Due Kasir',
-              link: 'https://play.google.com/store/apps/details?id=com.devindo.due_kasir',
-              attrs: { target: '_blank', rel: 'noopener noreferrer' },
-            },
-            {
-              label: 'Snap Ink',
-              link: 'https://www.snapink.pro/',
-              attrs: { target: '_blank', rel: 'noopener noreferrer' },
-            },
-            {
-              label: 'Cleaner for Flutter',
-              link: 'https://apps.apple.com/us/app/cleaner-for-flutter/id6661026876',
-              attrs: { target: '_blank', rel: 'noopener noreferrer' },
-            },
-            {
-              label: 'Gessential',
-              link: 'https://github.com/mirarr-app/Gessential',
-              attrs: { target: '_blank', rel: 'noopener noreferrer' },
-            },
-          ],
+          items: apps,
         }
-      ], 
+      ],
     }),
   ],
-  site: 'https://flutter-shadcn-ui.mariuti.com',
+  site: 'https://mariuti.com/flutter-shadcn-ui',
+  base: 'flutter-shadcn-ui/',
   output: "static",
+  build: {
+    format: 'directory',
+  },
+  outDir: './dist/flutter-shadcn-ui',
 });

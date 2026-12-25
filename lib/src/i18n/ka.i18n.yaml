@@ -1,0 +1,22 @@
+timePicker:
+  hours: "საათი"
+  minutes: "წუთი"
+  seconds: "წამი"
+  period: "პერიოდი"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "აირჩიეთ თარიღი"
+
+input:
+  invalidValue: "გთხოვთ, შეიყვანოთ სწორი მნიშვნელობა."
+  cut: "ამოჭრა"
+  copy: "კოპირება"
+  paste: "ჩასმა"
+  selectAll: "ყველაფრის მონიშვნა"
+
+priceTag:
+  label: "ფასი"
+
+keyboardToolbar:
+  done: "მზადაა"

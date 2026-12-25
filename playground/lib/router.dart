@@ -3,6 +3,7 @@ import 'package:playground/pages/accordion.dart';
 import 'package:playground/pages/alert.dart';
 import 'package:playground/pages/avatar.dart';
 import 'package:playground/pages/badge.dart';
+import 'package:playground/pages/breadcrumb.dart';
 import 'package:playground/pages/button.dart';
 import 'package:playground/pages/calendar.dart';
 import 'package:playground/pages/card.dart';
@@ -15,6 +16,7 @@ import 'package:playground/pages/form.dart';
 import 'package:playground/pages/icon_button.dart';
 import 'package:playground/pages/input.dart';
 import 'package:playground/pages/input_otp.dart';
+import 'package:playground/pages/item.dart';
 import 'package:playground/pages/menubar.dart';
 import 'package:playground/pages/popover.dart';
 import 'package:playground/pages/progress.dart';
@@ -30,9 +32,11 @@ import 'package:playground/pages/tabs.dart';
 import 'package:playground/pages/textarea.dart';
 import 'package:playground/pages/time_picker.dart';
 import 'package:playground/pages/toast.dart';
+import 'package:playground/pages/toggle.dart';
+import 'package:playground/pages/toggle_group.dart';
 import 'package:playground/pages/tooltip.dart';
 import 'package:playground/pages/typography.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 extension on GoRouterState {
   bool? getBoolFromArg(String name) {
@@ -53,9 +57,7 @@ final router = GoRouter(
       path: '/button',
       builder: (context, state) {
         final style = state.uri.queryParameters['style'] ?? 'primary';
-        return ButtonPage(
-          style: PlagroundButtonStyle.values.byName(style),
-        );
+        return ButtonPage(style: PlagroundButtonStyle.values.byName(style));
       },
     ),
     GoRoute(
@@ -71,49 +73,39 @@ final router = GoRouter(
       path: '/badge',
       builder: (context, state) {
         final style = state.uri.queryParameters['style'] ?? 'primary';
-        return BadgePage(
-          variant: ShadBadgeVariant.values.byName(style),
-        );
+        return BadgePage(variant: ShadBadgeVariant.values.byName(style));
       },
     ),
     GoRoute(
-      path: '/avatar',
-      builder: (context, state) => const AvatarPage(),
+      path: '/breadcrumb',
+      builder: (context, state) {
+        final style = state.uri.queryParameters['style'] ?? 'primary';
+        return BreadcrumbPage(style: ShadBreadcrumbStyle.values.byName(style));
+      },
     ),
-    GoRoute(
-      path: '/tooltip',
-      builder: (context, state) => const TooltipPage(),
-    ),
+    GoRoute(path: '/avatar', builder: (context, state) => const AvatarPage()),
+    GoRoute(path: '/tooltip', builder: (context, state) => const TooltipPage()),
     GoRoute(
       path: '/input',
       builder: (context, state) {
         final style =
             state.uri.queryParameters['style'] ?? InputStyle.email.name;
-        return InputPage(
-          style: InputStyle.values.byName(style),
-        );
+        return InputPage(style: InputStyle.values.byName(style));
       },
     ),
-    GoRoute(
-      path: '/popover',
-      builder: (context, state) => const PopoverPage(),
-    ),
+    GoRoute(path: '/popover', builder: (context, state) => const PopoverPage()),
     GoRoute(
       path: '/typography',
       builder: (context, state) {
         final style = state.uri.queryParameters['style'] ?? 'h1Large';
-        return TypographyPage(
-          style: TypographyStyle.values.byName(style),
-        );
+        return TypographyPage(style: TypographyStyle.values.byName(style));
       },
     ),
     GoRoute(
       path: '/select',
       builder: (context, state) {
         final style = state.uri.queryParameters['style'] ?? 'fruits';
-        return SelectPage(
-          variant: SelectVariant.values.byName(style),
-        );
+        return SelectPage(variant: SelectVariant.values.byName(style));
       },
     ),
     GoRoute(
@@ -124,10 +116,7 @@ final router = GoRouter(
         return CardPage(style: CardStyle.values.byName(style));
       },
     ),
-    GoRoute(
-      path: '/switch',
-      builder: (context, state) => const SwitchPage(),
-    ),
+    GoRoute(path: '/switch', builder: (context, state) => const SwitchPage()),
     GoRoute(
       path: '/checkbox',
       builder: (context, state) => const CheckboxPage(),
@@ -149,9 +138,7 @@ final router = GoRouter(
       builder: (context, state) {
         final style =
             state.uri.queryParameters['style'] ?? ToastStyle.schedule.name;
-        return ToastPage(
-          style: ToastStyle.values.byName(style),
-        );
+        return ToastPage(style: ToastStyle.values.byName(style));
       },
     ),
     GoRoute(
@@ -159,39 +146,32 @@ final router = GoRouter(
       builder: (context, state) {
         final style =
             state.uri.queryParameters['style'] ?? ShadAlertVariant.primary.name;
-        return AlertPage(
-          style: ShadAlertVariant.values.byName(style),
-        );
+        return AlertPage(style: ShadAlertVariant.values.byName(style));
       },
     ),
     GoRoute(
       path: '/dialog',
       builder: (context, state) {
-        final style = state.uri.queryParameters['style'] ??
+        final style =
+            state.uri.queryParameters['style'] ??
             ShadDialogVariant.primary.name;
-        return DialogPage(
-          style: ShadDialogVariant.values.byName(style),
-        );
+        return DialogPage(style: ShadDialogVariant.values.byName(style));
       },
     ),
-    GoRoute(
-      path: '/slider',
-      builder: (context, state) => const SliderPage(),
-    ),
+    GoRoute(path: '/slider', builder: (context, state) => const SliderPage()),
     GoRoute(
       path: '/sheet',
       builder: (context, state) {
         final style =
             state.uri.queryParameters['style'] ?? SheetStyle.primary.name;
-        return SheetPage(
-          style: SheetStyle.values.byName(style),
-        );
+        return SheetPage(style: SheetStyle.values.byName(style));
       },
     ),
     GoRoute(
       path: '/progress',
       builder: (context, state) {
-        final style = state.uri.queryParameters['style'] ??
+        final style =
+            state.uri.queryParameters['style'] ??
             ProgressStyle.determinate.name;
         return ProgressPage(style: ProgressStyle.values.byName(style));
       },
@@ -199,31 +179,22 @@ final router = GoRouter(
     GoRoute(
       path: '/accordion',
       builder: (context, state) {
-        final style = state.uri.queryParameters['style'] ??
+        final style =
+            state.uri.queryParameters['style'] ??
             ShadAccordionVariant.single.name;
-        return AccordionPage(
-          style: ShadAccordionVariant.values.byName(style),
-        );
+        return AccordionPage(style: ShadAccordionVariant.values.byName(style));
       },
     ),
-    GoRoute(
-      path: '/table',
-      builder: (context, state) => const TablePage(),
-    ),
+    GoRoute(path: '/table', builder: (context, state) => const TablePage()),
     GoRoute(
       path: '/resizable',
       builder: (context, state) {
         final style =
             state.uri.queryParameters['style'] ?? ShadResizableStyle.basic.name;
-        return ResizablePage(
-          style: ShadResizableStyle.values.byName(style),
-        );
+        return ResizablePage(style: ShadResizableStyle.values.byName(style));
       },
     ),
-    GoRoute(
-      path: '/tabs',
-      builder: (context, state) => const TabsPage(),
-    ),
+    GoRoute(path: '/tabs', builder: (context, state) => const TabsPage()),
     GoRoute(
       path: '/context-menu',
       builder: (context, state) => const ContextMenuPage(),
@@ -231,7 +202,8 @@ final router = GoRouter(
     GoRoute(
       path: '/calendar',
       builder: (context, state) {
-        final style = state.uri.queryParameters['style'] ??
+        final style =
+            state.uri.queryParameters['style'] ??
             ShadCalendarVariant.single.name;
         final hideNavigation = state.getBoolFromArg('hideNavigation');
         final showWeekNumbers = state.getBoolFromArg('showWeekNumbers');
@@ -240,7 +212,8 @@ final router = GoRouter(
         final hideWeekdayNames = state.getBoolFromArg('hideWeekdayNames');
         final reverseMonths = state.getBoolFromArg('reverseMonths');
 
-        final captionLayout = state.uri.queryParameters['captionLayout'] ??
+        final captionLayout =
+            state.uri.queryParameters['captionLayout'] ??
             ShadCalendarCaptionLayout.label.name;
 
         return CalendarPage(
@@ -258,7 +231,8 @@ final router = GoRouter(
     GoRoute(
       path: '/date-picker',
       builder: (context, state) {
-        final style = state.uri.queryParameters['style'] ??
+        final style =
+            state.uri.queryParameters['style'] ??
             ShadDatePickerVariantPlayground.single.name;
         return DatePickerPage(
           style: ShadDatePickerVariantPlayground.values.byName(style),
@@ -268,7 +242,8 @@ final router = GoRouter(
     GoRoute(
       path: '/time-picker',
       builder: (context, state) {
-        final style = state.uri.queryParameters['style'] ??
+        final style =
+            state.uri.queryParameters['style'] ??
             ShadTimePickerVariant.primary.name;
         return TimePickerPage(
           style: ShadTimePickerVariant.values.byName(style),
@@ -279,18 +254,22 @@ final router = GoRouter(
       path: '/input-otp',
       builder: (context, state) {
         final style = state.uri.queryParameters['style'] ?? 'primary';
-        return InputOTPPage(
-          style: ShadInputOTPVariant.values.byName(style),
-        );
+        return InputOTPPage(style: ShadInputOTPVariant.values.byName(style));
+      },
+    ),
+    GoRoute(
+      path: '/item',
+      builder: (context, state) {
+        final style =
+            state.uri.queryParameters['style'] ?? ItemStyle.primary.name;
+        return ItemPage(style: ItemStyle.values.byName(style));
       },
     ),
     GoRoute(
       path: '/separator',
       builder: (context, state) {
         final style = state.uri.queryParameters['style'] ?? 'horizontal';
-        return SeparatorPage(
-          style: ShadSeparatorVariant.values.byName(style),
-        );
+        return SeparatorPage(style: ShadSeparatorVariant.values.byName(style));
       },
     ),
     GoRoute(
@@ -309,6 +288,22 @@ final router = GoRouter(
       path: '/textarea',
       builder: (context, state) {
         return const TextareaPage();
+      },
+    ),
+    GoRoute(
+      path: '/toggle',
+      builder: (context, state) {
+        final style = state.uri.queryParameters['style'] ?? 'bookmark';
+        return TogglePage(style: PlaygroundToggleStyle.values.byName(style));
+      },
+    ),
+    GoRoute(
+      path: '/toggle-group',
+      builder: (context, state) {
+        final style = state.uri.queryParameters['style'] ?? 'primary';
+        return ToggleGroupPage(
+          style: PlaygroundToggleGroupStyle.values.byName(style),
+        );
       },
     ),
   ],

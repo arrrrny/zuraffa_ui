@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Часови"
+  minutes: "Минути"
+  seconds: "Секунди"
+  period: "Период"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "Изберете датум"
+
+input:
+  invalidValue: "Внесете валидна вредност."
+  cut: "Исечи"
+  copy: "Копирај"
+  paste: "Залепи"
+  selectAll: "Избери сè"
+
+priceTag:
+  label: "Цена"
+
+keyboardToolbar:
+  done: "Готово"

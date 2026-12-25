@@ -1,6 +1,6 @@
 import 'package:awesome_flutter_extensions/awesome_flutter_extensions.dart';
-import 'package:flutter/material.dart';
-import 'package:shadcn_ui/shadcn_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/zfa.dart';
 
 class PopoverPage extends StatefulWidget {
   const PopoverPage({super.key});
@@ -41,14 +41,8 @@ class _PopoverPageState extends State<PopoverPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'Dimensions',
-                    style: textTheme.h4,
-                  ),
-                  Text(
-                    'Set the dimensions for the layer.',
-                    style: textTheme.p,
-                  ),
+                  Text('Dimensions', style: textTheme.h4),
+                  Text('Set the dimensions for the layer.', style: textTheme.p),
                   const SizedBox(height: 4),
                   ...layer
                       .map(
@@ -56,16 +50,12 @@ class _PopoverPageState extends State<PopoverPage> {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Expanded(
-                                child: Text(
-                              e.name,
-                              textAlign: TextAlign.start,
-                            )),
+                              child: Text(e.name, textAlign: TextAlign.start),
+                            ),
                             Expanded(
                               flex: 2,
-                              child: ShadInput(
-                                initialValue: e.initialValue,
-                              ),
-                            )
+                              child: ShadInput(initialValue: e.initialValue),
+                            ),
                           ],
                         ),
                       )

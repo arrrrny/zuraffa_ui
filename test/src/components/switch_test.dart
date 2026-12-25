@@ -1,9 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shadcn_ui/src/app.dart';
-import 'package:shadcn_ui/src/components/switch.dart';
-
-import '../../extra/pump_async_widget.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zuraffa_ui/src/app.dart';
+import 'package:zuraffa_ui/src/components/switch.dart';
 
 void main() {
   // Helper method to create a test widget wrapped in ShadApp and Scaffold
@@ -13,8 +11,7 @@ void main() {
 
   group('ShadSwitch', () {
     testWidgets('ShadSwitch true matches goldens', (tester) async {
-      await tester
-          .pumpAsyncWidget(createTestWidget(const ShadSwitch(value: true)));
+      await tester.pumpWidget(createTestWidget(const ShadSwitch(value: true)));
 
       expect(
         find.byType(ShadSwitch),
@@ -23,8 +20,7 @@ void main() {
     });
 
     testWidgets('ShadSwitch false matches goldens', (tester) async {
-      await tester
-          .pumpAsyncWidget(createTestWidget(const ShadSwitch(value: false)));
+      await tester.pumpWidget(createTestWidget(const ShadSwitch(value: false)));
 
       expect(
         find.byType(ShadSwitch),

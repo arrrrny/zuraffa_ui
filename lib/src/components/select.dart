@@ -1,37 +1,33 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:shadcn_ui/src/components/disabled.dart';
-import 'package:shadcn_ui/src/components/input.dart';
-import 'package:shadcn_ui/src/components/popover.dart';
-import 'package:shadcn_ui/src/components/separator.dart';
-import 'package:shadcn_ui/src/raw_components/focusable.dart';
-import 'package:shadcn_ui/src/raw_components/portal.dart';
-import 'package:shadcn_ui/src/theme/components/decorator.dart';
-import 'package:shadcn_ui/src/theme/components/select.dart';
-import 'package:shadcn_ui/src/theme/theme.dart';
-import 'package:shadcn_ui/src/utils/debug_check.dart';
-import 'package:shadcn_ui/src/utils/gesture_detector.dart';
-import 'package:shadcn_ui/src/utils/provider.dart';
+import 'package:zuraffa_ui/src/components/disabled.dart';
+import 'package:zuraffa_ui/src/components/input.dart';
+import 'package:zuraffa_ui/src/components/popover.dart';
+import 'package:zuraffa_ui/src/components/separator.dart';
+import 'package:zuraffa_ui/src/raw_components/focusable.dart';
+import 'package:zuraffa_ui/src/raw_components/portal.dart';
+import 'package:zuraffa_ui/src/theme/components/decorator.dart';
+import 'package:zuraffa_ui/src/theme/components/select.dart';
+import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/utils/debug_check.dart';
+import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
+import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
+import 'package:zuraffa_ui/src/utils/provider.dart';
+part '../presentation/controllers/select_controller.dart';
 
 /// Builder for the selected option widget in [ShadSelect].
-typedef ShadSelectedOptionBuilder<T> = Widget Function(
-  BuildContext context,
-  T value,
-);
-
-/// Controls the selection state of a [ShadSelect] widget.
-///
-/// It extends [ValueNotifier] to provide reactive updates when the selected
-/// values change.
-class ShadSelectController<T> extends ValueNotifier<Set<T>> {
-  ShadSelectController({Set<T>? initialValue}) : super(initialValue ?? {});
-}
+typedef ShadSelectedOptionBuilder<T> =
+    Widget Function(
+      BuildContext context,
+      T value,
+    );
 
 /// Defines the different variants of the [ShadSelect] widget.
 enum ShadSelectVariant { primary, search, multiple, multipleWithSearch }
@@ -50,6 +46,7 @@ class ShadSelect<T> extends StatefulWidget {
     this.popoverController,
     this.enabled = true,
     this.placeholder,
+    this.placeholderStyle,
     this.initialValue,
     this.onChanged,
     this.focusNode,
@@ -76,21 +73,26 @@ class ShadSelect<T> extends StatefulWidget {
     this.itemCount,
     this.shrinkWrap,
     this.controller,
-  })  : variant = ShadSelectVariant.primary,
-        initialValues = const {},
-        onSearchChanged = null,
-        searchDivider = null,
-        searchPlaceholder = null,
-        searchInputLeading = null,
-        onMultipleChanged = null,
-        searchPadding = null,
-        selectedOptionsBuilder = null,
-        search = null,
-        clearSearchOnClose = false,
-        assert(
-          options != null || optionsBuilder != null,
-          'Either options or optionsBuilder must be provided',
-        );
+    this.popoverReverseDuration,
+    this.ensureSelectedVisible,
+    this.onPressed,
+  }) : variant = ShadSelectVariant.primary,
+       initialValues = const {},
+       onSearchChanged = null,
+       searchDivider = null,
+       searchPlaceholder = null,
+       searchInputLeading = null,
+       onMultipleChanged = null,
+       searchPadding = null,
+       selectedOptionsBuilder = null,
+       search = null,
+       clearSearchOnClose = false,
+       searchFocusNode = null,
+       onSearchSubmitted = null,
+       assert(
+         options != null || optionsBuilder != null,
+         'Either options or optionsBuilder must be provided',
+       );
 
   /// Creates a [ShadSelect] with the search variant.
   const ShadSelect.withSearch({
@@ -98,7 +100,7 @@ class ShadSelect<T> extends StatefulWidget {
     this.options,
     this.optionsBuilder,
     required this.selectedOptionBuilder,
-    required ValueChanged<String> this.onSearchChanged,
+    this.onSearchChanged,
     this.onChanged,
     this.popoverController,
     this.searchDivider,
@@ -109,6 +111,7 @@ class ShadSelect<T> extends StatefulWidget {
     this.clearSearchOnClose,
     this.enabled = true,
     this.placeholder,
+    this.placeholderStyle,
     this.initialValue,
     this.focusNode,
     this.closeOnTapOutside = true,
@@ -134,14 +137,23 @@ class ShadSelect<T> extends StatefulWidget {
     this.itemCount,
     this.shrinkWrap,
     this.controller,
-  })  : variant = ShadSelectVariant.search,
-        selectedOptionsBuilder = null,
-        onMultipleChanged = null,
-        initialValues = const {},
-        assert(
-          options != null || optionsBuilder != null,
-          'Either options or optionsBuilder must be provided',
-        );
+    this.popoverReverseDuration,
+    this.ensureSelectedVisible,
+    this.searchFocusNode,
+    this.onSearchSubmitted,
+    this.onPressed,
+  }) : variant = ShadSelectVariant.search,
+       selectedOptionsBuilder = null,
+       onMultipleChanged = null,
+       initialValues = const {},
+       assert(
+         options != null || optionsBuilder != null,
+         'Either options or optionsBuilder must be provided',
+       ),
+       assert(
+         search != null || onSearchChanged != null,
+         'Either search or onSearchChanged must be provided',
+       );
 
   /// Creates a [ShadSelect] with the multiple select variant.
   const ShadSelect.multiple({
@@ -152,6 +164,7 @@ class ShadSelect<T> extends StatefulWidget {
     this.popoverController,
     this.enabled = true,
     this.placeholder,
+    this.placeholderStyle,
     this.initialValues = const {},
     ValueChanged<Set<T>>? onChanged,
     this.focusNode,
@@ -178,29 +191,34 @@ class ShadSelect<T> extends StatefulWidget {
     this.itemCount,
     this.shrinkWrap,
     this.controller,
-  })  : variant = ShadSelectVariant.multiple,
-        onSearchChanged = null,
-        initialValue = null,
-        selectedOptionBuilder = null,
-        searchDivider = null,
-        searchPlaceholder = null,
-        searchInputLeading = null,
-        searchPadding = null,
-        search = null,
-        clearSearchOnClose = false,
-        onChanged = null,
-        onMultipleChanged = onChanged,
-        assert(
-          options != null || optionsBuilder != null,
-          'Either options or optionsBuilder must be provided',
-        );
+    this.popoverReverseDuration,
+    this.ensureSelectedVisible,
+    this.onPressed,
+  }) : variant = ShadSelectVariant.multiple,
+       onSearchChanged = null,
+       initialValue = null,
+       selectedOptionBuilder = null,
+       searchDivider = null,
+       searchPlaceholder = null,
+       searchInputLeading = null,
+       searchPadding = null,
+       search = null,
+       clearSearchOnClose = false,
+       onChanged = null,
+       onMultipleChanged = onChanged,
+       searchFocusNode = null,
+       onSearchSubmitted = null,
+       assert(
+         options != null || optionsBuilder != null,
+         'Either options or optionsBuilder must be provided',
+       );
 
   /// Creates a [ShadSelect] with the multiple select and search variant.
   const ShadSelect.multipleWithSearch({
     super.key,
     this.options,
     this.optionsBuilder,
-    required ValueChanged<String> this.onSearchChanged,
+    this.onSearchChanged,
     required this.selectedOptionsBuilder,
     ValueChanged<Set<T>>? onChanged,
     this.popoverController,
@@ -212,6 +230,7 @@ class ShadSelect<T> extends StatefulWidget {
     this.clearSearchOnClose,
     this.enabled = true,
     this.placeholder,
+    this.placeholderStyle,
     this.initialValues = const {},
     this.focusNode,
     this.closeOnTapOutside = true,
@@ -237,15 +256,24 @@ class ShadSelect<T> extends StatefulWidget {
     this.itemCount,
     this.shrinkWrap,
     this.controller,
-  })  : variant = ShadSelectVariant.multipleWithSearch,
-        selectedOptionBuilder = null,
-        onChanged = null,
-        onMultipleChanged = onChanged,
-        initialValue = null,
-        assert(
-          options != null || optionsBuilder != null,
-          'Either options or optionsBuilder must be provided',
-        );
+    this.popoverReverseDuration,
+    this.ensureSelectedVisible,
+    this.searchFocusNode,
+    this.onSearchSubmitted,
+    this.onPressed,
+  }) : variant = ShadSelectVariant.multipleWithSearch,
+       selectedOptionBuilder = null,
+       onChanged = null,
+       onMultipleChanged = onChanged,
+       initialValue = null,
+       assert(
+         options != null || optionsBuilder != null,
+         'Either options or optionsBuilder must be provided',
+       ),
+       assert(
+         search != null || onSearchChanged != null,
+         'Either search or onSearchChanged must be provided',
+       );
 
   /// Creates a [ShadSelect] with a raw variant, allowing full customization.
   const ShadSelect.raw({
@@ -265,6 +293,7 @@ class ShadSelect<T> extends StatefulWidget {
     this.clearSearchOnClose,
     this.enabled = true,
     this.placeholder,
+    this.placeholderStyle,
     this.initialValue,
     this.initialValues = const {},
     this.onChanged,
@@ -293,21 +322,30 @@ class ShadSelect<T> extends StatefulWidget {
     this.itemCount,
     this.shrinkWrap,
     this.controller,
-  })  : assert(
-          variant == ShadSelectVariant.primary || onSearchChanged != null,
-          'onSearchChanged must be provided when variant is search',
-        ),
-        assert(
-          options != null || optionsBuilder != null,
-          'Either options or optionsBuilder must be provided',
-        ),
-        assert(
-          (selectedOptionBuilder != null) ^ (selectedOptionsBuilder != null),
-          '''Either selectedOptionBuilder or selectedOptionsBuilder must be provided''',
-        );
+    this.popoverReverseDuration,
+    this.ensureSelectedVisible,
+    this.searchFocusNode,
+    this.onSearchSubmitted,
+    this.onPressed,
+  }) : assert(
+         variant == ShadSelectVariant.primary || onSearchChanged != null,
+         'onSearchChanged must be provided when variant is search',
+       ),
+       assert(
+         options != null || optionsBuilder != null,
+         'Either options or optionsBuilder must be provided',
+       ),
+       assert(
+         (selectedOptionBuilder != null) ^ (selectedOptionsBuilder != null),
+         '''Either selectedOptionBuilder or selectedOptionsBuilder must be provided''',
+       );
 
   /// {@template ShadSelect.controller}
   /// The controller of the [ShadSelect].
+  ///
+  /// When a controller is given together with [initialValue] or
+  /// [initialValues], the controller wins and those values do not overwrite
+  /// it. If null, an internal controller is created from them.
   /// {@endtemplate}
   final ShadSelectController<T>? controller;
 
@@ -341,12 +379,19 @@ class ShadSelect<T> extends StatefulWidget {
   /// {@template ShadSelect.initialValue}
   /// The initially selected value for single select [ShadSelect] variants.
   ///
-  /// Defaults to `null`.
+  /// Defaults to `null`. When [controller] is null, this seeds the internally
+  /// created controller, and later changes update that controller. When
+  /// [controller] is also given, the controller wins and changes to
+  /// [initialValue] are ignored.
   /// {@endtemplate}
   final T? initialValue;
 
   /// {@template ShadSelect.initialValues}
   /// The initial values of the [ShadSelect], defaults to `[]`.
+  ///
+  /// When [controller] is null, these seed the internally created controller,
+  /// and later changes update that controller. When [controller] is also
+  /// given, the controller wins and changes to [initialValues] are ignored.
   /// {@endtemplate}
   final Set<T> initialValues;
 
@@ -356,6 +401,13 @@ class ShadSelect<T> extends StatefulWidget {
   /// Typically a [Text] widget prompting the user to make a selection.
   /// {@endtemplate}
   final Widget? placeholder;
+
+  /// {@template ShadSelect.placeholderStyle}
+  /// The text style to apply by default to the placeholder widget.
+  /// If the placeholder contains a [Text] widget, this style will be merged
+  /// with its existing style.
+  /// {@endtemplate}
+  final TextStyle? placeholderStyle;
 
   /// {@template ShadSelect.selectedOptionBuilder}
   /// Builder function for rendering the currently selected option in single
@@ -393,6 +445,9 @@ class ShadSelect<T> extends StatefulWidget {
   ///
   /// The builder is called with the [BuildContext] and the index of the option
   /// to build. It should return a widget, typically a [ShadOption].
+  ///
+  /// NOTE: By using this builder, you must handle the width of the options
+  /// yourself, because no intrinsic width calculation is performed.
   /// {@endtemplate}
   final Widget? Function(BuildContext, int)? optionsBuilder;
 
@@ -452,14 +507,14 @@ class ShadSelect<T> extends StatefulWidget {
   ///
   /// Defaults to `EdgeInsets.symmetric(horizontal: 12, vertical: 8)`.
   /// {@endtemplate}
-  final EdgeInsets? padding;
+  final EdgeInsetsGeometry? padding;
 
   /// {@template ShadSelect.optionsPadding}
   /// The padding around the options within the popover.
   ///
   /// Defaults to `EdgeInsets.all(4)`.
   /// {@endtemplate}
-  final EdgeInsets? optionsPadding;
+  final EdgeInsetsGeometry? optionsPadding;
 
   /// {@template ShadSelect.showScrollToTopChevron}
   /// Whether to display a chevron icon at the top of the popover when
@@ -510,7 +565,7 @@ class ShadSelect<T> extends StatefulWidget {
   /// list
   /// in search-enabled [ShadSelect] variants.
   ///
-  /// Defaults to a [Divider] with height 1.
+  /// Defaults to a Divider with height 1.
   /// {@endtemplate}
   final Widget? searchDivider;
 
@@ -532,7 +587,7 @@ class ShadSelect<T> extends StatefulWidget {
   ///
   /// Defaults to `EdgeInsets.all(12)`.
   /// {@endtemplate}
-  final EdgeInsets? searchPadding;
+  final EdgeInsetsGeometry? searchPadding;
 
   /// {@template ShadSelect.search}
   /// A completely customizable search input widget.
@@ -550,7 +605,7 @@ class ShadSelect<T> extends StatefulWidget {
   final bool? clearSearchOnClose;
 
   /// {@macro ShadPopover.effects}
-  final List<Effect<dynamic>>? effects;
+  final List<Effect<Object?>>? effects;
 
   /// {@macro ShadPopover.shadows}
   final List<BoxShadow>? shadows;
@@ -608,22 +663,64 @@ class ShadSelect<T> extends StatefulWidget {
   /// {@endtemplate}
   final bool? shrinkWrap;
 
+  /// {@template ShadSelect.popoverReverseDuration}
+  /// The duration of the popover's exit animation.
+  ///
+  /// Defaults to [Duration.zero ].
+  /// {@endtemplate}
+  final Duration? popoverReverseDuration;
+
+  /// {@template ShadSelect.ensureSelectedVisible}
+  /// Whether to automatically scroll the options list to ensure the selected
+  /// option is visible when the popover opens.
+  /// Defaults to true if the variant is [ShadSelectVariant.primary] or
+  /// [ShadSelectVariant.search], false otherwise.
+  /// {@endtemplate}
+  final bool? ensureSelectedVisible;
+
+  /// {@template ShadSelect.searchFocusNode}
+  /// Focus node for the search input field in search-enabled variants.
+  /// If null, a default [FocusNode] will be created internally.
+  /// {@endtemplate}
+  final FocusNode? searchFocusNode;
+
+  /// {@template ShadSelect.onSearchSubmitted}
+  /// Callback function invoked when the search query is submitted in
+  /// search-enabled
+  /// [ShadSelect] variants.
+  /// Provides the current search string as an argument.
+  /// {@endtemplate}
+  final ValueChanged<String>? onSearchSubmitted;
+
+  /// {@template ShadSelect.onPressed}
+  /// Callback function invoked when the select input is pressed.
+  ///
+  /// If provided, this callback will be called instead of toggling the
+  /// popover.
+  /// {@endtemplate}
+  final VoidCallback? onPressed;
+
   @override
   ShadSelectState<T> createState() => ShadSelectState();
 }
 
 class ShadSelectState<T> extends State<ShadSelect<T>> {
   FocusNode? internalFocusNode;
-  // ignore: use_late_for_private_fields_and_variables
+  FocusNode? _internalSearchFocusNode;
+
   ShadSelectController<T>? _controller;
 
   ShadSelectController<T> get controller => widget.controller ?? _controller!;
+
+  VoidCallback? _popoverControllerListener;
 
   ShadPopoverController? _popoverController;
 
   ShadPopoverController get popoverController =>
       widget.popoverController ??
       (_popoverController ??= ShadPopoverController());
+
+  VoidCallback? _scrollControllerListener;
 
   ScrollController? _scrollController;
 
@@ -633,9 +730,16 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
   bool shouldAnimateToBottom = false;
 
   FocusNode get focusNode => widget.focusNode ?? internalFocusNode!;
+  FocusNode get searchFocusNode =>
+      widget.searchFocusNode ?? (_internalSearchFocusNode ??= FocusNode());
 
   ScrollController get scrollController =>
       widget.scrollController ?? _scrollController!;
+
+  bool get ensureSelectedVisible =>
+      widget.ensureSelectedVisible ??
+      (widget.variant == ShadSelectVariant.primary ||
+          widget.variant == ShadSelectVariant.search);
 
   @override
   void initState() {
@@ -654,33 +758,139 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
     }
     if (widget.focusNode == null) internalFocusNode = FocusNode();
 
+    _attachScrollControllerListener();
+    if (isSearchVariant()) _attachPopoverControllerListener();
+  }
+
+  void _attachScrollControllerListener() {
+    if (_scrollControllerListener != null) return;
+
     // react to the scroll position
-    scrollController.addListener(() {
+    void scrollControllerListener() {
+      if (!context.mounted) return;
+
       if (!scrollController.hasClients) return;
       showScrollToBottom.value =
           scrollController.offset < scrollController.position.maxScrollExtent;
       showScrollToTop.value = scrollController.offset > 0;
-    });
+    }
 
-    if (widget.variant == ShadSelectVariant.search) {
-      popoverController.addListener(() {
-        if (popoverController.isOpen) return;
-        final effectiveClearSearchOnClose = widget.clearSearchOnClose ??
-            ShadTheme.of(context, listen: false)
-                .selectTheme
-                .clearSearchOnClose ??
-            true;
+    _scrollControllerListener = scrollControllerListener;
+    scrollController.addListener(scrollControllerListener);
+  }
 
-        if (effectiveClearSearchOnClose) {
-          widget.onSearchChanged?.call('');
-        }
-      });
+  void _detachScrollControllerListener(ScrollController? controller) {
+    final scrollControllerListener = _scrollControllerListener;
+    if (scrollControllerListener == null) return;
+    controller?.removeListener(scrollControllerListener);
+    _scrollControllerListener = null;
+  }
+
+  void _attachPopoverControllerListener() {
+    if (_popoverControllerListener != null) return;
+
+    void popoverListener() {
+      if (!context.mounted) return;
+      if (popoverController.isOpen) return;
+
+      if (searchFocusNode.hasFocus) {
+        searchFocusNode.unfocus();
+      }
+      final effectiveClearSearchOnClose =
+          widget.clearSearchOnClose ??
+          ShadTheme.of(
+            context,
+            listen: false,
+          ).selectTheme.clearSearchOnClose ??
+          true;
+
+      if (effectiveClearSearchOnClose) {
+        widget.onSearchChanged?.call('');
+      }
+    }
+
+    _popoverControllerListener = popoverListener;
+    popoverController.addListener(popoverListener);
+  }
+
+  void _detachPopoverControllerListener(ShadPopoverController? controller) {
+    final popoverControllerListener = _popoverControllerListener;
+    if (popoverControllerListener == null) return;
+    controller?.removeListener(popoverControllerListener);
+    _popoverControllerListener = null;
+  }
+
+  bool isSearchVariant() {
+    return widget.variant == ShadSelectVariant.search ||
+        widget.variant == ShadSelectVariant.multipleWithSearch;
+  }
+
+  void desktopTogglePopover() {
+    popoverController.toggle();
+    if (popoverController.isOpen && isSearchVariant()) {
+      searchFocusNode.requestFocus();
     }
   }
 
   @override
   void didUpdateWidget(covariant ShadSelect<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (widget.controller != oldWidget.controller) {
+      if (oldWidget.controller == null) {
+        // The internal controller is no longer in use: it is ours to dispose.
+        _controller?.dispose();
+        _controller = null;
+      }
+      if (widget.controller == null) {
+        _controller = ShadSelectController<T>(
+          initialValue: {
+            if (widget.initialValue is T) widget.initialValue as T,
+            ...widget.initialValues,
+          },
+        );
+      }
+    }
+
+    if (widget.focusNode != oldWidget.focusNode) {
+      if (oldWidget.focusNode == null) {
+        internalFocusNode?.dispose();
+        internalFocusNode = null;
+      }
+      if (widget.focusNode == null) internalFocusNode = FocusNode();
+    }
+
+    if (widget.scrollController != oldWidget.scrollController) {
+      _detachScrollControllerListener(
+        oldWidget.scrollController ?? _scrollController,
+      );
+      if (oldWidget.scrollController == null) {
+        _scrollController?.dispose();
+        _scrollController = null;
+      }
+      if (widget.scrollController == null) {
+        _scrollController = ScrollController();
+      }
+      _attachScrollControllerListener();
+    }
+
+    if (widget.popoverController != oldWidget.popoverController) {
+      _detachPopoverControllerListener(
+        oldWidget.popoverController ?? _popoverController,
+      );
+      if (oldWidget.popoverController == null) {
+        _popoverController?.dispose();
+        _popoverController = null;
+      }
+      if (widget.popoverController == null) {
+        _popoverController = ShadPopoverController();
+      }
+      if (isSearchVariant()) _attachPopoverControllerListener();
+    }
+
+    // initialValue / initialValues only drive the controller this widget
+    // created. An external controller wins when both are given.
+    if (widget.controller != null) return;
     if (widget.initialValue != oldWidget.initialValue) {
       if (widget.initialValue is T) {
         controller.value
@@ -697,7 +907,16 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
 
   @override
   void dispose() {
+    _detachPopoverControllerListener(
+      widget.popoverController ?? _popoverController,
+    );
+    _detachScrollControllerListener(
+      widget.scrollController ?? _scrollController,
+    );
+
+    _internalSearchFocusNode?.dispose();
     _popoverController?.dispose();
+    _controller?.dispose();
     internalFocusNode?.dispose();
     _scrollController?.dispose();
     showScrollToBottom.dispose();
@@ -708,6 +927,12 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
   Future<void> animateToTop() async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     while (shouldAnimateToTop) {
+      // The overlay (and its scroll view) can be torn down while this loop is
+      // suspended on the delay or an animateTo step; reading offset/position
+      // with no attached position then throws — 'Bad state: No element' in a
+      // release build (#686), a '_positions.isNotEmpty' assert in debug. Bail
+      // out like the scroll listener does.
+      if (!scrollController.hasClients) return;
       shouldAnimateToTop = scrollController.offset > 0;
       await scrollController.animateTo(
         max(scrollController.offset - 30, 0),
@@ -720,6 +945,8 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
   Future<void> animateToBottom() async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     while (shouldAnimateToBottom) {
+      // See animateToTop: the scroll view may have detached while suspended.
+      if (!scrollController.hasClients) return;
       shouldAnimateToBottom =
           scrollController.offset < scrollController.position.maxScrollExtent;
       await scrollController.animateTo(
@@ -734,18 +961,20 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
   }
 
   void select(T value) {
-    final isMultiSelection = widget.variant == ShadSelectVariant.multiple ||
+    final isMultiSelection =
+        widget.variant == ShadSelectVariant.multiple ||
         widget.variant == ShadSelectVariant.multipleWithSearch;
 
     final prevList = controller.value.toList(growable: false);
     if (widget.closeOnSelect) popoverController.hide();
     setState(() {
-      if (!isMultiSelection) controller.value.clear();
+      final newSet = isMultiSelection ? Set<T>.from(controller.value) : <T>{};
       if (widget.allowDeselection && prevList.contains(value)) {
-        controller.value.remove(value);
+        newSet.remove(value);
       } else {
-        controller.value.add(value);
+        newSet.add(value);
       }
+      controller.value = newSet;
     });
 
     final newList = controller.value.toList(growable: false);
@@ -770,28 +999,44 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
     final theme = ShadTheme.of(context);
 
     final effectiveDecoration = theme.decoration
-        .mergeWith(theme.selectTheme.decoration)
-        .mergeWith(widget.decoration);
+        .merge(theme.selectTheme.decoration)
+        .merge(widget.decoration);
 
     final decorationHorizontalPadding =
         (effectiveDecoration.border?.padding?.horizontal ?? 0.0) +
-            (effectiveDecoration.secondaryBorder?.padding?.horizontal ?? 0.0);
+        (effectiveDecoration.secondaryBorder?.padding?.horizontal ?? 0.0);
 
-    final effectivePadding = widget.padding ??
+    final effectivePadding =
+        widget.padding ??
         theme.selectTheme.padding ??
         const EdgeInsets.symmetric(horizontal: 12, vertical: 8);
 
-    final effectiveShowScrollToTopChevron = widget.showScrollToTopChevron ??
+    final effectiveShowScrollToTopChevron =
+        widget.showScrollToTopChevron ??
         theme.selectTheme.showScrollToTopChevron ??
         true;
 
     final effectiveShowScrollToBottomChevron =
         widget.showScrollToBottomChevron ??
-            theme.selectTheme.showScrollToBottomChevron ??
-            true;
+        theme.selectTheme.showScrollToBottomChevron ??
+        true;
+
+    final effectivePopoverReverseDuration =
+        widget.popoverReverseDuration ??
+        theme.selectTheme.popoverReverseDuration ??
+        Duration.zero;
 
     final effectiveAnchor =
-        widget.anchor ?? theme.selectTheme.anchor ?? const ShadAnchorAuto();
+        widget.anchor ??
+        theme.selectTheme.anchor ??
+        const ShadAnchorAuto(
+          offset: Offset(0, 4),
+          fallback: ShadAnchorAuto(
+            offset: Offset(0, -4),
+            followerAnchor: Alignment.topCenter,
+            targetAnchor: Alignment.topCenter,
+          ),
+        );
 
     final effectiveEffects = widget.effects ?? theme.selectTheme.effects;
 
@@ -801,29 +1046,50 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
 
     final isMultiSelect = widget.selectedOptionsBuilder != null;
 
-    final Widget effectiveText;
-    if (controller.value.isNotEmpty) {
-      switch (isMultiSelect) {
-        case true:
-          effectiveText = widget.selectedOptionsBuilder!(
-            context,
-            controller.value.toList(),
-          );
-        case false:
-          effectiveText = widget.selectedOptionBuilder!(
-            context,
-            controller.value.first,
-          );
-      }
-    } else {
-      assert(
-        widget.placeholder != null,
-        'placeholder must not be null when value is null',
-      );
-      effectiveText = widget.placeholder!;
-    }
+    // make effectiveText listen to controller changes
+    final effectiveText = ListenableBuilder(
+      listenable: controller,
+      builder: (context, child) {
+        final Widget result;
+        final TextStyle resultDefaultTextStyle;
 
-    final effectiveTrailing = widget.trailing ??
+        if (controller.value.isNotEmpty) {
+          resultDefaultTextStyle =
+              theme.optionTheme.selectedTextStyle ??
+              theme.textTheme.muted.fallback(
+                color: theme.colorScheme.foreground,
+              );
+          switch (isMultiSelect) {
+            case true:
+              result = widget.selectedOptionsBuilder!(
+                context,
+                controller.value.toList(),
+              );
+            case false:
+              result = widget.selectedOptionBuilder!(
+                context,
+                controller.value.first,
+              );
+          }
+        } else {
+          assert(
+            widget.placeholder != null,
+            'placeholder must not be null when value is null',
+          );
+          resultDefaultTextStyle =
+              widget.placeholderStyle ??
+              theme.selectTheme.placeholderStyle ??
+              theme.textTheme.muted.fallback(
+                color: theme.colorScheme.foreground,
+              );
+          result = widget.placeholder!;
+        }
+        return DefaultTextStyle(style: resultDefaultTextStyle, child: result);
+      },
+    );
+
+    final effectiveTrailing =
+        widget.trailing ??
         Icon(
           LucideIcons.chevronDown,
           size: 16,
@@ -834,49 +1100,63 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
         widget.minWidth ?? theme.selectTheme.minWidth ?? kDefaultSelectMinWidth;
     final effectiveMaxWidth =
         widget.maxWidth ?? theme.selectTheme.maxWidth ?? double.infinity;
-    final effectiveMaxHeight = widget.maxHeight ??
+    final effectiveMaxHeight =
+        widget.maxHeight ??
         theme.selectTheme.maxHeight ??
         kDefaultSelectMaxHeight;
-    final effectiveOptionsPadding = widget.optionsPadding ??
+    final effectiveOptionsPadding =
+        widget.optionsPadding ??
         theme.selectTheme.optionsPadding ??
         const EdgeInsets.all(4);
 
     final search = switch (widget.variant) {
       ShadSelectVariant.primary || ShadSelectVariant.multiple => null,
       ShadSelectVariant.search ||
-      ShadSelectVariant.multipleWithSearch =>
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            widget.search ??
-                ShadInput(
-                  leading: Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Icon(
-                      LucideIcons.search,
-                      size: 16,
-                      color: theme.colorScheme.popoverForeground,
-                    ),
+      ShadSelectVariant.multipleWithSearch => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          widget.search ??
+              ShadInput(
+                focusNode: searchFocusNode,
+                leading: Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: Icon(
+                    LucideIcons.search,
+                    size: 16,
+                    color: theme.colorScheme.popoverForeground,
                   ),
-                  padding: widget.searchPadding ??
-                      theme.selectTheme.searchPadding ??
-                      const EdgeInsets.all(12),
-                  placeholder: widget.searchPlaceholder,
-                  decoration: ShadDecoration.none,
-                  onChanged: widget.onSearchChanged,
                 ),
-            widget.searchDivider ??
-                const ShadSeparator.horizontal(margin: EdgeInsets.zero),
-          ],
-        ),
+                padding:
+                    widget.searchPadding ??
+                    theme.selectTheme.searchPadding ??
+                    const EdgeInsets.all(12),
+                placeholder: widget.searchPlaceholder,
+                decoration: ShadDecoration.none,
+                onChanged: widget.onSearchChanged,
+                onSubmitted: widget.onSearchSubmitted,
+              ),
+          widget.searchDivider ??
+              const ShadSeparator.horizontal(margin: EdgeInsets.zero),
+        ],
+      ),
     };
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.enter):
-            popoverController.toggle,
-        const SingleActivator(LogicalKeyboardKey.escape):
-            popoverController.hide,
+    return ListenableBuilder(
+      listenable: searchFocusNode,
+      builder: (context, child) {
+        return CallbackShortcuts(
+          bindings: searchFocusNode.hasFocus
+              ? const {}
+              : {
+                  const SingleActivator(LogicalKeyboardKey.enter):
+                      desktopTogglePopover,
+                  const SingleActivator(LogicalKeyboardKey.space):
+                      desktopTogglePopover,
+                  const SingleActivator(LogicalKeyboardKey.escape):
+                      popoverController.hide,
+                },
+          child: child!,
+        );
       },
       child: FocusTraversalGroup(
         policy: WidgetOrderTraversalPolicy(),
@@ -884,7 +1164,7 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
           builder: (context, constraints) {
             final calculatedMinWidth =
                 max(effectiveMinWidth, constraints.minWidth) -
-                    decorationHorizontalPadding;
+                decorationHorizontalPadding;
 
             final effectiveConstraints = BoxConstraints(
               minWidth: calculatedMinWidth,
@@ -930,9 +1210,17 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                 child: ShadGestureDetector(
                   cursor: SystemMouseCursors.click,
                   behavior: HitTestBehavior.opaque,
-                  onTap: () {
+                  onTapDown: (details) {
+                    if (widget.onPressed != null) {
+                      widget.onPressed!();
+                      return;
+                    }
                     FocusScope.of(context).unfocus();
-                    popoverController.toggle();
+                    if (details.kind == PointerDeviceKind.touch) {
+                      popoverController.toggle();
+                    } else {
+                      desktopTogglePopover();
+                    }
                   },
                   child: ConstrainedBox(
                     constraints: effectiveConstraints,
@@ -942,14 +1230,7 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Flexible(
-                            child: DefaultTextStyle(
-                              style: theme.textTheme.muted.copyWith(
-                                color: theme.colorScheme.foreground,
-                              ),
-                              child: effectiveText,
-                            ),
-                          ),
+                          Flexible(child: effectiveText),
                           effectiveTrailing,
                         ],
                       ),
@@ -969,13 +1250,14 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                             ? MouseRegion(
                                 onEnter: (_) {
                                   shouldAnimateToTop = true;
-                                  animateToTop();
+                                  unawaited(animateToTop());
                                 },
                                 onExit: (_) => shouldAnimateToTop = false,
                                 child: Container(
                                   width: calculatedMinWidth,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                  ),
                                   child: Icon(
                                     LucideIcons.chevronUp,
                                     size: 16,
@@ -999,13 +1281,14 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                             ? MouseRegion(
                                 onEnter: (_) {
                                   shouldAnimateToBottom = true;
-                                  animateToBottom();
+                                  unawaited(animateToBottom());
                                 },
                                 onExit: (_) => shouldAnimateToBottom = false,
                                 child: Container(
                                   width: calculatedMinWidth,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                  ),
                                   child: Icon(
                                     LucideIcons.chevronDown,
                                     size: 16,
@@ -1020,7 +1303,7 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                 : null;
 
             return ShadProvider(
-              data: this as ShadSelectState<dynamic>,
+              data: this as ShadSelectState<Object?>,
               notifyUpdate: (_) => true,
               child: ShadPopover(
                 groupId: widget.groupId,
@@ -1029,6 +1312,7 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                 anchor: effectiveAnchor,
                 closeOnTapOutside: widget.closeOnTapOutside,
                 effects: effectiveEffects,
+                reverseDuration: effectivePopoverReverseDuration,
                 shadows: effectiveShadows,
                 filter: effectiveFilter,
                 popover: (_) {
@@ -1036,7 +1320,8 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                   // showScrollToTop, after the popover is rendered
                   WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
                     if (scrollController.hasClients) {
-                      showScrollToBottom.value = scrollController.offset <
+                      showScrollToBottom.value =
+                          scrollController.offset <
                           scrollController.position.maxScrollExtent;
                       showScrollToTop.value = scrollController.offset > 0;
                     }
@@ -1046,35 +1331,14 @@ class ShadSelectState<T> extends State<ShadSelect<T>> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (search != null)
-                        Flexible(
-                          child: ConstrainedBox(
-                            constraints: effectiveConstraints,
-                            child: search,
-                          ),
-                        ),
+                      if (search != null) Flexible(child: search),
                       if (widget.header != null)
-                        Flexible(
-                          child: ConstrainedBox(
-                            constraints: effectiveConstraints,
-                            child: widget.header,
-                          ),
-                        ),
-                      if (scrollToTopChild != null) scrollToTopChild,
-                      Flexible(
-                        child: ConstrainedBox(
-                          constraints: effectiveConstraints,
-                          child: effectiveChild,
-                        ),
-                      ),
-                      if (scrollToBottomChild != null) scrollToBottomChild,
+                        Flexible(child: widget.header!),
+                      ?scrollToTopChild,
+                      Flexible(child: effectiveChild),
+                      ?scrollToBottomChild,
                       if (widget.footer != null)
-                        Flexible(
-                          child: ConstrainedBox(
-                            constraints: effectiveConstraints,
-                            child: widget.footer,
-                          ),
-                        ),
+                        Flexible(child: widget.footer!),
                     ],
                   );
 
@@ -1111,6 +1375,10 @@ class ShadOption<T> extends StatefulWidget {
     this.selectedIcon,
     this.radius,
     this.direction,
+    this.backgroundColor,
+    this.selectedBackgroundColor,
+    this.textStyle,
+    this.selectedTextStyle,
   });
 
   /// The value of the [ShadOption], it must be unique above the options.
@@ -1125,13 +1393,29 @@ class ShadOption<T> extends StatefulWidget {
 
   /// The padding of the [ShadOption], defaults to
   /// `EdgeInsets.symmetric(horizontal: 8, vertical: 6)`
-  final EdgeInsets? padding;
+  final EdgeInsetsGeometry? padding;
 
   /// The icon of the [ShadOption] when selected.
   final Widget? selectedIcon;
 
   /// The radius of the [ShadOption], defaults to `ShadThemeData.radius`.
   final BorderRadius? radius;
+
+  /// The background color of the [ShadOption], defaults to
+  /// `ShadThemeData.optionTheme.backgroundColor`.
+  final Color? backgroundColor;
+
+  /// The background color of the [ShadOption] when selected, defaults to
+  /// `ShadThemeData.optionTheme.selectedBackgroundColor`.
+  final Color? selectedBackgroundColor;
+
+  /// The text style of the [ShadOption], defaults to
+  /// `ShadThemeData.optionTheme.textStyle`.
+  final TextStyle? textStyle;
+
+  /// The text style of the [ShadOption] when selected, defaults to
+  /// `ShadThemeData.optionTheme.selectedTextStyle`.
+  final TextStyle? selectedTextStyle;
 
   /// {@template ShadOption.direction}
   /// The direction of the ambient.
@@ -1152,9 +1436,18 @@ class _ShadOptionState<T> extends State<ShadOption<T>> {
     focusNode.addListener(onFocusChange);
 
     final inherited =
-        context.read<ShadSelectState<dynamic>>() as ShadSelectState<T>;
+        context.read<ShadSelectState<Object?>>() as ShadSelectState<T>;
     final selected = inherited.controller.value.contains(widget.value);
-    if (selected) focusNode.requestFocus();
+    if (selected && inherited.ensureSelectedVisible) {
+      focusNode.requestFocus();
+      // scroll to the selected option
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Scrollable.maybeOf(
+          context,
+        )?.position.ensureVisible(context.findRenderObject()!);
+      });
+    }
   }
 
   @override
@@ -1174,40 +1467,56 @@ class _ShadOptionState<T> extends State<ShadOption<T>> {
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
     final inheritedSelect =
-        context.watch<ShadSelectState<dynamic>>() as ShadSelectState<T>;
+        context.watch<ShadSelectState<Object?>>() as ShadSelectState<T>;
     final selected = inheritedSelect.controller.value.contains(widget.value);
 
-    if (selected) {
-      // scroll to the selected option
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        Scrollable.maybeOf(context)
-            ?.position
-            .ensureVisible(context.findRenderObject()!);
-      });
-    }
+    final effectiveHoveredBackgroundColor =
+        theme.optionTheme.hoveredBackgroundColor ?? theme.colorScheme.accent;
 
-    final effectiveHoveredBackgroundColor = widget.hoveredBackgroundColor ??
-        theme.optionTheme.hoveredBackgroundColor ??
-        theme.colorScheme.accent;
-    final effectivePadding = widget.padding ??
+    final effectivePadding =
+        widget.padding ??
         theme.optionTheme.padding ??
         const EdgeInsets.symmetric(horizontal: 8, vertical: 6);
+
+    final effectiveTextStyle =
+        widget.textStyle ??
+        theme.optionTheme.textStyle ??
+        theme.textTheme.muted.fallback(
+          color: theme.colorScheme.popoverForeground,
+        );
+
+    final effectiveSelectedTextStyle =
+        widget.selectedTextStyle ??
+        theme.optionTheme.selectedTextStyle ??
+        theme.textTheme.muted.fallback(
+          color: theme.colorScheme.popoverForeground,
+        );
+
+    final effectiveSelectedBackgroundColor =
+        widget.selectedBackgroundColor ??
+        theme.optionTheme.selectedBackgroundColor;
+
+    final effectiveBackgroundColor =
+        widget.backgroundColor ?? theme.optionTheme.backgroundColor;
+
     final effectiveRadius =
         widget.radius ?? theme.optionTheme.radius ?? theme.radius;
 
-    final effectiveSelectedIcon = widget.selectedIcon ??
-        Visibility.maintain(
-          visible: selected,
-          child: Padding(
-            padding: const EdgeInsets.only(right: 8),
+    final effectiveSelectedIcon = Visibility.maintain(
+      visible: selected,
+      child:
+          widget.selectedIcon ??
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: Icon(
               LucideIcons.check,
               size: 16,
-              color: theme.colorScheme.popoverForeground,
+              color:
+                  theme.optionTheme.selectedIconColor ??
+                  theme.colorScheme.popoverForeground,
             ),
           ),
-        );
+    );
 
     return CallbackShortcuts(
       bindings: {
@@ -1227,10 +1536,16 @@ class _ShadOptionState<T> extends State<ShadOption<T>> {
           child: ValueListenableBuilder(
             valueListenable: hovered,
             builder: (context, hovered, child) {
+              final resolvedBackgroundColor = hovered
+                  ? effectiveHoveredBackgroundColor
+                  : selected
+                  ? effectiveSelectedBackgroundColor
+                  : effectiveBackgroundColor;
+
               return Container(
                 padding: effectivePadding,
                 decoration: BoxDecoration(
-                  color: hovered ? effectiveHoveredBackgroundColor : null,
+                  color: resolvedBackgroundColor,
                   borderRadius: effectiveRadius,
                 ),
                 child: child,
@@ -1239,15 +1554,15 @@ class _ShadOptionState<T> extends State<ShadOption<T>> {
             child: Row(
               textDirection: widget.direction,
               children: [
-                effectiveSelectedIcon,
                 Expanded(
                   child: DefaultTextStyle(
-                    style: theme.textTheme.muted.copyWith(
-                      color: theme.colorScheme.popoverForeground,
-                    ),
+                    style: selected
+                        ? effectiveSelectedTextStyle
+                        : effectiveTextStyle,
                     child: widget.child,
                   ),
                 ),
+                effectiveSelectedIcon,
               ],
             ),
           ),

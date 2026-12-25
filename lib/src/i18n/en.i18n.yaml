@@ -1,0 +1,22 @@
+timePicker:
+  hours: "Hours"
+  minutes: "Minutes"
+  seconds: "Seconds"
+  period: "Period"
+  periodPlaceholder: "AM"
+
+datePicker:
+  selectDate: "Select date"
+
+input:
+  invalidValue: "Please enter a valid value."
+  cut: "Cut"
+  copy: "Copy"
+  paste: "Paste"
+  selectAll: "Select All"
+
+priceTag:
+  label: "Price"
+
+keyboardToolbar:
+  done: "Done"

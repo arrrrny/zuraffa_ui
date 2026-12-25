@@ -1,15 +1,25 @@
 name: Publish to pub.dev
 
 on:
+  workflow_dispatch: # Allows manual triggering of the workflow
   push:
+    # Unprefixed semver only (PUBLISH.md `Tag convention`): the fork inherited
+    # the upstream `v*` tags, so a `v<version>` trigger can never tell this
+    # package's releases apart from nank1ro/flutter-shadcn-ui's.
     tags:
-      - "v[0-9]+.[0-9]+.[0-9]+" # tag-pattern on pub.dev: 'v{{version}}'
+      - "[0-9]+.[0-9]+.[0-9]+" # Matches 1.2.3
+      - '[0-9]+.[0-9]+.[0-9]+\+[0-9]+' # Matches 1.2.3+1
 
-# Publish using the reusable workflow from dart-lang.
+permissions:
+  contents: read
+
+# Publish using this repository's own reusable workflow.
 jobs:
   publish:
     permissions:
+      contents: read
       id-token: write # Required for authentication using OIDC
-    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    uses: ./.github/workflows/cached-publish.yaml
     with:
       environment: pub.dev
+      install_flutter: true
