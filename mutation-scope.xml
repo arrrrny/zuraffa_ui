@@ -73,12 +73,16 @@
     <file>lib/src/widgets/layout/responsive_scaffold_builder.dart</file>
     <file>lib/src/widgets/live_ui_screen_renderer.dart</file>
     <file>lib/src/widgets/ui_screen_renderer.dart</file>
+    <file>lib/src/components/dialog.dart</file>
+    <file>lib/src/components/dialog/shad_dialog_route.dart</file>
+    <file>lib/src/components/dialog/shad_dialog.dart</file>
+    <file>lib/src/components/dialog/shad_dialog_content.dart</file>
     <file>lib/src/theme/themes/default_theme_variant/button_themes.dart</file>
     <file>lib/src/theme/themes/default_theme_variant/data_display_themes.dart</file>
     <file>lib/src/theme/themes/default_theme_variant/overlay_feedback_themes.dart</file>
     <file>lib/src/theme/themes/default_theme_variant/picker_input_themes.dart</file>
   </files>
   <commands>
-    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets</command>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components</command>
   </commands>
 </mutations>
