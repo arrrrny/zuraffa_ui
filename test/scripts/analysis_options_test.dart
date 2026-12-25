@@ -17,8 +17,16 @@ final _partDirective = RegExp("^part '([^']+)';", multiLine: true);
 /// The preamble the zorphy generator writes at the top of every generated
 /// part. Verified against the tree: every `.zorphy.dart` part starts with it
 /// and no hand-written part file does (arrrrny/zuraffa_ui#328).
+///
+/// The header tolerates additional `// ignore_for_file:` lines before the
+/// `type=lint` one, since generator variants carry them (e.g.
+/// `example/lib/product.zorphy.dart` has `// ignore_for_file: UNNECESSARY_CAST`
+/// first). Broadening this is what keeps the rule from silently treating a
+/// generated part as hand-written when the variant lands in root `lib`.
 final _zorphyHeader = RegExp(
-  r"^// dart format width=80\npart of '[^']*';\n\n// ignore_for_file: type=lint",
+  r"^// dart format width=80\npart of '[^']*';\n\n"
+  r"(?:// ignore_for_file: [^\n]*\n)*"
+  r"// ignore_for_file: type=lint",
 );
 
 /// Builds a throwaway package tree in a temp dir and returns its absolute
