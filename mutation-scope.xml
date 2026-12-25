@@ -62,6 +62,10 @@
     <file>lib/src/widgets/collections/data_table_node_builder.dart</file>
     <file>lib/src/widgets/collections/list_view_node_builder.dart</file>
     <file>lib/src/widgets/display/display_node_builders.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/text_display.part.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/media_display.part.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/price_display.part.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/data_display.part.dart</file>
     <file>lib/src/widgets/interactive/interactive_button_node.part.dart</file>
     <file>lib/src/widgets/interactive/interactive_input_node.part.dart</file>
     <file>lib/src/widgets/interactive/interactive_node_builders.dart</file>
