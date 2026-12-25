@@ -1,3 +1,7 @@
+// The SDK widgets this test drives resolve MaterialLocalizations from
+// package:flutter/material.dart (the deprecated path) while the app uses the
+// material_ui fork type; the file-level ignore keeps the two lookup paths from
+// flagging each other.
 // ignore: deprecated_member_use, migrate_design_widgets
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
