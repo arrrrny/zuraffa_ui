@@ -458,7 +458,6 @@ class ShadDatePicker extends _ShadDatePickerBase {
   /// {@endtemplate}
   final ShadDateTimeRange? selectedRange;
 
-
   /// {@template ShadDatePicker.formatDate}
   /// A function that formats the selected date.
   /// {@endtemplate}
@@ -468,7 +467,6 @@ class ShadDatePicker extends _ShadDatePickerBase {
   /// A function that formats the selected date range.
   /// {@endtemplate}
   final String Function(ShadDateTimeRange)? formatDateRange;
-
 
   /// {@template ShadDatePicker.variant}
   /// The variant of the date picker.
@@ -490,7 +488,6 @@ class ShadDatePicker extends _ShadDatePickerBase {
 
   /// {@macro ShadPopover.useSameGroupIdForChild}
   final bool useSameGroupIdForChild;
-
 
   // ---
   // BUTTON

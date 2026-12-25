@@ -312,7 +312,6 @@ class ShadSelect<T> extends _ShadSelectBase<T> {
   /// it. If null, an internal controller is created from them.
   /// {@endtemplate}
 
-
   /// {@template ShadSelect.onChanged}
   /// The callback that is called when the value of the [ShadSelect] changes.
   ///
@@ -400,7 +399,6 @@ class ShadSelect<T> extends _ShadSelectBase<T> {
   /// yourself, because no intrinsic width calculation is performed.
   /// {@endtemplate}
   final Widget? Function(BuildContext, int)? optionsBuilder;
-
 
   /// {@template ShadSelect.closeOnTapOutside}
   /// Whether to close the select popover when tapping outside of it.
@@ -490,7 +488,6 @@ class ShadSelect<T> extends _ShadSelectBase<T> {
   /// Provides the current search string as an argument.
   /// {@endtemplate}
   final ValueChanged<String>? onSearchSubmitted;
-
 
   @override
   ShadSelectState<T> createState() => ShadSelectState();

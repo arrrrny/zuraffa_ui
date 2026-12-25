@@ -1,6 +1,5 @@
 part of '../button.dart';
 
-
 /// Variants available for the [ShadButton] widget.
 enum ShadButtonVariant {
   primary,

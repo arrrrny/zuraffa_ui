@@ -6,8 +6,9 @@ class ShadInputState extends State<ShadInput>
   @override
   void initState() {
     super.initState();
-    _selectionGestureDetectorBuilder =
-        _InputSelectionGestureDetectorBuilder(state: this);
+    _selectionGestureDetectorBuilder = _InputSelectionGestureDetectorBuilder(
+      state: this,
+    );
     effectiveFocusNode.addListener(onFocusChange);
 
     if (widget.controller == null) {

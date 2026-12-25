@@ -1,9 +1,9 @@
 part of '../ui_v8_codemod.dart';
+
 // The v7-to-v8 node mapper: the dispatcher and the composite mappings
 // it recurses through, on _MigrationSupport for the shared diagnostics
 // and typed reads.
 mixin _MigrationNodes on _MigrationSupport {
-
   List<UiNode> nodes(Object? raw, String path) {
     if (raw == null) return const <UiNode>[];
     if (raw is! List) {

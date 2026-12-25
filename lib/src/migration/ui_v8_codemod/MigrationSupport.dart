@@ -1,10 +1,11 @@
 part of '../ui_v8_codemod.dart';
+
 // Diagnostics, contract ids and the typed v7 wire reads shared by the
 // node mapper.
 mixin _MigrationSupport {
   String get document;
-    final List<UiMigrationDiagnostic> diagnostics = <UiMigrationDiagnostic>[];
-    final Set<String> _contractIds = <String>{};
+  final List<UiMigrationDiagnostic> diagnostics = <UiMigrationDiagnostic>[];
+  final Set<String> _contractIds = <String>{};
 
   void report(
     UiMigrationDiagnosticKind kind,

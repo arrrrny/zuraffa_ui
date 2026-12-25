@@ -401,7 +401,6 @@ class ShadButton extends _ShadButtonBase {
   /// {@endtemplate}
   final Widget? child;
 
-
   /// {@template ShadButton.variant}
   /// The variant of the button, one of [ShadButtonVariant] options (primary,
   /// destructive, etc.). Determines the visual style applied through the

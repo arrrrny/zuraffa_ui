@@ -111,7 +111,6 @@ class ShadInput extends _ShadInputBase {
   /// {@endtemplate}
   final String? initialValue;
 
-
   /// {@template ShadInput.controller}
   /// The controller for managing the text input’s value and selection.
   /// If null, an internal controller is created with [initialValue].
@@ -125,7 +124,6 @@ class ShadInput extends _ShadInputBase {
   /// {@endtemplate}
   final TextInputType keyboardType;
 
-
   /// {@template ShadInput.textCapitalization}
   /// The capitalization behavior for the input text.
   /// Defaults to [TextCapitalization.none].
@@ -138,14 +136,12 @@ class ShadInput extends _ShadInputBase {
   /// {@endtemplate}
   final TextAlign textAlign;
 
-
   /// {@template ShadInput.readOnly}
   /// Whether the input is read-only.
   /// Defaults to false; if true, editing is disabled but selection may still be
   /// enabled.
   /// {@endtemplate}
   final bool readOnly;
-
 
   /// {@template ShadInput.autofocus}
   /// Whether the input automatically receives focus when built.
@@ -195,7 +191,6 @@ class ShadInput extends _ShadInputBase {
   /// {@endtemplate}
   final int? maxLines;
 
-
   /// {@template ShadInput.expands}
   /// Whether the input expands to fill available vertical space.
   /// Defaults to false; requires [maxLines] and [minLines] to be null.
@@ -219,7 +214,6 @@ class ShadInput extends _ShadInputBase {
   /// Defaults to [ui.BoxWidthStyle.tight].
   /// {@endtemplate}
   final ui.BoxWidthStyle selectionWidthStyle;
-
 
   /// {@template ShadInput.scrollPadding}
   /// The padding applied around the input when scrolling to keep it visible.
@@ -251,13 +245,11 @@ class ShadInput extends _ShadInputBase {
   /// {@endtemplate}
   final Iterable<String>? autofillHints;
 
-
   /// {@template ShadInput.clipBehavior}
   /// The clip behavior for the input’s content.
   /// Defaults to [Clip.hardEdge].
   /// {@endtemplate}
   final Clip clipBehavior;
-
 
   /// {@template ShadInput.scribbleEnabled}
   /// Whether scribble (handwriting) input is enabled.

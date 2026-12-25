@@ -362,7 +362,6 @@ class ShadCalendar extends _ShadCalendarBase {
   /// {@endtemplate}
   final int? max;
 
-
   /// {@template ShadCalendar.selectedRange}
   /// The range of dates that are currently selected, defaults to null.
   /// {@endtemplate}
@@ -377,7 +376,6 @@ class ShadCalendar extends _ShadCalendarBase {
   /// Whether to allow deselection of the selected date, defaults to false.
   /// {@endtemplate}
   final bool? allowDeselection;
-
 
   @override
   State<ShadCalendar> createState() => _ShadCalendarState();
