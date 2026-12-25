@@ -56,6 +56,11 @@
     <file>lib/src/registry/zfa_styled_node.dart</file>
     <file>lib/src/registry/zfa_theme_scope.dart</file>
     <file>lib/src/registry/zfa_widget_registry.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/button_badge_nav_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/basic_and_form_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/overlay_progress_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/picker_and_nav_themes.dart</file>
+    <file>lib/src/theme/themes/default_theme_no_secondary_border_variant/items_and_toggle_themes.dart</file>
     <file>lib/src/widgets/async_slot/async_boundary_node_builder.dart</file>
     <file>lib/src/widgets/async_slot/slot_node_builder.dart</file>
     <file>lib/src/widgets/collections/collection_node_builders.dart</file>
