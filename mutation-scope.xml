@@ -4,13 +4,13 @@
   hand-written surface (arrrrny/zuraffa_ui#176).
 
   The scope is the hand-written half of the v8 UI stack:
-  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split). Generated
+  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split) and `lib/src/components/textarea/` (added for #307's split) and `lib/src/components/sonner/` (#312) splits and `lib/src/components/input_otp/` (added for #317's split) and `lib/src/identified/app/zuraffa_app/` (added for #319's split) and `lib/src/utils/gesture_detector/` (added for #320's split). Generated
   `*.zorphy.dart` / `*.g.dart` parts are NOT in scope: their bodies are
   emitted, so a survivor there is a generator defect, and the contract
   suites cover them instead.
 
   The sweep command is the mirror test slice of the same trees plus the
-  components slice for #311, so a
+  components slices for #311, #307 and #312 and the utils slice for #320, so a
   mutant is verified by the tests that own its file rather than the whole
   suite.
 
@@ -47,14 +47,24 @@
     <file>lib/src/binding/ui_expression_parser.part.dart</file>
     <file>lib/src/binding/ui_expression_tokens.part.dart</file>
     <file>lib/src/binding/zfa_binding_resolver.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/core.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/binding_types.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/resolver.dart</file>
     <file>lib/src/binding/zfa_bound_builder.dart</file>
     <file>lib/src/binding/zfa_item_scope.dart</file>
     <file>lib/src/binding/zfa_two_way_binding.dart</file>
     <file>lib/src/binding/zfa_ui_state_binder.dart</file>
     <file>lib/src/boundary/ui_boundary_error_card.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/codemod.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/migration.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/node_mapping.dart</file>
 # #301: parts of the former 947-LOC lib/src/components/form/fields/select.dart
     <file>lib/src/components/form/fields/select/single.dart</file>
     <file>lib/src/components/form/fields/select/multiple.dart</file>
+# #298: parts of the former 1095-LOC lib/src/components/context_menu.dart
+    <file>lib/src/components/context_menu/region.dart</file>
+    <file>lib/src/components/context_menu/menu.dart</file>
+    <file>lib/src/components/context_menu/item.dart</file>
     <file>lib/src/dispatch/ui_action_dispatcher/types.dart</file>
     <file>lib/src/dispatch/ui_action_dispatcher/dispatcher.dart</file>
     <file>lib/src/registry/ui_render_context.dart</file>
@@ -90,8 +100,12 @@
     <file>lib/src/app/shad_app.dart</file>
     <file>lib/src/app/shad_app_state.dart</file>
     <file>lib/src/app/shad_scroll_behavior.dart</file>
+    <!-- #319: part of the split of lib/src/identified/app/zuraffa_app.dart -->
+    <file>lib/src/identified/app/zuraffa_app/_impl.dart</file>
     <file>lib/src/components/table/cells.dart</file>
     <file>lib/src/components/table/state.dart</file>
+    # #313: part of the former 692-LOC lib/src/devtools/zfa_contract_inspector_overlay.dart
+    <file>lib/src/devtools/zfa_contract_inspector_overlay/zfa_inspector_implementation.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/model.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/capture.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/diff.dart</file>
@@ -120,6 +134,8 @@
     <file>lib/src/components/time_picker/picker.dart</file>
     <file>lib/src/components/time_picker/state.dart</file>
     <file>lib/src/components/time_picker/field.dart</file>
+    <!-- #318: part of the former 631-LOC lib/src/components/form/fields/time_picker.dart -->
+    <file>lib/src/components/form/fields/time_picker/form_field.dart</file>
     <!-- #296: parts of the former 1197-LOC lib/src/components/button.dart.
          shad_button_docs.dart is comment-only (the {@template ShadButton.*}
          doc blocks); shad_button.dart / shad_button_state.dart carry the code. -->
@@ -127,10 +143,26 @@
     <file>lib/src/components/button/shad_button_docs.dart</file>
     <file>lib/src/components/button/shad_button_state.dart</file>
     <file>lib/src/components/slider/slider_state.dart</file>
+<!-- #321: parts of the former 608-LOC lib/src/components/menubar.dart.
+         shad_menubar.dart / shad_menubar_item.dart carry the widgets;
+         shad_menubar_state.dart / shad_menubar_item_state.dart carry the
+         states. menubar.dart is the library root (imports + part directives
+         only), so it stays a single library root with zero API change. -->
+    <file>lib/src/components/menubar/shad_menubar.dart</file>
+    <file>lib/src/components/menubar/shad_menubar_state.dart</file>
+    <file>lib/src/components/menubar/shad_menubar_item.dart</file>
+    <file>lib/src/components/menubar/shad_menubar_item_state.dart</file>
+    <!-- #306: part of the former 811-LOC lib/src/components/resizable.dart. -->
+    <file>lib/src/components/resizable/resizable_state.dart</file>
+    <!-- #320: part of the former 624-LOC lib/src/utils/gesture_detector.dart. -->
+    <file>lib/src/utils/gesture_detector/gesture_detector_state.dart</file>
+    <file>lib/src/components/sonner/sonner_state.dart</file>
+    <file>lib/src/components/textarea/textarea_state.dart</file>
+    <file>lib/src/components/textarea/textarea_resize_grip.dart</file>
   </files>
   <commands>
-    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components</command>
-    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/src/app test/widgets test/src/components test/src/theme test/src/raw_components test/identified test/integration test/e2e test/presentation test/screens test/live_ui test/accessibility test/devtools test/tdd test/testing test/contract test/domain test/agent test/unit test/migration test/packaging test/schema test/scripts test/slice_preview</command>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components test/src/utils</command>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/src/app test/widgets test/src/components test/src/theme test/src/raw_components test/identified test/integration test/e2e test/presentation test/screens test/live_ui test/accessibility test/devtools test/tdd test/testing  test/migration test/packaging test/schema test/scripts test/slice_preview</command>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components test/devtools</command>
   </commands>
 </mutations>

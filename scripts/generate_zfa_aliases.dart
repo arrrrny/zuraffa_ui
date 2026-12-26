@@ -4,17 +4,32 @@
 //
 // The engine (`lib/zfa.dart` and everything it exports) keeps its upstream
 // `Shad*` names so upstream merges stay mechanical. This script writes one
-// `Zfa*` alias per public `Shad*` declaration into
+// `Zfa*` alias per public `Shad*` declaration into the map rooted at
 // `lib/src/identified/mapping/zfa_engine_aliases.dart`, so consumers of
-// `package:zuraffa_ui/zfa.dart` can write Zfa names only.
+// `package:zuraffa_ui/zfa.dart` can write Zfa names only. The map is emitted
+// as the library root plus two `part` files (see the layout note in the
+// generated header) so no single file exceeds the 600-LOC ceiling — the split
+// is generator-emitted, never hand-edited, so regeneration stays faithful.
 //
 // The coverage test `test/identified/zfa_alias_coverage_test.dart` fails when
 // the map drifts from the engine.
 import 'dart:io';
 
-/// The generated map, relative to `lib/`. The generator writes it and the
+/// The generated map root, relative to `lib/`. The generator writes it and the
 /// export walk skips it — it is output, not engine input.
 const _mappingPath = 'src/identified/mapping/zfa_engine_aliases.dart';
+
+/// The directory holding the split part files, relative to `lib/`.
+const _mappingPartDir = 'src/identified/mapping/zfa_engine_aliases';
+
+/// The generated part files, relative to `lib/`.
+const _corePart = '$_mappingPartDir/core_aliases.dart';
+const _componentPart = '$_mappingPartDir/component_aliases.dart';
+
+/// Whether [file] is generated mapping output (the root or one of its parts)
+/// and must be skipped by the engine walk.
+bool _isMappingOutput(String file) =>
+    file == _mappingPath || file.startsWith('$_mappingPartDir/');
 
 /// Shad* names that already carry a Zfa identity elsewhere in the identified
 /// layer; the map must not alias them a second time.
@@ -120,7 +135,7 @@ void main() {
     }
   }
 
-  final buffer = StringBuffer()
+  final header = StringBuffer()
     ..writeln('// GENERATED FILE — do not edit by hand.')
     ..writeln('//')
     ..writeln('// Regenerate with:')
@@ -158,27 +173,173 @@ void main() {
     'the theme alias seam in src/identified/theme/zfa_theme.dart.',
     72,
   )) {
-    buffer.writeln('//   $line');
+    header.writeln('//   $line');
   }
-  buffer.writeln('//');
-  buffer.writeln(
+  header.writeln('//');
+  header.writeln(
     '// Extension declarations cannot be aliased in Dart (they are',
   );
-  buffer.writeln('// reached by dot notation, never typed by name):');
+  header.writeln('// reached by dot notation, never typed by name):');
   for (final extension in extensions) {
-    buffer.writeln('//   $extension');
+    header.writeln('//   $extension');
   }
-  buffer
-    ..writeln('// ignore_for_file: deprecated_member_use_from_same_package')
+  header
+    ..writeln('//')
+    ..writeln('// Layout: this file is the library root. The utils aliases are')
+    ..writeln(
+      '// defined here; the theme/raw/presentation/i18n aliases live in',
+    )
+    ..writeln(
+      '// zfa_engine_aliases/core_aliases.dart and the component aliases in',
+    )
+    ..writeln(
+      '// zfa_engine_aliases/component_aliases.dart (both `part of` this',
+    )
+    ..writeln('// file), so no single file exceeds the 600-LOC ceiling and the')
+    ..writeln('// public API is unchanged.')
     ..writeln();
 
   final imports = declarationsByLibrary.keys.toList()..sort();
+  final importBlock = StringBuffer();
   for (final file in imports) {
-    buffer.writeln("import 'package:zuraffa_ui/$file';");
+    importBlock.writeln("import 'package:zuraffa_ui/$file';");
   }
-  buffer.writeln();
+  importBlock.writeln();
 
+  // Partition the engine libraries across the root and the two parts. The
+  // split is generator-emitted (never hand-edited) so regeneration stays
+  // faithful and every file stays under the 600-LOC ceiling: the root keeps
+  // the foundational utils aliases, the core part takes the
+  // theme/raw/presentation/i18n/app aliases, and the component part takes the
+  // widget aliases.
+  final rootFiles = <String>[];
+  final coreFiles = <String>[];
+  final componentFiles = <String>[];
   for (final file in declarationsByLibrary.keys) {
+    if (file.startsWith('src/utils/')) {
+      rootFiles.add(file);
+    } else if (file.startsWith('src/components/')) {
+      componentFiles.add(file);
+    } else {
+      coreFiles.add(file);
+    }
+  }
+
+  Directory('lib/$_mappingPartDir').createSync(recursive: true);
+
+  // The single-file version carried `ignore_for_file:
+  // deprecated_member_use_from_same_package` because the map aliases a few
+  // deprecated Shad* members. After the split that ignore belongs in whichever
+  // part actually aliases a deprecated target — never in a file that has none
+  // (an unnecessary ignore is itself an info under --fatal-infos).
+  final deprecatedNames = _deprecatedNames(files);
+  bool hasDeprecated(List<String> partFiles) => partFiles.any(
+    (f) => (declarationsByLibrary[f] ?? const <_Declaration>[]).any(
+      (d) => deprecatedNames.contains(d.name),
+    ),
+  );
+
+  final root = StringBuffer()
+    ..write(header.toString())
+    ..write(importBlock.toString())
+    ..writeln("part 'zfa_engine_aliases/core_aliases.dart';")
+    ..writeln("part 'zfa_engine_aliases/component_aliases.dart';")
+    ..writeln();
+  if (hasDeprecated(rootFiles)) {
+    _deprecatedIgnore(root);
+  }
+  _writeAliases(root, rootFiles, declarationsByLibrary);
+
+  final core = StringBuffer()
+    ..writeln(
+      '// GENERATED FILE — part of zfa_engine_aliases.dart — do not edit by hand.',
+    )
+    ..writeln("part of '../zfa_engine_aliases.dart';")
+    ..writeln();
+  if (hasDeprecated(coreFiles)) {
+    _deprecatedIgnore(core);
+  }
+  _writeAliases(core, coreFiles, declarationsByLibrary);
+
+  final component = StringBuffer()
+    ..writeln(
+      '// GENERATED FILE — part of zfa_engine_aliases.dart — do not edit by hand.',
+    )
+    ..writeln("part of '../zfa_engine_aliases.dart';")
+    ..writeln();
+  if (hasDeprecated(componentFiles)) {
+    _deprecatedIgnore(component);
+  }
+  _writeAliases(component, componentFiles, declarationsByLibrary);
+
+  File('lib/$_mappingPath')
+    ..parent.createSync(recursive: true)
+    ..writeAsStringSync('${root.toString().trimRight()}\n');
+  File('lib/$_corePart').writeAsStringSync('${core.toString().trimRight()}\n');
+  File(
+    'lib/$_componentPart',
+  ).writeAsStringSync('${component.toString().trimRight()}\n');
+
+  final aliasCount = seen.length;
+  stdout.writeln(
+    'wrote $_mappingPath, $_corePart, $_componentPart: '
+    '$aliasCount aliases from ${declarationsByLibrary.length} engine libraries',
+  );
+  if (extensions.isNotEmpty) {
+    stdout.writeln(
+      'skipped ${extensions.length} extensions: ${extensions.join(', ')}',
+    );
+  }
+}
+
+/// Names of engine declarations marked `@deprecated` (via a column-0
+/// `@deprecated`/`@Deprecated(` annotation), by pairing each top-level
+/// annotation with the top-level declaration it precedes. Indented
+/// annotations (class members) are ignored so they never falsely deprecate a
+/// following top-level declaration.
+Set<String> _deprecatedNames(Map<String, String> engineFiles) {
+  final names = <String>{};
+  for (final entry in engineFiles.entries) {
+    final lines = File('lib/${entry.key}').readAsStringSync().split('\n');
+    var lastTopLevelAnnotation = -1;
+    var lastTopLevelDeclaration = -1;
+    for (var i = 0; i < lines.length; i++) {
+      final line = lines[i];
+      final trimmed = line.trim();
+      final isColumnZero = line == trimmed;
+      if (isColumnZero && trimmed.toLowerCase().startsWith('@deprecated')) {
+        lastTopLevelAnnotation = i;
+      }
+      final declaration = _parseDeclaration(line);
+      if (declaration != null && isColumnZero) {
+        if (lastTopLevelAnnotation > lastTopLevelDeclaration &&
+            lastTopLevelAnnotation < i) {
+          names.add(declaration.name);
+        }
+        lastTopLevelDeclaration = i;
+        lastTopLevelAnnotation = -1;
+      }
+    }
+  }
+  return names;
+}
+
+/// Writes the `deprecated_member_use_from_same_package` ignore for [b] with
+/// the explanatory comment the `document_ignores` lint requires.
+void _deprecatedIgnore(StringBuffer b) {
+  b.writeln('// The map aliases a few deprecated Shad* members; this ignore');
+  b.writeln('// keeps the generated map stable when upstream deprecates one.');
+  b.writeln('// ignore_for_file: deprecated_member_use_from_same_package');
+}
+
+/// Writes the aliases for [files] (engine library paths) into [buffer], one
+/// `// <file>` group per engine library.
+void _writeAliases(
+  StringBuffer buffer,
+  List<String> files,
+  Map<String, List<_Declaration>> declarationsByLibrary,
+) {
+  for (final file in files) {
     buffer.writeln('// $file');
     for (final declaration in declarationsByLibrary[file]!) {
       final alias = _aliasFor(declaration.name);
@@ -202,23 +363,6 @@ void main() {
       }
     }
     buffer.writeln();
-  }
-
-  final output = File(
-    'lib/$_mappingPath',
-  );
-  output.parent.createSync(recursive: true);
-  output.writeAsStringSync('${buffer.toString().trimRight()}\n');
-
-  final aliasCount = seen.length;
-  stdout.writeln(
-    'wrote ${output.path}: $aliasCount aliases '
-    'from ${declarationsByLibrary.length} engine libraries',
-  );
-  if (extensions.isNotEmpty) {
-    stdout.writeln(
-      'skipped ${extensions.length} extensions: ${extensions.join(', ')}',
-    );
   }
 }
 
@@ -258,10 +402,10 @@ Map<String, String> _exportedEngineFiles(String source) {
   ];
   while (pending.isNotEmpty) {
     final file = pending.removeLast();
-    // Never walk the map itself: it is the generator's output, so its own
-    // `Zfa*` declarations (e.g. `ZfaShadows`) would otherwise be read back as
-    // engine names and re-aliased on every run.
-    if (file == _mappingPath) continue;
+    // Never walk the map itself (root or parts): it is the generator's
+    // output, so its own `Zfa*` declarations (e.g. `ZfaShadows`) would
+    // otherwise be read back as engine names and re-aliased on every run.
+    if (_isMappingOutput(file)) continue;
     if (libraries.containsKey(file)) continue;
     final path = File('lib/$file');
     if (!path.existsSync()) {
