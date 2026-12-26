@@ -22,7 +22,7 @@
   "src/devtools/zfa_xray_tree/model.dart": "0f8769d7f442ae4f0f74fe7540a76d39598fadda",
   "src/devtools/zfa_xray_actions.dart": "8aaeb5df3483a94ddbcf89503f3b163d25c2c12d",
   "src/devtools/zfa_xray_tree.dart": "481a6ca123faa87844b297fdcbfd75d32df6dcf9",
-  "src/devtools/zfa_contract_inspector_overlay/zfa_inspector_implementation.dart": "4e387e6a28d147c2bc6446c4fc8b57ebfc2526b6",
+  "src/devtools/zfa_contract_inspector_overlay/zfa_inspector_binding.dart": "cce3890dff3f8ce5a61a16a090db1cfd25033a9d",
   "src/devtools/zfa_contract_inspector_overlay.dart": "071fd98b16db1f09962b587adbf3163d70ff6192",
   "src/devtools/zfa_xray_element.dart": "308027ea9dbbf9c72cef86ea70c98274c18257f2",
   "src/devtools/zfa_xray_seam.dart": "f160ee1d5e4d13c0a78f456527ea11f21fe700d1",
