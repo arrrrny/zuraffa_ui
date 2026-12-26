@@ -3560,6 +3560,20 @@ package:zuraffa_ui/dynamic_ui.dart:
   UiScreenDocumentMockData (see above)
   UiScreenDocumentPatch (see above)
   UiScreenDocumentWireFixtures (see above)
+  UiScreenLiveIssue (class extends Object, final, immutable):
+    new (const constructor: UiScreenLiveIssue Function({required UiScreenLiveIssueKind kind, required String message}))
+    kind (getter: UiScreenLiveIssueKind)
+    message (getter: String)
+    toString (method: String Function())
+  UiScreenLiveIssueKind (enum):
+    corruptFrame (enum constant: UiScreenLiveIssueKind)
+    duplicatePatch (enum constant: UiScreenLiveIssueKind)
+    incompatibleProtocol (enum constant: UiScreenLiveIssueKind)
+    invalidDocument (enum constant: UiScreenLiveIssueKind)
+    linkInUse (enum constant: UiScreenLiveIssueKind)
+    missingDocument (enum constant: UiScreenLiveIssueKind)
+    revisionGap (enum constant: UiScreenLiveIssueKind)
+    values (static const getter: List<UiScreenLiveIssueKind>)
   UiScreenRenderer (class extends StatefulWidget):
     live (static method: Widget Function({UiActionDispatcher? actions, required ZfaController<Object, ZorphyIntentBase, Object> controller, Key? key, ZfaLink<UiScreenDocument>? link, ZfaNavigationPort? navigation, void Function(UiScreenLiveIssue)? onIssue, ZfaWidgetRegistry? registry, ZfaBindingResolver? resolver, Future<UiScreenDocument?> Function()? resync, required String screenId, required ZfaStore store, ZfaUiStateBinder? uiState}))
     fromDocument (constructor: UiScreenRenderer Function(UiScreenDocument, {UiActionDispatcher? actions, required ZfaController<Object, ZorphyIntentBase, Object> controller, Key? key, ZfaNavigationPort? navigation, ZfaWidgetRegistry? registry, ZfaBindingResolver? resolver, required ZfaStore store, ZfaUiStateBinder? uiState}))
@@ -12427,7 +12441,7 @@ package:zuraffa_ui/zfa.dart:
     groups= (setter: int)
     listenable (getter: Listenable)
     listenable= (setter: Listenable)
-    registeredOTPs (getter: List<_RegisteredOtp>)
+    registeredOTPs (getter: List<_RegisteredOtp>, internal)
     result (getter: ValueNotifier<String>)
     result= (setter: ValueNotifier<String>)
     values (getter: List<String>)
@@ -15165,6 +15179,8 @@ package:zuraffa_ui/zfa.dart:
   UiScreenDocumentMockData (see above)
   UiScreenDocumentPatch (see above)
   UiScreenDocumentWireFixtures (see above)
+  UiScreenLiveIssue (see above)
+  UiScreenLiveIssueKind (see above)
   UiScreenLivePatchFrame (see above)
   UiScreenPatchFrame (see above)
   UiScreenRenderer (see above)
@@ -16364,8 +16380,6 @@ package:zuraffa_ui/src/theme/components/tooltip.dart:
   _$ShadTooltipTheme (non-public)
 package:zuraffa_ui/src/theme/data.dart:
   _$ShadThemeData (non-public)
-package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart:
-  UiScreenLiveIssue (non-public)
 dart:async:
   Future (referenced)
   Stream (referenced)
@@ -17078,27 +17092,27 @@ package:vector_graphics_compiler/src/svg/theme.dart:
   SvgTheme@1 (referenced)
 package:vector_math/vector_math_64.dart:
   Matrix4 (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.11.3):
+package:zorphy_annotation/src/archetype_bases.dart (^3.11.4):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyEntityBase (referenced)
   ZorphyIntentBase (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.11.3):
+package:zorphy_annotation/src/boundary.dart (^3.11.4):
   BoundaryErr (referenced)
   FieldViolation (referenced)
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.11.3):
+package:zorphy_annotation/src/lens.dart (^3.11.4):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/patch.dart (^3.11.3):
+package:zorphy_annotation/src/patch.dart (^3.11.4):
   PatchValue (referenced)
   ZorphyPatch (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.3):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.4):
   ZorphyEntityDescriptor (referenced)
   ZorphySingleKeyDescriptor (referenced)
   ZorphyValueDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.11.3):
+package:zorphy_annotation/src/zorphy_field.dart (^3.11.4):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.3):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.4):
   ZorphyWireMode (referenced)
 package:zuraffa/src/di/zfa_container.dart:
   ZfaContainer (referenced)
