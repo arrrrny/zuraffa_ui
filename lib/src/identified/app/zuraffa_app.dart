@@ -5,8 +5,8 @@ import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/identified/contract/skin_contract_kit.dart';
 import 'package:zuraffa_ui/src/identified/theme/zfa_theme.dart';
 import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
-
-part 'zuraffa_app/_impl.dart';
+part 'zuraffa_app/zuraffa_app.dart';
+part 'zuraffa_app/zfa_violation_banner.dart';
 
 /// The certified app shell of the skin lane.
 ///
@@ -296,59 +296,4 @@ class ZuraffaApp extends StatefulWidget with ZfaContract {
 
   @override
   State<ZuraffaApp> createState() => _ZuraffaAppState();
-}
-
-/// The violation chrome mounted by [ZuraffaApp].
-///
-/// Listens to the audit bus; while it holds violations and [enabled] is true,
-/// a banner is overlaid at the top of the wrapped [child].
-class ZfaViolationChrome extends StatelessWidget {
-  /// Creates the chrome wrapping [child].
-  const ZfaViolationChrome({
-    super.key,
-    required this.bus,
-    this.enabled = true,
-    required this.child,
-  });
-
-  /// The audit bus listened to.
-  final ZfaAuditBus bus;
-
-  /// Whether the banner is shown when violations exist.
-  final bool enabled;
-
-  /// The wrapped app content.
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return ZfaSignalBuilder<List<ZfaContractViolation>>(
-      signal: bus.violations,
-      builder: (context, violations) {
-        if (!enabled || violations.isEmpty) {
-          return child;
-        }
-        final chrome = Stack(
-          children: [
-            Positioned.fill(child: child),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: _ZfaViolationBanner(violations: violations),
-            ),
-          ],
-        );
-        if (Directionality.maybeOf(context) != null) {
-          return chrome;
-        }
-        // The chrome may sit above any Directionality; resolve one from the
-        // market or the locale so the banner renders in the right direction.
-        return Directionality(
-          textDirection: _textDirectionFor(context),
-          child: chrome,
-        );
-      },
-    );
-  }
 }

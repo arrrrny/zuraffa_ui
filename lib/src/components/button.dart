@@ -11,24 +11,7 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/separated_iterable.dart';
-
+part 'button/shad_button_variant.dart';
+part 'button/shad_button_base.dart';
 part 'button/shad_button.dart';
-part 'button/shad_button_docs.dart';
 part 'button/shad_button_state.dart';
-
-/// Variants available for the [ShadButton] widget.
-enum ShadButtonVariant {
-  primary,
-  destructive,
-  outline,
-  secondary,
-  ghost,
-  link,
-}
-
-/// Size options available for the [ShadButton] widget.
-enum ShadButtonSize {
-  regular,
-  sm,
-  lg,
-}

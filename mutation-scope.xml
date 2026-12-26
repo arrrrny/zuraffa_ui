@@ -47,26 +47,16 @@
     <file>lib/src/binding/ui_expression_parser.part.dart</file>
     <file>lib/src/binding/ui_expression_tokens.part.dart</file>
     <file>lib/src/binding/zfa_binding_resolver.dart</file>
-    <file>lib/src/binding/zfa_binding_resolver/core.dart</file>
-    <file>lib/src/binding/zfa_binding_resolver/binding_types.dart</file>
-    <file>lib/src/binding/zfa_binding_resolver/resolver.dart</file>
     <file>lib/src/binding/zfa_bound_builder.dart</file>
     <file>lib/src/binding/zfa_item_scope.dart</file>
     <file>lib/src/binding/zfa_two_way_binding.dart</file>
     <file>lib/src/binding/zfa_ui_state_binder.dart</file>
     <file>lib/src/boundary/ui_boundary_error_card.dart</file>
-    <file>lib/src/migration/ui_v8_codemod/codemod.dart</file>
     <file>lib/src/migration/ui_v8_codemod/migration.dart</file>
-    <file>lib/src/migration/ui_v8_codemod/node_mapping.dart</file>
 # #301: parts of the former 947-LOC lib/src/components/form/fields/select.dart
     <file>lib/src/components/form/fields/select/single.dart</file>
     <file>lib/src/components/form/fields/select/multiple.dart</file>
 # #298: parts of the former 1095-LOC lib/src/components/context_menu.dart
-    <file>lib/src/components/context_menu/region.dart</file>
-    <file>lib/src/components/context_menu/menu.dart</file>
-    <file>lib/src/components/context_menu/item.dart</file>
-    <file>lib/src/dispatch/ui_action_dispatcher/types.dart</file>
-    <file>lib/src/dispatch/ui_action_dispatcher/dispatcher.dart</file>
     <file>lib/src/registry/ui_render_context.dart</file>
     <file>lib/src/registry/zfa_styled_node.dart</file>
     <file>lib/src/registry/zfa_theme_scope.dart</file>
@@ -82,10 +72,6 @@
     <file>lib/src/widgets/collections/data_table_node_builder.dart</file>
     <file>lib/src/widgets/collections/list_view_node_builder.dart</file>
     <file>lib/src/widgets/display/display_node_builders.dart</file>
-    <file>lib/src/widgets/display/display_node_builders/text_display.part.dart</file>
-    <file>lib/src/widgets/display/display_node_builders/media_display.part.dart</file>
-    <file>lib/src/widgets/display/display_node_builders/price_display.part.dart</file>
-    <file>lib/src/widgets/display/display_node_builders/data_display.part.dart</file>
     <file>lib/src/widgets/interactive/interactive_button_node.part.dart</file>
     <file>lib/src/widgets/interactive/interactive_input_node.part.dart</file>
     <file>lib/src/widgets/interactive/interactive_node_builders.dart</file>
@@ -105,7 +91,6 @@
     <file>lib/src/components/table/cells.dart</file>
     <file>lib/src/components/table/state.dart</file>
     # #313: part of the former 692-LOC lib/src/devtools/zfa_contract_inspector_overlay.dart
-    <file>lib/src/devtools/zfa_contract_inspector_overlay/zfa_inspector_implementation.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/model.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/capture.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/diff.dart</file>
@@ -124,41 +109,100 @@
     <file>lib/src/theme/text_theme/theme/google_font_helpers.dart</file>
     <file>lib/src/components/date_picker/widget.dart</file>
     <file>lib/src/components/date_picker/state.dart</file>
+<<<<<<< HEAD
+    # #286: split/base/helper files created by the 600-LOC decomposition PR
+    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_resolver.dart</file>
+=======
 <file>lib/src/components/input/shad_input.dart</file>
     <file>lib/src/components/input/shad_input_state.dart</file>
-    <file>lib/src/components/input/shad_input_build.dart</file>
-    <file>lib/src/components/input/selection_gesture.dart</file>
-    <file>lib/src/components/input/selection_toolbar.dart</file>
-    <file>lib/src/components/input/toolbar_button.dart</file>
-    <file>lib/src/components/time_picker/models.dart</file>
-    <file>lib/src/components/time_picker/picker.dart</file>
-    <file>lib/src/components/time_picker/state.dart</file>
-    <file>lib/src/components/time_picker/field.dart</file>
     <!-- #318: part of the former 631-LOC lib/src/components/form/fields/time_picker.dart -->
-    <file>lib/src/components/form/fields/time_picker/form_field.dart</file>
     <!-- #296: parts of the former 1197-LOC lib/src/components/button.dart.
          shad_button_docs.dart is comment-only (the {@template ShadButton.*}
          doc blocks); shad_button.dart / shad_button_state.dart carry the code. -->
+>>>>>>> origin/master
     <file>lib/src/components/button/shad_button.dart</file>
-    <file>lib/src/components/button/shad_button_docs.dart</file>
+    <file>lib/src/components/button/shad_button_base.dart</file>
     <file>lib/src/components/button/shad_button_state.dart</file>
-    <file>lib/src/components/slider/slider_state.dart</file>
+<<<<<<< HEAD
+    <file>lib/src/components/button/shad_button_variant.dart</file>
+    <file>lib/src/components/calendar/shad_calendar.dart</file>
+    <file>lib/src/components/calendar/shad_calendar_base.dart</file>
+    <file>lib/src/components/calendar/shad_calendar_state.dart</file>
+    <file>lib/src/components/calendar/shad_calendar_state_helpers.dart</file>
+    <file>lib/src/components/calendar/shad_date_time_range.dart</file>
+    <file>lib/src/components/context_menu/shad_context_menu_item_state.dart</file>
+    <file>lib/src/components/context_menu/shad_context_menu_region.dart</file>
+    <file>lib/src/components/context_menu/shad_context_menu_state.dart</file>
+    <file>lib/src/components/date_picker/widget_base.dart</file>
+    <file>lib/src/components/form/fields/time_picker/shad_form_builder_time_picker_state.dart</file>
+    <file>lib/src/components/form/fields/time_picker/shad_time_picker_form_field.dart</file>
+    <file>lib/src/components/input/ShadInputStateHelpers.dart</file>
+    <file>lib/src/components/input/input_selection_gesture_detector_builder.dart</file>
+    <file>lib/src/components/input/part_1.dart</file>
+    <file>lib/src/components/input/shad_input.dart</file>
+    <file>lib/src/components/input/shad_input_base.dart</file>
+    <file>lib/src/components/input/shad_input_state.dart</file>
+    <file>lib/src/components/input_otp/shad_input_otp.dart</file>
+    <file>lib/src/components/input_otp/shad_input_otpslot_state.dart</file>
+    <file>lib/src/components/menubar/shad_menubar.dart</file>
+    <file>lib/src/components/menubar/shad_menubar_item_state.dart</file>
+    <file>lib/src/components/resizable/shad_resizable_panel.dart</file>
+    <file>lib/src/components/resizable/shad_resizable_panel_group_state.dart</file>
+    <file>lib/src/components/resizable/shad_resize_result.dart</file>
+    <file>lib/src/components/select/ShadSelectStateHelpers.dart</file>
+    <file>lib/src/components/select/shad_option.dart</file>
+    <file>lib/src/components/select/shad_select.dart</file>
+    <file>lib/src/components/select/shad_select_base.dart</file>
+    <file>lib/src/components/select/shad_select_state.dart</file>
+    <file>lib/src/components/select/shad_selected_option_builder.dart</file>
+    <file>lib/src/components/sheet/ShadSheetStateHelpers.dart</file>
+    <file>lib/src/components/sheet/shad_sheet.dart</file>
+    <file>lib/src/components/sheet/shad_sheet_gesture_detector.dart</file>
+    <file>lib/src/components/sheet/shad_sheet_inherited_widget.dart</file>
+    <file>lib/src/components/sheet/shad_sheet_state.dart</file>
+    <file>lib/src/components/slider/shad_slider_interaction.dart</file>
+    <file>lib/src/components/slider/shad_slider_state.dart</file>
+    <file>lib/src/components/sonner/shad_sonner_scope.dart</file>
+    <file>lib/src/components/sonner/shad_sonner_state.dart</file>
+    <file>lib/src/components/tabs/shad_tab.dart</file>
+    <file>lib/src/components/tabs/shad_tab_state.dart</file>
+    <file>lib/src/components/tabs/shad_tabs.dart</file>
+    <file>lib/src/components/textarea/shad_textarea.dart</file>
+    <file>lib/src/components/textarea/shad_textarea_state.dart</file>
+    <file>lib/src/components/time_picker/shad_day_period.dart</file>
+    <file>lib/src/components/time_picker/shad_time_picker_state.dart</file>
+    <file>lib/src/components/time_picker/shad_time_picker_text_editing_controller.dart</file>
+    <file>lib/src/components/toggle_group/shad_toggle_group_item.dart</file>
+    <file>lib/src/components/toggle_group/shad_toggle_group_type.dart</file>
+    <file>lib/src/devtools/zfa_contract_inspector_overlay/zfa_inspector_binding.dart</file>
+    <file>lib/src/dispatch/ui_action_dispatcher/ui_action_dispatcher.dart</file>
+    <file>lib/src/dispatch/ui_action_dispatcher/zfa_intent_decoder.dart</file>
+    <file>lib/src/identified/app/zuraffa_app/zfa_violation_banner.dart</file>
+    <file>lib/src/identified/app/zuraffa_app/zuraffa_app.dart</file>
+    <file>lib/src/identified/mapping/zfa_engine_aliases_part1.dart</file>
+    <file>lib/src/identified/mapping/zfa_engine_aliases_part2.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/MigrationNodes.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/MigrationSupport.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/migration.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/ui_migration_diagnostic_kind.dart</file>
+    <file>lib/src/theme/text_theme/theme/omit_family_and_package_extension.dart</file>
+    <file>lib/src/theme/text_theme/theme/shad_text_theme.dart</file>
+    <file>lib/src/utils/gesture_detector/shad_gesture_detector_state.dart</file>
+    <file>lib/src/utils/gesture_detector/shad_hover_strategies.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/zfa_metric_display.dart</file>
+    <file>lib/src/widgets/display/display_node_builders/zfa_text_display.dart</file>
+=======
 <!-- #321: parts of the former 608-LOC lib/src/components/menubar.dart.
          shad_menubar.dart / shad_menubar_item.dart carry the widgets;
          shad_menubar_state.dart / shad_menubar_item_state.dart carry the
          states. menubar.dart is the library root (imports + part directives
          only), so it stays a single library root with zero API change. -->
     <file>lib/src/components/menubar/shad_menubar.dart</file>
-    <file>lib/src/components/menubar/shad_menubar_state.dart</file>
-    <file>lib/src/components/menubar/shad_menubar_item.dart</file>
     <file>lib/src/components/menubar/shad_menubar_item_state.dart</file>
     <!-- #306: part of the former 811-LOC lib/src/components/resizable.dart. -->
-    <file>lib/src/components/resizable/resizable_state.dart</file>
     <!-- #320: part of the former 624-LOC lib/src/utils/gesture_detector.dart. -->
-    <file>lib/src/utils/gesture_detector/gesture_detector_state.dart</file>
-    <file>lib/src/components/sonner/sonner_state.dart</file>
-    <file>lib/src/components/textarea/textarea_state.dart</file>
-    <file>lib/src/components/textarea/textarea_resize_grip.dart</file>
+>>>>>>> origin/master
   </files>
   <commands>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components test/src/utils</command>

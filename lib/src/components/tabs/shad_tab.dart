@@ -1,10 +1,5 @@
 part of '../tabs.dart';
 
-/// {@template ShadTab}
-/// Represents a single tab item within a [ShadTabs] widget.
-///
-/// Includes properties for styling, content, and interaction handling.
-/// {@endtemplate}
 class ShadTab<T> extends StatefulWidget implements PreferredSizeWidget {
   /// {@macro ShadTab}
   const ShadTab({
