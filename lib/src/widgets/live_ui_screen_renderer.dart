@@ -173,6 +173,17 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   /// current one in [dispose].
   UiRenderContext? _context;
 
+  /// The binding resolver the xray capture resolves through, cached per State.
+  ///
+  /// `_captureXrayTree` mints a fresh one per capture otherwise, and every
+  /// bound node the resolver binds mints a `ZfaSignal` + `ZfaEffect` retained
+  /// in this State's owner island for the widget's lifetime — the island would
+  /// grow by ~(bound nodes × 2) per xray capture. Caching it bounds the growth
+  /// to one set per bound node per widget, matching `UiRenderContext`'s cached
+  /// resolver; it is disposed in [dispose] and dropped when the store or
+  /// screen changes (see [didUpdateWidget]).
+  ZfaBindingResolver? _xrayResolver;
+
   /// The last revision applied, or `null` when nothing has been applied yet on
   /// this attachment.
   ///
@@ -241,6 +252,9 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     if (oldWidget.store != widget.store ||
         oldWidget.screenId != widget.screenId) {
       _detachStore();
+      // The resolver captures the store, so drop it with the old one.
+      _xrayResolver?.dispose();
+      _xrayResolver = null;
       _resetStreamState();
       _attachStore();
     }
@@ -272,6 +286,8 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       _xrayProbe = null;
     }
     _context?.dispose();
+    _xrayResolver?.dispose();
+    _xrayResolver = null;
     _detachStore();
     unawaited(_patchSubscription?.cancel());
     super.dispose();
@@ -520,15 +536,18 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     // Issue #1242: resolve bound nodes (e.g. a metric bound to
     // `local:/score/total`) to their displayed text, mirroring the render
     // context's binding resolver, so the xray tree/query shows the resolved
-    // value instead of the empty static text. Without a resolver the capture
-    // stays static, exactly as before.
+    // value instead of the empty static text. The resolver is cached per
+    // State (see [_xrayResolver]) so the reactive nodes it mints do not
+    // accumulate per capture; a host resolver wins, and a snapshot captured
+    // with no resolver at all stays static, exactly as before.
     final resolver =
         widget.resolver ??
-        ZfaBindingResolver(
+        (_xrayResolver ??= ZfaBindingResolver(
           owner: this,
           store: widget.store,
-          localParams: () => document.initialLocalParams,
-        );
+          localParams: () =>
+              _document.value?.initialLocalParams ?? const <String, Object?>{},
+        ));
     return ZfaXrayTreeSnapshot.capture(
       document.root,
       context: ZfaXrayCaptureContext(
