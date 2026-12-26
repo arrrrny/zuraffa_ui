@@ -86,17 +86,8 @@ jobs:
   # longer reddens this job, while a renamed/added/removed/retyped declaration
   # still fails with the isolated -/+ lines (zuraffa_ci#70).
   api:
-    name: api.txt golden is current
+    name: public API surface clean (strict, #360)
     runs-on: ubuntu-latest
-    env:
-      # The engine pin the fleet's adapters resolve (the fleet activation
-      # contract): a caret so the latest 1.x carrying `api-golden` activates.
-      ZURAFFA_CI_VERSION: ^1.0.0
-      # `zci api-golden` ships in zuraffa_ci 1.2.0. Without this floor a 1.1.x
-      # engine treats `api-golden` as no subcommand and silently runs the
-      # whole local_ci gate instead; the floor refuses (exit 2) and names the
-      # activation remedy until the release lands.
-      ZCI_MIN_VERSION: 1.2.0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -105,27 +96,16 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
-      - name: Activate the zci engine
-        run: dart pub global activate zuraffa_ci "$ZURAFFA_CI_VERSION"
-      - name: Public API golden is current
-        run: |
-          # The activated executables live in the pub-cache bin.
-          export PATH="${PUB_CACHE:-$HOME/.pub-cache}/bin:$PATH"
-          zci api-golden check
-
-  # api_summary default gate — issue #400 (acceptance follow-up to PR #382,
-  # owning the #298 item 7 remainder). The repo adopts
-  # `--allow-non-public-types` as api_summary's default gate: plain `--check`
-  # is red on non-defects this repo cannot fix without breaking codegen
-  # integrity or barrel design — ~42 zorphy-generated `_$*Theme` mixin bases
-  # (generator output; hand-editing `*.zorphy.dart` is off-limits),
-  # `UiScreenLiveIssue` (public type in an internal lib), `_ShadCalendarParams`,
-  # and 5 primary-barrel export gaps (the barrel is deliberately `Zfa*`-only;
-  # widening it creates ~47 sibling gaps — #360). Barrel widening rejected as a
-  # dead end; the flag is the adopted default (verified: exits 0). No separate
-  # CI `--check` gate is added yet: #360 forbids a blind flag-tolerating check
-  # gate, and #360 owns the real surface clearing, after which the strict gate
-  # (no flag) is restored. The `api` job above still enforces the api.txt golden.
+      # Strict public-API gate (issue #360, resolved 2026-12-26): zuraffa_ci
+      # 1.5.9 carries dart-lang/tools#3009 — it stops cascading zuraffa_ui
+      # engine exports into ~47 sibling barrel gaps and understands the zorphy
+      # `_$*` mixin bases — so the strict `--check` (api.txt golden + surface,
+      # NO flag) runs clean. The blanket `--allow-non-public-types` opt-out
+      # adopted under #400 is not kept, and the stale `api_summary` package is
+      # gone from pubspec; zci api-golden (which shells to that stale package)
+      # is replaced by this 1.5.9 check.
+      - name: Public API surface clean (strict, #360)
+        run: dart run zuraffa_ci:api_summary --check
 
   # Mutation gate over the v8 hand-written surface
   # (`lib/src/{ast,binding,boundary,dispatch,registry,widgets}/`).
