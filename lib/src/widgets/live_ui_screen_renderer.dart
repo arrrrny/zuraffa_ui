@@ -517,12 +517,25 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   ZfaXrayTreeSnapshot _captureXrayTree() {
     final document = _document.value;
     if (document == null) return ZfaXrayTreeSnapshot.empty();
+    // Issue #1242: resolve bound nodes (e.g. a metric bound to
+    // `local:/score/total`) to their displayed text, mirroring the render
+    // context's binding resolver, so the xray tree/query shows the resolved
+    // value instead of the empty static text. Without a resolver the capture
+    // stays static, exactly as before.
+    final resolver =
+        widget.resolver ??
+        ZfaBindingResolver(
+          owner: this,
+          store: widget.store,
+          localParams: () => document.initialLocalParams,
+        );
     return ZfaXrayTreeSnapshot.capture(
       document.root,
       context: ZfaXrayCaptureContext(
         locale: _xrayLocale,
         textDirection: _xrayTextDirection,
         isVisible: _isNodeVisible,
+        resolver: resolver,
       ),
     );
   }

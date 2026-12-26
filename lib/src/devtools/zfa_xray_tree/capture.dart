@@ -153,12 +153,14 @@ final class ZfaXrayTreeSnapshot {
     ZfaXrayCaptureContext context,
   ) {
     final slot = node is SlotUiNode ? node : null;
+    final resolvedText = _resolvedTextOf(node, context.resolver);
     return ZfaXrayNodeSnapshot(
       contractId: node.contractId,
       nodeType: node.runtimeType.toString(),
       semanticsLabel: _semanticsLabelOf(node),
       text: _textOf(node),
       value: _valueOf(node),
+      resolvedText: resolvedText,
       visible: context.isNodeVisible(node),
       visibleWhen: node.visibleWhen,
       enabled: node is! InteractiveUiNode || node.enabled,
@@ -203,6 +205,32 @@ Object? _valueOf(UiNode node) => switch (node) {
   ZfaProgressNode() => node.value,
   _ => null,
 };
+
+/// The node's primary binding URI, when it has one (issue #1242).
+///
+/// Display and interactive nodes carry a reactive `bind` for their primary
+/// value; a node without one yields `null`, so unbound nodes are untouched.
+String? _bindOf(UiNode node) => switch (node) {
+  DisplayUiNode() => node.bind,
+  InteractiveUiNode() => node.bind,
+  _ => null,
+};
+
+/// The text a bound node resolves to under [resolver], or `null` when the
+/// node is unbound, the resolver is absent, or the binding is broken.
+///
+/// A broken binding yields `null` so the capture falls back to the static
+/// `text`/`value` rather than surfacing a diagnostic as if it were text.
+String? _resolvedTextOf(UiNode node, ZfaBindingResolver? resolver) {
+  if (resolver == null) return null;
+  final bind = _bindOf(node);
+  if (bind == null) return null;
+  final bound = resolver.bind(bind);
+  if (bound.diagnostic != null) return null;
+  final value = bound.value;
+  if (value == null) return null;
+  return value is String ? value : '$value';
+}
 
 Iterable<UiNode> _childrenOf(UiNode node) sync* {
   switch (node) {
