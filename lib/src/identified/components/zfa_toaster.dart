@@ -3,6 +3,11 @@ import 'package:zuraffa_ui/src/components/toast.dart';
 import 'package:zuraffa_ui/src/identified/contract/skin_contract_kit.dart';
 import 'package:zuraffa_ui/src/identified/mapping/zfa_engine_aliases.dart';
 
+/// The certified toaster state alias, re-exported so a barrel-only skin can
+/// name [ZfaToasterState] without importing the engine library (#360).
+export 'package:zuraffa_ui/src/identified/mapping/zfa_engine_aliases.dart'
+    show ZfaToasterState;
+
 /// The certified toaster of the skin lane.
 ///
 /// Wraps [ShadToaster] with the typed contract protocol
