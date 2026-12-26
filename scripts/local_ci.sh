@@ -23,8 +23,9 @@ export ZURAFFA_CI_VERSION
 # below one shard of the changed-scope sweep. Raise it for a gate invocation;
 # the idle watchdog still kills a silent, CPU-flat step, and gate-run.sh's
 # budget still bounds the whole run. A caller-supplied --step-timeout/--timeout
-# wins, and a subcommand (`coverage`, `workspace`, ...) is dispatched on its own
-# first argument, so it is never given a flag its parser does not know.
+# wins. A non-flag first argument (a subcommand, if one is ever added) is
+# dispatched on its own and receives no adapter flags, so it is never given a
+# flag its parser does not know.
 STEP_TIMEOUT_DEFAULT=18000
 # Both exec sites use ${step_timeout_args[@]+"${step_timeout_args[@]}"} rather
 # than "${step_timeout_args[@]}": bash < 4.4 (macOS /bin/bash 3.2) treats an
