@@ -113,6 +113,20 @@ jobs:
           export PATH="${PUB_CACHE:-$HOME/.pub-cache}/bin:$PATH"
           zci api-golden check
 
+  # api_summary default gate — issue #400 (acceptance follow-up to PR #382,
+  # owning the #298 item 7 remainder). The repo adopts
+  # `--allow-non-public-types` as api_summary's default gate: plain `--check`
+  # is red on non-defects this repo cannot fix without breaking codegen
+  # integrity or barrel design — ~42 zorphy-generated `_$*Theme` mixin bases
+  # (generator output; hand-editing `*.zorphy.dart` is off-limits),
+  # `UiScreenLiveIssue` (public type in an internal lib), `_ShadCalendarParams`,
+  # and 5 primary-barrel export gaps (the barrel is deliberately `Zfa*`-only;
+  # widening it creates ~47 sibling gaps — #360). Barrel widening rejected as a
+  # dead end; the flag is the adopted default (verified: exits 0). No separate
+  # CI `--check` gate is added yet: #360 forbids a blind flag-tolerating check
+  # gate, and #360 owns the real surface clearing, after which the strict gate
+  # (no flag) is restored. The `api` job above still enforces the api.txt golden.
+
   # Mutation gate over the v8 hand-written surface
   # (`lib/src/{ast,binding,boundary,dispatch,registry,widgets}/`).
   #

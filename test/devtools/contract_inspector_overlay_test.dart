@@ -210,9 +210,18 @@ void main() {
   });
 
   test('the overlay source is reflection-free and assert-gated', () {
-    final source = File(
+    // The implementation spans the library root and its part (#313 split the
+    // assert-gated build into the part), so read both and assert the property
+    // over the whole overlay source. The assertions are unchanged; the scope
+    // now covers the part too (more coverage, not less).
+    final root = File(
       'lib/src/devtools/zfa_contract_inspector_overlay.dart',
     ).readAsStringSync();
+    final part = File(
+      'lib/src/devtools/zfa_contract_inspector_overlay/'
+      'zfa_inspector_implementation.dart',
+    ).readAsStringSync();
+    final source = '$root\n$part';
 
     expect(source.contains('dart:mirrors'), isFalse);
     expect(RegExp(r'\bdynamic\b').hasMatch(source), isFalse);
