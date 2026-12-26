@@ -41,8 +41,12 @@ import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
 // it is not a root dependency.
 // ignore: avoid_relative_lib_imports
 import '../../example/lib/catalog_intents.dart';
+// The example package owns the draft bindings; not a root dependency, so the
+// import is relative and bypasses package resolution.
 // ignore: avoid_relative_lib_imports
 import '../../example/lib/draft_binding.dart';
+// The example package owns the Product entity; not a root dependency, so the
+// import is relative and bypasses package resolution.
 // ignore: avoid_relative_lib_imports
 import '../../example/lib/product.dart';
 

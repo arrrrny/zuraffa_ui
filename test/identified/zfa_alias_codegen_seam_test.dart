@@ -44,10 +44,16 @@ extension $$ShadNodeExt on ShadNode {}
       reason: 'generator failed on the fixture: ${result.stderr}',
     );
 
-    final mapping = File(
-      '${fixture.path}/lib/src/identified/mapping/'
-      'zfa_engine_aliases.dart',
+    String readMapping(String relative) => File(
+      '${fixture.path}/lib/src/identified/mapping/$relative',
     ).readAsStringSync();
+    // The map is emitted as the root plus two parts; read all of them so the
+    // assertions see the whole generated map.
+    final mapping = [
+      readMapping('zfa_engine_aliases.dart'),
+      readMapping('zfa_engine_aliases/core_aliases.dart'),
+      readMapping('zfa_engine_aliases/component_aliases.dart'),
+    ].join('\n');
     final emitted = mapping
         .split('\n')
         .where((line) => line.contains(r'$$'))

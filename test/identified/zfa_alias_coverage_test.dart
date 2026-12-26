@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_ui/zfa.dart' as zfa;
 
-// The Zfa brand map (lib/src/identified/mapping/zfa_engine_aliases.dart) must
-// cover every public Shad* name the engine exports through lib/zfa.dart, so a
-// consumer of that library can write Zfa names only.
+// The Zfa brand map (lib/src/identified/mapping/zfa_engine_aliases.dart and
+// its two parts) must cover every public Shad* name the engine exports through
+// lib/zfa.dart, so a consumer of that library can write Zfa names only.
 //
 // This test walks the same export graph the generator walks
 // (scripts/generate_zfa_aliases.dart, following relative `export` and `part`
@@ -48,11 +48,33 @@ final _functionDeclaration = RegExp(
 
 const _mappingPath = 'lib/src/identified/mapping/zfa_engine_aliases.dart';
 
-/// [_mappingPath] as the export walk spells paths (relative to `lib/`).
+/// [_mappingExportPath] as the export walk spells paths (relative to `lib/`).
 const _mappingExportPath = 'src/identified/mapping/zfa_engine_aliases.dart';
 
+/// The split map's part files, in the same export-relative spelling.
+const _mappingCorePart =
+    'src/identified/mapping/zfa_engine_aliases/core_aliases.dart';
+const _mappingComponentPart =
+    'src/identified/mapping/zfa_engine_aliases/component_aliases.dart';
+
+/// The whole generated map — the library root and its two parts, concatenated.
+/// The split keeps the aliases in parts, so the drift guards read all of them.
+String _mappingSource() => [
+  File(_mappingPath),
+  File('lib/$_mappingCorePart'),
+  File('lib/$_mappingComponentPart'),
+].map((File f) => f.readAsStringSync()).join('\n');
+
+/// Whether [file] (export-relative) is generated mapping output — the root or
+/// a part — which the engine walk must skip so it never reads the map's own
+/// aliases as engine declarations.
+bool _isMappingOutput(String file) =>
+    file == _mappingExportPath ||
+    file == _mappingCorePart ||
+    file == _mappingComponentPart;
+
 void main() {
-  final mapping = File(_mappingPath).readAsStringSync();
+  final mapping = _mappingSource();
   final engine = _engineDeclarations();
 
   // alias -> engine name, from `typedef ZfaX<T> = ShadX<T>;` and the
@@ -78,8 +100,8 @@ void main() {
         isEmpty,
         reason:
             'every public Shad* type reachable from lib/zfa.dart needs a '
-            '`typedef Zfa* = Shad*;` in $_mappingPath — run '
-            '`dart run scripts/generate_zfa_aliases.dart`. Missing: $missing',
+            '`typedef Zfa* = Shad*;` in the Zfa brand map (root and parts) — '
+            'run `dart run scripts/generate_zfa_aliases.dart`. Missing: $missing',
       );
     });
 
@@ -93,8 +115,8 @@ void main() {
         isEmpty,
         reason:
             'every public Shad* function or variable reachable from '
-            'lib/zfa.dart needs a `Zfa* = Shad*;` alias in $_mappingPath — '
-            'run `dart run scripts/generate_zfa_aliases.dart`. '
+            'lib/zfa.dart needs a `Zfa* = Shad*;` alias in the Zfa brand map '
+            '(root and parts) — run `dart run scripts/generate_zfa_aliases.dart`. '
             'Missing: $missing',
       );
     });
@@ -110,8 +132,8 @@ void main() {
         stale,
         isEmpty,
         reason:
-            'aliases without an engine counterpart are drift — regenerate '
-            '$_mappingPath. Stale: $stale',
+            'aliases without an engine counterpart are drift — regenerate the '
+            'Zfa brand map (root and parts). Stale: $stale',
       );
     });
 
@@ -270,10 +292,10 @@ Set<String> _exportedEngineFiles(String source) {
   ];
   while (pending.isNotEmpty) {
     final file = pending.removeLast();
-    // The generated map is output, not engine input — its own `Zfa*`
-    // declarations (e.g. `ZfaShadows`) must not be read back as engine names,
-    // exactly as `scripts/generate_zfa_aliases.dart` skips it.
-    if (file == _mappingExportPath) continue;
+    // The generated map (root and parts) is output, not engine input — its own
+    // `Zfa*` declarations (e.g. `ZfaShadows`) must not be read back as engine
+    // names, exactly as `scripts/generate_zfa_aliases.dart` skips it.
+    if (_isMappingOutput(file)) continue;
     if (!files.add(file)) continue;
     final path = File('lib/$file');
     if (!path.existsSync()) continue;
