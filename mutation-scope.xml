@@ -83,7 +83,6 @@
     <file>lib/src/app/shad_app.dart</file>
     <file>lib/src/app/shad_app_state.dart</file>
     <file>lib/src/app/shad_scroll_behavior.dart</file>
-    <file>lib/src/identified/app/zuraffa_app/_impl.dart</file>
     <file>lib/src/components/table/cells.dart</file>
     <file>lib/src/components/table/state.dart</file>
     <file>lib/src/devtools/zfa_xray_tree/model.dart</file>
@@ -97,7 +96,6 @@
     <file>lib/src/theme/themes/default_theme_variant/data_display_themes.dart</file>
     <file>lib/src/theme/themes/default_theme_variant/overlay_feedback_themes.dart</file>
     <file>lib/src/theme/themes/default_theme_variant/picker_input_themes.dart</file>
-    <file>lib/src/theme/text_theme/theme/google_font_helpers.dart</file>
     <file>lib/src/components/date_picker/widget.dart</file>
     <file>lib/src/components/date_picker/state.dart</file>
     <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault.dart</file>
@@ -125,6 +123,16 @@
     <file>lib/src/components/input/shad_input_base.dart</file>
     <file>lib/src/components/input_otp/shad_input_otp.dart</file>
     <file>lib/src/components/input_otp/shad_input_otpslot_state.dart</file>
+    <!-- #325: parts of the former 1381-LOC lib/src/components/item.dart
+         (lossless split, PR #325). The root item.dart is imports +
+         part directives only, so it carries no mutable code and is not
+         scoped; the six part files below carry the code. -->
+    <file>lib/src/components/item/shad_item.dart</file>
+    <file>lib/src/components/item/item_state.dart</file>
+    <file>lib/src/components/item/item_row.dart</file>
+    <file>lib/src/components/item/item_media.dart</file>
+    <file>lib/src/components/item/item_content.dart</file>
+    <file>lib/src/components/item/item_chrome.dart</file>
     <file>lib/src/components/menubar/shad_menubar.dart</file>
     <file>lib/src/components/menubar/shad_menubar_item_state.dart</file>
     <file>lib/src/components/resizable/shad_resizable_panel.dart</file>
@@ -161,8 +169,6 @@
     <file>lib/src/dispatch/ui_action_dispatcher/zfa_intent_decoder.dart</file>
     <file>lib/src/identified/app/zuraffa_app/zfa_violation_banner.dart</file>
     <file>lib/src/identified/app/zuraffa_app/zuraffa_app.dart</file>
-    <file>lib/src/identified/mapping/zfa_engine_aliases_part1.dart</file>
-    <file>lib/src/identified/mapping/zfa_engine_aliases_part2.dart</file>
     <file>lib/src/migration/ui_v8_codemod/MigrationNodes.dart</file>
     <file>lib/src/migration/ui_v8_codemod/MigrationSupport.dart</file>
     <file>lib/src/migration/ui_v8_codemod/ui_migration_diagnostic_kind.dart</file>
