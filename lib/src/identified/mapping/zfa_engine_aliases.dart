@@ -28,6 +28,13 @@
 //   ShadBorderSideToBorderSide
 //   ShadBorderToBorder
 //   ShadRoundedSuperellipseBorderExt
+//
+// Layout: this file is the library root. The utils aliases are
+// defined here; the theme/raw/presentation/i18n aliases live in
+// zfa_engine_aliases/core_aliases.dart and the component aliases in
+// zfa_engine_aliases/component_aliases.dart (both `part of` this
+// file), so no single file exceeds the 600-LOC ceiling and the
+// public API is unchanged.
 
 import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/components/accordion.dart';
@@ -154,5 +161,51 @@ import 'package:zuraffa_ui/src/utils/position.dart';
 import 'package:zuraffa_ui/src/utils/responsive.dart';
 import 'package:zuraffa_ui/src/utils/text_editing_controller.dart';
 
-part 'zfa_engine_aliases_part1.dart';
-part 'zfa_engine_aliases_part2.dart';
+part 'zfa_engine_aliases/core_aliases.dart';
+part 'zfa_engine_aliases/component_aliases.dart';
+
+// src/utils/text_editing_controller.dart
+typedef ZfaTextEditingController = ShadTextEditingController;
+
+// src/utils/responsive.dart
+typedef ZfaBreakpoints = ShadBreakpoints;
+typedef ZfaBreakpoint = ShadBreakpoint;
+typedef ZfaBreakpointTN = ShadBreakpointTN;
+typedef ZfaBreakpointSM = ShadBreakpointSM;
+typedef ZfaBreakpointMD = ShadBreakpointMD;
+typedef ZfaBreakpointLG = ShadBreakpointLG;
+typedef ZfaBreakpointXL = ShadBreakpointXL;
+typedef ZfaBreakpointXXL = ShadBreakpointXXL;
+typedef ZfaResponsiveBuilder = ShadResponsiveBuilder;
+
+// src/utils/position.dart
+typedef ZfaPosition = ShadPosition;
+
+// src/utils/mouse_cursor_provider.dart
+typedef ZfaMouseCursorProvider = ShadMouseCursorProvider;
+typedef ZfaMouseCursorProviderState = ShadMouseCursorProviderState;
+typedef ZfaMouseCursorController = ShadMouseCursorController;
+
+// src/utils/mouse_area.dart
+typedef ZfaMouseArea = ShadMouseArea;
+typedef ZfaMouseAreaRenderBox = ShadMouseAreaRenderBox;
+typedef ZfaMouseAreaSurface = ShadMouseAreaSurface;
+
+// src/utils/gesture_detector.dart
+typedef ZfaHoverStrategies = ShadHoverStrategies;
+typedef ZfaHoverStrategy = ShadHoverStrategy;
+typedef ZfaGestureDetector = ShadGestureDetector;
+
+// src/utils/clipboard/clipboard_service.dart
+typedef ZfaClipboardItem = ShadClipboardItem;
+
+// src/utils/border.dart
+typedef ZfaBorder = ShadBorder;
+typedef ZfaBorderSide = ShadBorderSide;
+typedef ZfaRoundedSuperellipseBorder = ShadRoundedSuperellipseBorder;
+
+// src/utils/animation_builder.dart
+typedef ZfaAnimationBuilder = ShadAnimationBuilder;
+
+// src/utils/animate.dart
+typedef ZfaAnimate = ShadAnimate;

@@ -4,13 +4,13 @@
   hand-written surface (arrrrny/zuraffa_ui#176).
 
   The scope is the hand-written half of the v8 UI stack:
-  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split) and `lib/src/components/textarea/` (added for #307's split) and `lib/src/components/sonner/` (#312) splits. Generated
+  `lib/src/{ast,binding,boundary,dispatch,registry,widgets}/` plus `lib/src/components/slider/` (added for #311's split) and `lib/src/components/textarea/` (added for #307's split) and `lib/src/components/sonner/` (#312) splits and `lib/src/components/input_otp/` (added for #317's split) and `lib/src/identified/app/zuraffa_app/` (added for #319's split) and `lib/src/utils/gesture_detector/` (added for #320's split). Generated
   `*.zorphy.dart` / `*.g.dart` parts are NOT in scope: their bodies are
   emitted, so a survivor there is a generator defect, and the contract
   suites cover them instead.
 
   The sweep command is the mirror test slice of the same trees plus the
-  components slices for #311, #307 and #312, so a
+  components slices for #311, #307 and #312 and the utils slice for #320, so a
   mutant is verified by the tests that own its file rather than the whole
   suite.
 
@@ -56,6 +56,7 @@
 # #301: parts of the former 947-LOC lib/src/components/form/fields/select.dart
     <file>lib/src/components/form/fields/select/single.dart</file>
     <file>lib/src/components/form/fields/select/multiple.dart</file>
+# #298: parts of the former 1095-LOC lib/src/components/context_menu.dart
     <file>lib/src/registry/ui_render_context.dart</file>
     <file>lib/src/registry/zfa_styled_node.dart</file>
     <file>lib/src/registry/zfa_theme_scope.dart</file>
@@ -85,6 +86,8 @@
     <file>lib/src/app/shad_app.dart</file>
     <file>lib/src/app/shad_app_state.dart</file>
     <file>lib/src/app/shad_scroll_behavior.dart</file>
+    <!-- #319: part of the split of lib/src/identified/app/zuraffa_app.dart -->
+    <file>lib/src/identified/app/zuraffa_app/_impl.dart</file>
     <file>lib/src/components/table/cells.dart</file>
     <file>lib/src/components/table/state.dart</file>
     # #313: part of the former 692-LOC lib/src/devtools/zfa_contract_inspector_overlay.dart
@@ -101,12 +104,22 @@
     <file>lib/src/theme/themes/default_theme_variant/picker_input_themes.dart</file>
     <file>lib/src/components/date_picker/widget.dart</file>
     <file>lib/src/components/date_picker/state.dart</file>
+<<<<<<< HEAD
     # #286: split/base/helper files created by the 600-LOC decomposition PR
     <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault.dart</file>
     <file>lib/src/binding/zfa_binding_resolver/zfa_binding_resolver.dart</file>
+=======
+<file>lib/src/components/input/shad_input.dart</file>
+    <file>lib/src/components/input/shad_input_state.dart</file>
+    <!-- #318: part of the former 631-LOC lib/src/components/form/fields/time_picker.dart -->
+    <!-- #296: parts of the former 1197-LOC lib/src/components/button.dart.
+         shad_button_docs.dart is comment-only (the {@template ShadButton.*}
+         doc blocks); shad_button.dart / shad_button_state.dart carry the code. -->
+>>>>>>> origin/master
     <file>lib/src/components/button/shad_button.dart</file>
     <file>lib/src/components/button/shad_button_base.dart</file>
     <file>lib/src/components/button/shad_button_state.dart</file>
+<<<<<<< HEAD
     <file>lib/src/components/button/shad_button_variant.dart</file>
     <file>lib/src/components/calendar/shad_calendar.dart</file>
     <file>lib/src/components/calendar/shad_calendar_base.dart</file>
@@ -174,10 +187,21 @@
     <file>lib/src/utils/gesture_detector/shad_hover_strategies.dart</file>
     <file>lib/src/widgets/display/display_node_builders/zfa_metric_display.dart</file>
     <file>lib/src/widgets/display/display_node_builders/zfa_text_display.dart</file>
+=======
+<!-- #321: parts of the former 608-LOC lib/src/components/menubar.dart.
+         shad_menubar.dart / shad_menubar_item.dart carry the widgets;
+         shad_menubar_state.dart / shad_menubar_item_state.dart carry the
+         states. menubar.dart is the library root (imports + part directives
+         only), so it stays a single library root with zero API change. -->
+    <file>lib/src/components/menubar/shad_menubar.dart</file>
+    <file>lib/src/components/menubar/shad_menubar_item_state.dart</file>
+    <!-- #306: part of the former 811-LOC lib/src/components/resizable.dart. -->
+    <!-- #320: part of the former 624-LOC lib/src/utils/gesture_detector.dart. -->
+>>>>>>> origin/master
   </files>
   <commands>
-    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components</command>
-    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/src/app test/widgets test/src/components test/src/theme test/src/raw_components test/identified test/integration test/e2e test/presentation test/screens test/live_ui test/accessibility test/devtools test/tdd test/testing test/contract test/domain test/agent test/unit test/migration test/packaging test/schema test/scripts test/slice_preview</command>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components test/src/utils</command>
+    <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/src/app test/widgets test/src/components test/src/theme test/src/raw_components test/identified test/integration test/e2e test/presentation test/screens test/live_ui test/accessibility test/devtools test/tdd test/testing  test/migration test/packaging test/schema test/scripts test/slice_preview</command>
     <command group="test" expected-return="0" working-directory="." timeout="1800">flutter test --concurrency=2 test/ast test/binding test/boundary test/dispatch test/registry test/widgets test/src/components test/devtools</command>
   </commands>
 </mutations>

@@ -94,6 +94,9 @@ class _RegisteredOtp {
 class ShadInputOTPState extends State<ShadInputOTP> {
   final registeredOTPs = <_RegisteredOtp>[];
 
+  /// The number of currently mounted OTP slots.
+  int get registeredSlotCount => registeredOTPs.length;
+
   late Listenable listenable;
 
   late final values = List<String>.filled(widget.maxLength, '');

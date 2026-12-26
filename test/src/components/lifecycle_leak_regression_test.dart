@@ -210,7 +210,7 @@ void main() {
       // A slot mounts before its predecessor is disposed, so one remount can
       // double the list once; the disposed entries are then removed and the
       // list must not keep growing.
-      expect(state.registeredOTPs.length, lessThanOrEqualTo(8));
+      expect(state.registeredSlotCount, lessThanOrEqualTo(8));
 
       // The registrations must still map onto the value space: type into the
       // first slot and the OTP result has to carry the character. A slot left
