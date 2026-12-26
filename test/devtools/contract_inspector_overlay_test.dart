@@ -213,13 +213,16 @@ void main() {
     // The implementation spans the library root and its part (#313 split the
     // assert-gated build into the part), so read both and assert the property
     // over the whole overlay source. The assertions are unchanged; the scope
-    // now covers the part too (more coverage, not less).
+    // The assert-gated build lives in the library root (consolidated there by
+    // f9b2386d), so read the root and the library's part and assert the
+    // property over the whole overlay source. The assertions are unchanged;
+    // the scope covers the part too (more coverage, not less).
     final root = File(
       'lib/src/devtools/zfa_contract_inspector_overlay.dart',
     ).readAsStringSync();
     final part = File(
       'lib/src/devtools/zfa_contract_inspector_overlay/'
-      'zfa_inspector_implementation.dart',
+      'zfa_inspector_binding.dart',
     ).readAsStringSync();
     final source = '$root\n$part';
 
