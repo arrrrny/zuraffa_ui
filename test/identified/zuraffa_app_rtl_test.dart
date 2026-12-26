@@ -381,6 +381,37 @@ void main() {
   });
 
   group('router shell', () {
+    const marketDerivedLocaleTestName =
+        'router shell a market-derived locale keeps the market '
+        'shell direction (#1234)';
+    testWidgets(marketDerivedLocaleTestName, (tester) async {
+      late TextDirection seenDirection;
+      await tester.pumpWidget(
+        ZuraffaApp.router(
+          market: _arabicMarket,
+          locale: const Locale('ar', 'SA'),
+          routerConfig: RouterConfig<Object>(
+            routerDelegate: _ProbeRouterDelegate(
+              onRouteBuilt: (context) {
+                seenDirection = Directionality.of(context);
+              },
+            ),
+            backButtonDispatcher: RootBackButtonDispatcher(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('routed'), findsOneWidget);
+      expect(
+        seenDirection,
+        TextDirection.rtl,
+        reason:
+            'an explicit locale equal to the market language still lets the '
+            'market own the shell direction',
+      );
+    });
+
     testWidgets('scopes the market for the routed subtree', (tester) async {
       ZfaMarketContext? routedMarket;
       await tester.pumpWidget(
