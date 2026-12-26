@@ -5,7 +5,6 @@
 // The renderer passes its binding resolver into the capture; a capture without
 // one stays static (the pre-fix behaviour). Both halves are asserted here so
 // the resolution is neither dropped nor unconditional.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
@@ -29,7 +28,7 @@ void main() {
     final root = ZfaColumnNode.fromTrusted(
       contractId: 'root',
       children: [
-        ZfaMetricNode.fromTrusted(
+        const ZfaMetricNode.fromTrusted(
           contractId: 'total',
           label: 'Total score',
           bind: 'local:/score/total',
@@ -57,7 +56,7 @@ void main() {
     final root = ZfaColumnNode.fromTrusted(
       contractId: 'root',
       children: [
-        ZfaTextNode.fromTrusted(contractId: 'title', text: 'Hello'),
+        const ZfaTextNode.fromTrusted(contractId: 'title', text: 'Hello'),
       ],
     );
     final snapshot = _capture(
