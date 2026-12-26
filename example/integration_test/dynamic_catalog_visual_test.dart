@@ -35,7 +35,7 @@ import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
-import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
+import 'package:zuraffa_ui_testing/src/catalog_test_helpers.dart';
 
 const String _marker = 'ZFA_VISUAL_V1:';
 

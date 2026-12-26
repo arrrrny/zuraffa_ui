@@ -29,7 +29,7 @@ import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
-import 'package:zuraffa_ui_testing/src/test_contract_id_runner.dart';
+import 'test_contract_id_runner.dart';
 
 /// Finds rendered nodes by their stable contract identity.
 extension ContractIdFinders on CommonFinders {

@@ -12,7 +12,7 @@ import 'package:zuraffa_ui/src/slice_preview/slice_preview_receipt.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_resolver.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_scenario.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_spec.dart';
-import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
+import '../../packages/zuraffa_ui_testing/test/slice_preview_verifier.dart';
 
 import 'slice_preview_fixture.dart';
 

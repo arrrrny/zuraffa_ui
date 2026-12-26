@@ -3,7 +3,8 @@
 // Everything here drives the committed example document through the real
 // production paths: UiScreenDocument.fromWire / UiScreenBoundaryParser for the
 // JSON boundary, UiScreenRenderer over a live ZfaStore, ZfaDomainState and
-// ZfaUiStateBinder, and package:zuraffa_ui_testing/zuraffa_ui_testing.dart for the contract-id
+// ZfaUiStateBinder, and the contract-id harness in
+// packages/zuraffa_ui_testing/test/ for the contract-id
 // receipts. Rebuild counts are read from the framework's own dirty-element
 // hook, never inferred from a finder, and the frame-budget benchmark reports
 // a distribution with the host load it was measured under.
@@ -23,7 +24,6 @@ import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
-import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
 
 // The example package owns the Product entity and the catalog support code;
 // it is not a root dependency.
@@ -37,6 +37,8 @@ import '../../example/lib/draft_binding.dart';
 // import is relative and bypasses package resolution.
 // ignore: avoid_relative_lib_imports
 import '../../example/lib/product.dart';
+import '../../packages/zuraffa_ui_testing/test/contract_id_finders.dart';
+import '../../packages/zuraffa_ui_testing/test/test_contract_id_runner.dart';
 
 /// The committed showcase document, read as the JSON asset the example ships.
 final Map<String, Object?> _catalogWire =

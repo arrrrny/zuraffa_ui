@@ -20,8 +20,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_test:
-    sdk: flutter
   # Keep `zorphy_annotation` in lockstep with the root package: the harness
   # consumes the same generated AST types the renderer exposes.
   zorphy_annotation: ^3.11.4
@@ -31,5 +29,8 @@ dependencies:
   zuraffa_ui: ^8.0.0-dev.66
 
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
   # The package shares the repo's analysis options.
   very_good_analysis: ^11.0.0
