@@ -1,3 +1,5 @@
+// CLI generator: progress/output goes to stdout (avoid_print), and a few
+// template literals exceed 80 columns (lines_longer_than_80_chars).
 // ignore_for_file: avoid_print, lines_longer_than_80_chars
 
 import 'dart:io';

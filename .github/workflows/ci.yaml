@@ -120,6 +120,32 @@ jobs:
           zci coverage --floor-file coverage-floor.txt \
             --exempt-file 'src/**/*_web.dart'
 
+  format:
+    name: Format gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Format gate (dart format; generated *.zorphy.dart excluded)
+        # `flutter format` does not exist on Flutter 3.50.1 (exit 64 — the
+        # subcommand was removed), so the gate uses the real formatter, `dart
+        # format`. Generated *.zorphy.dart is excluded: the zorphy generator
+        # emits it unformatted, regeneration via build_runner is a verified
+        # no-op (it does not reformat), and codegen integrity forbids
+        # hand-editing it — so the gate covers hand-maintained Dart and the
+        # generator owns its formatting. The two pre-existing red non-generated
+        # files (bin/migrate_ui_v8.dart, lib/src/registry/ui_render_context.dart)
+        # are now format-clean, so this gate is green repo-wide.
+        run: |
+          export PATH="${PUB_CACHE:-$HOME/.pub-cache}/bin:$PATH"
+          git ls-files '*.dart' | grep -v '\.zorphy\.dart$' \
+            | xargs dart format --output=none --set-exit-if-changed
+
   loc-ceiling:
     name: 600-LOC ceiling
     runs-on: ubuntu-latest
