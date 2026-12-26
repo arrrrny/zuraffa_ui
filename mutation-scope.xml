@@ -61,6 +61,10 @@
 # #301: parts of the former 947-LOC lib/src/components/form/fields/select.dart
     <file>lib/src/components/form/fields/select/single.dart</file>
     <file>lib/src/components/form/fields/select/multiple.dart</file>
+# #298: parts of the former 1095-LOC lib/src/components/context_menu.dart
+    <file>lib/src/components/context_menu/region.dart</file>
+    <file>lib/src/components/context_menu/menu.dart</file>
+    <file>lib/src/components/context_menu/item.dart</file>
     <file>lib/src/dispatch/ui_action_dispatcher/types.dart</file>
     <file>lib/src/dispatch/ui_action_dispatcher/dispatcher.dart</file>
     <file>lib/src/registry/ui_render_context.dart</file>
