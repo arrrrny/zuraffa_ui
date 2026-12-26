@@ -13,7 +13,7 @@ class _ShadInputOTPSlotState extends State<ShadInputOTPSlot> {
   ///
   /// Read live: a remount registers before its predecessor disposes, so the
   /// position shifts once the old entries are removed.
-  int get index => otpProvider.registeredOTPs.indexOf(_registration);
+  int get index => otpProvider._registeredOTPs.indexOf(_registration);
 
   @override
   void initState() {
