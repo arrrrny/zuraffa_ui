@@ -28,10 +28,10 @@ concurrency:
 
 env:
   # The engine pin the fleet's adapters resolve (the fleet activation
-  # contract): a caret so the latest 1.x carrying `coverage` activates.
-  # 1.5.1 is the floor because the completeness bootstrap only honors
-  # `--exempt-file` from zuraffa_ci 1.5.1 (#157).
-  ZURAFFA_CI_VERSION: ^1.5.1
+  # contract, per issue #322): a caret so the latest 1.x carrying `coverage`
+  # activates. ^1.5.7 is the contract floor; 1.5.1 remains the floor for the
+  # completeness bootstrap's `--exempt-file` support (#157).
+  ZURAFFA_CI_VERSION: ^1.5.7
   # `zci coverage` ships in zuraffa_ci 1.4.0; the floor refuses (exit 2) and
   # names the activation remedy instead of silently running another subcommand.
   ZCI_MIN_VERSION: 1.5.1
@@ -165,3 +165,15 @@ jobs:
             exit 1
           fi
           echo "OK: no hand-written lib/ file exceeds 600 LOC."
+
+  federated-plugin:
+    name: Federated plugin gate (zuraffa_ci reusable)
+    # The shared federated-plugin gate from zuraffa_ci, pinned to v1.5.7 by
+    # full commit SHA (issue #322). Runs the manifest contract, analyze
+    # --fatal-infos, format, the 600-LOC ceiling and the workspace suite,
+    # alongside the repo-specific jobs above (none dropped).
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@b104cb46db9ba942a1c5b1728276f7532f0b2d0f
+    with:
+      test-concurrency: 2
+      max-file-lines: 600
+
