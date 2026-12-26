@@ -28,8 +28,8 @@ import 'package:zuraffa_ui/src/slice_preview/slice_preview_resolver.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_scenario.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_spec.dart';
 import 'package:zuraffa_ui/src/slice_preview/stable_digest.dart';
-import 'package:zuraffa_ui_testing/src/contract_id_finders.dart';
-import 'package:zuraffa_ui_testing/src/test_contract_id_runner.dart';
+import 'contract_id_finders.dart';
+import 'test_contract_id_runner.dart';
 
 /// The kind of contract-id interaction to run.
 enum SliceInteractionKind {

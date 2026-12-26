@@ -1,25 +1,16 @@
 /// Contract-id testing helpers for rendered `UiNode` screens.
 ///
-/// The library is the deterministic testing surface of the v8 renderer: it
-/// locates nodes by their stable `contractId`, drives them through
-/// `WidgetTester` extensions, and emits `verify.v1` receipts that prove each
-/// interaction and assertion.
+/// The library re-exports the flutter_test-free parts of the testing surface:
+/// the receipt role names (production, from `zuraffa_ui`) and the catalog
+/// helpers. The flutter_test-coupled harness (contract-id finders, the
+/// `testContractId` runner, the slice-preview verifier) lives in `test/` and
+/// is imported directly there — a `lib/` file cannot reference `flutter_test`
+/// while it is a dev dependency (the fleet manifest bans it from
+/// `dependencies`, and `depend_on_referenced_packages` requires it in
+/// `dependencies` for `lib/` imports).
 ///
 /// It is a test-only dependency: consumer apps and `zfa verify` import it in
 /// `dev_dependencies`, never in the production graph.
-///
-/// ```dart
-/// import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
-///
-/// void main() {
-///   testContractId('products.catalog.save_btn', (tester) async {
-///     await tester.pumpUiScreen(screen, controller: controller, store: store);
-///     await tester.enterContractText('products.catalog.price_input', '39.90');
-///     await tester.tapContract('products.catalog.save_btn');
-///     tester.expectContractVisible('products.catalog.price_label');
-///   });
-/// }
-/// ```
 library;
 
 // The receipt role names stay in `zuraffa_ui` (the slice-preview receipt is
@@ -27,6 +18,3 @@ library;
 // re-exports them so a test importing the harness gets the whole surface.
 export 'package:zuraffa_ui/src/slice_preview/contract_receipt_roles.dart';
 export 'src/catalog_test_helpers.dart';
-export 'src/contract_id_finders.dart';
-export 'src/slice_preview_verifier.dart';
-export 'src/test_contract_id_runner.dart';
