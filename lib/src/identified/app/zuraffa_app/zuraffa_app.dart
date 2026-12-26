@@ -163,12 +163,23 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
   /// [ZuraffaApp.locale]/[ZuraffaApp.supportedLocales], so a market alone never
   /// reaches the content.
   /// When the app supplies a market and no explicit locale, the market is the
-  /// app's declared rendering market and owns the direction. An explicit
-  /// locale is the app's own language decision and keeps the direction it
+  /// app's declared rendering market and owns the direction. An explicit locale
+  /// equal to the market's language still lets the market own the direction
+  /// (the consumer passes `locale` to forward the market's own language, which
+  /// must not demote the shell to LTR). A genuinely different explicit locale
+  /// stays the app's own language decision and keeps the direction it
   /// resolves to.
   Widget _marketDirection(Widget child) {
     final market = widget.market;
-    if (market == null || widget.locale != null) {
+    if (market == null) {
+      return child;
+    }
+    final locale = widget.locale;
+    final marketLanguage = market.languageTag.split(RegExp('[-_]')).first;
+    final localeOverridesMarket =
+        locale != null && locale.languageCode != marketLanguage;
+    if (localeOverridesMarket) {
+      // a different explicit locale owns the shell direction
       return child;
     }
     return Directionality(
