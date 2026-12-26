@@ -165,3 +165,16 @@ jobs:
             exit 1
           fi
           echo "OK: no hand-written lib/ file exceeds 600 LOC."
+
+  federated:
+    name: Federated plugin gate (zuraffa_ci v1.5.7)
+    # The fleet's standardized CI contract, pinned to a full commit SHA:
+    # arrrrny/zuraffa_ci v1.5.7
+    # (b104cb46db9ba942a1c5b1728276f7532f0b2d0f). It runs the manifest
+    # contract (endorsements, family lockstep, kernel-only platform interface,
+    # api goldens, conformance suite) and the workspace test run across every
+    # package. The repo-specific jobs above stay as they are — nothing dropped.
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@b104cb46db9ba942a1c5b1728276f7532f0b2d0f
+    with:
+      test-concurrency: 2
+      max-file-lines: 600
