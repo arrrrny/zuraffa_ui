@@ -29,9 +29,10 @@ concurrency:
 env:
   # The engine pin the fleet's adapters resolve (the fleet activation
   # contract): a caret so the latest 1.x carrying `coverage` activates.
-  # 1.5.1 is the floor because the completeness bootstrap only honors
-  # `--exempt-file` from zuraffa_ci 1.5.1 (#157).
-  ZURAFFA_CI_VERSION: ^1.5.1
+  # Standardized to ^1.5.7 by issue #322 (the floor the completeness
+  # bootstrap needs — `--exempt-file` since zuraffa_ci 1.5.1, #157 — and
+  # the pin scripts/zci_engine.sh guards).
+  ZURAFFA_CI_VERSION: ^1.5.7
   # `zci coverage` ships in zuraffa_ci 1.4.0; the floor refuses (exit 2) and
   # names the activation remedy instead of silently running another subcommand.
   ZCI_MIN_VERSION: 1.5.1
