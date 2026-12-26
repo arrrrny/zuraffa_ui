@@ -4,6 +4,14 @@ environment:
 dependencies:
   zuraffa_flutter: ^8.0.0-dev.66
 package:zuraffa_ui/zuraffa_ui.dart:
+  ShadTheme (class extends StatelessWidget):
+    maybeOf (static method: ShadThemeData? Function(BuildContext, {bool listen = true}))
+    merge (static method: Widget Function({required Widget child, ShadThemeData? data, Key? key}))
+    of (static method: ShadThemeData Function(BuildContext, {bool listen = true}))
+    new (const constructor: ShadTheme Function({required Widget child, required ShadThemeData data, Key? key}))
+    child (getter: Widget)
+    data (getter: ShadThemeData)
+    build (method: Widget Function(BuildContext))
   SkinContractKit (class extends Object):
     certifiedIds (static const getter: List<String> = ['zfa.app', 'zfa.button', 'zfa.input', 'zfa.card', 'zfa.sheet', 'zfa.dialog', 'zfa.toaster'])
     contractIdOf (static method: String? Function(Key?))
@@ -13794,14 +13802,7 @@ package:zuraffa_ui/zfa.dart:
     resizeHandleBuilder (getter: Widget Function(BuildContext)?)
     scrollbarPadding (getter: EdgeInsetsGeometry?)
     style (getter: TextStyle?)
-  ShadTheme (class extends StatelessWidget):
-    maybeOf (static method: ShadThemeData? Function(BuildContext, {bool listen = true}))
-    merge (static method: Widget Function({required Widget child, ShadThemeData? data, Key? key}))
-    of (static method: ShadThemeData Function(BuildContext, {bool listen = true}))
-    new (const constructor: ShadTheme Function({required Widget child, required ShadThemeData data, Key? key}))
-    child (getter: Widget)
-    data (getter: ShadThemeData)
-    build (method: Widget Function(BuildContext))
+  ShadTheme (see above)
   ShadThemeData (class extends ShadBaseTheme with _$ShadThemeData, immutable):
     lerp (static method: ShadThemeData? Function(ShadThemeData?, ShadThemeData?, double))
     new (constructor: ShadThemeData Function({ShadAccordionTheme? accordionTheme, ShadDialogTheme? alertDialogTheme, ShadAvatarTheme? avatarTheme, ShadBreadcrumbTheme? breadcrumbTheme, ShadBreakpoints? breakpoints, Brightness? brightness, ShadButtonSizesTheme? buttonSizesTheme, ShadCalendarTheme? calendarTheme, ShadCardTheme? cardTheme, ShadCheckboxTheme? checkboxTheme, ShadColorScheme? colorScheme, ShadContextMenuTheme? contextMenuTheme, ShadDatePickerTheme? datePickerTheme, ShadDecoration? decoration, ShadDefaultKeyboardToolbarTheme? defaultKeyboardToolbarTheme, ShadAlertTheme? destructiveAlertTheme, ShadBadgeTheme? destructiveBadgeTheme, ShadButtonTheme? destructiveButtonTheme, ShadToastTheme? destructiveToastTheme, bool? disableSecondaryBorder, double? disabledOpacity, ShadButtonTheme? ghostButtonTheme, ShadHoverStrategies? hoverStrategies, ShadInputOTPTheme? inputOTPTheme, ShadInputTheme? inputTheme, ShadButtonTheme? linkButtonTheme, ShadMenubarTheme? menubarTheme, ShadItemTheme? mutedItemTheme, ShadOptionTheme? optionTheme, ShadBadgeTheme? outlineBadgeTheme, ShadButtonTheme? outlineButtonTheme, ShadItemTheme? outlineItemTheme, ShadToggleTheme? outlineToggleTheme, ShadPopoverTheme? popoverTheme, ShadAlertTheme? primaryAlertTheme, ShadBadgeTheme? primaryBadgeTheme, ShadButtonTheme? primaryButtonTheme, ShadDialogTheme? primaryDialogTheme, ShadItemTheme? primaryItemTheme, ShadToastTheme? primaryToastTheme, ShadToggleTheme? primaryToggleTheme, ShadProgressTheme? progressTheme, ShadRadioTheme? radioTheme, BorderRadius? radius, ShadResizableTheme? resizableTheme, ShadBadgeTheme? secondaryBadgeTheme, ShadButtonTheme? secondaryButtonTheme, ShadSelectTheme? selectTheme, ShadSeparatorTheme? separatorTheme, ShadSheetTheme? sheetTheme, ShadSliderTheme? sliderTheme, ShadSonnerTheme? sonnerTheme, ShadStickySectionListTheme? stickySectionListTheme, ShadSwitchTheme? switchTheme, ShadTableTheme? tableTheme, ShadTabsTheme? tabsTheme, ShadTextTheme? textTheme, ShadTextareaTheme? textareaTheme, ShadTimePickerTheme? timePickerTheme, ShadToggleGroupTheme? toggleGroupTheme, ShadButtonSizesTheme? toggleSizesTheme, ShadTooltipTheme? tooltipTheme, ShadThemeVariant? variant}))

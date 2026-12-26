@@ -23,3 +23,4 @@ export 'src/identified/components/zfa_toaster.dart';
 export 'src/identified/components/zfa_tree_view.dart';
 export 'src/identified/contract/skin_contract_kit.dart';
 export 'src/identified/theme/zfa_theme.dart';
+export 'src/theme/theme.dart' show ShadTheme;
