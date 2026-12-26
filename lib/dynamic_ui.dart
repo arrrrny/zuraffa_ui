@@ -43,4 +43,6 @@ export 'src/widgets/display/display_node_builders.dart';
 export 'src/widgets/interactive/interactive_node_builders.dart';
 export 'src/widgets/layout/layout_node_builders.dart';
 export 'src/widgets/layout/responsive_scaffold_builder.dart';
+export 'src/widgets/live_ui_screen_renderer.dart'
+    show UiScreenLiveIssue, UiScreenLiveIssueKind;
 export 'src/widgets/ui_screen_renderer.dart';
