@@ -4065,10 +4065,11 @@ package:zuraffa_ui/dynamic_ui.dart:
     values (static const getter: List<ZfaXrayBuildMode>)
     isEnabled (getter: bool)
   ZfaXrayCaptureContext (class extends Object, final, immutable):
-    new (const constructor: ZfaXrayCaptureContext Function({bool Function(UiNode)? isVisible, String locale = 'und', ZfaXrayBuildMode? mode, TextDirection@1? textDirection}))
+    new (const constructor: ZfaXrayCaptureContext Function({bool Function(UiNode)? isVisible, String locale = 'und', ZfaXrayBuildMode? mode, ZfaBindingResolver? resolver, TextDirection@1? textDirection}))
     isVisible (getter: bool Function(UiNode)?)
     locale (getter: String)
     mode (getter: ZfaXrayBuildMode)
+    resolver (getter: ZfaBindingResolver?)
     textDirection (getter: TextDirection@1?)
     isNodeVisible (method: bool Function(UiNode))
   ZfaXrayDiff (class extends Object, final, immutable):
