@@ -1,6 +1,6 @@
 part of '../calendar.dart';
 
-class ShadCalendar extends _ShadCalendarBase {
+class ShadCalendar extends ShadCalendarBase {
   /// Creates a single-date selection calendar widget.
   const ShadCalendar({
     super.key,

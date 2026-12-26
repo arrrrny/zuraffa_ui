@@ -1,6 +1,6 @@
 part of '../input.dart';
 
-mixin _ShadInputStateHelpers on State<ShadInput>, RestorationMixin<ShadInput> {
+mixin ShadInputStateHelpers on State<ShadInput>, RestorationMixin<ShadInput> {
   FocusNode? _focusNode;
 
   FocusNode get effectiveFocusNode =>

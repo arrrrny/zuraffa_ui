@@ -4,8 +4,8 @@ part of '../input.dart';
 // 600-LOC ceiling. Public API is unchanged: the fields are inherited and
 // the const constructor still forwards them.
 
-abstract class _ShadInputBase extends StatefulWidget {
-  const _ShadInputBase({
+abstract class ShadInputBase extends StatefulWidget {
+  const ShadInputBase({
     super.key,
     this.placeholder,
     this.focusNode,

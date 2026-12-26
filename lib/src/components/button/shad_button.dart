@@ -1,6 +1,6 @@
 part of '../button.dart';
 
-class ShadButton extends _ShadButtonBase {
+class ShadButton extends ShadButtonBase {
   /// Creates a primary variant button widget.
   const ShadButton({
     super.key,

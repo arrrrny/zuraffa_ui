@@ -5,8 +5,8 @@ part of '../date_picker.dart';
 // 600-LOC ceiling. Public API is unchanged: the fields are inherited and
 // the const constructors still forward them.
 
-abstract class _ShadDatePickerBase extends StatefulWidget {
-  const _ShadDatePickerBase({
+abstract class ShadDatePickerBase extends StatefulWidget {
+  const ShadDatePickerBase({
     super.key,
     this.placeholder,
     this.popoverController,

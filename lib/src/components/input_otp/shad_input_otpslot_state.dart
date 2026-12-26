@@ -7,7 +7,7 @@ class _ShadInputOTPSlotState extends State<ShadInputOTPSlot> {
   FocusNode get focusNode => widget.focusNode ?? _focusNode!;
   ShadTextEditingController? _controller;
   ShadTextEditingController get controller => widget.controller ?? _controller!;
-  late final _RegisteredOtp _registration;
+  late final RegisteredOtp _registration;
 
   /// This slot's current position in the OTP value space.
   ///

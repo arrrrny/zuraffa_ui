@@ -1,6 +1,6 @@
 part of '../select.dart';
 
-class ShadSelect<T> extends _ShadSelectBase<T> {
+class ShadSelect<T> extends ShadSelectBase<T> {
   /// Creates a [ShadSelect] with the primary variant.
   const ShadSelect({
     super.key,

@@ -4,8 +4,8 @@ part of '../select.dart';
 // 600-LOC ceiling. Public API is unchanged: the fields are inherited and
 // the const constructors still forward them.
 
-abstract class _ShadSelectBase<T> extends StatefulWidget {
-  const _ShadSelectBase({
+abstract class ShadSelectBase<T> extends StatefulWidget {
+  const ShadSelectBase({
     super.key,
     this.popoverController,
     this.placeholder,

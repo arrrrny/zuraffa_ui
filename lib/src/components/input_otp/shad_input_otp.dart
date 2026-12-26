@@ -83,8 +83,8 @@ class ShadInputOTP extends StatefulWidget {
 /// mounts before its predecessor is disposed, so positions are read live
 /// (never captured) and a disposed entry is removed, which compacts the new
 /// slots back onto the value space.
-class _RegisteredOtp {
-  _RegisteredOtp({required this.focusNode, required this.controller});
+class RegisteredOtp {
+  RegisteredOtp({required this.focusNode, required this.controller});
 
   FocusNode focusNode;
   TextEditingController controller;
@@ -92,7 +92,7 @@ class _RegisteredOtp {
 }
 
 class ShadInputOTPState extends State<ShadInputOTP> {
-  final registeredOTPs = <_RegisteredOtp>[];
+  final registeredOTPs = <RegisteredOtp>[];
 
   /// The number of currently mounted OTP slots.
   int get registeredSlotCount => registeredOTPs.length;
@@ -126,11 +126,11 @@ class ShadInputOTPState extends State<ShadInputOTP> {
   // [registeredOTPs], never a captured number: a remount registers before the
   // predecessor disposes, and the removal of the old entries shifts the new
   // ones back onto the value space.
-  _RegisteredOtp _registerSlot({
+  RegisteredOtp _registerSlot({
     required FocusNode focusNode,
     required TextEditingController controller,
   }) {
-    final slot = _RegisteredOtp(
+    final slot = RegisteredOtp(
       focusNode: focusNode,
       controller: controller,
     );
@@ -156,7 +156,7 @@ class ShadInputOTPState extends State<ShadInputOTP> {
 
   // Detaches an unmounting slot: removes its listener and its entry, so the
   // entries mounted after it shift down onto the values it occupied.
-  void _unregisterSlot(_RegisteredOtp slot) {
+  void _unregisterSlot(RegisteredOtp slot) {
     final listener = slot.listener;
     if (listener != null) slot.controller.removeListener(listener);
     slot.listener = null;
@@ -192,7 +192,7 @@ class ShadInputOTPState extends State<ShadInputOTP> {
     return groups - 1;
   }
 
-  void _listenToSlot(_RegisteredOtp slot) {
+  void _listenToSlot(RegisteredOtp slot) {
     void listener() {
       final index = registeredOTPs.indexOf(slot);
       if (index < 0) return;

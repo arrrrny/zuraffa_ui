@@ -1,7 +1,7 @@
 part of '../select.dart';
 
 class ShadSelectState<T> extends State<ShadSelect<T>>
-    with _ShadSelectStateHelpers<T> {
+    with ShadSelectStateHelpers<T> {
   @override
   void initState() {
     super.initState();

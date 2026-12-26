@@ -4,8 +4,8 @@ part of '../button.dart';
 // 600-LOC ceiling. Public API is unchanged: the fields are inherited and
 // the const constructors still forward them.
 
-abstract class _ShadButtonBase extends StatefulWidget {
-  const _ShadButtonBase({
+abstract class ShadButtonBase extends StatefulWidget {
+  const ShadButtonBase({
     super.key,
     this.leading,
     this.trailing,

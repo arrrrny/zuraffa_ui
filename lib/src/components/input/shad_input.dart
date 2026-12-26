@@ -1,6 +1,6 @@
 part of '../input.dart';
 
-class ShadInput extends _ShadInputBase {
+class ShadInput extends ShadInputBase {
   /// Creates a text input widget with customizable properties.
   const ShadInput({
     super.key,

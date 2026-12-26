@@ -1,7 +1,7 @@
 part of '../input.dart';
 
 class ShadInputState extends State<ShadInput>
-    with RestorationMixin<ShadInput>, _ShadInputStateHelpers
+    with RestorationMixin<ShadInput>, ShadInputStateHelpers
     implements TextSelectionGestureDetectorBuilderDelegate {
   @override
   void initState() {

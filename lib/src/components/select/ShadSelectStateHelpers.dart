@@ -1,6 +1,6 @@
 part of '../select.dart';
 
-mixin _ShadSelectStateHelpers<T> on State<ShadSelect<T>> {
+mixin ShadSelectStateHelpers<T> on State<ShadSelect<T>> {
   FocusNode? internalFocusNode;
 
   FocusNode? _internalSearchFocusNode;

@@ -8,7 +8,7 @@ part of '../date_picker.dart';
 /// [ShadTheme] for consistent styling. Use named constructors like
 /// [ShadDatePicker.range] for range selection or [ShadDatePicker.raw] for full
 /// control.
-class ShadDatePicker extends _ShadDatePickerBase {
+class ShadDatePicker extends ShadDatePickerBase {
   /// Creates a single-date picker widget with a button and popover calendar.
   const ShadDatePicker({
     super.key,

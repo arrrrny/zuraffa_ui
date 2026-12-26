@@ -4,8 +4,8 @@ part of '../calendar.dart';
 // 600-LOC ceiling. Public API is unchanged: the fields are inherited and
 // the const constructors still forward them.
 
-abstract class _ShadCalendarBase extends StatefulWidget {
-  const _ShadCalendarBase({
+abstract class ShadCalendarBase extends StatefulWidget {
+  const ShadCalendarBase({
     super.key,
     this.showOutsideDays,
     this.initialMonth,
