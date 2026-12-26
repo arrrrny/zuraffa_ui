@@ -3,6 +3,9 @@ import 'package:zuraffa_ui/src/components/toast.dart';
 import 'package:zuraffa_ui/src/identified/contract/skin_contract_kit.dart';
 import 'package:zuraffa_ui/src/identified/mapping/zfa_engine_aliases.dart';
 
+export 'package:zuraffa_ui/src/identified/mapping/zfa_engine_aliases.dart'
+    show ZfaToasterState;
+
 /// The certified toaster of the skin lane.
 ///
 /// Wraps [ShadToaster] with the typed contract protocol
