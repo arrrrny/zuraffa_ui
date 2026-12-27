@@ -309,7 +309,7 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
     for (final entry in hitTestResult.path) {
       try {
         entry.target.handleEvent(event.transformed(entry.transform), entry);
-      } catch (exception, stack) {
+      } on Exception catch (exception, stack) {
         FlutterError.reportError(
           FlutterErrorDetails(
             exception: exception,

@@ -331,8 +331,8 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       // `Stream.listen` throws a StateError (an Error, not an Exception) when
       // the single-listen stream is already subscribed; there is no capability
       // check to ask first, so catching it is the documented way to report it.
-    } catch (error) {
-      if (error is! StateError) rethrow;
+      // ignore: avoid_catching_errors
+    } on StateError catch (error) {
       _report(
         UiScreenLiveIssueKind.linkInUse,
         'link patch stream is already listened to (single-listen): $error',
