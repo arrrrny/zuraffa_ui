@@ -119,8 +119,8 @@ Map<String, Object?>? _nodeById(
   String contractId,
 ) {
   if (json['id'] == contractId) return json;
-  for (final child in
-      (json['children'] as List<Object?>? ?? const <Object?>[])) {
+  for (final child
+      in (json['children'] as List<Object?>? ?? const <Object?>[])) {
     final found = _nodeById(child! as Map<String, Object?>, contractId);
     if (found != null) return found;
   }
@@ -130,8 +130,8 @@ Map<String, Object?>? _nodeById(
 /// The captured root node of [probe]'s current tree JSON (the snapshot
 /// serializes as `{"enabled": …, "root": <node>}`).
 Map<String, Object?> _captureJson(ZfaXrayProbe probe) =>
-    (jsonDecode(probe.treeJson()!) as Map<String, Object?>)['root']
-        ! as Map<String, Object?>;
+    (jsonDecode(probe.treeJson()!) as Map<String, Object?>)['root']!
+        as Map<String, Object?>;
 
 void main() {
   late ZfaStore store;
@@ -159,7 +159,8 @@ void main() {
     expect(
       probe!.actionHandler,
       isNotNull,
-      reason: 'LiveUiScreenRenderer must wire ZfaXrayElementActionHandler '
+      reason:
+          'LiveUiScreenRenderer must wire ZfaXrayElementActionHandler '
           '(issue #430)',
     );
   });
