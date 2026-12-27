@@ -543,22 +543,6 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     // Issue #1242/#429: resolve bound nodes (e.g. a metric bound to
     // `local:/score/total`) to their displayed text, mirroring the render
     // context's binding resolver, so the xray tree/query shows the resolved
-<<<<<<< HEAD
-    // value instead of the empty static text. The resolver is cached per
-    // State (see [_xrayResolver]) so the reactive nodes it mints do not
-    // accumulate per capture; a host resolver wins, and a snapshot captured
-    // with no resolver at all stays static, exactly as before.
-    final resolver =
-        widget.resolver ??
-        (_xrayResolver ??= ZfaBindingResolver(
-          owner: this,
-          store: widget.store,
-          localParams: () =>
-              _document.value?.initialLocalParams ?? const <String, Object?>{},
-        ));
-    return ZfaXrayElementCapture.capture(
-      context as Element,
-=======
     // value instead of the empty static text. The resolver is cached per State
     // (see [_xrayResolver]) so the reactive nodes it mints do not accumulate
     // per capture. Unlike before, the document-scoped fallback resolver is
@@ -573,9 +557,8 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       localParams: () =>
           _document.value?.initialLocalParams ?? const <String, Object?>{},
     );
-    return ZfaXrayTreeSnapshot.capture(
-      document.root,
->>>>>>> origin/master
+    return ZfaXrayElementCapture.capture(
+      context as Element,
       context: ZfaXrayCaptureContext(
         locale: _xrayLocale,
         textDirection: _xrayTextDirection,
