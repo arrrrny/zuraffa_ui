@@ -133,10 +133,10 @@ class _RenderShadItemRow extends RenderBox
             height ?? double.infinity,
           ),
         );
+        // FlutterError is an Error; the ignore below is intentional.
+        // ignore: avoid_catching_errors
+      } on FlutterError {
         // A FlutterError from the callback counts as 0, like in release mode.
-      } catch (error) {
-        if (error is! FlutterError) rethrow;
-        // Counts as 0, like in release mode.
       }
     });
     return width;

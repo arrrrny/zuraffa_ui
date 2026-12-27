@@ -67,8 +67,8 @@ String _canonicalText(Object? value) {
     // is the whole point of this helper, not an error being swallowed.
     // A non-encodable object must degrade to a debug string instead of
     // crashing the inspector; JsonUnsupportedObjectError is an Error.
-  } catch (error) {
-    if (error is! JsonUnsupportedObjectError) rethrow;
+    // ignore: avoid_catching_errors
+  } on JsonUnsupportedObjectError {
     return '${value.runtimeType}:$value';
   }
 }
