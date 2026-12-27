@@ -43,6 +43,7 @@ final class ZfaXrayCaptureContext {
     this.textDirection,
     this.isVisible,
     this.resolver,
+    this.resolverFor,
     ZfaXrayBuildMode? mode,
   }) : _mode = mode;
 
@@ -63,6 +64,14 @@ final class ZfaXrayCaptureContext {
   /// `resolvedText` stays `null`, exactly as before — the renderer passes the
   /// live resolver so the surface's own capture resolves bindings.
   final ZfaBindingResolver? resolver;
+
+  /// Per-binding-scheme resolver override, consulted before [resolver]
+  /// (issue #429: the renderer routes `local:` to the document-scoped fallback
+  /// and every other scheme to a host resolver through this hook, so a host
+  /// resolver that does not own `document.initialLocalParams` still lets
+  /// `local:` bindings resolve). `null` means "use [resolver] for every
+  /// binding", which keeps this constructor backward-compatible.
+  final ZfaBindingResolver? Function(String reference)? resolverFor;
 
   final ZfaXrayBuildMode? _mode;
 

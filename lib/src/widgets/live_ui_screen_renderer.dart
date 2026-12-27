@@ -533,30 +533,47 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   ZfaXrayTreeSnapshot _captureXrayTree() {
     final document = _document.value;
     if (document == null) return ZfaXrayTreeSnapshot.empty();
-    // Issue #1242: resolve bound nodes (e.g. a metric bound to
+    // Issue #1242/#429: resolve bound nodes (e.g. a metric bound to
     // `local:/score/total`) to their displayed text, mirroring the render
     // context's binding resolver, so the xray tree/query shows the resolved
-    // value instead of the empty static text. The resolver is cached per
-    // State (see [_xrayResolver]) so the reactive nodes it mints do not
-    // accumulate per capture; a host resolver wins, and a snapshot captured
-    // with no resolver at all stays static, exactly as before.
-    final resolver =
-        widget.resolver ??
-        (_xrayResolver ??= ZfaBindingResolver(
-          owner: this,
-          store: widget.store,
-          localParams: () =>
-              _document.value?.initialLocalParams ?? const <String, Object?>{},
-        ));
+    // value instead of the empty static text. The resolver is cached per State
+    // (see [_xrayResolver]) so the reactive nodes it mints do not accumulate
+    // per capture. Unlike before, the document-scoped fallback resolver is
+    // kept alive even when a host resolver is supplied, so `local:` bindings —
+    // which the host may not own (e.g. it has no `initialLocalParams`) — still
+    // resolve during capture. Non-local schemes go to the host resolver when
+    // one is supplied, else to the fallback; a snapshot with no store stays
+    // static, exactly as before.
+    _xrayResolver ??= ZfaBindingResolver(
+      owner: this,
+      store: widget.store,
+      localParams: () =>
+          _document.value?.initialLocalParams ?? const <String, Object?>{},
+    );
     return ZfaXrayTreeSnapshot.capture(
       document.root,
       context: ZfaXrayCaptureContext(
         locale: _xrayLocale,
         textDirection: _xrayTextDirection,
         isVisible: _isNodeVisible,
-        resolver: resolver,
+        resolver: widget.resolver,
+        resolverFor: _xrayCaptureResolverFor,
       ),
     );
+  }
+
+  /// Resolves [reference] for an X-Ray capture (issue #429): a `local:`
+  /// binding goes to the document-scoped fallback ([_xrayResolver]) and every
+  /// other scheme to the host resolver when one is supplied, else to the
+  /// fallback.
+  ///
+  /// Note: `UiRenderContext.bindingResolverFor` returns the host resolver for
+  /// *all* schemes when a host exists, so it cannot serve as this dispatch —
+  /// using it would keep the `local:` resolution broken (issue #429).
+  ZfaBindingResolver? _xrayCaptureResolverFor(String reference) {
+    final host = widget.resolver;
+    if (host == null) return _xrayResolver;
+    return reference.startsWith('local:') ? _xrayResolver : host;
   }
 
   UiRenderContext _renderContext(

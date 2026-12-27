@@ -153,7 +153,7 @@ final class ZfaXrayTreeSnapshot {
     ZfaXrayCaptureContext context,
   ) {
     final slot = node is SlotUiNode ? node : null;
-    final resolvedText = _resolvedTextOf(node, context.resolver);
+    final resolvedText = _resolvedTextOf(node, context);
     return ZfaXrayNodeSnapshot(
       contractId: node.contractId,
       nodeType: node.runtimeType.toString(),
@@ -216,20 +216,32 @@ String? _bindOf(UiNode node) => switch (node) {
   _ => null,
 };
 
-/// The text a bound node resolves to under [resolver], or `null` when the
-/// node is unbound, the resolver is absent, or the binding is broken.
+/// The text a bound node resolves to under [context], or `null` when the
+/// node is unbound, no resolver applies, or the binding is broken.
+///
+/// The per-binding resolver is `context.resolverFor?.call(bind)` when supplied,
+/// else `context.resolver` (issue #429: the renderer routes `local:` to the
+/// document-scoped fallback and other schemes to a host resolver through
+/// [ZfaXrayCaptureContext.resolverFor]). The bound signal is disposed in a
+/// `finally` so repeated captures never leak a `ZfaBoundSignal`/watch onto the
+/// store/resolver.
 ///
 /// A broken binding yields `null` so the capture falls back to the static
 /// `text`/`value` rather than surfacing a diagnostic as if it were text.
-String? _resolvedTextOf(UiNode node, ZfaBindingResolver? resolver) {
-  if (resolver == null) return null;
+String? _resolvedTextOf(UiNode node, ZfaXrayCaptureContext context) {
   final bind = _bindOf(node);
   if (bind == null) return null;
+  final resolver = context.resolverFor?.call(bind) ?? context.resolver;
+  if (resolver == null) return null;
   final bound = resolver.bind(bind);
-  if (bound.diagnostic != null) return null;
-  final value = bound.value;
-  if (value == null) return null;
-  return value is String ? value : '$value';
+  try {
+    if (bound.diagnostic != null) return null;
+    final value = bound.value;
+    if (value == null) return null;
+    return value is String ? value : '$value';
+  } finally {
+    bound.dispose();
+  }
 }
 
 Iterable<UiNode> _childrenOf(UiNode node) sync* {
