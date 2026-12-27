@@ -12,7 +12,6 @@ import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/theme/color_scheme/slate.dart';
 import 'package:zuraffa_ui/src/theme/color_scheme/zinc.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
-import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
 import 'package:zuraffa_ui/zuraffa_ui.dart';
 
