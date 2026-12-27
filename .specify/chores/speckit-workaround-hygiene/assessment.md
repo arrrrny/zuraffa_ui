@@ -16,12 +16,13 @@ Maintenance chore strictly confined to `.specify/`, `.workarounds/`, agent skill
 
 ## Affected Paths
 
-- Extensions kept/installed: `bug`, `chore`, `tdd`, `workaround` (previously present: `bug`, `chore`, `tdd`)
-- Extensions removed: `gh-triage`, `git`, `gym`, `spec-stats`
+- Extensions kept/installed: `bug`, `chore`, `tdd`, `workaround` (previously present: `bug`, `chore`, `tdd`, `workaround`)
+- Extensions removed: `git`
 - Retired `.specify/scripts/bash/` entries: (none)
 - `.workarounds/README.md` — tracked workaround schema and commands
 - `AGENTS.md` — update `misfire-rule` block to require `.workarounds/<slug>/workaround.md` and `WORKAROUND(<slug>)` inline markers
 - `.kimi-code/skills/speckit-*` (regenerated) and legacy `.agents/.kimi/.claude/.github` `speckit-*` skills (pruned)
+- `EXAMPLE_PLAN.md` — bake in the generated example plan requested alongside this hygiene PR.
 
 ## Proposed Approach
 
