@@ -276,7 +276,7 @@ String _flutterVersion() {
   if (line.isEmpty) return null;
   final f = line.split(RegExp(r'\s+')).skip(1).map(int.parse).toList();
   if (f.length < 4) return null;
-  final total = f.fold<int>(0, (a, b) => a + b);
+  final total = f.take(8).fold<int>(0, (a, b) => a + b);
   final idle = f[3] + (f.length > 4 ? f[4] : 0); // idle + iowait
   return (total, idle);
 }
