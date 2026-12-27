@@ -19542,18 +19542,19 @@ abstract final class ZfaStackNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaStackNode, Object?>> all =
-      List.unmodifiable([
-        alignment.asObject,
-        fit.asObject,
-        children.asObject,
-        gap.asObject,
-        flex.asObject,
-        padding.asObject,
-        contractId.asObject,
-        visibleWhen.asObject,
-        style.asObject,
-      ]);
+  static final List<ZorphyField<ZfaStackNode, Object?>> all = List.unmodifiable(
+    [
+      alignment.asObject,
+      fit.asObject,
+      children.asObject,
+      gap.asObject,
+      flex.asObject,
+      padding.asObject,
+      contractId.asObject,
+      visibleWhen.asObject,
+      style.asObject,
+    ],
+  );
 
   static String? _getAlignment(ZfaStackNode root) => root.alignment;
 
@@ -20991,15 +20992,16 @@ abstract final class ZfaBadgeNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaBadgeNode, Object?>> all =
-      List.unmodifiable([
-        text.asObject,
-        variant.asObject,
-        bind.asObject,
-        contractId.asObject,
-        visibleWhen.asObject,
-        style.asObject,
-      ]);
+  static final List<ZorphyField<ZfaBadgeNode, Object?>> all = List.unmodifiable(
+    [
+      text.asObject,
+      variant.asObject,
+      bind.asObject,
+      contractId.asObject,
+      visibleWhen.asObject,
+      style.asObject,
+    ],
+  );
 
   static String? _getText(ZfaBadgeNode root) => root.text;
 
@@ -21130,19 +21132,20 @@ abstract final class ZfaImageNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaImageNode, Object?>> all =
-      List.unmodifiable([
-        src.asObject,
-        alt.asObject,
-        fit.asObject,
-        width.asObject,
-        height.asObject,
-        size.asObject,
-        bind.asObject,
-        contractId.asObject,
-        visibleWhen.asObject,
-        style.asObject,
-      ]);
+  static final List<ZorphyField<ZfaImageNode, Object?>> all = List.unmodifiable(
+    [
+      src.asObject,
+      alt.asObject,
+      fit.asObject,
+      width.asObject,
+      height.asObject,
+      size.asObject,
+      bind.asObject,
+      contractId.asObject,
+      visibleWhen.asObject,
+      style.asObject,
+    ],
+  );
 
   static String? _getSrc(ZfaImageNode root) => root.src;
 
@@ -21987,17 +21990,18 @@ abstract final class ZfaAlertNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaAlertNode, Object?>> all =
-      List.unmodifiable([
-        title.asObject,
-        text.asObject,
-        variant.asObject,
-        icon.asObject,
-        bind.asObject,
-        contractId.asObject,
-        visibleWhen.asObject,
-        style.asObject,
-      ]);
+  static final List<ZorphyField<ZfaAlertNode, Object?>> all = List.unmodifiable(
+    [
+      title.asObject,
+      text.asObject,
+      variant.asObject,
+      icon.asObject,
+      bind.asObject,
+      contractId.asObject,
+      visibleWhen.asObject,
+      style.asObject,
+    ],
+  );
 
   static String? _getTitle(ZfaAlertNode root) => root.title;
 
