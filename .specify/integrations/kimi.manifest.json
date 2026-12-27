@@ -1,7 +1,7 @@
 {
   "integration": "kimi",
   "version": "1.5.2.dev0",
-  "installed_at": "2026-12-27T10:32:32.434229+00:00",
+  "installed_at": "2026-12-27T10:45:12.681507+00:00",
   "files": {
     ".kimi-code/skills/speckit-analyze/SKILL.md": "21211775bf9965052b08fe3d4a1c33a2c71a0c64a93a5e50ba7d2b1923b49faf",
     ".kimi-code/skills/speckit-clarify/SKILL.md": "447abcc081287ed5a4d5402e7bb40d66acc397c3263002620f2ac3f5c6c4297e",

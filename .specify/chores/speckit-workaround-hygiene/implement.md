@@ -13,14 +13,15 @@ Ran `spec-hygiene` to sync Spec Kit (`specify 1.5.2.dev0`), enforce the canonica
 
 | File / Area | Change | Notes |
 | --- | --- | --- |
-| `.specify/extensions/` | pruned & refreshed | Kept/installed `bug`, `chore`, `tdd`, `workaround`; removed: `gh-triage`, `git`, `gym`, `spec-stats` |
+| `.specify/extensions/` | pruned & refreshed | Kept/installed `bug`, `chore`, `tdd`, `workaround`; removed: `git` |
 | `.specify/scripts/bash/` | refreshed & pruned | Synced upstream scripts; retired: (none) |
 | `.kimi-code/skills/speckit-*` | regenerated | Rebuilt cleanly for core + 4 canonical extensions |
 | Legacy `speckit-*` skill dirs | pruned | Cleaned duplicate entries under `.agents/`, `.kimi/`, `.claude/`, `.github/prompts/` |
 | `.workarounds/README.md` | added | Git-tracked workaround registry README |
 | `AGENTS.md` | updated | Canonical `misfire-rule` now requires `.workarounds/<slug>/workaround.md` and `WORKAROUND(<slug>)` comments |
+| `EXAMPLE_PLAN.md` | added/included | Baked in generated example plan |
 
-Total staged path changes: 276
+Total staged path changes: 5
 
 ## Verification
 
