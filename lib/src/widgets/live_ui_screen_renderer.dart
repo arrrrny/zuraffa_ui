@@ -18,6 +18,8 @@ import 'package:zuraffa_ui/src/ast/ui_screen_live_patch_frame.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_actions.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_element.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
@@ -230,6 +232,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       _xrayProbe = ZfaXrayProbe(
         surface: ZfaXraySurface.renderer,
         capture: _captureXrayTree,
+        actions: ZfaXrayElementActionHandler(() => context as Element),
         isVisible: _isNodeVisible,
       );
       ZfaXraySeam.install(_xrayProbe!);
@@ -526,11 +529,15 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     return node.visibleWhen == null || node.visibleWhen!.isEmpty;
   }
 
-  /// Captures the rendered AST for the X-Ray seam.
+  /// Captures the mounted element tree for the X-Ray seam.
   ///
-  /// It reads the live document, so a streamed patch is reflected the moment
-  /// the store applies it.
+  /// The element walk replaces the static AST walk: it sees every rendered
+  /// row with its resolved values, native slot subtrees and overlay entries,
+  /// and reads `visibleWhen` through the live render context when one exists.
+  /// Bound nodes report their displayed text (`resolvedText`) from the rendered
+  /// `Text` descendants, so #1242 keeps holding through the element capture.
   ZfaXrayTreeSnapshot _captureXrayTree() {
+    if (!mounted) return ZfaXrayTreeSnapshot.empty();
     final document = _document.value;
     if (document == null) return ZfaXrayTreeSnapshot.empty();
     // Issue #1242: resolve bound nodes (e.g. a metric bound to
@@ -548,8 +555,8 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
           localParams: () =>
               _document.value?.initialLocalParams ?? const <String, Object?>{},
         ));
-    return ZfaXrayTreeSnapshot.capture(
-      document.root,
+    return ZfaXrayElementCapture.capture(
+      context as Element,
       context: ZfaXrayCaptureContext(
         locale: _xrayLocale,
         textDirection: _xrayTextDirection,
