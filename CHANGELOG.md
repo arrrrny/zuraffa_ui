@@ -1,3 +1,7 @@
+## 8.0.0-dev.68 - 2026-12-27
+
+Carries the #412 fix (xray resolve bound metric text, merged 2026-12-26) and the #438 workspace alignment (zuraffa_core ^8.0.0-dev.68, zorphy ^3.11.6, playground bare catch, MigrationNodes.dart rename). Unblocks zik_zak#1242.
+
 ## 8.0.0-dev.66 - 2026-12-25
 
 8.0.0-dev.66 train line (core/codegen/zuraffa/flutter dev.66), zorphy 3.11.4, mutation_gate 0.19.0, mutation_test 2.0.7, zuraffa_ci 1.5.8.
