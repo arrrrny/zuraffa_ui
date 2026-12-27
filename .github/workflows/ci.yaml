@@ -168,13 +168,15 @@ jobs:
 
   federated-plugin:
     name: Federated plugin gate (zuraffa_ci reusable)
-    # The shared federated-plugin gate from zuraffa_ci, pinned to v1.5.9 by
-    # full commit SHA (issue #322). v1.5.9+ is required: the `max-file-lines`
-    # input and the file-length-check step landed post-1.5.7 (a2072286), and
-    # this job passes max-file-lines: 600. Runs the manifest contract, analyze
-    # --fatal-infos, format, the 600-LOC ceiling and the workspace suite,
-    # alongside the repo-specific jobs above (none dropped).
-    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@f15babd19b60d506f1f08adef6a8ebe8a5a3e703
+    # The shared federated-plugin gate from zuraffa_ci, pinned by full commit
+    # SHA (issue #322). The pin is the merged #249 fix (PR #251, 6d0509d6),
+    # which excludes generated *.zorphy.dart from the blanket format gate;
+    # v1.5.9+ is still required: the `max-file-lines` input and the
+    # file-length-check step landed post-1.5.7 (a2072286), and this job passes
+    # max-file-lines: 600. Runs the manifest contract, analyze --fatal-infos,
+    # format, the 600-LOC ceiling and the workspace suite, alongside the
+    # repo-specific jobs above (none dropped).
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@6d0509d6abf7a1b2bb5168e7061f7868a9f02c70
     with:
       test-concurrency: 2
       max-file-lines: 600
