@@ -1193,15 +1193,14 @@ final class _UiScreenDocumentDescriptor
   ZorphyBoundaryResult<ZorphyPatch<UiScreenDocument>> patchFromWire(
     Map<String, Object?> raw,
   ) {
-    return UiScreenDocumentPatch.fromWire(
-      raw,
-    ).fold<ZorphyBoundaryResult<ZorphyPatch<UiScreenDocument>>>(
-      (value) => BoundaryOk<ZorphyPatch<UiScreenDocument>>(value),
-      (error) => BoundaryErr<ZorphyPatch<UiScreenDocument>>(
-        targetType: error.targetType,
-        violations: error.violations,
-      ),
-    );
+    return UiScreenDocumentPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<UiScreenDocument>>>(
+          (value) => BoundaryOk<ZorphyPatch<UiScreenDocument>>(value),
+          (error) => BoundaryErr<ZorphyPatch<UiScreenDocument>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
   }
 
   ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
