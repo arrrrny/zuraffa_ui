@@ -1,3 +1,13 @@
+## 8.0.0-dev.68 - 2026-12-27
+
+dev.68 release: widen the `zuraffa_flutter` constraint to
+`>=8.0.0-dev.66 <9.0.0` so the zuraffa_flutter 8.0.0-dev.68 verification
+facade resolves (arrrrny/zuraffa_ui#459, unblocking the zuraffa_flutter
+verification harness, which pins `zuraffa_ui ^8.0.0-dev.61` and takes the
+facade by path). `zuraffa_core` was already on the dev.68 line;
+`zuraffa_ast` stays on its own line. The range keeps the published dev.66
+resolvable for the publish while explicitly allowing the dev.68 facade.
+
 ## 8.0.0-dev.66 - 2026-12-25
 
 8.0.0-dev.66 train line (core/codegen/zuraffa/flutter dev.66), zorphy 3.11.4, mutation_gate 0.19.0, mutation_test 2.0.7, zuraffa_ci 1.5.8.
