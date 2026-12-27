@@ -537,8 +537,7 @@ sealed class UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable {
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected:
-              'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_wrap_node, zfa_tabs_node, zfa_accordion_node, zfa_scroll_node, zfa_responsive_scaffold_node, zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, zfa_divider_node, zfa_spacer_node, zfa_avatar_node, zfa_alert_node, zfa_metric_node, zfa_rating_node, interactive_ui_node, collection_ui_node, slot_ui_node, async_boundary_ui_node)',
+          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_wrap_node, zfa_tabs_node, zfa_accordion_node, zfa_scroll_node, zfa_responsive_scaffold_node, zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, zfa_divider_node, zfa_spacer_node, zfa_avatar_node, zfa_alert_node, zfa_metric_node, zfa_rating_node, interactive_ui_node, collection_ui_node, slot_ui_node, async_boundary_ui_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -2063,8 +2062,7 @@ sealed class LayoutUiNode extends UiNode
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected:
-              'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_wrap_node, zfa_tabs_node, zfa_accordion_node, zfa_scroll_node, zfa_responsive_scaffold_node)',
+          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_wrap_node, zfa_tabs_node, zfa_accordion_node, zfa_scroll_node, zfa_responsive_scaffold_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -7684,8 +7682,7 @@ sealed class DisplayUiNode extends UiNode
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected:
-              'String (one of: zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, zfa_divider_node, zfa_spacer_node, zfa_avatar_node, zfa_alert_node, zfa_metric_node, zfa_rating_node)',
+          expected: 'String (one of: zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, zfa_divider_node, zfa_spacer_node, zfa_avatar_node, zfa_alert_node, zfa_metric_node, zfa_rating_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -19542,18 +19539,19 @@ abstract final class ZfaStackNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaStackNode, Object?>> all =
-      List.unmodifiable([
-        alignment.asObject,
-        fit.asObject,
-        children.asObject,
-        gap.asObject,
-        flex.asObject,
-        padding.asObject,
-        contractId.asObject,
-        visibleWhen.asObject,
-        style.asObject,
-      ]);
+  static final List<ZorphyField<ZfaStackNode, Object?>> all = List.unmodifiable(
+    [
+      alignment.asObject,
+      fit.asObject,
+      children.asObject,
+      gap.asObject,
+      flex.asObject,
+      padding.asObject,
+      contractId.asObject,
+      visibleWhen.asObject,
+      style.asObject,
+    ],
+  );
 
   static String? _getAlignment(ZfaStackNode root) => root.alignment;
 
@@ -20991,15 +20989,16 @@ abstract final class ZfaBadgeNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaBadgeNode, Object?>> all =
-      List.unmodifiable([
-        text.asObject,
-        variant.asObject,
-        bind.asObject,
-        contractId.asObject,
-        visibleWhen.asObject,
-        style.asObject,
-      ]);
+  static final List<ZorphyField<ZfaBadgeNode, Object?>> all = List.unmodifiable(
+    [
+      text.asObject,
+      variant.asObject,
+      bind.asObject,
+      contractId.asObject,
+      visibleWhen.asObject,
+      style.asObject,
+    ],
+  );
 
   static String? _getText(ZfaBadgeNode root) => root.text;
 
@@ -21130,19 +21129,20 @@ abstract final class ZfaImageNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaImageNode, Object?>> all =
-      List.unmodifiable([
-        src.asObject,
-        alt.asObject,
-        fit.asObject,
-        width.asObject,
-        height.asObject,
-        size.asObject,
-        bind.asObject,
-        contractId.asObject,
-        visibleWhen.asObject,
-        style.asObject,
-      ]);
+  static final List<ZorphyField<ZfaImageNode, Object?>> all = List.unmodifiable(
+    [
+      src.asObject,
+      alt.asObject,
+      fit.asObject,
+      width.asObject,
+      height.asObject,
+      size.asObject,
+      bind.asObject,
+      contractId.asObject,
+      visibleWhen.asObject,
+      style.asObject,
+    ],
+  );
 
   static String? _getSrc(ZfaImageNode root) => root.src;
 
@@ -21987,17 +21987,18 @@ abstract final class ZfaAlertNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaAlertNode, Object?>> all =
-      List.unmodifiable([
-        title.asObject,
-        text.asObject,
-        variant.asObject,
-        icon.asObject,
-        bind.asObject,
-        contractId.asObject,
-        visibleWhen.asObject,
-        style.asObject,
-      ]);
+  static final List<ZorphyField<ZfaAlertNode, Object?>> all = List.unmodifiable(
+    [
+      title.asObject,
+      text.asObject,
+      variant.asObject,
+      icon.asObject,
+      bind.asObject,
+      contractId.asObject,
+      visibleWhen.asObject,
+      style.asObject,
+    ],
+  );
 
   static String? _getTitle(ZfaAlertNode root) => root.title;
 
