@@ -8,22 +8,6 @@
       "enabled": true,
       "priority": 10,
       "registered_commands": {
-        "agy": [
-          "speckit.bug.assess",
-          "speckit.bug.issue",
-          "speckit.bug.fetch",
-          "speckit.bug.fix",
-          "speckit.bug.pr",
-          "speckit.bug.test"
-        ],
-        "codex": [
-          "speckit.bug.assess",
-          "speckit.bug.issue",
-          "speckit.bug.fetch",
-          "speckit.bug.fix",
-          "speckit.bug.pr",
-          "speckit.bug.test"
-        ],
         "kimi": [
           "speckit.bug.assess",
           "speckit.bug.issue",
@@ -31,158 +15,10 @@
           "speckit.bug.fix",
           "speckit.bug.pr",
           "speckit.bug.test"
-        ],
-        "zed": [
-          "speckit.bug.assess",
-          "speckit.bug.issue",
-          "speckit.bug.fetch",
-          "speckit.bug.fix",
-          "speckit.bug.pr",
-          "speckit.bug.test"
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-09-17T22:04:23.031843+00:00"
-    },
-    "git": {
-      "version": "1.0.0",
-      "source": "local",
-      "manifest_hash": "sha256:89711dec9716473fba4afc54f7224bcb28ebd3c55fb5aaa30df854ab02b07a75",
-      "enabled": true,
-      "priority": 10,
-      "registered_commands": {
-        "agy": [
-          "speckit.git.feature",
-          "speckit.git.validate",
-          "speckit.git.remote",
-          "speckit.git.initialize",
-          "speckit.git.commit"
-        ],
-        "codex": [
-          "speckit.git.feature",
-          "speckit.git.validate",
-          "speckit.git.remote",
-          "speckit.git.initialize",
-          "speckit.git.commit"
-        ],
-        "kimi": [
-          "speckit.git.feature",
-          "speckit.git.validate",
-          "speckit.git.remote",
-          "speckit.git.initialize",
-          "speckit.git.commit"
-        ],
-        "zed": [
-          "speckit.git.feature",
-          "speckit.git.validate",
-          "speckit.git.remote",
-          "speckit.git.initialize",
-          "speckit.git.commit"
-        ]
-      },
-      "registered_skills": [],
-      "installed_at": "2026-09-17T22:04:24.098345+00:00"
-    },
-    "gh-triage": {
-      "version": "1.1.1",
-      "source": "local",
-      "manifest_hash": "sha256:3d4dfd2137d230e05e89f37bcf156ace765d730d042c83e5bc65ddfb87b99393",
-      "enabled": true,
-      "priority": 10,
-      "registered_commands": {
-        "agy": [
-          "speckit.gh-triage.triage",
-          "speckit.gh-triage.feature"
-        ],
-        "codex": [
-          "speckit.gh-triage.triage",
-          "speckit.gh-triage.feature"
-        ],
-        "kimi": [
-          "speckit.gh-triage.triage",
-          "speckit.gh-triage.feature"
-        ],
-        "zed": [
-          "speckit.gh-triage.triage",
-          "speckit.gh-triage.feature"
-        ]
-      },
-      "registered_skills": [],
-      "installed_at": "2026-09-17T22:04:25.256049+00:00"
-    },
-    "gym": {
-      "version": "1.0.0",
-      "source": "local",
-      "manifest_hash": "sha256:d25a2852cc2fc7fa396412cf83c19e271668fc8a351c20dbf87d6eec8c211743",
-      "enabled": true,
-      "priority": 10,
-      "registered_commands": {
-        "agy": [
-          "speckit.gym.init",
-          "speckit.gym.run",
-          "speckit.gym.warmup",
-          "speckit.gym.gate",
-          "speckit.gym.drop"
-        ],
-        "codex": [
-          "speckit.gym.init",
-          "speckit.gym.run",
-          "speckit.gym.warmup",
-          "speckit.gym.gate",
-          "speckit.gym.drop"
-        ],
-        "kimi": [
-          "speckit.gym.init",
-          "speckit.gym.run",
-          "speckit.gym.warmup",
-          "speckit.gym.gate",
-          "speckit.gym.drop"
-        ],
-        "zed": [
-          "speckit.gym.init",
-          "speckit.gym.run",
-          "speckit.gym.warmup",
-          "speckit.gym.gate",
-          "speckit.gym.drop"
-        ]
-      },
-      "registered_skills": [],
-      "installed_at": "2026-09-17T22:04:26.438746+00:00"
-    },
-    "tdd": {
-      "version": "1.1.2",
-      "source": "local",
-      "manifest_hash": "sha256:39534941d021fbaec6e9bd6a7df182d6751ac807deb907f599850abdba3a5e74",
-      "enabled": true,
-      "priority": 10,
-      "registered_commands": {
-        "agy": [
-          "speckit.tdd.setup",
-          "speckit.tdd.plan",
-          "speckit.tdd.run",
-          "speckit.tdd.verify"
-        ],
-        "codex": [
-          "speckit.tdd.setup",
-          "speckit.tdd.plan",
-          "speckit.tdd.run",
-          "speckit.tdd.verify"
-        ],
-        "kimi": [
-          "speckit.tdd.setup",
-          "speckit.tdd.plan",
-          "speckit.tdd.run",
-          "speckit.tdd.verify"
-        ],
-        "zed": [
-          "speckit.tdd.setup",
-          "speckit.tdd.plan",
-          "speckit.tdd.run",
-          "speckit.tdd.verify"
-        ]
-      },
-      "registered_skills": [],
-      "installed_at": "2026-09-17T22:04:27.767188+00:00"
+      "installed_at": "2026-12-27T10:32:34.134667+00:00"
     },
     "chore": {
       "version": "1.0.0",
@@ -191,28 +27,7 @@
       "enabled": true,
       "priority": 10,
       "registered_commands": {
-        "agy": [
-          "speckit.chore.assess",
-          "speckit.chore.issue",
-          "speckit.chore.fetch",
-          "speckit.chore.implement",
-          "speckit.chore.pr"
-        ],
-        "codex": [
-          "speckit.chore.assess",
-          "speckit.chore.issue",
-          "speckit.chore.fetch",
-          "speckit.chore.implement",
-          "speckit.chore.pr"
-        ],
         "kimi": [
-          "speckit.chore.assess",
-          "speckit.chore.issue",
-          "speckit.chore.fetch",
-          "speckit.chore.implement",
-          "speckit.chore.pr"
-        ],
-        "zed": [
           "speckit.chore.assess",
           "speckit.chore.issue",
           "speckit.chore.fetch",
@@ -221,46 +36,43 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-09-17T22:04:29.001942+00:00"
+      "installed_at": "2026-12-27T10:32:35.584319+00:00"
     },
-    "spec-stats": {
-      "version": "1.2.0",
+    "tdd": {
+      "version": "2.0.2",
       "source": "local",
-      "manifest_hash": "sha256:3281437807cdc2d09c972210e9a92d6e95aea65b38bd0f70619485a542a41175",
+      "manifest_hash": "sha256:3b5d13d439c05ec2b809a7ccb951bc939c3fbea2994b77c0c3a81c07dc1ebe35",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
-        "agy": [
-          "speckit.spec-stats.report",
-          "speckit.spec-stats.open",
-          "speckit.spec-stats.not-green",
-          "speckit.spec-stats.reconcile",
-          "speckit.spec-stats.runs"
-        ],
-        "codex": [
-          "speckit.spec-stats.report",
-          "speckit.spec-stats.open",
-          "speckit.spec-stats.not-green",
-          "speckit.spec-stats.reconcile",
-          "speckit.spec-stats.runs"
-        ],
         "kimi": [
-          "speckit.spec-stats.report",
-          "speckit.spec-stats.open",
-          "speckit.spec-stats.not-green",
-          "speckit.spec-stats.reconcile",
-          "speckit.spec-stats.runs"
-        ],
-        "zed": [
-          "speckit.spec-stats.report",
-          "speckit.spec-stats.open",
-          "speckit.spec-stats.not-green",
-          "speckit.spec-stats.reconcile",
-          "speckit.spec-stats.runs"
+          "speckit.tdd.setup",
+          "speckit.tdd.plan",
+          "speckit.tdd.run",
+          "speckit.tdd.verify"
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-10-07T09:08:13.949092+00:00"
+      "installed_at": "2026-12-27T10:32:37.113644+00:00"
+    },
+    "workaround": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:3049a363bab2d1883df9cc9e6cc857e1f504227a412ac0e8ad616f6f7003c2ae",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "kimi": [
+          "speckit.workaround.record",
+          "speckit.workaround.list",
+          "speckit.workaround.assess",
+          "speckit.workaround.revert",
+          "speckit.workaround.verify",
+          "speckit.workaround.pr"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-27T10:32:38.590054+00:00"
     }
   }
 }
