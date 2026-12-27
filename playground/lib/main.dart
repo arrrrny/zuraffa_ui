@@ -62,7 +62,7 @@ void setupWindowMessagesListener() {
           router.push(route);
         }
       }
-    } catch (e) {
+    } on Object catch (e) {
       print('Error processing message from docs site: $e');
     }
   });

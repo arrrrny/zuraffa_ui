@@ -8,4 +8,4 @@ part 'ui_v8_codemod.zorphy.dart';
 part 'ui_v8_codemod/ui_migration_diagnostic_kind.dart';
 part 'ui_v8_codemod/migration.dart';
 part 'ui_v8_codemod/MigrationSupport.dart';
-part 'ui_v8_codemod/MigrationNodes.dart';
+part 'ui_v8_codemod/migration_nodes.dart';
