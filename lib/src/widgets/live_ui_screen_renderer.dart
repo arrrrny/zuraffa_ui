@@ -334,8 +334,8 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       // `Stream.listen` throws a StateError (an Error, not an Exception) when
       // the single-listen stream is already subscribed; there is no capability
       // check to ask first, so catching it is the documented way to report it.
-    } catch (error) {
-      if (error is! StateError) rethrow;
+      // ignore: avoid_catching_errors
+    } on StateError catch (error) {
       _report(
         UiScreenLiveIssueKind.linkInUse,
         'link patch stream is already listened to (single-listen): $error',
@@ -540,9 +540,10 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     if (!mounted) return ZfaXrayTreeSnapshot.empty();
     final document = _document.value;
     if (document == null) return ZfaXrayTreeSnapshot.empty();
-    // Issue #1242: resolve bound nodes (e.g. a metric bound to
+    // Issue #1242/#429: resolve bound nodes (e.g. a metric bound to
     // `local:/score/total`) to their displayed text, mirroring the render
     // context's binding resolver, so the xray tree/query shows the resolved
+<<<<<<< HEAD
     // value instead of the empty static text. The resolver is cached per
     // State (see [_xrayResolver]) so the reactive nodes it mints do not
     // accumulate per capture; a host resolver wins, and a snapshot captured
@@ -557,13 +558,46 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
         ));
     return ZfaXrayElementCapture.capture(
       context as Element,
+=======
+    // value instead of the empty static text. The resolver is cached per State
+    // (see [_xrayResolver]) so the reactive nodes it mints do not accumulate
+    // per capture. Unlike before, the document-scoped fallback resolver is
+    // kept alive even when a host resolver is supplied, so `local:` bindings —
+    // which the host may not own (e.g. it has no `initialLocalParams`) — still
+    // resolve during capture. Non-local schemes go to the host resolver when
+    // one is supplied, else to the fallback; a snapshot with no store stays
+    // static, exactly as before.
+    _xrayResolver ??= ZfaBindingResolver(
+      owner: this,
+      store: widget.store,
+      localParams: () =>
+          _document.value?.initialLocalParams ?? const <String, Object?>{},
+    );
+    return ZfaXrayTreeSnapshot.capture(
+      document.root,
+>>>>>>> origin/master
       context: ZfaXrayCaptureContext(
         locale: _xrayLocale,
         textDirection: _xrayTextDirection,
         isVisible: _isNodeVisible,
-        resolver: resolver,
+        resolver: widget.resolver,
+        resolverFor: _xrayCaptureResolverFor,
       ),
     );
+  }
+
+  /// Resolves [reference] for an X-Ray capture (issue #429): a `local:`
+  /// binding goes to the document-scoped fallback ([_xrayResolver]) and every
+  /// other scheme to the host resolver when one is supplied, else to the
+  /// fallback.
+  ///
+  /// Note: `UiRenderContext.bindingResolverFor` returns the host resolver for
+  /// *all* schemes when a host exists, so it cannot serve as this dispatch —
+  /// using it would keep the `local:` resolution broken (issue #429).
+  ZfaBindingResolver? _xrayCaptureResolverFor(String reference) {
+    final host = widget.resolver;
+    if (host == null) return _xrayResolver;
+    return reference.startsWith('local:') ? _xrayResolver : host;
   }
 
   UiRenderContext _renderContext(

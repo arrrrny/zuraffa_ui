@@ -27,10 +27,13 @@ class ZfaMetricDisplay extends StatelessWidget {
       'down' => theme?.colorScheme.destructive,
       _ => muted,
     };
-    return Semantics(
+    // The Semantics wrapper is built INSIDE _bound from the resolved value, so
+    // a bound metric (value == null, bound via `bind`) shows the live value in
+    // its accessibility / X-Ray label instead of dropping it.
+    Widget metric(String? displayedValue) => Semantics(
       label: [
         ?label,
-        ?node.value,
+        if (displayedValue != null && displayedValue.isNotEmpty) displayedValue,
         ?delta,
       ].join(', '),
       child: Column(
@@ -39,13 +42,7 @@ class ZfaMetricDisplay extends StatelessWidget {
         children: <Widget>[
           if (label != null)
             Text(label, style: TextStyle(color: muted, fontSize: 12)),
-          _bound(
-            binding: node.bind,
-            resolverFor: resolverFor,
-            fallback: Text(node.value ?? '', style: valueStyle),
-            builder: (value) =>
-                Text(value == null ? '' : '$value', style: valueStyle),
-          ),
+          Text(displayedValue ?? '', style: valueStyle),
           if (delta != null)
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -58,6 +55,13 @@ class ZfaMetricDisplay extends StatelessWidget {
             ),
         ],
       ),
+    );
+
+    return _bound(
+      binding: node.bind,
+      resolverFor: resolverFor,
+      fallback: metric(node.value),
+      builder: (value) => metric(value == null ? node.value : '$value'),
     );
   }
 }
