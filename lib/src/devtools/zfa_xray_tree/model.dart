@@ -42,6 +42,7 @@ final class ZfaXrayCaptureContext {
     this.locale = 'und',
     this.textDirection,
     this.isVisible,
+    this.resolver,
     ZfaXrayBuildMode? mode,
   }) : _mode = mode;
 
@@ -53,6 +54,15 @@ final class ZfaXrayCaptureContext {
 
   /// Whether a node is rendered, when the capture can evaluate it.
   final bool Function(UiNode node)? isVisible;
+
+  /// Resolves a bound node's `bind` to its current value, when the capture
+  /// can (issue #1242: the xray tree/query must show the resolved text of a
+  /// bound metric node, not the empty static text).
+  ///
+  /// When `null`, bound nodes keep their static `text`/`value` and
+  /// `resolvedText` stays `null`, exactly as before — the renderer passes the
+  /// live resolver so the surface's own capture resolves bindings.
+  final ZfaBindingResolver? resolver;
 
   final ZfaXrayBuildMode? _mode;
 

@@ -85,6 +85,17 @@ repo's rules.
 Both match the repo's own recorded analysis: commit `6d6d1d22` for the format
 gate, and the `.specify/chores/*/assessment.md` files for api_summary.
 
+## Resolution by #360 (2026-12-26)
+
+Item 2 was resolved by `arrrrny/zuraffa_ui#360`: switching the gate tool to
+`zuraffa_ci` 1.5.9 (which carries `dart-lang/tools#3009` — it stops cascading
+engine exports into sibling barrel gaps and understands the zorphy `_$*`
+mixins) plus three in-repo surface fixes (the `ZfaToasterState` alias
+re-export, de-leaking the private `_RegisteredOtp` from
+`ShadInputOTPState.registeredOTPs`, and a narrow `show ShadTheme` barrel
+export) makes the strict `api_summary --check` pass with no flag. The
+accepted debt here is closed; the strict gate runs in CI with no opt-out.
+
 ## Ticking status
 
 Both acceptance checkboxes stay **unticked** in #398 and in the PR body: the

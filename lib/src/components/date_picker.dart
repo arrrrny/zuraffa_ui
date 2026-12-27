@@ -17,6 +17,7 @@ import 'package:zuraffa_ui/src/utils/extensions/date_time.dart';
 import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 
+part 'date_picker/widget_base.dart';
 part 'date_picker/widget.dart';
 part 'date_picker/state.dart';
 

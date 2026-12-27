@@ -17,6 +17,7 @@ import 'package:collection/collection.dart' show DeepCollectionEquality;
 import 'package:flutter/foundation.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 
 part 'zfa_xray_tree/model.dart';
 part 'zfa_xray_tree/capture.dart';

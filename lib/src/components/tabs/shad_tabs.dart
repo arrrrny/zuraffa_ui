@@ -327,3 +327,9 @@ class ShadTabsState<T> extends State<ShadTabs<T>> with RestorationMixin {
     );
   }
 }
+
+/// {@template ShadTab}
+/// Represents a single tab item within a [ShadTabs] widget.
+///
+/// Includes properties for styling, content, and interaction handling.
+/// {@endtemplate}

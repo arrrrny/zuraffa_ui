@@ -6,7 +6,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
-import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
+
+import '../../packages/zuraffa_ui_testing/test/contract_id_finders.dart';
+import '../../packages/zuraffa_ui_testing/test/test_contract_id_runner.dart';
 
 const ContractReceipt _receipt = ContractReceipt(
   contractId: 'products.catalog.save_btn',

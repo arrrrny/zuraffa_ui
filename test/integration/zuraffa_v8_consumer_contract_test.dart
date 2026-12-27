@@ -24,7 +24,8 @@ import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/migration/ui_schema_version.dart';
-import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
+import 'package:zuraffa_ui_testing/src/catalog_test_helpers.dart';
+import '../../packages/zuraffa_ui_testing/test/contract_id_finders.dart';
 
 /// The marker prefix shared by every evidence line of the visual receipt.
 const String visualMarker = 'ZFA_VISUAL_V1:';

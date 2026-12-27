@@ -12,7 +12,7 @@ import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/theme/color_scheme/zinc.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
-import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
+import '../../packages/zuraffa_ui_testing/test/contract_id_finders.dart';
 
 final class _TestController
     extends ZfaController<Object, ZorphyIntentBase, Object> {

@@ -35,7 +35,7 @@ import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
-import 'package:zuraffa_ui_testing/zuraffa_ui_testing.dart';
+import 'package:zuraffa_ui_testing/src/catalog_test_helpers.dart';
 
 // The example package owns the Product entity and the catalog support code;
 // it is not a root dependency.
@@ -49,6 +49,7 @@ import '../../example/lib/draft_binding.dart';
 // import is relative and bypasses package resolution.
 // ignore: avoid_relative_lib_imports
 import '../../example/lib/product.dart';
+import '../../packages/zuraffa_ui_testing/test/contract_id_finders.dart';
 
 /// The committed showcase document, read as the JSON asset the example ships.
 final Map<String, Object?> _catalogWire =
