@@ -36,7 +36,10 @@ class ZfaContextMenuSurface extends StatelessWidget with ZfaContract {
 
   @override
   Widget build(BuildContext context) {
-    return ShadContextMenu(
+    // Delegate to the region so a secondary click (right-click) or long
+    // press on [child] opens the menu; the bare ShadContextMenu is
+    // controlled-only and never opens on gesture.
+    return ShadContextMenuRegion(
       visible: visible,
       // Unwrap the certified entries: the menu's keyboard navigation and
       // accelerator bindings read the concrete menu items, so a wrapper

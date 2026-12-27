@@ -535,5 +535,51 @@ void main() {
       await pressShortcut();
       expect(pressed, 2);
     });
+
+    testWidgets('right-click opens the menu and shows its entries', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          const ZfaContextMenuSurface(
+            items: [ZfaContextMenuEntry(child: Text('Run File'))],
+            child: Text('Target'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tapAt(tester.getCenter(find.text('Target')), buttons: 2);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Run File'), findsOneWidget);
+    });
+
+    testWidgets('explicit visible true/false drives the menu', (tester) async {
+      var visible = true;
+      late StateSetter setState;
+      await tester.pumpWidget(
+        wrap(
+          StatefulBuilder(
+            builder: (context, setter) {
+              setState = setter;
+              return ZfaContextMenuSurface(
+                visible: visible,
+                items: const [ZfaContextMenuEntry(child: Text('Run File'))],
+                child: const SizedBox(width: 200, height: 100),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Run File'), findsOneWidget);
+
+      setState(() => visible = false);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Run File'), findsNothing);
+    });
   });
 }
