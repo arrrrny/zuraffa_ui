@@ -768,13 +768,19 @@ void registerReq09To14({void Function()? onPassed}) {
     expect(find.byType(ZfaSliderNode), findsOneWidget);
     expect(find.byType(ZfaPlaceholderNode), findsOneWidget);
 
+    // The wide viewport must render clean: any pending exception here (from
+    // the responsive scaffold or the offline req11.image load) fails the test
+    // instead of being swallowed later by the compact-pump assertion.
+    expect(tester.takeException(), isNull);
+
     // Compact viewport switches to bottom bar.
     tester.view.physicalSize = const Size(400, 900);
     await tester.pump();
     expect(find.text('Bottom Nav'), findsOneWidget);
     expect(find.text('Rail Nav'), findsNothing);
-    // Clear any mock image 400 error if emitted offline.
-    tester.takeException();
+    // Same strictness after the compact viewport: no blanket takeException,
+    // so a genuine error anywhere in the render fails the test.
+    expect(tester.takeException(), isNull);
 
     // Direct helper verification: isNodeVisible, visibleChildren, layoutChildren.
     final renderCtx = UiRenderContext(
