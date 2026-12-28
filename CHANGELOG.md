@@ -1,3 +1,7 @@
+## 8.0.0-dev.70 - 2026-12-28
+
+8.0.0-dev.70 train line: zuraffa_core ^8.0.0-dev.70, zorphy 3.11.7, zuraffa_ci 1.5.12, mutation_gate 0.20.1, mutation_test 2.0.9; zuraffa_ast and zuraffa_ui_testing bump with the root to 8.0.0-dev.70.
+
 ## 8.0.0-dev.68 - 2026-12-27
 
 Carries the #412 fix (xray resolve bound metric text, merged 2026-12-26) and the #438 workspace alignment (zuraffa_core ^8.0.0-dev.68, zorphy ^3.11.6, playground bare catch, MigrationNodes.dart rename). Unblocks zik_zak#1242.

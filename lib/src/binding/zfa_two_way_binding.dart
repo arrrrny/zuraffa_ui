@@ -13,7 +13,6 @@
 library;
 
 import 'package:flutter/widgets.dart';
-import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
 

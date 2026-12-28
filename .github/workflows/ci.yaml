@@ -36,7 +36,7 @@ env:
   # names the activation remedy instead of silently running another subcommand.
   ZCI_MIN_VERSION: 1.5.1
   # `zfa proof check` / `zfa tdd verify` are zuraffa_codegen dev-line commands.
-  ZURAFFA_CODEGEN_VERSION: 8.0.0-dev.69
+  ZURAFFA_CODEGEN_VERSION: 8.0.0-dev.70
 
 jobs:
   proof:
