@@ -1,5 +1,7 @@
 ## 8.0.0-dev.68 - 2026-12-27
 
+Carries the #412 fix (xray resolve bound metric text, merged 2026-12-26) and the #438 workspace alignment (zuraffa_core ^8.0.0-dev.68, zorphy ^3.11.6, playground bare catch, MigrationNodes.dart rename). Unblocks zik_zak#1242.
+
 dev.68 release: widen the `zuraffa_flutter` constraint to
 `>=8.0.0-dev.66 <9.0.0` so the zuraffa_flutter 8.0.0-dev.68 verification
 facade resolves (arrrrny/zuraffa_ui#459, unblocking the zuraffa_flutter
