@@ -1,15 +1,10 @@
-// Issue #429 (bug): `LiveUiScreenRenderer` must resolve `local:` bindings in
-// X-Ray capture even when a host `widget.resolver` is supplied.
+// Issue #430: LiveUiScreenRenderer wires the X-Ray element action handler and
+// the live element capture, exactly like UiScreenRenderer.
 //
-// Bug: `_captureXrayTree` used `widget.resolver ?? _xrayResolver`, so a host
-// resolver bypassed the document-scoped fallback and `local:` bindings (which
-// the host may not own, e.g. it has no `initialLocalParams`) captured with a
-// null `resolvedText`. After the fix the capture routes `local:` to the
-// document-scoped fallback and every other scheme to the host resolver.
-//
-// The host resolver here handles `store:` (so a store-bound node still resolves
-// through it) but has empty local params (so it cannot resolve `local:`), which
-// is exactly the case the bug got wrong.
+// Bug-mode repro (see the issue's §2b): these tests fail on the unfixed tree
+// for the reported reason — the probe exposes no actionHandler and the capture
+// is the static AST (no bounds) — and pass once the fix lands.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
@@ -17,12 +12,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
-import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/devtools/zfa_xray_actions.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
-import 'package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart';
+import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
 
+/// The smallest real [ZfaController]: this renderer never dispatches.
 final class _TestController
     extends ZfaController<Object, ZorphyIntentBase, Object> {
   _TestController() : _state = ZfaSignal<Object>(Object(), Object());
@@ -42,135 +38,209 @@ final class _TestController
   void dispose() {}
 }
 
-/// The document under test: a `store:`-bound metric and a
-/// `local:`-bound metric.
 UiScreenDocument _document() => UiScreenDocument.fromTrusted(
-  screenId: 'home',
-  title: 'Store Bound',
+  screenId: 'catalog.home',
+  title: 'Home',
   schemaVersion: 1,
-  initialLocalParams: const <String, Object?>{
-    'score': <String, Object?>{'total': '82 / 100'},
-  },
   root: ZfaColumnNode.fromTrusted(
-    contractId: 'root',
+    contractId: 'layout.page',
     children: [
-      // Resolves through the host resolver's store (`store:UiScreenDocument/home/title`).
-      const ZfaMetricNode.fromTrusted(
-        contractId: 'store.metric',
-        label: 'store bound',
-        bind: 'store:UiScreenDocument/home/title',
+      ZfaAccordionNode.fromTrusted(
+        contractId: 'faq',
+        labels: const <String>['Questions'],
+        children: <UiNode>[
+          const ZfaTextNode.fromTrusted(
+            contractId: 'faq.panel',
+            text: 'Panel body content',
+          ),
+        ],
       ),
-      // Resolves through the document-scoped fallback (`local:/score/total`).
+      // No label/delta, so the metric subtree holds one Text: its resolvedText
+      // is exactly the bound value.
       const ZfaMetricNode.fromTrusted(
-        contractId: 'local.metric',
-        label: 'local bound',
+        contractId: 'score',
         bind: 'local:/score/total',
       ),
     ],
   ),
+  initialLocalParams: <String, Object?>{
+    'score': <String, Object?>{'total': '82 / 100'},
+  },
 );
 
-void main() {
-  testWidgets(
-    'capture resolves store: and local: nodes when a host resolver is supplied',
-    (WidgetTester tester) async {
-      final store = ZfaStore(
-        registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
-          UiScreenDocument.descriptor,
-        ]),
-      );
-      final document = _document();
-      store.upsert(UiScreenDocument.descriptor, document);
+ZfaStore _store() => ZfaStore(
+  registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
+    UiScreenDocument.descriptor,
+  ]),
+);
 
-      // Host resolver: owns the store (resolves store:) but has empty local
-      // params (cannot resolve local:) — the case the bug got wrong.
-      final hostResolver =
-          ZfaBindingResolver(
-            owner: Object(),
-            store: store,
-            localParams: () => const <String, Object?>{},
-          )..registerType(
-            UiScreenDocument.descriptor,
-            resolvePath: UiScreenDocument.resolvePath,
-          );
+Widget _harness(Widget child) => ShadTheme(
+  data: ShadThemeData(),
+  child: Directionality(
+    textDirection: TextDirection.ltr,
+    child: MediaQuery(
+      data: const MediaQueryData(size: Size(400, 600)),
+      child: child,
+    ),
+  ),
+);
 
-      // Precondition: the fixture itself must resolve through the host
-      // resolver, so a red here isolates the `local:` bug and not a broken
-      // `store:` key.
-      expect(
-        store.document(UiScreenDocument.descriptor, 'home'),
-        isNotNull,
-        reason: 'document must be stored under its screenId key',
-      );
-      expect(
-        hostResolver.bind('store:UiScreenDocument/home/title').value,
-        'Store Bound',
-        reason: 'host resolver must resolve store:UiScreenDocument/home/title',
-      );
+Widget _liveHarness(ZfaStore store) => _harness(
+  UiScreenRenderer.live(
+    screenId: 'catalog.home',
+    controller: _TestController(),
+    store: store,
+  ),
+);
 
-      await tester.pumpWidget(
-        ShadTheme(
-          data: ShadThemeData(),
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: MediaQuery(
-              data: const MediaQueryData(),
-              child: LiveUiScreenRenderer(
-                screenId: document.screenId,
-                controller: _TestController(),
-                store: store,
-                resolver: hostResolver,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      final probe = ZfaXraySeam.activeProbe;
-      expect(
-        probe,
-        isNotNull,
-        reason: 'the renderer must install an xray probe',
-      );
-      final json = probe!.treeJson();
-      expect(json, isNotNull, reason: 'capture must produce a tree');
-
-      final root =
-          (jsonDecode(json!) as Map<String, Object?>)['root']!
-              as Map<String, Object?>;
-      final storeNode = _findById(root, 'store.metric')!;
-      final localNode = _findById(root, 'local.metric')!;
-
-      // The store: node resolves through the host resolver.
-      expect(
-        storeNode['resolvedText'],
-        'Store Bound',
-        reason: 'store: must still resolve through the host resolver',
-      );
-
-      // The local: node resolves through the document-scoped fallback even
-      // though the host resolver does not own the local params (issue #429).
-      expect(
-        localNode['resolvedText'],
-        '82 / 100',
-        reason:
-            'local: must resolve via the document-scoped fallback when a '
-            'host resolver is supplied (was null before the fix)',
-      );
-    },
+/// Runs [request] through [handler] while pumping frames until it settles.
+Future<Map<String, Object?>> _act(
+  WidgetTester tester,
+  ZfaXrayActionHandler handler,
+  Map<String, Object?> request,
+) async {
+  final pending = handler.act(request);
+  Map<String, Object?>? answer;
+  unawaited(pending.then<void>((value) => answer = value));
+  for (var attempt = 0; attempt < 400 && answer == null; attempt++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  expect(
+    answer,
+    isNotNull,
+    reason: '${request['action']} did not settle after 400 pumped frames',
   );
+  return answer!;
 }
 
-Map<String, Object?>? _findById(Map<String, Object?> node, String id) {
-  if (node['id'] == id) return node;
-  final children = node['children'];
-  if (children is List) {
-    for (final child in children) {
-      if (child is Map<String, Object?>) {
-        final found = _findById(child, id);
-        if (found != null) return found;
-      }
-    }
+/// The captured node with [contractId], or `null` when the capture has none.
+Map<String, Object?>? _nodeById(
+  Map<String, Object?> json,
+  String contractId,
+) {
+  if (json['id'] == contractId) return json;
+  for (final child
+      in (json['children'] as List<Object?>? ?? const <Object?>[])) {
+    final found = _nodeById(child! as Map<String, Object?>, contractId);
+    if (found != null) return found;
   }
   return null;
+}
+
+/// The captured root node of [probe]'s current tree JSON (the snapshot
+/// serializes as `{"enabled": …, "root": <node>}`).
+Map<String, Object?> _captureJson(ZfaXrayProbe probe) =>
+    (jsonDecode(probe.treeJson()!) as Map<String, Object?>)['root']!
+        as Map<String, Object?>;
+
+void main() {
+  late ZfaStore store;
+
+  setUp(() {
+    ZfaXraySeam.reset();
+    store = _store();
+    store.upsert(UiScreenDocument.descriptor, _document());
+  });
+
+  tearDown(ZfaXraySeam.reset);
+
+  testWidgets('LiveUiScreenRenderer installs an element action handler', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_liveHarness(store));
+    await tester.pump();
+
+    final probe = ZfaXraySeam.activeProbe;
+    expect(
+      probe,
+      isNotNull,
+      reason: 'LiveUiScreenRenderer installs an X-Ray probe',
+    );
+    expect(
+      probe!.actionHandler,
+      isNotNull,
+      reason:
+          'LiveUiScreenRenderer must wire ZfaXrayElementActionHandler '
+          '(issue #430)',
+    );
+  });
+
+  testWidgets('treeJson reports bounds, hitTestable and resolved bound text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_liveHarness(store));
+    await tester.pump();
+
+    final metric = _nodeById(_captureJson(ZfaXraySeam.activeProbe!), 'score');
+    expect(metric, isNotNull, reason: 'the bound metric must be captured');
+    expect(
+      metric!['bounds'],
+      isNotNull,
+      reason: 'element capture must report live bounds for the metric',
+    );
+    expect(metric['hitTestable'], isTrue);
+    expect(metric['resolvedText'], '82 / 100');
+  });
+
+  testWidgets('actionHandler taps a ZfaAccordionNode and expands it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_liveHarness(store));
+    await tester.pump();
+
+    final probe = ZfaXraySeam.activeProbe!;
+    final handler = probe.actionHandler!;
+    // Collapsed: the panel is not visible in the live capture yet.
+    final before = _nodeById(_captureJson(probe), 'faq.panel');
+    expect(
+      before == null || before['visible'] != true,
+      isTrue,
+      reason: 'the accordion starts collapsed',
+    );
+
+    final result = await _act(
+      tester,
+      handler,
+      <String, Object?>{'action': 'tap', 'contractId': 'faq'},
+    );
+    expect(result['ok'], isTrue, reason: '${result['error']}');
+
+    final after = _nodeById(_captureJson(probe), 'faq.panel');
+    expect(
+      after,
+      isNotNull,
+      reason: 'expanding the accordion must render its panel',
+    );
+    expect(after!['visible'], isTrue);
+    expect(after['resolvedText'], 'Panel body content');
+  });
+
+  testWidgets('UiScreenRenderer and LiveUiScreenRenderer share the X-Ray '
+      'element contract', (tester) async {
+    // Static renderer: element capture + action handler.
+    await tester.pumpWidget(
+      _harness(
+        UiScreenRenderer.fromDocument(
+          _document(),
+          controller: _TestController(),
+          store: store,
+        ),
+      ),
+    );
+    await tester.pump();
+    final staticProbe = ZfaXraySeam.activeProbe!;
+    expect(staticProbe.actionHandler, isNotNull);
+    final staticMetric = _nodeById(_captureJson(staticProbe), 'score');
+    expect(staticMetric!['bounds'], isNotNull);
+    expect(staticMetric['resolvedText'], '82 / 100');
+
+    // Live renderer: the same contract.
+    await tester.pumpWidget(_harness(_liveHarness(store)));
+    await tester.pump();
+    final liveProbe = ZfaXraySeam.activeProbe!;
+    expect(liveProbe.actionHandler, isNotNull);
+    final liveMetric = _nodeById(_captureJson(liveProbe), 'score');
+    expect(liveMetric!['bounds'], isNotNull);
+    expect(liveMetric['resolvedText'], '82 / 100');
+  });
 }

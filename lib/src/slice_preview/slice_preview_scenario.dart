@@ -6,7 +6,6 @@
 // the settle bound a slow scenario needs and a hash input so two receipts can
 // prove they ran the same scenario.
 
-import 'package:flutter/foundation.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';

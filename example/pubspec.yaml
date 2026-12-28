@@ -7,7 +7,7 @@ publish_to: "none"
 # package sees the workspace members (zuraffa_ast, #194).
 resolution: workspace
 
-version: 8.0.0-dev.66
+version: 8.0.0-dev.70
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
@@ -25,8 +25,8 @@ dependencies:
   boxy: ^2.2.1
   disco: ^2.0.0
   material_ui: ^1.11.1
-  zorphy_annotation: ^3.11.6
-  zuraffa_core: ^8.0.0-dev.68
+  zorphy_annotation: ^3.11.7
+  zuraffa_core: ^8.0.0-dev.70
 
 dev_dependencies:
   flutter_test:
@@ -36,7 +36,7 @@ dev_dependencies:
   zuraffa_ui_testing:
     path: ../packages/zuraffa_ui_testing
   build_runner: ^2.12.2
-  zorphy: ^3.11.6
+  zorphy: ^3.11.7
   flutter_lints: ^6.0.0
 
 flutter:
@@ -45,16 +45,3 @@ flutter:
     - assets/
     - lib/dynamic_catalog_screen.json
 
-
-# dependency_overrides live once at the workspace root.
-
-# dependency_overrides live once at the workspace root.
-
-# Fleet dev policy: xml pinned to the latest release; sibling fleet
-# checkouts resolve not-yet-published constraints locally.
-# dependency_overrides are stripped on publish.
-# dependency_overrides live once at the workspace root.
-
-# Fleet dev policy: xml pinned to the latest release; sibling fleet
-# checkouts resolve not-yet-published constraints locally.
-# dependency_overrides are stripped on publish.
