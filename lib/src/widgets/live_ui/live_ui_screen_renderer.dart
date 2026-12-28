@@ -230,6 +230,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     _xray.uninstallProbe();
     _resolver.dispose();
     _frame.dispose();
+    _context?.dispose();
     super.dispose();
   }
 
