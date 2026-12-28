@@ -5,8 +5,11 @@ import 'package:zuraffa_ui/src/identified/mapping/zfa_engine_aliases.dart';
 
 /// The certified toaster state alias, re-exported so a barrel-only skin can
 /// name [ZfaToasterState] without importing the engine library (#360).
+/// The toast vocabulary aliases ([ZfaToast], [ZfaToastVariant]) ride along so
+/// `ZfaToaster.of(context).show(ZfaToast(...))` resolves from the primary
+/// barrel alone (#448).
 export 'package:zuraffa_ui/src/identified/mapping/zfa_engine_aliases.dart'
-    show ZfaToasterState;
+    show ZfaToast, ZfaToastVariant, ZfaToasterState;
 
 /// The certified toaster of the skin lane.
 ///
