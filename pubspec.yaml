@@ -67,7 +67,7 @@ dependencies:
   # mechanism: ZuraffaApp scopes the runtime container and the navigation port
   # through ZfaScope, and UiRenderContext resolves them from there
   # (arrrrny/zuraffa_ui#186, arrrrny/zuraffa_flutter#48).
-  zuraffa_flutter: ^8.0.0-dev.66
+  zuraffa_flutter: ">=8.0.0-dev.66 <9.0.0"
 
 dev_dependencies:
   build_runner: ^2.12.2
