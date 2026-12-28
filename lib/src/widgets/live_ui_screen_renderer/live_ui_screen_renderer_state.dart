@@ -72,6 +72,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       _xrayProbe = ZfaXrayProbe(
         surface: ZfaXraySurface.renderer,
         capture: _captureXrayTree,
+        actions: ZfaXrayElementActionHandler(() => context as Element),
         isVisible: _isNodeVisible,
       );
       ZfaXraySeam.install(_xrayProbe!);
@@ -368,11 +369,15 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
     return node.visibleWhen == null || node.visibleWhen!.isEmpty;
   }
 
-  /// Captures the rendered AST for the X-Ray seam.
+  /// Captures the mounted element tree for the X-Ray seam.
   ///
-  /// It reads the live document, so a streamed patch is reflected the moment
-  /// the store applies it.
+  /// The element walk replaces the static AST walk: it sees every rendered
+  /// row with its resolved values, native slot subtrees and overlay entries,
+  /// and reads `visibleWhen` through the live render context when one exists.
+  /// Bound nodes report their displayed text (`resolvedText`) from the rendered
+  /// `Text` descendants, so #1242 keeps holding through the element capture.
   ZfaXrayTreeSnapshot _captureXrayTree() {
+    if (!mounted) return ZfaXrayTreeSnapshot.empty();
     final document = _document.value;
     if (document == null) return ZfaXrayTreeSnapshot.empty();
     // Issue #1242/#429: resolve bound nodes (e.g. a metric bound to
@@ -392,8 +397,8 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       localParams: () =>
           _document.value?.initialLocalParams ?? const <String, Object?>{},
     );
-    return ZfaXrayTreeSnapshot.capture(
-      document.root,
+    return ZfaXrayElementCapture.capture(
+      context as Element,
       context: ZfaXrayCaptureContext(
         locale: _xrayLocale,
         textDirection: _xrayTextDirection,
