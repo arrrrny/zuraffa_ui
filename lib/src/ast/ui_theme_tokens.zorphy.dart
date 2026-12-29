@@ -173,7 +173,7 @@ final class UiColorToken
 }
 
 abstract interface class UiColorTokenCopyWith {
-  UiColorToken call({String? name, int? alpha});
+  UiColorToken call({String? name, Object? alpha = _sentinel});
 }
 
 final class _UiColorTokenCopyWith implements UiColorTokenCopyWith {
@@ -651,12 +651,12 @@ final class UiSpacing implements ZorphyValueBase, ZorphyBoundedWireEncodable {
 
 abstract interface class UiSpacingCopyWith {
   UiSpacing call({
-    double? xs,
-    double? sm,
-    double? md,
-    double? lg,
-    double? xl,
-    double? xxl,
+    Object? xs = _sentinel,
+    Object? sm = _sentinel,
+    Object? md = _sentinel,
+    Object? lg = _sentinel,
+    Object? xl = _sentinel,
+    Object? xxl = _sentinel,
   });
 }
 

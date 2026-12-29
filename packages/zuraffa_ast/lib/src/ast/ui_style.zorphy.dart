@@ -478,19 +478,19 @@ final class UiStyle implements ZorphyValueBase, ZorphyBoundedWireEncodable {
 
 abstract interface class UiStyleCopyWith {
   UiStyle call({
-    String? background,
-    String? foreground,
-    String? border,
-    double? radius,
-    String? typography,
-    String? spacing,
-    UiBreakpointStyles? breakpoints,
-    int? flex,
-    double? width,
-    double? height,
-    double? maxWidth,
-    Object? margin,
-    String? alignment,
+    Object? background = _sentinel,
+    Object? foreground = _sentinel,
+    Object? border = _sentinel,
+    Object? radius = _sentinel,
+    Object? typography = _sentinel,
+    Object? spacing = _sentinel,
+    Object? breakpoints = _sentinel,
+    Object? flex = _sentinel,
+    Object? width = _sentinel,
+    Object? height = _sentinel,
+    Object? maxWidth = _sentinel,
+    Object? margin = _sentinel,
+    Object? alignment = _sentinel,
   });
 }
 
@@ -847,9 +847,9 @@ final class UiBreakpointStyles
 
 abstract interface class UiBreakpointStylesCopyWith {
   UiBreakpointStyles call({
-    UiStyle? compact,
-    UiStyle? medium,
-    UiStyle? expanded,
+    Object? compact = _sentinel,
+    Object? medium = _sentinel,
+    Object? expanded = _sentinel,
   });
 }
 
