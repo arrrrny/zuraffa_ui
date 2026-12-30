@@ -686,7 +686,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   AsyncBoundaryUiNodeCopyWith (class extends Object, abstract, interface):
-    call (method: AsyncBoundaryUiNode Function({String? bind, UiNode? contentNode, String? contractId, UiNode? errorNode, UiNode? loadingNode, Map<String, Object?>? retryIntent, UiStyle? style, String? visibleWhen}))
+    call (method: AsyncBoundaryUiNode Function({String? bind, Object? contentNode, String? contractId, Object? errorNode, Object? loadingNode, Object? retryIntent, Object? style, Object? visibleWhen}))
   AsyncBoundaryUiNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<AsyncBoundaryUiNode, Object?>>)
     bind (static const getter: ZorphyField<AsyncBoundaryUiNode, String>)
@@ -747,7 +747,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   CollectionUiNodeCopyWith (class extends Object, abstract, interface):
-    call (method: CollectionUiNode Function({String? bind, String? collectionType, List<String>? columns, String? contractId, String? entityType, UiNode? itemTemplate, List<UiNode>? items, Map<String, Object?>? onRowTapIntent, Map<String, Object?>? sortIntent, UiStyle? style, String? visibleWhen}))
+    call (method: CollectionUiNode Function({Object? bind, Object? collectionType, Object? columns, String? contractId, Object? entityType, Object? itemTemplate, List<UiNode>? items, Object? onRowTapIntent, Object? sortIntent, Object? style, Object? visibleWhen}))
   CollectionUiNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<CollectionUiNode, Object?>>)
     bind (static const getter: ZorphyField<CollectionUiNode, String?>)
@@ -898,7 +898,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   InteractiveUiNodeCopyWith (class extends Object, abstract, interface):
-    call (method: InteractiveUiNode Function({String? bind, String? contractId, bool? enabled, String? enabledWhen, String? helperText, String? interactiveType, String? label, double? max, double? min, Map<String, Object?>? onSubmittedIntent, Map<String, Object?>? onTapIntent, List<String>? options, String? placeholder, double? step, UiStyle? style, String? valueType, String? variant, String? visibleWhen}))
+    call (method: InteractiveUiNode Function({Object? bind, String? contractId, bool? enabled, Object? enabledWhen, Object? helperText, Object? interactiveType, Object? label, Object? max, Object? min, Object? onSubmittedIntent, Object? onTapIntent, Object? options, Object? placeholder, Object? step, Object? style, Object? valueType, Object? variant, Object? visibleWhen}))
   InteractiveUiNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<InteractiveUiNode, Object?>>)
     bind (static const getter: ZorphyField<InteractiveUiNode, String?>)
@@ -1040,7 +1040,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   SlotUiNodeCopyWith (class extends Object, abstract, interface):
-    call (method: SlotUiNode Function({String? contractId, String? slotName, Map<String, Object?>? slotParams, UiStyle? style, String? visibleWhen}))
+    call (method: SlotUiNode Function({String? contractId, String? slotName, Object? slotParams, Object? style, Object? visibleWhen}))
   SlotUiNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<SlotUiNode, Object?>>)
     contractId (static const getter: ZorphyField<SlotUiNode, String>)
@@ -1100,7 +1100,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   UiBreakpointStylesCopyWith (class extends Object, abstract, interface):
-    call (method: UiBreakpointStyles Function({UiStyle? compact, UiStyle? expanded, UiStyle? medium}))
+    call (method: UiBreakpointStyles Function({Object? compact, Object? expanded, Object? medium}))
   UiBreakpointStylesFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<UiBreakpointStyles, Object?>>)
     compact (static const getter: ZorphyField<UiBreakpointStyles, UiStyle?>)
@@ -1390,7 +1390,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   UiStyleCopyWith (class extends Object, abstract, interface):
-    call (method: UiStyle Function({String? alignment, String? background, String? border, UiBreakpointStyles? breakpoints, int? flex, String? foreground, double? height, Object? margin, double? maxWidth, double? radius, String? spacing, String? typography, double? width}))
+    call (method: UiStyle Function({Object? alignment, Object? background, Object? border, Object? breakpoints, Object? flex, Object? foreground, Object? height, Object? margin, Object? maxWidth, Object? radius, Object? spacing, Object? typography, Object? width}))
   UiStyleFields (class extends Object, abstract, final):
     alignment (static const getter: ZorphyField<UiStyle, String?>)
     all (static getter: List<ZorphyField<UiStyle, Object?>>)
@@ -1484,7 +1484,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaAccordionNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaAccordionNode Function({bool? allowMultiple, List<UiNode>? children, String? contractId, int? flex, double? gap, List<int>? initialOpen, List<String>? labels, double? padding, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaAccordionNode Function({Object? allowMultiple, List<UiNode>? children, String? contractId, Object? flex, Object? gap, Object? initialOpen, Object? labels, Object? padding, Object? style, Object? visibleWhen}))
   ZfaAccordionNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaAccordionNode, Object?>>)
     allowMultiple (static const getter: ZorphyField<ZfaAccordionNode, bool?>)
@@ -1543,7 +1543,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaAlertNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaAlertNode Function({String? bind, String? contractId, String? icon, UiStyle? style, String? text, String? title, String? variant, String? visibleWhen}))
+    call (method: ZfaAlertNode Function({Object? bind, String? contractId, Object? icon, Object? style, Object? text, Object? title, Object? variant, Object? visibleWhen}))
   ZfaAlertNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaAlertNode, Object?>>)
     bind (static const getter: ZorphyField<ZfaAlertNode, String?>)
@@ -1596,7 +1596,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaAvatarNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaAvatarNode Function({String? bind, String? contractId, String? fallback, double? size, String? src, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaAvatarNode Function({Object? bind, String? contractId, Object? fallback, Object? size, Object? src, Object? style, Object? visibleWhen}))
   ZfaAvatarNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaAvatarNode, Object?>>)
     bind (static const getter: ZorphyField<ZfaAvatarNode, String?>)
@@ -1645,7 +1645,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaBadgeNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaBadgeNode Function({String? bind, String? contractId, UiStyle? style, String? text, String? variant, String? visibleWhen}))
+    call (method: ZfaBadgeNode Function({Object? bind, String? contractId, Object? style, Object? text, Object? variant, Object? visibleWhen}))
   ZfaBadgeNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaBadgeNode, Object?>>)
     bind (static const getter: ZorphyField<ZfaBadgeNode, String?>)
@@ -1710,7 +1710,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaCardNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaCardNode Function({List<UiNode>? children, String? contractId, double? elevation, int? flex, double? gap, Map<String, Object?>? onTapIntent, double? padding, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaCardNode Function({List<UiNode>? children, String? contractId, Object? elevation, Object? flex, Object? gap, Object? onTapIntent, Object? padding, Object? style, Object? visibleWhen}))
   ZfaCardNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaCardNode, Object?>>)
     children (static const getter: ZorphyField<ZfaCardNode, List<UiNode>>)
@@ -1769,7 +1769,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaColumnNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaColumnNode Function({List<UiNode>? children, String? contractId, String? crossAxisAlignment, int? flex, double? gap, String? mainAxisAlignment, double? padding, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaColumnNode Function({List<UiNode>? children, String? contractId, Object? crossAxisAlignment, Object? flex, Object? gap, Object? mainAxisAlignment, Object? padding, Object? style, Object? visibleWhen}))
   ZfaColumnNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaColumnNode, Object?>>)
     children (static const getter: ZorphyField<ZfaColumnNode, List<UiNode>>)
@@ -1822,7 +1822,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaDividerNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaDividerNode Function({String? bind, String? contractId, String? orientation, UiStyle? style, double? thickness, String? visibleWhen}))
+    call (method: ZfaDividerNode Function({Object? bind, String? contractId, Object? orientation, Object? style, Object? thickness, Object? visibleWhen}))
   ZfaDividerNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaDividerNode, Object?>>)
     bind (static const getter: ZorphyField<ZfaDividerNode, String?>)
@@ -1884,7 +1884,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaGridNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaGridNode Function({double? childAspectRatio, List<UiNode>? children, String? contractId, int? crossAxisCount, double? crossAxisSpacing, int? flex, double? gap, double? mainAxisSpacing, double? padding, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaGridNode Function({Object? childAspectRatio, List<UiNode>? children, String? contractId, Object? crossAxisCount, Object? crossAxisSpacing, Object? flex, Object? gap, Object? mainAxisSpacing, Object? padding, Object? style, Object? visibleWhen}))
   ZfaGridNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaGridNode, Object?>>)
     childAspectRatio (static const getter: ZorphyField<ZfaGridNode, double?>)
@@ -1947,7 +1947,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaIconNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaIconNode Function({String? alt, String? bind, String? contractId, String? icon, double? size, UiStyle? style, String? text, String? variant, String? visibleWhen}))
+    call (method: ZfaIconNode Function({Object? alt, Object? bind, String? contractId, Object? icon, Object? size, Object? style, Object? text, Object? variant, Object? visibleWhen}))
   ZfaIconNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaIconNode, Object?>>)
     alt (static const getter: ZorphyField<ZfaIconNode, String?>)
@@ -2008,7 +2008,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaImageNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaImageNode Function({String? alt, String? bind, String? contractId, String? fit, double? height, double? size, String? src, UiStyle? style, String? visibleWhen, double? width}))
+    call (method: ZfaImageNode Function({Object? alt, Object? bind, String? contractId, Object? fit, Object? height, Object? size, Object? src, Object? style, Object? visibleWhen, Object? width}))
   ZfaImageNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaImageNode, Object?>>)
     alt (static const getter: ZorphyField<ZfaImageNode, String?>)
@@ -2078,7 +2078,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaMetricNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaMetricNode Function({String? bind, String? contractId, String? delta, String? label, UiStyle? style, String? trend, String? value, String? visibleWhen}))
+    call (method: ZfaMetricNode Function({Object? bind, String? contractId, Object? delta, Object? label, Object? style, Object? trend, Object? value, Object? visibleWhen}))
   ZfaMetricNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaMetricNode, Object?>>)
     bind (static const getter: ZorphyField<ZfaMetricNode, String?>)
@@ -2133,7 +2133,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaPriceTagNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaPriceTagNode Function({String? bind, String? compareAtBind, double? compareAtPrice, String? contractId, String? currency, double? price, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaPriceTagNode Function({Object? bind, Object? compareAtBind, Object? compareAtPrice, String? contractId, Object? currency, Object? price, Object? style, Object? visibleWhen}))
   ZfaPriceTagNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaPriceTagNode, Object?>>)
     bind (static const getter: ZorphyField<ZfaPriceTagNode, String?>)
@@ -2186,7 +2186,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaProgressNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaProgressNode Function({String? alt, String? bind, String? contractId, bool? indeterminate, UiStyle? style, double? value, String? visibleWhen}))
+    call (method: ZfaProgressNode Function({Object? alt, Object? bind, String? contractId, Object? indeterminate, Object? style, Object? value, Object? visibleWhen}))
   ZfaProgressNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaProgressNode, Object?>>)
     alt (static const getter: ZorphyField<ZfaProgressNode, String?>)
@@ -2237,7 +2237,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaRatingNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaRatingNode Function({String? bind, String? contractId, int? count, double? maxScore, double? score, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaRatingNode Function({Object? bind, String? contractId, Object? count, Object? maxScore, Object? score, Object? style, Object? visibleWhen}))
   ZfaRatingNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaRatingNode, Object?>>)
     bind (static const getter: ZorphyField<ZfaRatingNode, String?>)
@@ -2298,7 +2298,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaResponsiveScaffoldNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaResponsiveScaffoldNode Function({UiNode? appBar, UiNode? body, UiNode? bottomBar, List<UiNode>? children, String? contractId, UiNode? drawer, int? flex, double? gap, double? padding, UiNode? rail, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaResponsiveScaffoldNode Function({Object? appBar, Object? body, Object? bottomBar, List<UiNode>? children, String? contractId, Object? drawer, Object? flex, Object? gap, Object? padding, Object? rail, Object? style, Object? visibleWhen}))
   ZfaResponsiveScaffoldNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaResponsiveScaffoldNode, Object?>>)
     appBar (static const getter: ZorphyField<ZfaResponsiveScaffoldNode, UiNode?>)
@@ -2363,7 +2363,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaRowNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaRowNode Function({List<UiNode>? children, String? contractId, String? crossAxisAlignment, int? flex, double? gap, String? mainAxisAlignment, double? padding, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaRowNode Function({List<UiNode>? children, String? contractId, Object? crossAxisAlignment, Object? flex, Object? gap, Object? mainAxisAlignment, Object? padding, Object? style, Object? visibleWhen}))
   ZfaRowNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaRowNode, Object?>>)
     children (static const getter: ZorphyField<ZfaRowNode, List<UiNode>>)
@@ -2420,7 +2420,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaScrollNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaScrollNode Function({String? axis, List<UiNode>? children, String? contractId, int? flex, double? gap, double? padding, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaScrollNode Function({Object? axis, List<UiNode>? children, String? contractId, Object? flex, Object? gap, Object? padding, Object? style, Object? visibleWhen}))
   ZfaScrollNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaScrollNode, Object?>>)
     axis (static const getter: ZorphyField<ZfaScrollNode, String?>)
@@ -2469,7 +2469,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaSpacerNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaSpacerNode Function({String? bind, String? contractId, double? size, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaSpacerNode Function({Object? bind, String? contractId, Object? size, Object? style, Object? visibleWhen}))
   ZfaSpacerNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaSpacerNode, Object?>>)
     bind (static const getter: ZorphyField<ZfaSpacerNode, String?>)
@@ -2520,7 +2520,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaStackNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaStackNode Function({String? alignment, List<UiNode>? children, String? contractId, String? fit, int? flex, double? gap, double? padding, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaStackNode Function({Object? alignment, List<UiNode>? children, String? contractId, Object? fit, Object? flex, Object? gap, Object? padding, Object? style, Object? visibleWhen}))
   ZfaStackNodeFields (class extends Object, abstract, final):
     alignment (static const getter: ZorphyField<ZfaStackNode, String?>)
     all (static getter: List<ZorphyField<ZfaStackNode, Object?>>)
@@ -2594,7 +2594,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaTabsNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaTabsNode Function({List<UiNode>? children, String? contractId, int? flex, double? gap, int? initialIndex, List<String>? labels, double? padding, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaTabsNode Function({List<UiNode>? children, String? contractId, Object? flex, Object? gap, Object? initialIndex, Object? labels, Object? padding, Object? style, Object? visibleWhen}))
   ZfaTabsNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaTabsNode, Object?>>)
     children (static const getter: ZorphyField<ZfaTabsNode, List<UiNode>>)
@@ -2653,7 +2653,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaTextNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaTextNode Function({String? bind, String? contractId, int? maxLines, String? overflow, UiStyle? style, String? template, String? text, String? textAlign, String? visibleWhen}))
+    call (method: ZfaTextNode Function({Object? bind, String? contractId, Object? maxLines, Object? overflow, Object? style, Object? template, Object? text, Object? textAlign, Object? visibleWhen}))
   ZfaTextNodeFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<ZfaTextNode, Object?>>)
     bind (static const getter: ZorphyField<ZfaTextNode, String?>)
@@ -2721,7 +2721,7 @@ package:zuraffa_ui/ast.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   ZfaWrapNodeCopyWith (class extends Object, abstract, interface):
-    call (method: ZfaWrapNode Function({String? alignment, List<UiNode>? children, String? contractId, String? crossAxisAlignment, int? flex, double? gap, double? padding, double? runSpacing, double? spacing, UiStyle? style, String? visibleWhen}))
+    call (method: ZfaWrapNode Function({Object? alignment, List<UiNode>? children, String? contractId, Object? crossAxisAlignment, Object? flex, Object? gap, Object? padding, Object? runSpacing, Object? spacing, Object? style, Object? visibleWhen}))
   ZfaWrapNodeFields (class extends Object, abstract, final):
     alignment (static const getter: ZorphyField<ZfaWrapNode, String?>)
     all (static getter: List<ZorphyField<ZfaWrapNode, Object?>>)
@@ -3617,7 +3617,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   UiColorTokenCopyWith (class extends Object, abstract, interface):
-    call (method: UiColorToken Function({int? alpha, String? name}))
+    call (method: UiColorToken Function({Object? alpha, String? name}))
   UiColorTokenFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<UiColorToken, Object?>>)
     alpha (static const getter: ZorphyField<UiColorToken, int?>)
@@ -3778,7 +3778,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   UiSpacingCopyWith (class extends Object, abstract, interface):
-    call (method: UiSpacing Function({double? lg, double? md, double? sm, double? xl, double? xs, double? xxl}))
+    call (method: UiSpacing Function({Object? lg, Object? md, Object? sm, Object? xl, Object? xs, Object? xxl}))
   UiSpacingFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<UiSpacing, Object?>>)
     lg (static const getter: ZorphyField<UiSpacing, double?>)
@@ -4456,7 +4456,7 @@ package:zuraffa_ui/slice_preview.dart:
     unsupportedSchemaVersion (enum constant: SlicePreviewDiagnosticCode)
     values (static const getter: List<SlicePreviewDiagnosticCode>)
   SlicePreviewDiagnosticCopyWith (class extends Object, abstract, interface):
-    call (method: SlicePreviewDiagnostic Function({String? actual, SlicePreviewDiagnosticCode? code, String? expected, String? hint, String? message, String? path, SlicePreviewSeverity? severity}))
+    call (method: SlicePreviewDiagnostic Function({Object? actual, SlicePreviewDiagnosticCode? code, Object? expected, Object? hint, String? message, String? path, SlicePreviewSeverity? severity}))
   SlicePreviewDiagnosticFields (class extends Object, abstract, final):
     actual (static const getter: ZorphyField<SlicePreviewDiagnostic, String?>)
     all (static getter: List<ZorphyField<SlicePreviewDiagnostic, Object?>>)
@@ -4517,7 +4517,7 @@ package:zuraffa_ui/slice_preview.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   SlicePreviewInteractionRecordCopyWith (class extends Object, abstract, interface):
-    call (method: SlicePreviewInteractionRecord Function({String? contractId, String? detail, String? role, String? status}))
+    call (method: SlicePreviewInteractionRecord Function({String? contractId, Object? detail, String? role, String? status}))
   SlicePreviewInteractionRecordFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<SlicePreviewInteractionRecord, Object?>>)
     contractId (static const getter: ZorphyField<SlicePreviewInteractionRecord, String>)
@@ -18892,41 +18892,41 @@ package:vector_graphics_compiler/src/svg/theme.dart:
   SvgTheme@1 (referenced)
 package:vector_math/vector_math_64.dart:
   Matrix4 (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.11.7):
+package:zorphy_annotation/src/archetype_bases.dart (^3.11.8):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyEntityBase (referenced)
   ZorphyIntentBase (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.11.7):
+package:zorphy_annotation/src/boundary.dart (^3.11.8):
   BoundaryErr (referenced)
   FieldViolation (referenced)
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.11.7):
+package:zorphy_annotation/src/lens.dart (^3.11.8):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/patch.dart (^3.11.7):
+package:zorphy_annotation/src/patch.dart (^3.11.8):
   PatchValue (referenced)
   ZorphyPatch (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.7):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.8):
   ZorphyEntityDescriptor (referenced)
   ZorphySingleKeyDescriptor (referenced)
   ZorphyValueDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.11.7):
+package:zorphy_annotation/src/zorphy_field.dart (^3.11.8):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.7):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.8):
   ZorphyWireMode (referenced)
-package:zuraffa_ast/src/ast/ui_contract_id.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/ast/ui_contract_id.dart (^8.0.0-dev.72):
   ContractId (see above)
-package:zuraffa_ast/src/ast/ui_contract_patch_frame.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/ast/ui_contract_patch_frame.dart (^8.0.0-dev.72):
   UiPatchFieldNotSettable (see above)
   UiPatchOp (see above)
   UiPatchTargetMissing (see above)
   UiScreenPatchFrame (see above)
-package:zuraffa_ast/src/ast/ui_intent_template.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/ast/ui_intent_template.dart (^8.0.0-dev.72):
   IntentTemplate (see above)
-package:zuraffa_ast/src/ast/ui_localization.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/ast/ui_localization.dart (^8.0.0-dev.72):
   LocalizationCatalog (see above)
   LocalizationKey (see above)
-package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.72):
   $AsyncBoundaryUiNode (see above)
   $CollectionUiNode (see above)
   $DisplayUiNode (see above)
@@ -19118,10 +19118,10 @@ package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.70):
   ZfaTabsNodeMorphing (see above)
   ZfaTextNodeMorphing (see above)
   ZfaWrapNodeMorphing (see above)
-package:zuraffa_ast/src/ast/ui_projection_guard.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/ast/ui_projection_guard.dart (^8.0.0-dev.72):
   ProjectionGuard (see above)
   ProjectionViolation (see above)
-package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.72):
   $UiScreenDocument (see above)
   UiScreenDocument (see above)
   UiScreenDocumentCopyWith (see above)
@@ -19130,9 +19130,9 @@ package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.70):
   UiScreenDocumentMockData (see above)
   UiScreenDocumentPatch (see above)
   UiScreenDocumentWireFixtures (see above)
-package:zuraffa_ast/src/ast/ui_screen_live_patch_frame.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/ast/ui_screen_live_patch_frame.dart (^8.0.0-dev.72):
   UiScreenLivePatchFrame (see above)
-package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.72):
   $UiBreakpointStyles (see above)
   $UiStyle (see above)
   UiBreakpointStyles (see above)
@@ -19145,7 +19145,7 @@ package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.70):
   UiStyleFields (see above)
   UiStyleLenses (see above)
   UiStyleMockData (see above)
-package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.72):
   isJsonSafe (see above)
   jsonValueEquals (see above)
   jsonValueHash (see above)
@@ -19153,9 +19153,9 @@ package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.70):
   WireOk (see above)
   WireResult (see above)
   WireViolation (see above)
-package:zuraffa_ast/src/ast/zfa_breakpoint.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/ast/zfa_breakpoint.dart (^8.0.0-dev.72):
   ZfaBreakpoint (see above)
-package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.72):
   encodeJsonPointer (see above)
   isValidJsonPointer (see above)
   normalizeJsonPointer (see above)
@@ -19166,43 +19166,43 @@ package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.70):
   ZfaStoreBindingUri (see above)
   ZfaStoreQueryBindingUri (see above)
   ZfaUiBindingUri (see above)
-package:zuraffa_ast/src/boundary/ui_screen_boundary_parser.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/boundary/ui_screen_boundary_parser.dart (^8.0.0-dev.72):
   UiScreenBoundaryParser (see above)
-package:zuraffa_ast/src/dispatch/ui_action_template.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/dispatch/ui_action_template.dart (^8.0.0-dev.72):
   UiActionContext (see above)
   UiActionTemplate (see above)
   UiActionTemplateOk (see above)
   UiActionTemplateResult (see above)
   UiActionTemplateViolations (see above)
-package:zuraffa_ast/src/migration/ui_schema_version.dart (^8.0.0-dev.70):
+package:zuraffa_ast/src/migration/ui_schema_version.dart (^8.0.0-dev.72):
   UiScreenSchemaVersion (see above)
-package:zuraffa_core/src/di/zfa_container.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/di/zfa_container.dart (^8.0.0-dev.72):
   ZfaContainer (referenced)
-package:zuraffa_core/src/di/zuraffa_bootstrap.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/di/zuraffa_bootstrap.dart (^8.0.0-dev.72):
   ZuraffaBootstrap (referenced)
-package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.72):
   ZfaDocument (referenced)
-package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.72):
   ZfaStore (referenced)
   ZfaWatch (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.72):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/context/zfa_market_context.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/runtime/context/zfa_market_context.dart (^8.0.0-dev.72):
   ZfaMarketContext (referenced)
-package:zuraffa_core/src/runtime/controller/zfa_controller.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/runtime/controller/zfa_controller.dart (^8.0.0-dev.72):
   ZfaController (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.72):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.72):
   Result (referenced)
-package:zuraffa_core/src/runtime/link/zfa_link.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/runtime/link/zfa_link.dart (^8.0.0-dev.72):
   ZfaLink (referenced)
-package:zuraffa_core/src/runtime/money/zfa_money.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/runtime/money/zfa_money.dart (^8.0.0-dev.72):
   ZfaMoney (referenced)
-package:zuraffa_core/src/runtime/route/zfa_navigation_port.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/runtime/route/zfa_navigation_port.dart (^8.0.0-dev.72):
   ZfaNavigationPort (referenced)
-package:zuraffa_core/src/runtime/signals/zfa_signals.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/runtime/signals/zfa_signals.dart (^8.0.0-dev.72):
   ZfaComputed (referenced)
   ZfaSignal (referenced)
-package:zuraffa_core/src/runtime/state/async_slice.dart (^8.0.0-dev.70):
+package:zuraffa_core/src/runtime/state/async_slice.dart (^8.0.0-dev.72):
   AsyncSlice (referenced)

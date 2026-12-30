@@ -22,8 +22,8 @@ dependencies:
     sdk: flutter
   # Keep `zorphy_annotation` in lockstep with the root package: the harness
   # consumes the same generated AST types the renderer exposes.
-  zorphy_annotation: ^3.11.7
-  zuraffa_core: ^8.0.0-dev.70
+  zorphy_annotation: ^3.11.8
+  zuraffa_core: ^8.0.0-dev.72
   # Sibling package of this repo: the workspace resolves the working copy,
   # while the published pubspec declares the hosted constraint.
   zuraffa_ui: ^8.0.0-dev.72

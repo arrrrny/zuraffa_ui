@@ -65,9 +65,3 @@ No simulator, live backend, or external network credentials are required for
   driving `ZfaContextMenuSurface(visible: ...)` in
   `example/lib/certified_workspace_demo.dart`; tracked in
   `.workarounds/zfa-context-menu-region/workaround.md`.
-- **`arrrrny/zorphy#1387`** (https://github.com/arrrrny/zorphy/issues/1387) —
-  `REQ-18` (in `packages/zuraffa_ast/example`): generated `*CopyWith` abstract
-  interfaces omit the `_sentinel` default, triggering
-  `avoid_redundant_argument_values` on valid null-clearing `copyWith(field: null)`
-  calls under `very_good_analysis`. Tracked in
-  `.workarounds/zorphy-copywith-null-lint/workaround.md`.

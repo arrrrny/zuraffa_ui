@@ -6,7 +6,7 @@ environment:
   sdk: ">=3.11.0 <4.0.0"
 
 dependencies:
-  zorphy_annotation: ^3.11.6
+  zorphy_annotation: ^3.11.8
   zuraffa_ast:
     path: ..
 

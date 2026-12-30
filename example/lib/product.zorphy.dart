@@ -1,7 +1,6 @@
 // dart format width=80
 part of 'product.dart';
 
-// ignore_for_file: UNNECESSARY_CAST
 // ignore_for_file: type=lint
 final class Product
     implements ZorphyEntityBase<String>, ZorphyBoundedWireEncodable {
@@ -557,14 +556,18 @@ class ProductWireFixtures {
 }
 
 String _boundaryDescribe(Object? value) {
-  if (value == null) return 'null';
+  if (value == null) {
+    return 'null';
+  }
   final text = value.toString();
   final clipped = text.length > 60 ? '${text.substring(0, 60)}…' : text;
   return '${value.runtimeType} ("$clipped")';
 }
 
 T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
-  if (value is T) return value;
+  if (value is T) {
+    return value;
+  }
   violations.add(
     FieldViolation(
       path: path,
@@ -580,8 +583,12 @@ double? _boundaryDouble(
   String path,
   List<FieldViolation> violations,
 ) {
-  if (value is double) return value;
-  if (value is num) return value.toDouble();
+  if (value is double) {
+    return value;
+  }
+  if (value is num) {
+    return value.toDouble();
+  }
   violations.add(
     FieldViolation(
       path: path,
@@ -714,7 +721,12 @@ abstract final class ProductFields {
 }
 
 /// The reflection-free descriptor for [Product] (issue #251).
-final class _ProductDescriptor implements ZorphySingleKeyDescriptor<Product> {
+final class _ProductDescriptor
+    implements
+        ZorphySingleKeyDescriptor<Product>,
+        ZorphyPatchWireDecodable<Product>,
+        ZorphyKeyMapDigestible<Product>,
+        ZorphySingleKeyDigestible<Product> {
   const _ProductDescriptor._();
 
   String get typeName {
@@ -765,6 +777,13 @@ final class _ProductDescriptor implements ZorphySingleKeyDescriptor<Product> {
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'sku', 'expected String');
+    }
+    return _keySegment('sku', key);
   }
 
   Object? keyComponent(Product entity, String field) {
@@ -843,6 +862,31 @@ final class _ProductDescriptor implements ZorphySingleKeyDescriptor<Product> {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return Product.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<Product>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return ProductPatch.fromWire(
+      raw,
+    ).fold<ZorphyBoundaryResult<ZorphyPatch<Product>>>(
+      (value) => BoundaryOk<ZorphyPatch<Product>>(value),
+      (error) => BoundaryErr<ZorphyPatch<Product>>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('sku', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(Product entity) {

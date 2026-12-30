@@ -48,16 +48,10 @@ void _runReq18() {
   // Null-clearing copyWith on UiStyle & UiBreakpointStyles.
   _check(baseStyle.copyWith().typography != null, 'UiStyle keeps typography');
   _check(
-    // WORKAROUND(zorphy-copywith-null-lint): https://github.com/arrrrny/zorphy/issues/1387 — .workarounds/zorphy-copywith-null-lint/workaround.md
-    // *CopyWith interface implies null default while impl uses _sentinel.
-    // ignore: avoid_redundant_argument_values
     baseStyle.copyWith(typography: null).typography == null,
     'UiStyle null clear',
   );
   _check(
-    // WORKAROUND(zorphy-copywith-null-lint): https://github.com/arrrrny/zorphy/issues/1387 — .workarounds/zorphy-copywith-null-lint/workaround.md
-    // *CopyWith interface implies null default while impl uses _sentinel.
-    // ignore: avoid_redundant_argument_values
     bpStyles.copyWith(compact: null).compact == null,
     'UiBreakpointStyles null clear',
   );
@@ -239,9 +233,6 @@ void _runReq18() {
     visibleWhen: 'true',
   );
   _check(
-    // WORKAROUND(zorphy-copywith-null-lint): https://github.com/arrrrny/zorphy/issues/1387 — .workarounds/zorphy-copywith-null-lint/workaround.md
-    // *CopyWith interface implies null default while impl uses _sentinel.
-    // ignore: avoid_redundant_argument_values
     textNode.copyWith(visibleWhen: null).visibleWhen == null,
     'text null clear',
   );

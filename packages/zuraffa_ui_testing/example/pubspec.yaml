@@ -9,8 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  zorphy_annotation: ^3.11.6
-  zuraffa_core: ^8.0.0-dev.51
+  zorphy_annotation: ^3.11.8
+  zuraffa_core: ^8.0.0-dev.72
   zuraffa_ui:
     path: ../../..
 
