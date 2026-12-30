@@ -2,6 +2,7 @@ name: Test .github scripts
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths:
       - ".github/scripts/**"
       - ".github/workflows/sync-upstream.yml"
@@ -11,10 +12,14 @@ on:
       - ".github/scripts/**"
       - ".github/workflows/sync-upstream.yml"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions: {}
 
 jobs:
   test:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     permissions:
       contents: read

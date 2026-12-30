@@ -10,6 +10,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
     paths-ignore:
       - "**.md"
   push:
@@ -23,7 +24,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # The PR number keys every pull_request action (including `closed`) to the
+  # same group, so merging a PR cancels the queued or running run for it.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -40,6 +43,7 @@ env:
 
 jobs:
   proof:
+    if: github.event.action != 'closed'
     name: zfa proof check
     runs-on: ubuntu-latest
     steps:
@@ -65,6 +69,7 @@ jobs:
           zfa proof check
 
   tdd:
+    if: github.event.action != 'closed'
     name: TDD evidence
     runs-on: ubuntu-latest
     steps:
@@ -93,6 +98,7 @@ jobs:
           zfa tdd verify --branch
 
   coverage:
+    if: github.event.action != 'closed'
     name: Coverage floor
     runs-on: ubuntu-latest
     steps:
@@ -121,6 +127,7 @@ jobs:
             --exempt-file 'src/**/*_web.dart'
 
   format:
+    if: github.event.action != 'closed'
     name: Format gate
     runs-on: ubuntu-latest
     steps:
@@ -147,6 +154,7 @@ jobs:
             | xargs dart format --output=none --set-exit-if-changed
 
   loc-ceiling:
+    if: github.event.action != 'closed'
     name: 600-LOC ceiling
     runs-on: ubuntu-latest
     steps:
@@ -167,6 +175,7 @@ jobs:
           echo "OK: no hand-written lib/ file exceeds 600 LOC."
 
   federated-plugin:
+    if: github.event.action != 'closed'
     name: Federated plugin gate (zuraffa_ci reusable)
     # The shared federated-plugin gate from zuraffa_ci, pinned by full commit
     # SHA (issue #322). The pin is the merged #249 fix (PR #251, 6d0509d6),

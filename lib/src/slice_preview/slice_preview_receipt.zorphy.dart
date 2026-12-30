@@ -240,7 +240,7 @@ abstract interface class SlicePreviewInteractionRecordCopyWith {
     String? contractId,
     String? role,
     String? status,
-    String? detail,
+    Object? detail = _sentinel,
   });
 }
 

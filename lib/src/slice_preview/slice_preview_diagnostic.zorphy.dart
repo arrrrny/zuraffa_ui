@@ -332,9 +332,9 @@ abstract interface class SlicePreviewDiagnosticCopyWith {
     String? path,
     String? message,
     SlicePreviewSeverity? severity,
-    String? expected,
-    String? actual,
-    String? hint,
+    Object? expected = _sentinel,
+    Object? actual = _sentinel,
+    Object? hint = _sentinel,
   });
 }
 

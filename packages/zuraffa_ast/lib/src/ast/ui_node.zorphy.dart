@@ -2940,14 +2940,14 @@ final class ZfaColumnNode extends LayoutUiNode
 abstract interface class ZfaColumnNodeCopyWith {
   ZfaColumnNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     List<UiNode>? children,
-    double? gap,
-    int? flex,
-    double? padding,
-    String? mainAxisAlignment,
-    String? crossAxisAlignment,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? mainAxisAlignment = _sentinel,
+    Object? crossAxisAlignment = _sentinel,
   });
 }
 
@@ -3397,14 +3397,14 @@ final class ZfaRowNode extends LayoutUiNode
 abstract interface class ZfaRowNodeCopyWith {
   ZfaRowNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     List<UiNode>? children,
-    double? gap,
-    int? flex,
-    double? padding,
-    String? mainAxisAlignment,
-    String? crossAxisAlignment,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? mainAxisAlignment = _sentinel,
+    Object? crossAxisAlignment = _sentinel,
   });
 }
 
@@ -3850,14 +3850,14 @@ final class ZfaStackNode extends LayoutUiNode
 abstract interface class ZfaStackNodeCopyWith {
   ZfaStackNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     List<UiNode>? children,
-    double? gap,
-    int? flex,
-    double? padding,
-    String? alignment,
-    String? fit,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? alignment = _sentinel,
+    Object? fit = _sentinel,
   });
 }
 
@@ -4358,16 +4358,16 @@ final class ZfaGridNode extends LayoutUiNode
 abstract interface class ZfaGridNodeCopyWith {
   ZfaGridNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     List<UiNode>? children,
-    double? gap,
-    int? flex,
-    double? padding,
-    int? crossAxisCount,
-    double? mainAxisSpacing,
-    double? crossAxisSpacing,
-    double? childAspectRatio,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? crossAxisCount = _sentinel,
+    Object? mainAxisSpacing = _sentinel,
+    Object? crossAxisSpacing = _sentinel,
+    Object? childAspectRatio = _sentinel,
   });
 }
 
@@ -4844,14 +4844,14 @@ final class ZfaCardNode extends LayoutUiNode
 abstract interface class ZfaCardNodeCopyWith {
   ZfaCardNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     List<UiNode>? children,
-    double? gap,
-    int? flex,
-    double? padding,
-    double? elevation,
-    Map<String, Object?>? onTapIntent,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? elevation = _sentinel,
+    Object? onTapIntent = _sentinel,
   });
 }
 
@@ -5349,16 +5349,16 @@ final class ZfaWrapNode extends LayoutUiNode
 abstract interface class ZfaWrapNodeCopyWith {
   ZfaWrapNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     List<UiNode>? children,
-    double? gap,
-    int? flex,
-    double? padding,
-    String? alignment,
-    String? crossAxisAlignment,
-    double? spacing,
-    double? runSpacing,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? alignment = _sentinel,
+    Object? crossAxisAlignment = _sentinel,
+    Object? spacing = _sentinel,
+    Object? runSpacing = _sentinel,
   });
 }
 
@@ -5826,14 +5826,14 @@ final class ZfaTabsNode extends LayoutUiNode
 abstract interface class ZfaTabsNodeCopyWith {
   ZfaTabsNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     List<UiNode>? children,
-    double? gap,
-    int? flex,
-    double? padding,
-    List<String>? labels,
-    int? initialIndex,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? labels = _sentinel,
+    Object? initialIndex = _sentinel,
   });
 }
 
@@ -6339,15 +6339,15 @@ final class ZfaAccordionNode extends LayoutUiNode
 abstract interface class ZfaAccordionNodeCopyWith {
   ZfaAccordionNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     List<UiNode>? children,
-    double? gap,
-    int? flex,
-    double? padding,
-    List<String>? labels,
-    bool? allowMultiple,
-    List<int>? initialOpen,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? labels = _sentinel,
+    Object? allowMultiple = _sentinel,
+    Object? initialOpen = _sentinel,
   });
 }
 
@@ -6769,13 +6769,13 @@ final class ZfaScrollNode extends LayoutUiNode
 abstract interface class ZfaScrollNodeCopyWith {
   ZfaScrollNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     List<UiNode>? children,
-    double? gap,
-    int? flex,
-    double? padding,
-    String? axis,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? axis = _sentinel,
   });
 }
 
@@ -7365,17 +7365,17 @@ final class ZfaResponsiveScaffoldNode extends LayoutUiNode
 abstract interface class ZfaResponsiveScaffoldNodeCopyWith {
   ZfaResponsiveScaffoldNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     List<UiNode>? children,
-    double? gap,
-    int? flex,
-    double? padding,
-    UiNode? appBar,
-    UiNode? body,
-    UiNode? bottomBar,
-    UiNode? drawer,
-    UiNode? rail,
+    Object? gap = _sentinel,
+    Object? flex = _sentinel,
+    Object? padding = _sentinel,
+    Object? appBar = _sentinel,
+    Object? body = _sentinel,
+    Object? bottomBar = _sentinel,
+    Object? drawer = _sentinel,
+    Object? rail = _sentinel,
   });
 }
 
@@ -8543,14 +8543,14 @@ final class ZfaTextNode extends DisplayUiNode
 abstract interface class ZfaTextNodeCopyWith {
   ZfaTextNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    String? text,
-    String? template,
-    int? maxLines,
-    String? overflow,
-    String? textAlign,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? text = _sentinel,
+    Object? template = _sentinel,
+    Object? maxLines = _sentinel,
+    Object? overflow = _sentinel,
+    Object? textAlign = _sentinel,
   });
 }
 
@@ -8889,11 +8889,11 @@ final class ZfaBadgeNode extends DisplayUiNode
 abstract interface class ZfaBadgeNodeCopyWith {
   ZfaBadgeNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    String? text,
-    String? variant,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? text = _sentinel,
+    Object? variant = _sentinel,
   });
 }
 
@@ -9318,15 +9318,15 @@ final class ZfaImageNode extends DisplayUiNode
 abstract interface class ZfaImageNodeCopyWith {
   ZfaImageNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    String? src,
-    String? alt,
-    String? fit,
-    double? width,
-    double? height,
-    double? size,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? src = _sentinel,
+    Object? alt = _sentinel,
+    Object? fit = _sentinel,
+    Object? width = _sentinel,
+    Object? height = _sentinel,
+    Object? size = _sentinel,
   });
 }
 
@@ -9733,13 +9733,13 @@ final class ZfaPriceTagNode extends DisplayUiNode
 abstract interface class ZfaPriceTagNodeCopyWith {
   ZfaPriceTagNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    double? price,
-    double? compareAtPrice,
-    String? currency,
-    String? compareAtBind,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? price = _sentinel,
+    Object? compareAtPrice = _sentinel,
+    Object? currency = _sentinel,
+    Object? compareAtBind = _sentinel,
   });
 }
 
@@ -10147,14 +10147,14 @@ final class ZfaIconNode extends DisplayUiNode
 abstract interface class ZfaIconNodeCopyWith {
   ZfaIconNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    String? icon,
-    String? text,
-    String? variant,
-    double? size,
-    String? alt,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? icon = _sentinel,
+    Object? text = _sentinel,
+    Object? variant = _sentinel,
+    Object? size = _sentinel,
+    Object? alt = _sentinel,
   });
 }
 
@@ -10526,12 +10526,12 @@ final class ZfaProgressNode extends DisplayUiNode
 abstract interface class ZfaProgressNodeCopyWith {
   ZfaProgressNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    double? value,
-    bool? indeterminate,
-    String? alt,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? value = _sentinel,
+    Object? indeterminate = _sentinel,
+    Object? alt = _sentinel,
   });
 }
 
@@ -10872,11 +10872,11 @@ final class ZfaDividerNode extends DisplayUiNode
 abstract interface class ZfaDividerNodeCopyWith {
   ZfaDividerNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    String? orientation,
-    double? thickness,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? orientation = _sentinel,
+    Object? thickness = _sentinel,
   });
 }
 
@@ -11181,10 +11181,10 @@ final class ZfaSpacerNode extends DisplayUiNode
 abstract interface class ZfaSpacerNodeCopyWith {
   ZfaSpacerNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    double? size,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? size = _sentinel,
   });
 }
 
@@ -11540,12 +11540,12 @@ final class ZfaAvatarNode extends DisplayUiNode
 abstract interface class ZfaAvatarNodeCopyWith {
   ZfaAvatarNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    String? src,
-    String? fallback,
-    double? size,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? src = _sentinel,
+    Object? fallback = _sentinel,
+    Object? size = _sentinel,
   });
 }
 
@@ -11928,13 +11928,13 @@ final class ZfaAlertNode extends DisplayUiNode
 abstract interface class ZfaAlertNodeCopyWith {
   ZfaAlertNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    String? title,
-    String? text,
-    String? variant,
-    String? icon,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? title = _sentinel,
+    Object? text = _sentinel,
+    Object? variant = _sentinel,
+    Object? icon = _sentinel,
   });
 }
 
@@ -12321,13 +12321,13 @@ final class ZfaMetricNode extends DisplayUiNode
 abstract interface class ZfaMetricNodeCopyWith {
   ZfaMetricNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    String? label,
-    String? value,
-    String? delta,
-    String? trend,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? label = _sentinel,
+    Object? value = _sentinel,
+    Object? delta = _sentinel,
+    Object? trend = _sentinel,
   });
 }
 
@@ -12691,12 +12691,12 @@ final class ZfaRatingNode extends DisplayUiNode
 abstract interface class ZfaRatingNodeCopyWith {
   ZfaRatingNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
-    String? bind,
-    double? score,
-    double? maxScore,
-    int? count,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
+    Object? bind = _sentinel,
+    Object? score = _sentinel,
+    Object? maxScore = _sentinel,
+    Object? count = _sentinel,
   });
 }
 
@@ -13408,23 +13408,23 @@ final class InteractiveUiNode extends UiNode
 abstract interface class InteractiveUiNodeCopyWith {
   InteractiveUiNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     bool? enabled,
-    String? enabledWhen,
-    String? interactiveType,
-    String? label,
-    String? bind,
-    String? valueType,
-    String? variant,
-    String? placeholder,
-    String? helperText,
-    List<String>? options,
-    double? min,
-    double? max,
-    double? step,
-    Map<String, Object?>? onTapIntent,
-    Map<String, Object?>? onSubmittedIntent,
+    Object? enabledWhen = _sentinel,
+    Object? interactiveType = _sentinel,
+    Object? label = _sentinel,
+    Object? bind = _sentinel,
+    Object? valueType = _sentinel,
+    Object? variant = _sentinel,
+    Object? placeholder = _sentinel,
+    Object? helperText = _sentinel,
+    Object? options = _sentinel,
+    Object? min = _sentinel,
+    Object? max = _sentinel,
+    Object? step = _sentinel,
+    Object? onTapIntent = _sentinel,
+    Object? onSubmittedIntent = _sentinel,
   });
 }
 
@@ -14047,16 +14047,16 @@ final class CollectionUiNode extends UiNode
 abstract interface class CollectionUiNodeCopyWith {
   CollectionUiNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     List<UiNode>? items,
-    String? collectionType,
-    String? bind,
-    String? entityType,
-    UiNode? itemTemplate,
-    List<String>? columns,
-    Map<String, Object?>? sortIntent,
-    Map<String, Object?>? onRowTapIntent,
+    Object? collectionType = _sentinel,
+    Object? bind = _sentinel,
+    Object? entityType = _sentinel,
+    Object? itemTemplate = _sentinel,
+    Object? columns = _sentinel,
+    Object? sortIntent = _sentinel,
+    Object? onRowTapIntent = _sentinel,
   });
 }
 
@@ -14406,10 +14406,10 @@ final class SlotUiNode extends UiNode
 abstract interface class SlotUiNodeCopyWith {
   SlotUiNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     String? slotName,
-    Map<String, Object?>? slotParams,
+    Object? slotParams = _sentinel,
   });
 }
 
@@ -14875,13 +14875,13 @@ final class AsyncBoundaryUiNode extends UiNode
 abstract interface class AsyncBoundaryUiNodeCopyWith {
   AsyncBoundaryUiNode call({
     String? contractId,
-    String? visibleWhen,
-    UiStyle? style,
+    Object? visibleWhen = _sentinel,
+    Object? style = _sentinel,
     String? bind,
-    UiNode? loadingNode,
-    UiNode? errorNode,
-    UiNode? contentNode,
-    Map<String, Object?>? retryIntent,
+    Object? loadingNode = _sentinel,
+    Object? errorNode = _sentinel,
+    Object? contentNode = _sentinel,
+    Object? retryIntent = _sentinel,
   });
 }
 
@@ -19542,19 +19542,18 @@ abstract final class ZfaStackNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaStackNode, Object?>> all = List.unmodifiable(
-    [
-      alignment.asObject,
-      fit.asObject,
-      children.asObject,
-      gap.asObject,
-      flex.asObject,
-      padding.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<ZfaStackNode, Object?>> all =
+      List.unmodifiable([
+        alignment.asObject,
+        fit.asObject,
+        children.asObject,
+        gap.asObject,
+        flex.asObject,
+        padding.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static String? _getAlignment(ZfaStackNode root) => root.alignment;
 
@@ -20992,16 +20991,15 @@ abstract final class ZfaBadgeNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaBadgeNode, Object?>> all = List.unmodifiable(
-    [
-      text.asObject,
-      variant.asObject,
-      bind.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<ZfaBadgeNode, Object?>> all =
+      List.unmodifiable([
+        text.asObject,
+        variant.asObject,
+        bind.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static String? _getText(ZfaBadgeNode root) => root.text;
 
@@ -21132,20 +21130,19 @@ abstract final class ZfaImageNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaImageNode, Object?>> all = List.unmodifiable(
-    [
-      src.asObject,
-      alt.asObject,
-      fit.asObject,
-      width.asObject,
-      height.asObject,
-      size.asObject,
-      bind.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<ZfaImageNode, Object?>> all =
+      List.unmodifiable([
+        src.asObject,
+        alt.asObject,
+        fit.asObject,
+        width.asObject,
+        height.asObject,
+        size.asObject,
+        bind.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static String? _getSrc(ZfaImageNode root) => root.src;
 
@@ -21990,18 +21987,17 @@ abstract final class ZfaAlertNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaAlertNode, Object?>> all = List.unmodifiable(
-    [
-      title.asObject,
-      text.asObject,
-      variant.asObject,
-      icon.asObject,
-      bind.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<ZfaAlertNode, Object?>> all =
+      List.unmodifiable([
+        title.asObject,
+        text.asObject,
+        variant.asObject,
+        icon.asObject,
+        bind.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static String? _getTitle(ZfaAlertNode root) => root.title;
 

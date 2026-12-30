@@ -58,8 +58,6 @@ import 'package:zuraffa_core/runtime.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
 // Explicitly also keep the certified surface import checked by tests.
-// WORKAROUND(zfa-toast-barrel-export): https://github.com/arrrrny/zuraffa_ui/issues/448 — .workarounds/zfa-toast-barrel-export/workaround.md
-// WORKAROUND(arrrrny/zuraffa_ui#448): ZfaToast is reached via zfa.dart until exported by zuraffa_ui.dart.
 
 void registerReq01To08({void Function()? onPassed}) {
   testWidgets('REQ-01: Certified shell, theme, audit bus & violation chrome', (
@@ -250,7 +248,7 @@ void registerReq01To08({void Function()? onPassed}) {
     expect(directToaster.contractId, 'zfa.toaster');
     expect(tester.takeException(), isNull);
     print(
-      '[WORKAROUND arrrrny/zuraffa_ui#448] REQ-02: Certified Action, Input & Overlay Components',
+      'REQ-02: Certified Action, Input & Overlay Components',
     );
     onPassed?.call();
   });
