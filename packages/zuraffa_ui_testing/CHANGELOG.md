@@ -1,3 +1,7 @@
+## 8.0.0-dev.72 - 2026-12-30
+
+Release 8.0.0-dev.72: core/codegen 8.0.0-dev.72, zorphy 3.11.8, zuraffa_ci 1.5.13, mutation_test 2.0.11, mutation_gate 0.20.2
+
 ## 8.0.0-dev.70 - 2026-12-28
 
 8.0.0-dev.70 train line: zuraffa_core ^8.0.0-dev.70, zuraffa_ui ^8.0.0-dev.70, zorphy_annotation ^3.11.7; version bumped with the zuraffa_ui root to 8.0.0-dev.70.
