@@ -1,17 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:zuraffa_ui/zuraffa_ui.dart';
-// WORKAROUND(zfa-toast-barrel-export): https://github.com/arrrrny/zuraffa_ui/issues/448 — .workarounds/zfa-toast-barrel-export/workaround.md
-// WORKAROUND(arrrrny/zuraffa_ui#448): ZfaToast is omitted from zuraffa_ui.dart.
-import 'package:zuraffa_ui/zfa.dart' show ZfaToast;
 
 /// Interactive demo exercising the certified skin-lane shell, theme, audit bus,
 /// violation chrome, and action/input/overlay components (REQ-01 & REQ-02).
 class CertifiedShellDemoApp extends StatefulWidget {
-  const CertifiedShellDemoApp({
-    super.key,
-    this.kit,
-    this.initialDark = false,
-  });
+  const CertifiedShellDemoApp({super.key, this.kit, this.initialDark = false});
 
   final SkinContractKit? kit;
   final bool initialDark;
@@ -150,9 +143,7 @@ class _CertifiedShellHomeState extends State<CertifiedShellHome> {
                           message: 'Demo violation #$_violationSeq',
                         ),
                       );
-                      setState(
-                        () => _lastAction = 'violation:$_violationSeq',
-                      );
+                      setState(() => _lastAction = 'violation:$_violationSeq');
                     },
                     child: const Text('Emit Violation'),
                   ),

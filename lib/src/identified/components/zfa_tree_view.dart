@@ -54,6 +54,7 @@ class ZfaTreeView extends StatefulWidget with ZfaContract {
     this.height,
     this.header,
     this.footer,
+    this.autofocus = false,
     this.contractEnabled = true,
   });
 
@@ -83,6 +84,13 @@ class ZfaTreeView extends StatefulWidget with ZfaContract {
 
   /// An optional widget below the rows.
   final Widget? footer;
+
+  /// Whether the tree takes initial keyboard focus.
+  ///
+  /// Defaults to `false` so several desktop widgets can mount inside one
+  /// workspace shell without contending for initial focus; the host opts
+  /// in explicitly.
+  final bool autofocus;
 
   @override
   String get contractId => 'zfa.treeView';
@@ -259,7 +267,7 @@ class _ZfaTreeViewState extends State<ZfaTreeView> {
           );
     return Focus(
       focusNode: _focus,
-      autofocus: true,
+      autofocus: widget.autofocus,
       onKeyEvent: _onKey,
       child: Column(
         mainAxisSize: widget.height == null
@@ -333,7 +341,9 @@ class _ZfaTreeRow extends StatelessWidget {
                         onTap: onToggle,
                         child: AnimatedRotation(
                           turns: row.expanded ? 0.25 : 0,
-                          duration: const Duration(milliseconds: 120),
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 120),
                           child: Icon(
                             LucideIcons.chevronRight,
                             size: 14,
@@ -427,13 +437,13 @@ class _ZfaSidebarState extends State<ZfaSidebar> {
     final theme = ShadTheme.of(context);
     final scheme = theme.colorScheme;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 150),
       width: _collapsed ? widget.collapsedWidth : widget.width,
       decoration: BoxDecoration(
         color: scheme.background,
-        border: Border(
-          right: BorderSide(color: scheme.border),
-        ),
+        border: BorderDirectional(end: BorderSide(color: scheme.border)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

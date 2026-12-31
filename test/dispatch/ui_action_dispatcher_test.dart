@@ -140,6 +140,91 @@ UiActionDispatcher _dispatcher(_RecordingController controller) =>
       controller: controller,
     );
 
+/// A controller that records the dispatch and then throws — the "host
+/// controller is buggy" case the issue reports. It never answers a [Result];
+/// the exception has to be contained by the dispatcher.
+final class _ThrowingController extends _RecordingController {
+  @override
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async {
+    dispatches.add((
+      intent: intent,
+      sourceContractId: ctx.metadata['sourceContractId'] as String?,
+    ));
+    throw StateError('controller boom');
+  }
+}
+
+/// A navigation port whose every hop throws, standing in for a router that
+/// throws instead of answering a typed [Result]. The state members are never
+/// reached before the hop throws, so they carry a minimal constant state.
+final class _ThrowingNavPort implements ZfaNavigationPort {
+  @override
+  ZfaRouteState get currentState => const ZfaRouteState(
+    location: '/x',
+    path: '/x',
+    matchedLocation: '/x',
+  );
+
+  @override
+  List<ZfaRouteState> get windowStates => const <ZfaRouteState>[];
+
+  @override
+  Stream<ZfaRouteState> get stateStream => const Stream<ZfaRouteState>.empty();
+
+  Future<Result<void, AppFailure>> _throw() async =>
+      throw StateError('router boom');
+
+  @override
+  Future<Result<void, AppFailure>> goNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) => _throw();
+
+  @override
+  Future<Result<void, AppFailure>> pushNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) => _throw();
+
+  @override
+  Future<Result<void, AppFailure>> replaceNamed(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) => _throw();
+
+  @override
+  Future<Result<void, AppFailure>> goNamedScoped(
+    String name, {
+    String windowId = 'main',
+    String? tabId,
+    String? profileId,
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    required ZfaContext context,
+  }) => _throw();
+
+  @override
+  Future<Result<void, AppFailure>> openDeepLink(
+    Uri uri, {
+    required ZfaContext context,
+  }) => _throw();
+
+  @override
+  Future<Result<void, AppFailure>> pop(ZfaContext context) => _throw();
+
+  @override
+  Future<void> dispose() async {}
+}
+
 UiActionTemplateOk _ok(UiActionTemplateResult result) {
   expect(result, isA<UiActionTemplateOk>());
   return result as UiActionTemplateOk;
@@ -393,6 +478,49 @@ void main() {
       expect(rejected.violations.single.code, 'decoder_threw');
       expect(controller.dispatches, isEmpty);
     });
+
+    test('a controller that throws is contained as UiActionFailed', () async {
+      final controller = _ThrowingController();
+      final dispatcher = _dispatcher(controller);
+
+      // Must not rethrow: a throwing controller leaks today, the fix returns
+      // UiActionFailed carrying the error as an AppFailure.
+      final outcome = await dispatcher.dispatch(
+        {'kind': 'delete_product', 'productId': 'p-1'},
+        context: _context(),
+        sourceContractId: _contractId,
+      );
+
+      final failed = outcome as UiActionFailed;
+      expect(failed.intent, isA<_TestIntent>());
+      expect(failed.failure, isA<AppFailure>());
+      expect(controller.dispatches, hasLength(1));
+      // The in-flight flag is released even though the controller threw.
+      expect(dispatcher.inFlightIntentDigests, isEmpty);
+    });
+
+    test(
+      'a navigation port that throws is contained as UiActionNavigationFailed',
+      () async {
+        final dispatcher = _dispatcher(_RecordingController());
+        final port = _ThrowingNavPort();
+
+        // Must not rethrow: a throwing router leaks today, the fix returns
+        // UiActionNavigationFailed carrying the error as an AppFailure.
+        final outcome = await dispatcher.dispatch(
+          {'kind': 'navigate', 'mode': 'push', 'name': '/detail'},
+          context: _context(),
+          sourceContractId: _contractId,
+          navigation: port,
+        );
+
+        final failed = outcome as UiActionNavigationFailed;
+        expect(failed.mode, 'push');
+        expect(failed.name, '/detail');
+        expect(failed.failure, isA<AppFailure>());
+        expect(dispatcher.inFlightIntentDigests, isEmpty);
+      },
+    );
 
     test('a duplicate tap while the intent is in flight is blocked', () async {
       final gate = Completer<void>();
@@ -758,5 +886,66 @@ void main() {
       dispatcher.isEnabled(raw, context);
       expect(decodes, 2);
     });
+  });
+
+  group('UiActionDispatcher.dispose', () {
+    test('dispose() is idempotent: a second call does not throw', () {
+      final dispatcher = _dispatcher(_RecordingController());
+
+      dispatcher.dispose();
+
+      expect(dispatcher.dispose, returnsNormally);
+    });
+
+    test('dispose() releases the in-flight revision signal once created', () {
+      final dispatcher = _dispatcher(_RecordingController());
+      // Touch the getter so the lazy signal is created before disposing.
+      final revision = dispatcher.inFlightRevision;
+      expect(revision.value, 0);
+
+      dispatcher.dispose();
+
+      // The released signal must no longer be readable or writable...
+      expect(() => revision.value, throwsStateError);
+      // ...and the getter hands back a fresh, usable signal afterwards.
+      final fresh = dispatcher.inFlightRevision;
+      expect(fresh, isNot(same(revision)));
+      expect(fresh.value, 0);
+    });
+
+    test(
+      'dispose() clears in-flight pending and lets a running dispatch settle',
+      () async {
+        final gate = Completer<void>();
+        final controller = _RecordingController(gate: gate);
+        final dispatcher = _dispatcher(controller);
+        final raw = {'kind': 'delete_product', 'productId': 'p-1'};
+        final context = _context();
+
+        final pending = dispatcher.dispatch(
+          raw,
+          context: context,
+          sourceContractId: _contractId,
+        );
+        final intent = dispatcher.intentFor(raw, context);
+        if (intent == null) {
+          fail('intentFor returned null for a resolvable action');
+        }
+        expect(
+          dispatcher.isInFlight(intent),
+          isTrue,
+        ); // in flight: still pending
+
+        dispatcher.dispose();
+
+        // The pending entry is gone the moment dispose runs, even though the
+        // underlying dispatch has not settled yet.
+        expect(dispatcher.isInFlight(intent), isFalse);
+
+        gate.complete();
+        expect(await pending, isA<UiActionDispatched>());
+        expect(dispatcher.inFlightIntentDigests, isEmpty);
+      },
+    );
   });
 }

@@ -58,8 +58,6 @@ import 'package:zuraffa_core/runtime.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
 // Explicitly also keep the certified surface import checked by tests.
-// WORKAROUND(zfa-toast-barrel-export): https://github.com/arrrrny/zuraffa_ui/issues/448 — .workarounds/zfa-toast-barrel-export/workaround.md
-// WORKAROUND(arrrrny/zuraffa_ui#448): ZfaToast is reached via zfa.dart until exported by zuraffa_ui.dart.
 
 void registerReq01To08({void Function()? onPassed}) {
   testWidgets('REQ-01: Certified shell, theme, audit bus & violation chrome', (
@@ -150,10 +148,7 @@ void registerReq01To08({void Function()? onPassed}) {
       SkinContractKit.contractIdOf(const ValueKey('zfa:zfa.input')),
       'zfa.input',
     );
-    expect(
-      SkinContractKit.contractIdOf(const ValueKey('zfa:')),
-      isNull,
-    );
+    expect(SkinContractKit.contractIdOf(const ValueKey('zfa:')), isNull);
     expect(SkinContractKit.certifiedIds, contains('zfa.app'));
     expect(
       tester.widget<ZuraffaApp>(find.byType(ZuraffaApp)).contractId,
@@ -249,9 +244,7 @@ void registerReq01To08({void Function()? onPassed}) {
     const directToaster = ZfaToaster(child: SizedBox.shrink());
     expect(directToaster.contractId, 'zfa.toaster');
     expect(tester.takeException(), isNull);
-    print(
-      '[WORKAROUND arrrrny/zuraffa_ui#448] REQ-02: Certified Action, Input & Overlay Components',
-    );
+    print('REQ-02: Certified Action, Input & Overlay Components');
     onPassed?.call();
   });
 
@@ -495,9 +488,8 @@ void registerReq01To08({void Function()? onPassed}) {
               child: ShadTable(
                 columnCount: 1,
                 rowCount: 0,
-                header: (_, _) => const ShadTableCell.header(
-                  child: Text('Col'),
-                ),
+                header: (_, _) =>
+                    const ShadTableCell.header(child: Text('Col')),
                 builder: (_, _) =>
                     const ShadTableCell(child: SizedBox.shrink()),
               ),
@@ -561,10 +553,7 @@ void registerReq01To08({void Function()? onPassed}) {
       await tester.pumpWidget(
         ProviderScope(
           providers: [themeModeProvider, directionalityProvider],
-          child: ShadApp(
-            theme: ShadThemeData(),
-            home: entry.value,
-          ),
+          child: ShadApp(theme: ShadThemeData(), home: entry.value),
         ),
       );
       await tester.pump();
@@ -781,10 +770,7 @@ void registerReq01To08({void Function()? onPassed}) {
       await tester.pumpWidget(
         ProviderScope(
           providers: [themeModeProvider, directionalityProvider],
-          child: ShadApp(
-            theme: ShadThemeData(),
-            home: page,
-          ),
+          child: ShadApp(theme: ShadThemeData(), home: page),
         ),
       );
       await tester.pump();

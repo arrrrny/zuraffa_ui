@@ -58,13 +58,6 @@ No simulator, live backend, or external network credentials are required for
 
 ## Known Gaps & Workarounds
 
-- **`arrrrny/zuraffa_ui#448`** (https://github.com/arrrrny/zuraffa_ui/issues/448) —
-  `REQ-02`: `ZfaToast` is not exported from `lib/zuraffa_ui.dart`
-  (`lib/src/identified/components/zfa_toaster.dart`), even though
-  `ZfaToaster.of(context).show(...)` documents and requires `ZfaToast`.
-  Workaround: `import 'package:zuraffa_ui/zfa.dart' show ZfaToast;` in
-  `example/lib/certified_shell_demo.dart`; tracked in
-  `.workarounds/zfa-toast-barrel-export/workaround.md`.
 - **`arrrrny/zuraffa_ui#449`** (https://github.com/arrrrny/zuraffa_ui/issues/449) —
   `REQ-03`: `ZfaContextMenuSurface` delegates to controlled-only
   `ShadContextMenu` instead of `ShadContextMenuRegion`, so right-click and
@@ -72,9 +65,3 @@ No simulator, live backend, or external network credentials are required for
   driving `ZfaContextMenuSurface(visible: ...)` in
   `example/lib/certified_workspace_demo.dart`; tracked in
   `.workarounds/zfa-context-menu-region/workaround.md`.
-- **`arrrrny/zorphy#1387`** (https://github.com/arrrrny/zorphy/issues/1387) —
-  `REQ-18` (in `packages/zuraffa_ast/example`): generated `*CopyWith` abstract
-  interfaces omit the `_sentinel` default, triggering
-  `avoid_redundant_argument_values` on valid null-clearing `copyWith(field: null)`
-  calls under `very_good_analysis`. Tracked in
-  `.workarounds/zorphy-copywith-null-lint/workaround.md`.

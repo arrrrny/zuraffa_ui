@@ -161,15 +161,18 @@ final class _ZfaContractInspectorOverlayState
           top: 0,
           left: 0,
           bottom: 0,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                _toggleButton(),
-                if (_inspect)
-                  for (final node in nodes) _badge(node),
-              ],
+          child: SafeArea(
+            right: false,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _toggleButton(),
+                  if (_inspect)
+                    for (final node in nodes) _badge(node),
+                ],
+              ),
             ),
           ),
         ),
@@ -178,7 +181,10 @@ final class _ZfaContractInspectorOverlayState
             left: 0,
             right: 0,
             bottom: 0,
-            child: _detailsPanel(selected),
+            child: SafeArea(
+              top: false,
+              child: _detailsPanel(selected),
+            ),
           ),
       ],
     );

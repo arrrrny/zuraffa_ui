@@ -163,9 +163,13 @@ final class UiRenderContext {
   /// instead of minting an empty resolver per read. It is cached for the
   /// context's lifetime, so the documents and preview signals it owns are
   /// reused across builds.
-  ZfaBindingResolver get bindingResolver =>
-      resolver ??
-      (_fallbackResolver ??= ZfaBindingResolver(
+  ZfaBindingResolver get bindingResolver => resolver ?? _documentResolver;
+
+  /// The document-scoped resolver: a [ZfaBindingResolver] over this context's
+  /// store and the document's own inline JSON, created on first use. A host
+  /// resolver that does not own `local:` falls back to it.
+  ZfaBindingResolver get _documentResolver =>
+      _fallbackResolver ??= ZfaBindingResolver(
         owner: this,
         store: store,
         // The document's own inline JSON is what a `local:` binding
@@ -173,36 +177,48 @@ final class UiRenderContext {
         // document's new parameters visible to every binding that resolves
         // through the fallback.
         localParams: () => localParams,
-      ));
+      );
 
   ZfaBindingResolver? _fallbackResolver;
 
   /// The resolver [reference] reads through in a display leaf, a template
   /// span or an `enabledWhen` expression.
   ///
-  /// The host's [resolver] owns every scheme when it supplied one. Without a
-  /// host resolver only `local:` still resolves, through [bindingResolver]:
-  /// it addresses the document's own inline JSON, which this context always
-  /// carries. Every other scheme stays unresolved, preserving the contract
-  /// that a binding without a host resolver renders its static fallback.
+  /// The host's [resolver] owns every scheme when it supplied one — except
+  /// `local:`, which the host owns only when it carries its own `localParams`
+  /// ([ZfaBindingResolver.hasLocalParams]). Otherwise `local:` falls back to
+  /// the document-scoped resolver ([_documentResolver]), which addresses the
+  /// document's own inline JSON. Without a host resolver, `local:` resolves
+  /// through that same document-scoped resolver and every other scheme stays
+  /// unresolved, preserving the contract that a binding without a host
+  /// resolver renders its static fallback.
   ZfaBindingResolver? bindingResolverFor(String reference) {
     final host = resolver;
-    if (host != null) return host;
-    return ZfaBindingUri.parse(reference) is ZfaLocalBindingUri
-        ? bindingResolver
-        : null;
+    if (ZfaBindingUri.parse(reference) is ZfaLocalBindingUri) {
+      return host != null && host.hasLocalParams ? host : _documentResolver;
+    }
+    return host;
   }
 
-  /// Compiled `visibleWhen` expressions, one per `(node, source)`.
+  /// Hard cap on cached `visibleWhen` expressions.
   ///
-  /// `isNodeVisible` runs for every node on every rebuild. Recompiling there
-  /// minted a fresh `ZfaComputed` (owned by the node) and a fresh bound signal
-  /// per frame, and neither has a dispose: the computeds accumulated in the
-  /// node's owner island for its whole lifetime. Caching the expression keeps
-  /// its bindings alive with it, so the graph grows once per node instead of
-  /// once per frame. The cache dies with this context (see [dispose]).
-  final Map<(UiNode, String), _CachedVisibility> _visibility =
-      <(UiNode, String), _CachedVisibility>{};
+  /// Once the cache would exceed it, the least-recently-used entry is evicted
+  /// and disposed (releasing its `UiExpression` and `ZfaBoundSignal` bindings),
+  /// so live patches that introduce and drop nodes can't grow the cache without
+  /// bound (arrrrny/zuraffa_ui#506).
+  static const int maxVisibilityEntries = 256;
+
+  /// Compiled `visibleWhen` expressions, one per `(node, source)`, most-recent
+  /// last.
+  ///
+  /// `isNodeVisible` runs for every node on every rebuild. Caching the
+  /// expression keeps its bindings alive with it, so the graph grows once per
+  /// distinct `(node, source)` instead of once per frame. The cache is a
+  /// bounded LRU: on a hit the entry is promoted to most-recent, and when a new
+  /// entry would exceed [maxVisibilityEntries] the least-recently-used entry is
+  /// evicted and disposed. The cache dies with this context (see [dispose]).
+  final LinkedHashMap<(UiNode, String), _CachedVisibility> _visibility =
+      LinkedHashMap<(UiNode, String), _CachedVisibility>();
 
   /// Whether [node] should render, evaluating its `visibleWhen` expression.
   ///
@@ -216,13 +232,17 @@ final class UiRenderContext {
     if (source == null || source.isEmpty) {
       return true;
     }
-    final cached = _visibility[(node, source)];
+    final key = (node, source);
+    final cached = _visibility[key];
     if (cached != null) {
+      // Promote to most-recent so eviction drops the least-recently-used.
+      _visibility.remove(key);
+      _visibility[key] = cached;
       return cached.expression.value.value;
     }
     final bindings = <ZfaBoundSignal>[];
     final expression = UiExpressionEvaluator(
-      owner: node,
+      owner: this,
       resolve: (reference) {
         if (reference.startsWith('ui:')) {
           final pointer = reference.substring(3);
@@ -235,8 +255,20 @@ final class UiRenderContext {
         return bound.value;
       },
     ).compile(source);
-    _visibility[(node, source)] = _CachedVisibility(expression, bindings);
+    _visibility[key] = _CachedVisibility(expression, bindings);
+    _evictOverflow();
     return expression.value.value;
+  }
+
+  /// Evicts and disposes least-recently-used entries past
+  /// [maxVisibilityEntries] so the cache cannot grow without bound
+  /// (arrrrny/zuraffa_ui#506).
+  void _evictOverflow() {
+    while (_visibility.length > maxVisibilityEntries) {
+      final lruKey = _visibility.keys.first;
+      final lru = _visibility.remove(lruKey);
+      lru?.dispose();
+    }
   }
 
   /// The compiled `visibleWhen` expressions currently cached.
@@ -282,9 +314,9 @@ final class _CachedVisibility {
       bound.dispose();
     }
     bindings.clear();
-    // The expression is minted here (UiExpressionEvaluator.compile), so this
-    // owner disposes it. Both disposals are idempotent, so a caller that
-    // already disposed one of them is not double-disposed.
+    // The expression is minted here (UiExpressionEvaluator.compile) and owned
+    // by the context, so this entry disposes it. Both disposals are idempotent,
+    // so a caller that already disposed one of them is not double-disposed.
     expression.dispose();
   }
 }

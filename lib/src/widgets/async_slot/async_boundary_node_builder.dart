@@ -53,7 +53,7 @@ class ZfaAsyncBoundaryNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolver = renderContext.resolver;
+    final resolver = renderContext.bindingResolverFor(node.bind);
     if (resolver == null) {
       // No resolver: the templates are static, so render the loading
       // template as the only honest state (nothing will ever resolve).
@@ -249,18 +249,7 @@ class _RetryButtonState extends State<_RetryButton> {
         navigation: widget.context.navigation,
       );
       if (!mounted) return;
-      if (outcome is UiActionRejected) {
-        setState(() {
-          _violations = outcome.violations
-              .map((violation) {
-                final path = violation.path;
-                final expected = violation.expected;
-                final actual = violation.actual;
-                return '$path: expected $expected, got $actual';
-              })
-              .toList(growable: false);
-        });
-      }
+      setState(() => _violations = _messagesFor(outcome));
     } on Object catch (error) {
       if (mounted) {
         setState(() => _violations = <String>['retry failed: $error']);
@@ -269,6 +258,28 @@ class _RetryButtonState extends State<_RetryButton> {
       if (mounted) setState(() => _pending = false);
     }
   }
+
+  /// The lines to show for [outcome]: real failures surface; the blocked and
+  /// successful variants stay quiet (a duplicate is already suppressed, so
+  /// there is nothing new to report). Keeps the rejected-violation format the
+  /// affordance has always used.
+  List<String> _messagesFor(UiActionOutcome outcome) => switch (outcome) {
+    UiActionFailed(:final failure) ||
+    UiActionNavigationFailed(:final failure) => <String>[failure.message],
+    UiActionRejected(:final violations) =>
+      violations
+          .map((violation) {
+            final path = violation.path;
+            final expected = violation.expected;
+            final actual = violation.actual;
+            return '$path: expected $expected, got $actual';
+          })
+          .toList(growable: false),
+    UiActionBlockedInFlight() ||
+    UiActionNavigationBlockedInFlight() ||
+    UiActionDispatched() ||
+    UiActionNavigated() => const <String>[],
+  };
 
   @override
   Widget build(BuildContext buildContext) {

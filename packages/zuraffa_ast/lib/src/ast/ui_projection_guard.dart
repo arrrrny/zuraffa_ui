@@ -72,9 +72,14 @@ final class ProjectionGuard {
   static final RegExp _nonDigit = RegExp('[^0-9]');
   // Scripting markup and inline handlers are refused outright, even when the
   // tag stripper would have removed them: a nested `<scr<script>ipt>` must
-  // never be reassembled into a live tag.
+  // never be reassembled into a live tag. The element list covers the live
+  // content vectors (`<img`, `<object>`, `<embed>`, `<style>`, `<form>`,
+  // `<base>`, `<link>`, `<meta`); the schemes are matched at a word boundary
+  // so the substring inside a word such as "metadata:" is not a scheme. The
+  // scheme literals also tolerate tab/newline/CR inside them: a browser strips
+  // those before scheme parsing, so `java\nscript:` is a `javascript:` URL.
   static const String _htmlMarkerSource =
-      r'<script|<iframe|<svg|<!doctype|<html|\bon(?:click|error|load|mouse\w+|focus|blur|submit|change|input|key\w+|touch\w+|drag\w*|drop|wheel|scroll|pointer\w+|animation\w*|transition\w*|toggle|play|pause|paste|copy|cut)\s*=';
+      r'<script|<iframe|<svg|<!doctype|<html|<img|<object|<embed|<style|<form|<base|<link|<meta|\b(?:j[\t\n\r]*a[\t\n\r]*v[\t\n\r]*a[\t\n\r]*s[\t\n\r]*c[\t\n\r]*r[\t\n\r]*i[\t\n\r]*p[\t\n\r]*t|d[\t\n\r]*a[\t\n\r]*t[\t\n\r]*a)\s*:|\bon(?:click|error|load|mouse\w+|focus|blur|submit|change|input|key\w+|touch\w+|drag\w*|drop|wheel|scroll|pointer\w+|animation\w*|transition\w*|toggle|play|pause|paste|copy|cut)\s*=';
   static final RegExp _rawHtmlMarker = RegExp(
     _htmlMarkerSource,
     caseSensitive: false,
@@ -116,8 +121,10 @@ final class ProjectionGuard {
   static const int _maxStripPasses = 3;
 
   /// Cleans free text: refuses scripting markup and inline event handlers
-  /// (`<script`, `<iframe`, `<svg`, `<html`, `<!doctype`, `on…=`), strips the
-  /// remaining HTML markup, and redacts PII and credentials.
+  /// (`<script`, `<iframe`, `<svg`, `<html`, `<!doctype`, `<img`, `<object`,
+  /// `<embed`, `<style`, `<form`, `<base`, `<link`, `<meta`, `javascript:`,
+  /// `data:` schemes, `on…=`), strips the remaining HTML markup, and redacts
+  /// PII and credentials.
   ///
   /// Throws [ProjectionViolation] when the value carries refused markup or a
   /// credential that survives redaction.
@@ -193,8 +200,9 @@ final class ProjectionGuard {
   /// Throws [ProjectionViolation] when [wire] carries forbidden content.
   ///
   /// It is the second gate, run on the finished document: it walks every
-  /// value, skips the [structuralKeys] whose text is encoded identity, and
-  /// checks both keys and content for credentials, raw HTML and PII.
+  /// value, skips the [structuralKeys] only when their value is a String
+  /// (encoded identity), still traverses Map/List values under them, and
+  /// checks all keys and content for credentials, raw HTML and PII.
   ///
   /// The walk is bounded: a container already on the current path is a cycle
   /// and is refused, and nesting deeper than [_maxAuditDepth] is refused, so a
@@ -230,7 +238,9 @@ final class ProjectionGuard {
               reason: 'a forbidden field name reached the document',
             );
           }
-          if (structuralKeys.contains(key)) continue;
+          // Only a String value is encoded identity; a Map/List under a
+          // structural key is content and must be traversed like any other.
+          if (structuralKeys.contains(key) && entry.value is String) continue;
           stack.add((entry.value, depth + 1, false));
         }
       } else if (value is List) {

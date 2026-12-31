@@ -1,5 +1,12 @@
 part of '../zfa_binding_resolver.dart';
 
+/// Turns binding URIs into [ZfaBoundSignal]s over a [ZfaStore] and the host's
+/// domain state.
+///
+/// Nothing here reflects: entity types are registered explicitly with
+/// [registerType], and field access comes from generated descriptors or
+/// generated `resolvePath` switch-tables. The resolver owns the reactive
+/// island of every binding it mints through [owner].
 final class ZfaBindingResolver {
   /// Creates a resolver scoped to [owner].
   ///
@@ -26,6 +33,23 @@ final class ZfaBindingResolver {
   final Map<String, Object?> Function()? _localParams;
   final Map<String, ZfaBindingType<ZorphyEntityBase<Object?>>> _types =
       <String, ZfaBindingType<ZorphyEntityBase<Object?>>>{};
+
+  /// Whether this resolver carries a document `localParams` provider for
+  /// `local:` bindings.
+  ///
+  /// A resolver without it cannot answer a `local:` URI, so a host resolver
+  /// must not seize `local:` bindings the document can answer itself.
+  bool get hasLocalParams => _localParams != null;
+
+  /// Whether [reference] is a `local:` binding, classified by the same
+  /// [ZfaBindingUri.parse] the resolver stack uses everywhere, so a scheme
+  /// check never diverges on whitespace or a malformed URI.
+  ///
+  /// Shared by the render context and the X-Ray capture resolver: a part
+  /// cannot import the URI library directly, so the classification lives here
+  /// and both callers agree on it.
+  static bool isLocalBindingReference(String reference) =>
+      ZfaBindingUri.parse(reference) is ZfaLocalBindingUri;
 
   /// The store's own identity for [key]: canonical for a value, never an
   /// address.

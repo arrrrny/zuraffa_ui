@@ -290,9 +290,9 @@ final class UiExpression {
         }
         return rightValue;
       case _Operator.equal:
-        return _equals(_evaluate(left), _evaluate(right));
+        return _equals(_evaluate(left), _evaluate(right), _limits);
       case _Operator.notEqual:
-        return !_equals(_evaluate(left), _evaluate(right));
+        return !_equals(_evaluate(left), _evaluate(right), _limits);
       case _Operator.less:
         return _ordered(
           _evaluate(left),

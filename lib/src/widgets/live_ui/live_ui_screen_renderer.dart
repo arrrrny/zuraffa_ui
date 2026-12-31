@@ -22,6 +22,7 @@ import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_live_patch_frame.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/binding/zfa_set_state_guard.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_actions.dart';
@@ -255,7 +256,7 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
   /// effect. Kept on the State so the controller (a separate class) can trigger
   /// it without reaching the protected `setState` directly.
   void _rebuild() {
-    if (mounted) setState(() {});
+    zfaSafeSetState(this, () => setState(() {}));
   }
 
   UiRenderContext _renderContext(

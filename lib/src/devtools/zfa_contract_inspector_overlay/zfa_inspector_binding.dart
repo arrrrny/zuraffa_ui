@@ -311,14 +311,18 @@ final class ZfaContractInspection {
             note: 'no ZfaBindingResolver in scope',
           );
         }
-        return _signal(
-          uri: raw,
-          source: source,
-          path: path,
-          value: bound.value,
-          includePayloads: includePayloads,
-          note: bound.diagnostic?.message,
-        );
+        try {
+          return _signal(
+            uri: raw,
+            source: source,
+            path: path,
+            value: bound.value,
+            includePayloads: includePayloads,
+            note: bound.diagnostic?.message,
+          );
+        } finally {
+          bound.dispose();
+        }
       case ZfaInvalidBindingUri(:final reason):
         return ZfaInspectorBinding(
           uri: raw,

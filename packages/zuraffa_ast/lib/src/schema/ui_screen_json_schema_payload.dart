@@ -100,6 +100,31 @@ const String uiScreenJsonSchemaJson = r'''
         },
         "alignment": {
           "type": "string"
+        },
+        "typography": {
+          "type": "string"
+        },
+        "spacing": {
+          "type": "string"
+        },
+        "breakpoints": {
+          "$ref": "#/$defs/uiBreakpointStyles"
+        }
+      }
+    },
+    "uiBreakpointStyles": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Responsive UiStyle overrides keyed by breakpoint width class.",
+      "properties": {
+        "compact": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "medium": {
+          "$ref": "#/$defs/uiStyle"
+        },
+        "expanded": {
+          "$ref": "#/$defs/uiStyle"
         }
       }
     },

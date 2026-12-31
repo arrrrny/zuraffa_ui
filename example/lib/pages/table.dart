@@ -95,18 +95,14 @@ class TablePage extends StatelessWidget {
                   ShadTableCell(
                     child: Text(
                       invoice.invoice,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                   ),
                   ShadTableCell(child: Text(invoice.paymentStatus)),
                   ShadTableCell(child: Text(invoice.paymentMethod)),
                   ShadTableCell(
                     alignment: Alignment.centerRight,
-                    child: Text(
-                      invoice.totalAmount,
-                    ),
+                    child: Text(invoice.totalAmount),
                   ),
                 ],
               ),
