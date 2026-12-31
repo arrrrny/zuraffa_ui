@@ -80,6 +80,50 @@ void main() {
       expect(weekdayTexts.length, 7); // 7 weekdays
     });
 
+    // #536: deterministic leap-year boundary — February 2024 has 29 days,
+    // so days 1-29 render and 30/31 do not.
+    testWidgets('renders 29 days for leap-year February 2024', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        createTestWidget(
+          ShadCalendar(
+            initialMonth: DateTime(2024, 2),
+            showOutsideDays: false,
+          ),
+        ),
+      );
+
+      expect(find.text('February 2024'), findsOneWidget);
+      for (var day = 1; day <= 29; day++) {
+        expect(find.text('$day'), findsOneWidget, reason: 'day $day');
+      }
+      // A 29-day month must not render a 30th or 31st.
+      expect(find.text('30'), findsNothing);
+      expect(find.text('31'), findsNothing);
+    });
+
+    // #536 adversarial edge: the same month in a non-leap year has 28 days —
+    // proves the 29 above is the leap year, not a fixed grid size.
+    testWidgets('renders 28 days for non-leap February 2023', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        createTestWidget(
+          ShadCalendar(
+            initialMonth: DateTime(2023, 2),
+            showOutsideDays: false,
+          ),
+        ),
+      );
+
+      expect(find.text('February 2023'), findsOneWidget);
+      for (var day = 1; day <= 28; day++) {
+        expect(find.text('$day'), findsOneWidget, reason: 'day $day');
+      }
+      expect(find.text('29'), findsNothing);
+    });
+
     testWidgets('renders multiple variant correctly', (
       WidgetTester tester,
     ) async {
