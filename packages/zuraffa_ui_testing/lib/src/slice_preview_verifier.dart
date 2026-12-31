@@ -7,8 +7,9 @@
 // coverage: only a passed interaction receipt covers a contract id, and an
 // interaction that never ran leaves its id missing.
 //
-// Like the ZUI-016 harness, this file runs inside a test, where `flutter_test`
-// is on the dependency graph.
+// Like the ZUI-016 harness, this file runs inside a test and is exported from
+// the consumer entrypoint `package:zuraffa_ui_testing/contract_id.dart`, whose
+// `flutter_test` dependency carries it.
 
 import 'dart:async';
 
@@ -29,8 +30,8 @@ import 'package:zuraffa_ui/src/slice_preview/slice_preview_scenario.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_spec.dart';
 import 'package:zuraffa_ui/src/slice_preview/stable_digest.dart';
 
-import 'contract_id_finders.dart';
-import 'test_contract_id_runner.dart';
+import 'package:zuraffa_ui_testing/src/contract_id_finders.dart';
+import 'package:zuraffa_ui_testing/src/test_contract_id_runner.dart';
 
 /// The kind of contract-id interaction to run.
 enum SliceInteractionKind {

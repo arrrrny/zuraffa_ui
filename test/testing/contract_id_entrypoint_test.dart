@@ -7,7 +7,7 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
+import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui_testing/contract_id.dart';
 
 /// A hit-testable marker so `tapContract` reaches a real widget.
@@ -37,7 +37,7 @@ void main() {
   });
 
   testWidgets(
-    'entrypoint exports ContractIdFinders.byContractId and ContractIdWidgetTester.tapContract',
+    'entrypoint exports the finders and tester extensions',
     (tester) async {
       await tester.pumpWidget(_marker('entrypoint.tap'));
 
@@ -69,25 +69,22 @@ void main() {
     );
   });
 
-  test(
-    'entrypoint exports ContractReceipt/contractReceiptMarker/contractReceiptSchema',
-    () {
-      const receipt = ContractReceipt(
-        contractId: 'entrypoint.receipt',
-        role: ContractReceipt.roleTap,
-        status: ContractReceipt.statusPassed,
-      );
+  test('entrypoint exports the receipt API', () {
+    const receipt = ContractReceipt(
+      contractId: 'entrypoint.receipt',
+      role: ContractReceipt.roleTap,
+      status: ContractReceipt.statusPassed,
+    );
 
-      final line = receipt.toMarkerLine();
-      expect(line, startsWith('$contractReceiptMarker '));
+    final line = receipt.toMarkerLine();
+    expect(line, startsWith('$contractReceiptMarker '));
 
-      final json =
-          jsonDecode(line.substring(contractReceiptMarker.length).trim())
-              as Map<String, Object?>;
-      expect(json['schema'], contractReceiptSchema);
-      expect(json['kind'], 'ui_contract');
-      expect(json['contractId'], 'entrypoint.receipt');
-      expect(json['role'], ContractReceipt.roleTap);
-    },
-  );
+    final json =
+        jsonDecode(line.substring(contractReceiptMarker.length).trim())
+            as Map<String, Object?>;
+    expect(json['schema'], contractReceiptSchema);
+    expect(json['kind'], 'ui_contract');
+    expect(json['contractId'], 'entrypoint.receipt');
+    expect(json['role'], ContractReceipt.roleTap);
+  });
 }

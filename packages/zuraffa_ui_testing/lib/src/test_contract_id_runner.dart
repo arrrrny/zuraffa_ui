@@ -6,8 +6,9 @@
 // [contractReceiptMarker], so `zfa verify` can scan the print events of
 // `flutter test --machine` output and assemble `verify.v1.json` without
 // parsing prose.
-// The testing surface only runs inside a test, where `flutter_test` is on
-// the dependency graph; it stays a dev dependency of this package.
+// The testing surface only runs inside a test. It is exported from the
+// consumer entrypoint `package:zuraffa_ui_testing/contract_id.dart`; the
+// package depends on `flutter_test` for it and is consumed dev-only.
 
 import 'dart:convert';
 
