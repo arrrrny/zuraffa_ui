@@ -348,11 +348,12 @@ class _LiveUiFrameController {
       );
       return;
     }
-    _state.widget.store.patch<UiScreenDocument>(
-      UiScreenDocument.descriptor,
-      _state.widget.screenId,
-      patch,
-    );
+    // Commit the already-computed, validated document exactly once: applying
+    // [patch] here again would double-apply it per frame (#515 — the old code
+    // ran patch.apply once for validation and again inside store.patch).
+    // upsert stores the document with no re-apply, the same path doResync
+    // uses; the principal key was checked equal above.
+    _state.widget.store.upsert(UiScreenDocument.descriptor, next);
     if (revision != null) _revision = revision;
   }
 

@@ -239,7 +239,7 @@ class UiActionTemplate {
           stack.add(
             _GuardFrame(
               entry.value,
-              '$path/${escapePointerToken('${entry.key}')}',
+              '${frame.path}/${escapePointerToken('${entry.key}')}',
               frame.depth + 1,
             ),
           );
@@ -258,7 +258,7 @@ class UiActionTemplate {
           continue;
         }
         for (var i = list.length - 1; i >= 0; i--) {
-          stack.add(_GuardFrame(list[i], '$path[$i]', frame.depth + 1));
+          stack.add(_GuardFrame(list[i], '${frame.path}/$i', frame.depth + 1));
         }
       }
     }
@@ -332,7 +332,7 @@ List<Object?> _interpolateList(
   List<FieldViolation> violations,
 ) => <Object?>[
   for (var i = 0; i < list.length; i++)
-    _interpolateValue(list[i], '$path[$i]', context, violations),
+    _interpolateValue(list[i], '$path/$i', context, violations),
 ];
 
 Object? _interpolateValue(

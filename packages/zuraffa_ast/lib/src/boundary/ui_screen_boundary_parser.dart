@@ -295,7 +295,7 @@ class UiScreenBoundaryParser {
           continue;
         }
         for (var i = list.length - 1; i >= 0; i--) {
-          stack.add(_RawFrame(list[i], '$path[$i]', frame.depth + 1));
+          stack.add(_RawFrame(list[i], '${frame.path}/$i', frame.depth + 1));
         }
       }
     }
@@ -364,7 +364,7 @@ class UiScreenBoundaryParser {
       }
       if (node is LayoutUiNode) {
         for (var i = node.children.length - 1; i >= 0; i--) {
-          stack.add(_NodeFrame(node.children[i], '$path/children[$i]'));
+          stack.add(_NodeFrame(node.children[i], '$path/children/$i'));
         }
         if (node is ZfaResponsiveScaffoldNode) {
           // Slots are part of the rendered tree, so they get the same unique
@@ -386,7 +386,7 @@ class UiScreenBoundaryParser {
       } else if (node is CollectionUiNode) {
         _checkBinding(node.bind, '$path/bind', violations);
         for (var i = node.items.length - 1; i >= 0; i--) {
-          stack.add(_NodeFrame(node.items[i], '$path/items[$i]'));
+          stack.add(_NodeFrame(node.items[i], '$path/items/$i'));
         }
         // The row template is part of the rendered tree: its bindings (the
         // inline `local:` row fields included) are validated like any other
