@@ -56,10 +56,7 @@ class _IconButtonPageState extends State<IconButtonPage> {
           ShadIconButton(
             enabled: enabled,
             gradient: const LinearGradient(
-              colors: [
-                Colors.cyan,
-                Colors.indigo,
-              ],
+              colors: [Colors.cyan, Colors.indigo],
             ),
             shadows: [
               BoxShadow(
