@@ -159,9 +159,7 @@ Future<void> runXraySmoke(
   final bodyBounds = body['bounds']! as Map<String, Object?>;
   final bodyBottom =
       (bodyBounds['y']! as double) + (bodyBounds['height']! as double);
-  final before = xrayNode(handler, <String, Object?>{
-    'contractId': target,
-  });
+  final before = xrayNode(handler, <String, Object?>{'contractId': target});
   final beforeBounds = before['bounds']! as Map<String, Object?>;
   expect(
     beforeBounds['y']! as double,
@@ -173,9 +171,7 @@ Future<void> runXraySmoke(
     'contractId': target,
   });
   expect(scrolled['ok'], isTrue, reason: '${scrolled['error']}');
-  final after = xrayNode(handler, <String, Object?>{
-    'contractId': target,
-  });
+  final after = xrayNode(handler, <String, Object?>{'contractId': target});
   final afterBounds = after['bounds']! as Map<String, Object?>;
   expect(afterBounds['y']! as double, lessThan(bodyBottom));
   expect(
