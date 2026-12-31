@@ -31,12 +31,17 @@ class ShadContextMenuState extends State<ShadContextMenu> {
     final count = widget.items.length;
     if (count == 0) return;
     var index = _highlighted;
+    var found = false;
     for (var step = 0; step < count; step++) {
       index = (index + delta) % count;
       if (index < 0) index += count;
       final item = widget.items[index];
-      if (item is! ShadContextMenuItem || item.enabled) break;
+      if (item is! ShadContextMenuItem || item.enabled) {
+        found = true;
+        break;
+      }
     }
+    if (!found) return; // every item disabled: never focus a disabled item
     setState(() => _highlighted = index);
     _itemFocusNodes[index].requestFocus();
   }
@@ -89,6 +94,19 @@ class ShadContextMenuState extends State<ShadContextMenu> {
   void didUpdateWidget(covariant ShadContextMenu oldWidget) {
     super.didUpdateWidget(oldWidget);
     _syncItemFocusNodes();
+    // internal -> external: the internal controller is no longer used, so
+    // dispose it and drop the reference; a later external -> internal switch
+    // builds a fresh internal controller instead of resurrecting a stale
+    // (possibly open) one.
+    if (oldWidget.controller == null && widget.controller != null) {
+      _controller?.dispose();
+      _controller = null;
+    }
+    // shrink: _highlighted can point past the new length; clamp it to the last
+    // valid index so a stale index can't silently swallow Enter/arrow keys.
+    if (_highlighted >= widget.items.length) {
+      _highlighted = widget.items.length - 1;
+    }
     if (widget.visible != null) {
       controller.setOpen(widget.visible!);
     }
