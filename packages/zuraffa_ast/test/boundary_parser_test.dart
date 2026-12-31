@@ -594,7 +594,7 @@ void main() {
     test('ui:/name == "a~2" is accepted (quoted string ignored)', () {
       final result = _parser.parse(
         _raw(
-          root: ZfaTextNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.text',
             visibleWhen: 'ui:/name == "a~2"',
           ),
@@ -606,7 +606,7 @@ void main() {
     test('ui:/flag && domain:/ready is accepted', () {
       final result = _parser.parse(
         _raw(
-          root: ZfaTextNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.text',
             visibleWhen: 'ui:/flag && domain:/ready',
           ),
@@ -618,7 +618,7 @@ void main() {
     test('ui:/label == "http://example.com" is accepted (URL in quotes)', () {
       final result = _parser.parse(
         _raw(
-          root: ZfaTextNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.text',
             visibleWhen: 'ui:/label == "http://example.com"',
           ),
@@ -630,7 +630,7 @@ void main() {
     test('true && bad:/x is rejected as an unknown binding scheme', () {
       final result = _parser.parse(
         _raw(
-          root: ZfaTextNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.text',
             visibleWhen: 'true && bad:/x',
           ),
@@ -663,7 +663,7 @@ void main() {
     test('a ternary expression a ? b : c is accepted (not a URI)', () {
       final result = _parser.parse(
         _raw(
-          root: ZfaTextNode.fromTrusted(
+          root: const ZfaTextNode.fromTrusted(
             contractId: 'display.text',
             visibleWhen: 'a ? b : c',
           ),
