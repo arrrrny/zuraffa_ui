@@ -30,7 +30,12 @@ Widget buildDisplayNode(UiRenderContext context, DisplayUiNode node) {
   return switch (node) {
     ZfaTextNode() => ZfaTextDisplay(node: node, resolverFor: resolverFor),
     ZfaBadgeNode() => ZfaBadgeDisplay(node: node, resolverFor: resolverFor),
-    ZfaImageNode() => ZfaImageDisplay(node: node, resolverFor: resolverFor),
+    ZfaImageNode() => ZfaImageDisplay(
+      node: node,
+      resolverFor: resolverFor,
+      imageUrlPolicy: context.imageUrlPolicy,
+      allowHttpImages: context.allowHttpImages,
+    ),
     ZfaPriceTagNode() => ZfaPriceTagDisplay(
       node: node,
       resolverFor: resolverFor,
@@ -133,10 +138,24 @@ class ZfaBadgeDisplay extends StatelessWidget {
   }
 }
 
-/// An image renderer with a bounded placeholder on a load failure.
+/// An image renderer with a bounded placeholder on a load failure and on a
+/// URL the effective image policy rejects.
+///
+/// The URL is validated before it is fetched: the default policy accepts an
+/// absolute `https:` URI with a non-empty host (plus `http:` when the host
+/// allows it), and a host-supplied [imageUrlPolicy] replaces that default. A
+/// rejected URL renders the unavailable placeholder without constructing an
+/// `Image.network`, so an untrusted document cannot drive a fetch with an
+/// arbitrary scheme or target (issue #519).
 class ZfaImageDisplay extends StatelessWidget {
   /// Creates an image renderer for [node].
-  const ZfaImageDisplay({super.key, required this.node, this.resolverFor});
+  const ZfaImageDisplay({
+    super.key,
+    required this.node,
+    this.resolverFor,
+    this.imageUrlPolicy,
+    this.allowHttpImages = false,
+  });
 
   /// The node being rendered.
   final ZfaImageNode node;
@@ -146,39 +165,71 @@ class ZfaImageDisplay extends StatelessWidget {
   /// none (see [UiRenderContext.bindingResolverFor]).
   final ZfaBindingResolver? Function(String reference)? resolverFor;
 
+  /// The host's image URL policy, when it supplied one; it replaces the
+  /// default (`https` only, plus [allowHttpImages] `http`) for every image.
+  final ImageUrlPolicy? imageUrlPolicy;
+
+  /// Whether the default policy also accepts plain `http:` URLs.
+  final bool allowHttpImages;
+
   @override
   Widget build(BuildContext context) {
     final src = node.src;
-    final fallback = src == null ? const SizedBox.shrink() : _image(src);
+    final fallback = src == null
+        ? const SizedBox.shrink()
+        : _image(context, src);
     return _bound(
       binding: node.bind,
       resolverFor: resolverFor,
       fallback: fallback,
-      builder: (value) => value is String ? _image(value) : fallback,
+      builder: (value) => value is String ? _image(context, value) : fallback,
     );
   }
 
-  Widget _image(String src) {
+  /// Whether [src] may be fetched under the effective policy: a host-supplied
+  /// [imageUrlPolicy] when present, else the default scheme/host check.
+  bool _allowed(String src) {
+    final policy = imageUrlPolicy;
+    if (policy != null) return policy(src);
+    final uri = Uri.tryParse(src);
+    return uri != null &&
+        uri.hasScheme &&
+        (uri.scheme == 'https' || (allowHttpImages && uri.scheme == 'http')) &&
+        uri.host.isNotEmpty;
+  }
+
+  Widget _image(BuildContext context, String src) {
     final size = node.size;
     final width = node.width ?? size;
     final height = node.height ?? size;
+    final placeholder = _unavailablePlaceholder(context, width, height);
+    if (!_allowed(src)) return placeholder;
     return Image.network(
       src,
       width: width,
       height: height,
       fit: _boxFit(node.fit),
       semanticLabel: node.alt,
-      errorBuilder: (context, error, stackTrace) {
-        final color = ShadTheme.maybeOf(context)?.colorScheme.muted;
-        return Semantics(
-          label: node.alt ?? 'image unavailable',
-          child: SizedBox(
-            width: width ?? 100,
-            height: height ?? 100,
-            child: color == null ? null : ColoredBox(color: color),
-          ),
-        );
-      },
+      errorBuilder: (context, error, stackTrace) => placeholder,
+    );
+  }
+
+  /// The placeholder shown when the URL is invalid or the load fails: the
+  /// muted box the previous `errorBuilder` built, reused for both so an
+  /// invalid URL and a failed load render identically.
+  Widget _unavailablePlaceholder(
+    BuildContext context,
+    double? width,
+    double? height,
+  ) {
+    final color = ShadTheme.maybeOf(context)?.colorScheme.muted;
+    return Semantics(
+      label: node.alt ?? 'image unavailable',
+      child: SizedBox(
+        width: width ?? 100,
+        height: height ?? 100,
+        child: color == null ? null : ColoredBox(color: color),
+      ),
     );
   }
 }

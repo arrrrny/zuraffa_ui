@@ -34,6 +34,8 @@ final class UiRenderContext {
     this.navigation,
     this.document,
     this.runtime,
+    this.imageUrlPolicy,
+    this.allowHttpImages = false,
   });
 
   /// Creates a context over the store of a bootstrapped [ZfaContainer].
@@ -53,6 +55,8 @@ final class UiRenderContext {
     UiActionDispatcher? actions,
     ZfaNavigationPort? navigation,
     UiScreenDocument? document,
+    ImageUrlPolicy? imageUrlPolicy,
+    bool allowHttpImages = false,
   }) => UiRenderContext(
     controller: controller,
     store: container.requireStore(),
@@ -62,6 +66,8 @@ final class UiRenderContext {
     actions: actions,
     navigation: navigation,
     document: document,
+    imageUrlPolicy: imageUrlPolicy,
+    allowHttpImages: allowHttpImages,
   );
 
   /// The [UiRenderContext] mounted by the nearest renderer or host scope.
@@ -139,6 +145,22 @@ final class UiRenderContext {
   /// node builder resolves the same registry and store the app runtime owns
   /// instead of a parallel runtime (arrrrny/zuraffa_ui#186).
   final ZfaContainer? runtime;
+
+  /// The host's policy for fetching remote images, when it supplied one.
+  ///
+  /// When null (the default) an image URL is fetchable only when it is an
+  /// absolute `https:` URI with a non-empty host, or an `http:` URI with a
+  /// non-empty host when [allowHttpImages] is set. A host-supplied policy
+  /// decides per URL and replaces the default entirely (see the image display
+  /// builder in the display renderers).
+  final ImageUrlPolicy? imageUrlPolicy;
+
+  /// Whether the default image policy also accepts plain `http:` URLs.
+  ///
+  /// Off by default (`https:` only) so an untrusted document cannot drive a
+  /// cleartext fetch; a host that serves images over HTTP opts in here or
+  /// supplies [imageUrlPolicy] for a finer rule.
+  final bool allowHttpImages;
 
   /// The document's initial local parameters, empty when there is none.
   ///
@@ -273,6 +295,14 @@ final class UiRenderContext {
   /// Renders [node] through [registry], marking it with its contract id.
   Widget render(UiNode node) => registry.build(this, node);
 }
+
+/// Decides whether a string may be fetched as a remote image.
+///
+/// Return true to fetch and render the image, false to render the
+/// unavailable placeholder instead. The default policy (when
+/// UiRenderContext.imageUrlPolicy is null) accepts absolute `https:` URLs
+/// with a non-empty host, plus `http:` URLs when the host allows them.
+typedef ImageUrlPolicy = bool Function(String src);
 
 /// One cached `visibleWhen` expression and the signals it minted.
 final class _CachedVisibility {
