@@ -13,6 +13,37 @@ typedef PasteFilesCallback = void Function(List<ShadClipboardItem> files);
 /// Callback for receiving errors during paste file extraction.
 typedef PasteFilesErrorCallback = void Function(Object error);
 
+/// Default maximum size in bytes of a single pasted file accepted by the web
+/// implementation. Files larger than this are not read and are reported to the
+/// error listeners instead.
+const int defaultMaxPasteFileSizeBytes = 10 * 1024 * 1024; // 10 MiB
+
+/// Reported to the paste-files error listeners when a pasted file exceeds the
+/// configured maximum size and is therefore not read.
+class PasteFileTooLargeException implements Exception {
+  const PasteFileTooLargeException(this.fileName, this.size, this.maxSize);
+
+  /// Name of the oversized file.
+  final String fileName;
+
+  /// Size of the oversized file in bytes.
+  final int size;
+
+  /// The configured maximum, in bytes.
+  final int maxSize;
+
+  @override
+  String toString() =>
+      'PasteFileTooLargeException: "$fileName" is $size bytes, exceeding the '
+      'maximum of $maxSize bytes';
+}
+
+/// Configures the maximum size in bytes of a single pasted file accepted by the
+/// web implementation. Files larger than [bytes] are not read and a
+/// [PasteFileTooLargeException] is reported to the error listeners instead.
+/// Defaults to [defaultMaxPasteFileSizeBytes].
+void setMaxPasteFileSize(int bytes) => impl.setMaxPasteFileSize(bytes);
+
 /// Registers a listener for paste events containing file data.
 ///
 /// On web, listens to the browser `paste` event and extracts file items
