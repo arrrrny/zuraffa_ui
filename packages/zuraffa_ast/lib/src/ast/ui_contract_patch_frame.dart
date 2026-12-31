@@ -292,11 +292,14 @@ final class UiScreenPatchFrame {
 
   /// Applies every op to [document] in a single bounded pass (#500).
   ///
-  /// The root is encoded once, every op is applied to that one shared wire
-  /// (targets located by a single iterative, capped index), and the result is
-  /// decoded once through the strict node codec with a depth cap and then
-  /// validated once against the screen boundary. Applying all ops in one pass
-  /// keeps this O(tree + ops) instead of O(ops x tree), and the single
+  /// The root is encoded once, every op is applied to that one shared wire,
+  /// and the result is decoded once through the strict node codec with a depth
+  /// cap and then validated once against the screen boundary. Targets are
+  /// located by an iterative, capped index that is rebuilt after any structural
+  /// (container) write, so an op after a subtree replacement still lands on the
+  /// live node instead of mutating a replaced one; a scalar-only frame stays
+  /// O(tree + ops) and a frame with k structural writes costs
+  /// O(tree + ops + k x tree) — far below the old per-op re-encode. The single
   /// boundary validation rejects a patched document that would be out of
   /// contract (duplicate contract ids, bad bindings, ...).
   ///
@@ -320,10 +323,20 @@ final class UiScreenPatchFrame {
     // Per-op target pointer, aligned with [ops], for exact-violation
     // attribution after the single decode.
     final pointers = List<String?>.filled(ops.length, null);
+    // A write of a container (Map/List) can add, move or remove nodes, so the
+    // index goes stale until it is rebuilt; re-index before the next op after
+    // any such write, or a later op would mutate a replaced subtree and be
+    // silently dropped.
+    var indexDirty = false;
     for (var i = 0; i < ops.length; i++) {
       final op = ops[i];
       if (op.field == _contractIdField || op.field == _nodeTypeField) {
         throw UiPatchImmutableField(op);
+      }
+      if (indexDirty) {
+        index.clear();
+        _indexNodes(rootWire, index);
+        indexDirty = false;
       }
       final refs = index[op.contractId];
       if (refs == null || refs.isEmpty) throw UiPatchTargetMissing(op);
@@ -336,6 +349,7 @@ final class UiScreenPatchFrame {
       final ref = refs.single;
       pointers[i] = ref.pointer;
       ref.wire[op.field] = op.value; // mutate the shared, fresh wire
+      if (op.value is Map || op.value is List) indexDirty = true;
     }
 
     // One strict decode (depth-capped), then one boundary validation.

@@ -264,5 +264,43 @@ void main() {
 
       expect(findWire(patched.root.toWire(), 'deep.text')?['text'], 'updated');
     });
+
+    // Review finding on #539 (pool task 93a33cab): `apply` built its node
+    // index once and never re-resolved targets, so an op after a structural
+    // write silently mutated a replaced subtree and was dropped.
+    test(
+      'patch: op after a subtree replacement applies to the new subtree',
+      () {
+        final doc = document();
+        final frame = UiScreenPatchFrame(
+          revision: 2,
+          ops: [
+            // Structural op: replaces the root's children with a NEW
+            // display.text node. The index built before this op points at
+            // the old subtree, which is no longer in the tree.
+            UiPatchOp.set(
+              contractId: 'layout.column',
+              field: 'children',
+              value: [
+                rawTextNode('display.text', 'first', null),
+                rawTextNode('other.node', 'o', null),
+              ],
+            ),
+            // Must land on the NEW display.text node, not be silently dropped.
+            const UiPatchOp.set(
+              contractId: 'display.text',
+              field: 'text',
+              value: 'second',
+            ),
+          ],
+        );
+        final patched = frame.apply(doc);
+        final column = patched.root as ZfaColumnNode;
+        final newText = column.children.whereType<ZfaTextNode>().firstWhere(
+          (n) => n.contractId == 'display.text',
+        );
+        expect(newText.text, 'second');
+      },
+    );
   });
 }
