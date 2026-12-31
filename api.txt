@@ -3694,6 +3694,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   UiNode (see above)
   UiNodeMockData (see above)
   UiRenderContext (class extends Object, final):
+    maxVisibilityEntries (static const getter: int = 256)
     maybeOf (static method: UiRenderContext? Function(BuildContext))
     of (static method: UiRenderContext Function(BuildContext))
     new (constructor: UiRenderContext Function({UiActionDispatcher? actions, required ZfaController<Object, ZorphyIntentBase, Object> controller, UiScreenDocument? document, ZfaNavigationPort? navigation, required ZfaWidgetRegistry registry, ZfaBindingResolver? resolver, ZfaContainer? runtime, required ZfaStore store, ZfaUiStateBinder? uiState}))
