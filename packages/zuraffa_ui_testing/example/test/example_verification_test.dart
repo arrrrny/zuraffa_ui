@@ -71,9 +71,9 @@ void main() {
     );
 
     // 1. walkUiNodes visits layout, scaffold slots, async templates & collection items.
-    final ids = walkUiNodes(
-      initial.root,
-    ).map((node) => node.contractId).toList();
+    final ids = walkUiNodes(initial.root)
+        .map((node) => node.contractId)
+        .toList();
     expect(
       ids,
       containsAll(<String>[

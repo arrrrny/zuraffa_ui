@@ -64,9 +64,10 @@ void main() {
 
     test('covers exactly the UiNode variants the AST declares', () {
       final source = File('lib/src/ast/ui_node.zorphy.dart').readAsStringSync();
-      final astTags = RegExp(
-        "case '([a-z_]+_node)':",
-      ).allMatches(source).map((match) => match.group(1)!).toSet();
+      final astTags = RegExp("case '([a-z_]+_node)':")
+          .allMatches(source)
+          .map((match) => match.group(1)!)
+          .toSet();
       expect(astTags, isNotEmpty);
 
       final schema = uiScreenJsonSchema();
