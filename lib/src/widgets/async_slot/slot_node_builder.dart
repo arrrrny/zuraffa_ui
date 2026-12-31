@@ -54,7 +54,18 @@ class ZfaSlotNode extends StatelessWidget {
         ),
       );
     }
-    return builder(renderContext, node);
+    try {
+      return builder(renderContext, node);
+    } on Object catch (error) {
+      // Contain one faulty native slot to that slot; siblings keep rendering
+      // and the faulty slot shows an accessible diagnostic with its contract
+      // id (#513).
+      return ZfaDiagnosticFallback(
+        message:
+            'Slot builder for contract "${node.contractId}" '
+            '(slot "${node.slotName}") threw: $error',
+      );
+    }
   }
 }
 
