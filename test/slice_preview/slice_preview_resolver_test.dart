@@ -204,7 +204,7 @@ void main() {
         const strictParser = UiScreenBoundaryParser(
           minimumSchemaVersion: 4,
         );
-        final strictResolver = SlicePreviewResolver(parser: strictParser);
+        const strictResolver = SlicePreviewResolver(parser: strictParser);
         // only the confirmation route is out of the custom range: the items
         // document is pinned to v8 so the fixed tree yields exactly one
         // diagnostic for the confirmation route alone
