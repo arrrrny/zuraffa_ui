@@ -49,6 +49,14 @@ jobs:
         working-directory: packages/zuraffa_ast
         run: dart run build_runner build
 
+      - name: Format generated zorthy
+        # The zorphy emitter emits unformatted *.zorphy.dart. Without this
+        # step the auto-regeneration commits that unformatted output and
+        # re-introduces the format drift the federated workspace gate flags
+        # (it reverted an earlier format fix, PR #591). Format before diffing
+        # so the committed regeneration is formatted and the gate stays green.
+        run: git ls-files -z '*.zorphy.dart' | xargs -0 -r dart format
+
       - name: Diff generated files
         id: diff
         # No write-capable token here: this job runs PR-controlled code, so it
