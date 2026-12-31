@@ -305,7 +305,8 @@ void main() {
           controller: controller,
           visible: visible,
           items: items,
-          child: child ??
+          child:
+              child ??
               const SizedBox(width: 120, height: 80, key: Key('target')),
         ),
       );
@@ -316,19 +317,33 @@ void main() {
       (tester) async {
         final controller = ShadContextMenuController(isOpen: true);
         addTearDown(controller.dispose);
-        await tester.pumpWidget(regressionMenu(
-          controller: controller,
-          items: [
-            const ShadContextMenuItem(child: Text('Disabled A'), enabled: false),
-            const ShadContextMenuItem(child: Text('Disabled B'), enabled: false),
-            const ShadContextMenuItem(child: Text('Disabled C'), enabled: false),
-          ],
-        ));
+        await tester.pumpWidget(
+          regressionMenu(
+            controller: controller,
+            items: [
+              const ShadContextMenuItem(
+                enabled: false,
+                child: Text('Disabled A'),
+              ),
+              const ShadContextMenuItem(
+                enabled: false,
+                child: Text('Disabled B'),
+              ),
+              const ShadContextMenuItem(
+                enabled: false,
+                child: Text('Disabled C'),
+              ),
+            ],
+          ),
+        );
         await tester.pumpAndSettle();
 
         final menuFocus = FocusManager.instance.primaryFocus;
-        expect(menuFocus, isNotNull,
-            reason: 'the open menu should hold focus for keyboard navigation');
+        expect(
+          menuFocus,
+          isNotNull,
+          reason: 'the open menu should hold focus for keyboard navigation',
+        );
 
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
         await tester.pumpAndSettle();
@@ -336,7 +351,8 @@ void main() {
         expect(
           FocusManager.instance.primaryFocus,
           same(menuFocus),
-          reason: 'with every item disabled the highlight must not move onto a '
+          reason:
+              'with every item disabled the highlight must not move onto a '
               'disabled item (issue #522)',
         );
       },
@@ -346,21 +362,25 @@ void main() {
       'control: arrowDown skips disabled items and lands on enabled ones',
       (tester) async {
         final activated = <String>[];
-        ShadContextMenuItem item(String label,
-            {bool enabled = true, bool closeOnTap = false}) =>
-            ShadContextMenuItem(
-              child: Text(label),
-              enabled: enabled,
-              closeOnTap: closeOnTap,
-              onPressed: () => activated.add(label),
-            );
+        ShadContextMenuItem item(
+          String label, {
+          bool enabled = true,
+          bool closeOnTap = false,
+        }) => ShadContextMenuItem(
+          enabled: enabled,
+          closeOnTap: closeOnTap,
+          onPressed: () => activated.add(label),
+          child: Text(label),
+        );
 
         final controller = ShadContextMenuController(isOpen: true);
         addTearDown(controller.dispose);
-        await tester.pumpWidget(regressionMenu(
-          controller: controller,
-          items: [item('A'), item('B', enabled: false), item('C')],
-        ));
+        await tester.pumpWidget(
+          regressionMenu(
+            controller: controller,
+            items: [item('A'), item('B', enabled: false), item('C')],
+          ),
+        );
         await tester.pumpAndSettle();
 
         final menuFocus = FocusManager.instance.primaryFocus;
@@ -371,14 +391,18 @@ void main() {
         expect(FocusManager.instance.primaryFocus, isNot(same(menuFocus)));
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await tester.pumpAndSettle();
-        expect(activated, ['A'], reason: 'first arrowDown lands on A (skips B)');
+        expect(activated, [
+          'A',
+        ], reason: 'first arrowDown lands on A (skips B)');
 
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
         await tester.pumpAndSettle();
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await tester.pumpAndSettle();
-        expect(activated, ['A', 'C'],
-            reason: 'second arrowDown skips B and lands on C');
+        expect(activated, [
+          'A',
+          'C',
+        ], reason: 'second arrowDown skips B and lands on C');
       },
     );
 
@@ -389,16 +413,18 @@ void main() {
         ShadContextMenuItem item(int i, {VoidCallback? onPressed}) =>
             ShadContextMenuItem(
               key: ValueKey('item$i'),
-              child: Text('Item $i'),
               onPressed: onPressed,
+              child: Text('Item $i'),
             );
 
         final controller = ShadContextMenuController(isOpen: true);
         addTearDown(controller.dispose);
-        await tester.pumpWidget(regressionMenu(
-          controller: controller,
-          items: [item(0), item(1), item(2), item(3), item(4)],
-        ));
+        await tester.pumpWidget(
+          regressionMenu(
+            controller: controller,
+            items: [item(0), item(1), item(2), item(3), item(4)],
+          ),
+        );
         await tester.pumpAndSettle();
 
         // move the highlight to the last item (index 4) from -1: five steps
@@ -408,19 +434,28 @@ void main() {
         }
 
         // shrink to two items; the stale index 4 must clamp to index 1
-        await tester.pumpWidget(regressionMenu(
-          controller: controller,
-          items: [item(0), item(1, onPressed: () => lastActivated = 1)],
-        ));
+        await tester.pumpWidget(
+          regressionMenu(
+            controller: controller,
+            items: [
+              item(0),
+              item(1, onPressed: () => lastActivated = 1),
+            ],
+          ),
+        );
         await tester.pumpAndSettle();
 
-        // Enter activates the clamped last item (index 1), not the stale index 4
+        // Enter activates the clamped item, not the stale index 4
         await tester.sendKeyEvent(LogicalKeyboardKey.enter);
         await tester.pumpAndSettle();
 
-        expect(lastActivated, 1,
-            reason: 'after shrink the highlight must be clamped to the last '
-                'valid index so Enter still activates it (issue #522)');
+        expect(
+          lastActivated,
+          1,
+          reason:
+              'after shrink the highlight must be clamped to the last '
+              'valid index so Enter still activates it (issue #522)',
+        );
       },
     );
 
@@ -432,37 +467,54 @@ void main() {
         addTearDown(external.dispose);
 
         // 1. internal controller (none passed), open via visible:true
-        await tester.pumpWidget(regressionMenu(
-          visible: true,
-          items: const [ShadContextMenuItem(child: Text('Item'))],
-        ));
+        await tester.pumpWidget(
+          regressionMenu(
+            visible: true,
+            items: const [ShadContextMenuItem(child: Text('Item'))],
+          ),
+        );
         await tester.pumpAndSettle();
-        expect(find.text('Item'), findsOneWidget,
-            reason: 'internal menu should be open');
+        expect(
+          find.text('Item'),
+          findsOneWidget,
+          reason: 'internal menu should be open',
+        );
 
         // 2. switch to an external controller (internal->external transition);
         //    the external controller starts closed, so the menu closes
-        await tester.pumpWidget(regressionMenu(
-          controller: external,
-          items: const [ShadContextMenuItem(child: Text('Item'))],
-        ));
+        await tester.pumpWidget(
+          regressionMenu(
+            controller: external,
+            items: const [ShadContextMenuItem(child: Text('Item'))],
+          ),
+        );
         await tester.pumpAndSettle();
-        expect(find.text('Item'), findsNothing,
-            reason: 'external controller is closed -> menu closed');
+        expect(
+          find.text('Item'),
+          findsNothing,
+          reason: 'external controller is closed -> menu closed',
+        );
 
-        // 3. back to internal (external->internal), visible null so didUpdateWidget
-        //    does not force-setOpen and mask a stale internal controller
-        await tester.pumpWidget(regressionMenu(
-          items: const [ShadContextMenuItem(child: Text('Item'))],
-        ));
+        // 3. back to internal (external->internal); visible null so
+        // didUpdateWidget does not force-setOpen and mask a stale controller
+        await tester.pumpWidget(
+          regressionMenu(
+            items: const [ShadContextMenuItem(child: Text('Item'))],
+          ),
+        );
         await tester.pumpAndSettle();
 
-        // fixed: the internal controller was disposed+nulled on the internal->external
-        // transition, so a fresh internal controller (closed) is used -> menu closed
-        // unfixed: the stale internal controller (still open) is resurrected -> menu open
-        expect(find.text('Item'), findsNothing,
-            reason: 'after an external controller took over, returning to internal '
-                'must not reuse the disposed internal controller (issue #522)');
+        // fixed: the internal controller was disposed+nulled on the
+        // internal->external transition, so a fresh internal controller
+        // (closed) is used -> menu closed; unfixed: the stale internal
+        // controller (still open) is resurrected -> menu open
+        expect(
+          find.text('Item'),
+          findsNothing,
+          reason:
+              'after an external controller took over, returning to internal '
+              'must not reuse the disposed internal controller (issue #522)',
+        );
       },
     );
   });
