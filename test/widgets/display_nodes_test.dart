@@ -6,6 +6,7 @@
 // leaf's text.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
@@ -212,6 +213,16 @@ void main() {
       );
       final icon = tester.widget<Icon>(find.byType(Icon));
       expect(icon.size, 20);
+      expect(icon.icon, LucideIcons.shoppingCart);
+    });
+
+    testWidgets('an unknown icon falls back to circleAlert', (tester) async {
+      await pump(
+        tester,
+        _display(displayType: 'icon', icon: 'nonexistent-icon', size: 20),
+      );
+      final icon = tester.widget<Icon>(find.byType(Icon));
+      expect(icon.icon, LucideIcons.circleAlert);
     });
 
     testWidgets('progress renders its value, null when indeterminate', (
