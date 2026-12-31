@@ -1,62 +1,48 @@
 part of '../slider.dart';
 
-class _ShadSliderState extends State<ShadSlider> {
-  ShadSliderController? _controller;
-  bool _ownsController = false;
-  FocusNode? _focusNode;
-  FocusNode get focusNode => widget.focusNode ?? (_focusNode ??= FocusNode());
+class _ShadSliderState extends State<ShadSlider>
+    with ShadFocusNodeOwnerMixin<ShadSlider> {
+  final _controllerResource = OwnedResource<ShadSliderController>(
+    disposer: (c) => c.dispose(),
+  );
+
+  ShadSliderController get _c => _controllerResource.resource!;
+
+  @override
+  FocusNode? get externalFocusNode => widget.focusNode;
+
+  // The slider reads the focused flag from ShadFocusable and does not rebuild
+  // on focus changes; it only needs ownership bookkeeping, so the mixin
+  // reconciles the internal node without attaching a listener.
+  @override
+  bool get observesFocusChanges => false;
 
   @override
   void initState() {
-    super.initState();
-    _adoptController();
-  }
-
-  /// Attaches the widget's controller (unowned) or a fresh internal one
-  /// (owned), disposing the previous controller only when this state owned
-  /// it. Ownership is explicit so an externally-owned controller is never
-  /// disposed by this state (issue #517).
-  void _adoptController() {
-    if (_ownsController) {
-      _controller?.dispose();
-    }
-    if (widget.controller != null) {
-      _controller = widget.controller;
-      _ownsController = false;
-    } else {
-      _controller = ShadSliderController(initialValue: widget.initialValue!);
-      _ownsController = true;
-    }
+    super.initState(); // mixin creates the owned focus node
+    _controllerResource.adopt(
+      widget.controller,
+      () => ShadSliderController(initialValue: widget.initialValue!),
+    );
   }
 
   @override
   void didUpdateWidget(covariant ShadSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != widget.controller) {
-      _adoptController();
-    }
-
-    if (oldWidget.focusNode != widget.focusNode) {
-      // Dispose the old focus node if it was internally created
-      if (oldWidget.focusNode == null) {
-        _focusNode?.dispose();
-        _focusNode = null;
-      }
-      // Initialize the new focus node if it's null
-      if (widget.focusNode == null && _focusNode == null) {
-        _focusNode = FocusNode();
-      }
-    }
+    // Re-adopting reuses the live owned controller across rebuilds (preserving
+    // #517: an external controller is never disposed) and rebinds on change.
+    _controllerResource.adopt(
+      widget.controller,
+      () => ShadSliderController(initialValue: widget.initialValue!),
+    );
+    syncFocusNodeOwner(oldWidget.focusNode);
   }
 
   @override
   void dispose() {
-    _focusNode?.dispose();
-    // Dispose the internal controller only; an external one belongs to the
-    // caller and is never disposed here (issue #517).
-    if (_ownsController) {
-      _controller?.dispose();
-    }
+    // Never disposes an external controller (issue #517); the mixin detaches
+    // and disposes only the owned focus node.
+    _controllerResource.disposeIfOwned();
     super.dispose();
   }
 
@@ -71,8 +57,8 @@ class _ShadSliderState extends State<ShadSlider> {
           ((clampedValue - effectiveMin) / step).round() * step + effectiveMin;
     }
 
-    if (clampedValue != _controller!.value) {
-      _controller!.value = clampedValue;
+    if (clampedValue != _c.value) {
+      _c.value = clampedValue;
       widget.onChanged?.call(clampedValue);
     }
   }
@@ -118,7 +104,7 @@ class _ShadSliderState extends State<ShadSlider> {
       increment *= 10;
     }
 
-    var newValue = _controller!.value;
+    var newValue = _c.value;
 
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowLeft:
@@ -231,7 +217,7 @@ class _ShadSliderState extends State<ShadSlider> {
       },
       builder: (context, focused, child) {
         return ValueListenableBuilder(
-          valueListenable: _controller!,
+          valueListenable: _c,
           builder: (context, value, child) {
             return LayoutBuilder(
               builder: (context, constraints) {
@@ -281,11 +267,11 @@ class _ShadSliderState extends State<ShadSlider> {
                           : null,
                       onPanStart: widget.enabled
                           ? (details) =>
-                                widget.onChangeStart?.call(_controller!.value)
+                                widget.onChangeStart?.call(_c.value)
                           : null,
                       onPanEnd: widget.enabled
                           ? (details) =>
-                                widget.onChangeEnd?.call(_controller!.value)
+                                widget.onChangeEnd?.call(_c.value)
                           : null,
                       child: Stack(
                         children: [
@@ -416,12 +402,12 @@ class _ShadSliderState extends State<ShadSlider> {
                                 : null,
                             onPanStart: widget.enabled
                                 ? (details) => widget.onChangeStart?.call(
-                                    _controller!.value,
+                                    _c.value,
                                   )
                                 : null,
                             onPanEnd: widget.enabled
                                 ? (details) => widget.onChangeEnd?.call(
-                                    _controller!.value,
+                                    _c.value,
                                   )
                                 : null,
                             child: focused
