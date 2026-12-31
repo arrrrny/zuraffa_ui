@@ -55,7 +55,7 @@ JSON ──UiScreenBoundaryParser.parse──▶ typed UiScreenDocument (sealed 
   `ui:`, `domain:`, `local:`) and its strict parser; display nodes bind
   reactively, async boundaries bind to a zuraffa v8 `AsyncSlice`.
 - **`UiActionDispatcher`** — the intent boundary: a wire intent template
-  `{'intent': <name>, …arguments}` is decoded through `ZfaIntentCodecRegistry`
+  `{'kind': <name>, …arguments}` is decoded through `ZfaIntentCodecRegistry`
   and submitted to a `ZfaController`. An in-flight intent digest disables its
   control and shows a spinner; unknown intents surface as typed callbacks,
   never crashes.
