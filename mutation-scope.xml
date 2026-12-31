@@ -85,7 +85,10 @@
          the public API (UiScreenLiveIssueKind + UiScreenLiveIssue +
          LiveUiScreenRenderer) plus one part directive; the state class carries
          the mutable code and is scoped here. -->
-    <file>lib/src/widgets/live_ui_screen_renderer/live_ui_screen_renderer_state.dart</file>
+    <file>lib/src/widgets/live_ui/live_ui_action_bridge.dart</file>
+    <file>lib/src/widgets/live_ui/live_ui_binding_resolver.dart</file>
+    <file>lib/src/widgets/live_ui/live_ui_node_builders.dart</file>
+    <file>lib/src/widgets/live_ui/live_ui_screen_renderer.dart</file>
     <file>lib/src/widgets/ui_screen_renderer.dart</file>
     <file>lib/src/app/shad_app.dart</file>
     <file>lib/src/app/shad_app_state.dart</file>
@@ -179,7 +182,7 @@
     <file>lib/src/dispatch/ui_action_dispatcher/zfa_intent_decoder.dart</file>
     <file>lib/src/identified/app/zuraffa_app/zfa_violation_banner.dart</file>
     <file>lib/src/identified/app/zuraffa_app/zuraffa_app.dart</file>
-    <file>lib/src/migration/ui_v8_codemod/MigrationNodes.dart</file>
+    <file>lib/src/migration/ui_v8_codemod/migration_nodes.dart</file>
     <file>lib/src/migration/ui_v8_codemod/MigrationSupport.dart</file>
     <file>lib/src/migration/ui_v8_codemod/ui_migration_diagnostic_kind.dart</file>
     <file>lib/src/theme/text_theme/theme/omit_family_and_package_extension.dart</file>
