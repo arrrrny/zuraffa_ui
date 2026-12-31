@@ -870,9 +870,7 @@ void main() {
       return json;
     }
 
-    test(
-      'a deeply nested not filter wire is rejected, not a stack overflow',
-      () {
+    test('deeply nested not filter wire is rejected, not a stack overflow', () {
       // 30000 nested "not": the unfixed recursive _validateFilterWire overflows
       // the Dart stack (~20k frames; jsonDecode tolerates 30000, so the crash
       // is the validator's recursion, not the decoder). The fixed iterative
