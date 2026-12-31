@@ -1,13 +1,5 @@
 part of '../zfa_binding_resolver.dart';
 
-/// Resolves an entity type name and JSON Pointer to a [ZorphyLens].
-///
-/// Generated `resolvePath` switch-tables have this shape, so a host registers
-/// `Entity.resolvePath` once and every nested pointer is resolved by
-/// compile-time switch instead of reflection.
-typedef ZfaPathResolver<T extends ZorphyEntityBase<Object?>> =
-    ZorphyLens<T, Object?>? Function(String jsonPointer);
-
 /// A pointer-addressed registry over the host's domain state.
 ///
 /// The kernel's `ZfaController` exposes its state as [ZfaSignal]s, so a

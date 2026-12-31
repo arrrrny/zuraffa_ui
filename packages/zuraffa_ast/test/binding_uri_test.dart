@@ -40,7 +40,9 @@ void main() {
 
     test('decodes the type and key but keeps the pointer verbatim', () {
       final uri =
-          ZfaBindingUri.parse('store:UiScreenDocument/a%2Fb/root~1title')
+          ZfaBindingUri.parse(
+                'store:UiScreenDocument/a%2Fb/root~1title',
+              )
               as ZfaStoreBindingUri;
       expect(uri.principalKey, 'a/b');
       expect(uri.jsonPointer, '/root~1title');
@@ -79,11 +81,7 @@ void main() {
           reason: raw,
         );
         expect(uri, isA<ZfaInvalidBindingUri>(), reason: raw);
-        expect(
-          (uri as ZfaInvalidBindingUri).reason,
-          isNotEmpty,
-          reason: raw,
-        );
+        expect((uri as ZfaInvalidBindingUri).reason, isNotEmpty, reason: raw);
       }
     });
 
@@ -172,12 +170,16 @@ void main() {
       // lives here, which percent-decodes segments and does not re-impose a
       // character allowlist. This pins the permissiveness.
       final spaced =
-          ZfaBindingUri.parse('store:UiScreenDocument/u 1/a b')
+          ZfaBindingUri.parse(
+                'store:UiScreenDocument/u 1/a b',
+              )
               as ZfaStoreBindingUri;
       expect(spaced.principalKey, 'u 1');
       expect(spaced.jsonPointer, '/a b');
       final quoted =
-          ZfaBindingUri.parse('store:UiScreenDocument/u"1/a"b')
+          ZfaBindingUri.parse(
+                'store:UiScreenDocument/u"1/a"b',
+              )
               as ZfaStoreBindingUri;
       expect(quoted.principalKey, 'u"1');
       expect(quoted.jsonPointer, '/a"b');
@@ -188,7 +190,9 @@ void main() {
     test('percent-decodes every pointer segment symmetrically', () {
       for (final pointer in <String>['/root~1title', '/a%2Fb/c d', '/a/b']) {
         final uri =
-            ZfaBindingUri.parse('store:T/k${encodeJsonPointer(pointer)}')
+            ZfaBindingUri.parse(
+                  'store:T/k${encodeJsonPointer(pointer)}',
+                )
                 as ZfaStoreBindingUri;
         expect(uri.jsonPointer, pointer, reason: 'pointer $pointer');
       }
@@ -208,10 +212,7 @@ void main() {
       expect(
         uriOf(
           Uri.encodeComponent(
-            jsonEncode(<String, Object?>{
-              'sellerId': 'acme',
-              'sku': 'A1',
-            }),
+            jsonEncode(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}),
           ),
         ).principalKeyValue,
         <String, Object?>{'sellerId': 'acme', 'sku': 'A1'},

@@ -184,3 +184,11 @@ void _pushContainer(
   stack.add(_ValueItem(x, y, true)); // close marker, below the children
   children.reversed.forEach(stack.add);
 }
+
+/// Resolves an entity type name and JSON Pointer to a [ZorphyLens].
+///
+/// Generated `resolvePath` switch-tables have this shape, so a host registers
+/// `Entity.resolvePath` once and every nested pointer is resolved by
+/// compile-time switch instead of reflection.
+typedef ZfaPathResolver<T extends ZorphyEntityBase<Object?>> =
+    ZorphyLens<T, Object?>? Function(String jsonPointer);
