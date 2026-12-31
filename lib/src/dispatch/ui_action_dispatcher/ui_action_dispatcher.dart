@@ -31,7 +31,9 @@ class UiActionDispatcher {
 
   late final Set<String> _pendingView = UnmodifiableSetView<String>(_pending);
 
-  late final ZfaSignal<int> _inFlightRevision = ZfaSignal<int>(this, 0);
+  /// The in-flight revision signal, created lazily on first use so [dispose]
+  /// can release it without having instantiated one it never needed.
+  ZfaSignal<int>? _inFlightRevisionSignal;
 
   /// The most preparations one render pass may retain when a host never
   /// calls [beginFrame].
@@ -72,7 +74,8 @@ class UiActionDispatcher {
   /// this signal inside its tracked scope: the kernel signal graph re-runs the
   /// effect on every in-flight change, not only on a controller state publish
   /// (the controller publishes `state` at the end of a dispatch).
-  ZfaSignal<int> get inFlightRevision => _inFlightRevision;
+  ZfaSignal<int> get inFlightRevision =>
+      _inFlightRevisionSignal ??= ZfaSignal<int>(this, 0);
 
   /// Starts a new render pass, dropping the previous pass's preparations.
   ///
@@ -82,6 +85,21 @@ class UiActionDispatcher {
   void beginFrame() {
     _frameCache.clear();
     _frameCacheEntries = 0;
+  }
+
+  /// Releases reactive state and clears retained frame caches.
+  ///
+  /// Disposes the in-flight revision signal (when it was created) and drops
+  /// every cached preparation and pending intent, so a dispatcher that is no
+  /// longer attached to a widget tree does not retain them. Calling [dispose]
+  /// more than once is safe: the second call finds the signal already released
+  /// and the caches already empty.
+  void dispose() {
+    _frameCache.clear();
+    _frameCacheEntries = 0;
+    _pending.clear();
+    _inFlightRevisionSignal?.dispose();
+    _inFlightRevisionSignal = null;
   }
 
   /// Whether [intent] is currently in flight and must not be dispatched again.
@@ -159,7 +177,8 @@ class UiActionDispatcher {
 
   void _setPending(String digest, {required bool inFlight}) {
     final changed = inFlight ? _pending.add(digest) : _pending.remove(digest);
-    if (changed) _inFlightRevision.value = _inFlightRevision.value + 1;
+    final signal = _inFlightRevisionSignal ??= ZfaSignal<int>(this, 0);
+    if (changed) signal.value = signal.value + 1;
   }
 
   /// Interpolates [rawIntent], decodes it through the registered `fromWire`,

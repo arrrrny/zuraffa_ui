@@ -255,4 +255,83 @@ void main() {
       expect(_ok(template.resolve(_context())).payload['v'], 'duplicate');
     });
   });
+
+  group('UiActionTemplate.resolve local namespace', () {
+    test(r'resolves ${local:/...} from localParams by JSON pointer', () {
+      const template = UiActionTemplate({
+        'kind': 'open',
+        'id': r'${local:/itemId}',
+        'label': r'item ${local:/name}',
+      });
+
+      final ok = _ok(
+        template.resolve(
+          const UiActionContext(
+            localParams: {'itemId': 'p-9', 'name': 'widget'},
+          ),
+        ),
+      );
+
+      expect(ok.payload['id'], 'p-9');
+      expect(ok.payload['label'], 'item widget');
+    });
+
+    test(r'rejects ${local:noLeadingSlash} with malformed_reference', () {
+      const template = UiActionTemplate({
+        'kind': 'open',
+        'id': r'${local:noSlash}',
+      });
+
+      final violations = _violations(template.resolve(const UiActionContext()));
+
+      expect(violations.map((v) => v.code), contains('malformed_reference'));
+    });
+
+    test(
+      r'trims whitespace around the pointer: ${local: /itemId} resolves',
+      () {
+        const template = UiActionTemplate({
+          'kind': 'open',
+          'id': r'${local: /itemId}',
+        });
+
+        final ok = _ok(
+          template.resolve(
+            const UiActionContext(localParams: {'itemId': 'p-3'}),
+          ),
+        );
+
+        expect(ok.payload['id'], 'p-3');
+      },
+    );
+
+    test(
+      r'rejects an empty local pointer ${local:} with malformed_reference',
+      () {
+        const template = UiActionTemplate({'kind': 'open', 'id': r'${local:}'});
+
+        final violations = _violations(
+          template.resolve(const UiActionContext()),
+        );
+
+        expect(violations.map((v) => v.code), contains('malformed_reference'));
+      },
+    );
+
+    test(
+      'reports an unbound local key as unbound_reference, not a silent null',
+      () {
+        const template = UiActionTemplate({
+          'kind': 'open',
+          'id': r'${local:/missing}',
+        });
+
+        final violations = _violations(
+          template.resolve(const UiActionContext()),
+        );
+
+        expect(violations.map((v) => v.code), contains('unbound_reference'));
+      },
+    );
+  });
 }

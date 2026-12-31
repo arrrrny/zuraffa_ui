@@ -206,17 +206,16 @@ void registerReq15To17({void Function()? onPassed}) {
           ? '/usr/local/share/flutter/bin/cache/dart-sdk/bin/dart'
           : 'dart';
       final dillPath = '${tempDir.path}/migrate_ui_v8.dill';
-      final compile = await Process.run(
-        dartBin,
-        ['compile', 'kernel', script, '-o', dillPath],
-        workingDirectory: repoRoot,
-      );
+      final compile = await Process.run(dartBin, [
+        'compile',
+        'kernel',
+        script,
+        '-o',
+        dillPath,
+      ], workingDirectory: repoRoot);
       expect(compile.exitCode, 0, reason: '${compile.stderr}');
-      Future<ProcessResult> runDartCli(List<String> args) => Process.run(
-        dartBin,
-        [dillPath, ...args],
-        workingDirectory: repoRoot,
-      );
+      Future<ProcessResult> runDartCli(List<String> args) =>
+          Process.run(dartBin, [dillPath, ...args], workingDirectory: repoRoot);
 
       // 1. --help exits 0.
       final help = await runDartCli(['--help']);
