@@ -92,7 +92,7 @@ class ZfaStyledNode extends StatelessWidget {
     }
     final background = resolved.background;
     final border = resolved.border;
-    final radius = resolved.radius;
+    final radius = _nonNegative(resolved.radius);
     if (background != null || border != null || radius != null) {
       result = DecoratedBox(
         decoration: BoxDecoration(
