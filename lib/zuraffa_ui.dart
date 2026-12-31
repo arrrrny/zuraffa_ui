@@ -8,6 +8,26 @@
 /// only this file.
 library;
 
+// Engine binding vocabulary, re-exported by name so a barrel-only skin can
+// name them without importing the engine library. These types are defined in
+// lib/src/binding/zfa_binding_resolver.dart and surfaced in public signatures
+// (slice_preview.dart registerDomain, zfa.dart ZfaBindingResolver). This named
+// re-export clears the primary-barrel "exposes unexported types" finding (#2)
+// and makes the Zfa* binding types reachable from the certified barrel,
+// matching the #360/#448 export pattern. The strict api_summary #1 finding for
+// these concrete lib/src types is a tool limitation (api_summary does not credit
+// re-exports for concrete src declarations; greening #1 needs a public
+// declaration/alias or a maintainer allowlist), so it is reported to the pool
+// per #448 rather than weakened with the blanket opt-out or polluted with
+// redundant aliases. Named `show` keeps the re-export to exactly these types.
+export 'src/binding/zfa_binding_resolver.dart'
+    show
+        ZfaBindingDiagnostic,
+        ZfaBindingFault,
+        ZfaBindingType,
+        ZfaBoundSignal,
+        ZfaDomainState;
+
 export 'src/identified/app/zuraffa_app.dart';
 export 'src/identified/components/zfa_button.dart';
 export 'src/identified/components/zfa_card.dart';
