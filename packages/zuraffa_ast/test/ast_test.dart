@@ -69,10 +69,9 @@ void main() {
 
     test('resolves a key with its named arguments', () {
       expect(
-        catalog.resolve(
-          const LocalizationKey('listing.grid.availability'),
-          {'count': 3},
-        ),
+        catalog.resolve(const LocalizationKey('listing.grid.availability'), {
+          'count': 3,
+        }),
         '3 in stock',
       );
       expect(catalog.contains(const LocalizationKey('listing.title')), isTrue);
@@ -98,10 +97,9 @@ void main() {
         guard.text('Authorization: Bearer abc.def', field: 'title'),
         '[redacted-credential]',
       );
-      expect(
-        guard.attributes({'brand': 'Acme', 'color': 'red'}),
-        {'brand': 'Acme'},
-      );
+      expect(guard.attributes({'brand': 'Acme', 'color': 'red'}), {
+        'brand': 'Acme',
+      });
     });
 
     Matcher violatesWith(String reason) => throwsA(
@@ -376,16 +374,8 @@ void main() {
     });
 
     test('different deep values are unequal', () {
-      const a = UiPatchOp.set(
-        contractId: 'id',
-        field: 'items',
-        value: [1, 2],
-      );
-      const b = UiPatchOp.set(
-        contractId: 'id',
-        field: 'items',
-        value: [1, 3],
-      );
+      const a = UiPatchOp.set(contractId: 'id', field: 'items', value: [1, 2]);
+      const b = UiPatchOp.set(contractId: 'id', field: 'items', value: [1, 3]);
       expect(a, isNot(b));
       // A list and a map holding the same numbers are never equal.
       expect(
