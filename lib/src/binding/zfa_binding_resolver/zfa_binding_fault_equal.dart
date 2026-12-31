@@ -1,9 +1,5 @@
 part of '../zfa_binding_resolver.dart';
 
-String _describeViolation(FieldViolation violation) =>
-    '${violation.path} (expected ${violation.expected}, '
-    'got ${violation.actual})';
-
 /// A value pair for the [ _sameValue ] open-set: identity on both slots, so
 /// re-entering the SAME two object instances is a cycle, while two distinct
 /// but equal instances are not.
