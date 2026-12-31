@@ -6,7 +6,6 @@
 // effective node and the caller-owned node was never disposed. These FAIL on
 // current master (divergent hand-rolled ownership that crashes or leaks) and
 // pass once the states route through ShadFocusNodeOwnerMixin.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/zfa.dart';
@@ -42,13 +41,17 @@ Widget _host(Widget child) => ShadApp(home: Scaffold(body: child));
 void main() {
   group('ShadTab focusNode ownership (#516)', () {
     Widget build(FocusNode? fn) => _host(
-          ShadTabs<String>(
+      ShadTabs<String>(
+        value: 'a',
+        tabs: [
+          ShadTab<String>(
             value: 'a',
-            tabs: [
-              ShadTab<String>(value: 'a', child: const Text('A'), focusNode: fn),
-            ],
+            focusNode: fn,
+            child: const Text('A'),
           ),
-        );
+        ],
+      ),
+    );
 
     testWidgets('external -> null does not crash and detaches the old node', (
       tester,
@@ -59,10 +62,16 @@ void main() {
       // Buggy #516: didUpdateWidget null-crashes here (_focusNode is null).
       await tester.pumpWidget(build(null));
       expect(tester.takeException(), isNull);
-      expect(external.removed, greaterThan(0),
-          reason: 'listener detached from the external node');
-      expect(external.disposed, isFalse,
-          reason: 'a caller-owned node is never disposed by the state');
+      expect(
+        external.removed,
+        greaterThan(0),
+        reason: 'listener detached from the external node',
+      );
+      expect(
+        external.disposed,
+        isFalse,
+        reason: 'a caller-owned node is never disposed by the state',
+      );
     });
 
     testWidgets('external -> external swap moves the listener (#516/#520)', (
@@ -74,10 +83,16 @@ void main() {
       // Buggy: the swap is ignored, the listener stays on `a`.
       await tester.pumpWidget(build(b));
       expect(tester.takeException(), isNull);
-      expect(b.added, greaterThan(0),
-          reason: 'listener attached to the new external node');
-      expect(a.removed, greaterThan(0),
-          reason: 'listener detached from the old external node');
+      expect(
+        b.added,
+        greaterThan(0),
+        reason: 'listener attached to the new external node',
+      );
+      expect(
+        a.removed,
+        greaterThan(0),
+        reason: 'listener detached from the old external node',
+      );
       expect(a.disposed, isFalse);
       a.dispose();
       b.dispose();
@@ -86,17 +101,17 @@ void main() {
 
   group('ShadAccordionItem focusNode ownership (#520)', () {
     Widget build(FocusNode? fn) => _host(
-          ShadAccordion<String>(
-            children: [
-              ShadAccordionItem<String>(
-                value: 'a',
-                title: const Text('A'),
-                child: const Text('ca'),
-                focusNode: fn,
-              ),
-            ],
+      ShadAccordion<String>(
+        children: [
+          ShadAccordionItem<String>(
+            value: 'a',
+            title: const Text('A'),
+            focusNode: fn,
+            child: const Text('ca'),
           ),
-        );
+        ],
+      ),
+    );
 
     testWidgets('external -> external swap moves the listener (issue #520)', (
       tester,
@@ -109,10 +124,16 @@ void main() {
       // leaks on `a` and never moves to `b`.
       await tester.pumpWidget(build(b));
       expect(tester.takeException(), isNull);
-      expect(b.added, greaterThan(0),
-          reason: 'listener attached to the new external node');
-      expect(a.removed, greaterThan(0),
-          reason: 'listener detached from the old external node');
+      expect(
+        b.added,
+        greaterThan(0),
+        reason: 'listener attached to the new external node',
+      );
+      expect(
+        a.removed,
+        greaterThan(0),
+        reason: 'listener detached from the old external node',
+      );
       expect(a.disposed, isFalse, reason: 'external never disposed');
       a.dispose();
       b.dispose();
