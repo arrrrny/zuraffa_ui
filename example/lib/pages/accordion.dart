@@ -35,16 +35,14 @@ class _AccordionPageState extends State<AccordionPage> {
 
   @override
   Widget build(BuildContext context) {
-    final children = details.map(
-      (detail) {
-        return ShadAccordionItem(
-          value: detail,
-          title: Text(detail.title),
-          underlineTitleOnHover: underlineTitle,
-          child: Text(detail.content),
-        );
-      },
-    );
+    final children = details.map((detail) {
+      return ShadAccordionItem(
+        value: detail,
+        title: Text(detail.title),
+        underlineTitleOnHover: underlineTitle,
+        child: Text(detail.content),
+      );
+    });
     return BaseScaffold(
       appBarTitle: 'Accordion',
       editable: [
