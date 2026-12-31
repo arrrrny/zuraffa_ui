@@ -203,9 +203,11 @@ final class SlicePreviewResolver {
       }
 
       final version = raw['schemaVersion'];
-      if (version is! int ||
-          version < 1 ||
-          version > parser.currentSchemaVersion) {
+      final hasVersionDiagnostic =
+          version is! int ||
+          version < parser.minimumSchemaVersion ||
+          version > parser.currentSchemaVersion;
+      if (hasVersionDiagnostic) {
         diagnostics.add(
           SlicePreviewDiagnostic(
             code: SlicePreviewDiagnosticCode.unsupportedSchemaVersion,
@@ -213,21 +215,34 @@ final class SlicePreviewResolver {
             message:
                 'the document schema version is not supported by this '
                 'runtime',
-            expected: 'an integer between 1 and ${parser.currentSchemaVersion}',
-            actual: version == null ? 'absent' : '${version.runtimeType}',
+            expected:
+                'an integer between ${parser.minimumSchemaVersion} and '
+                '${parser.currentSchemaVersion}',
+            actual: version == null
+                ? 'absent'
+                : (version is int ? '$version' : '${version.runtimeType}'),
             hint: 'regenerate the document with a supported schema version',
           ),
         );
       }
 
       if (schema != null) {
-        diagnostics.addAll(_validateSchema(route.path, raw, schema));
+        diagnostics.addAll(
+          _validateSchema(route.path, raw, schema, hasVersionDiagnostic),
+        );
       }
 
       final parsed = parser.parse(raw);
       switch (parsed) {
         case BoundaryErr<UiScreenDocument>(:final violations):
           for (final violation in violations) {
+            // the resolver already filed this exact pointer as
+            // unsupportedSchemaVersion: do not duplicate the
+            // #/schemaVersion malformedDocument for the same document
+            if (hasVersionDiagnostic &&
+                violation.path == UiScreenDocument.schemaVersionPointer) {
+              continue;
+            }
             diagnostics.add(
               SlicePreviewDiagnostic(
                 code: SlicePreviewDiagnosticCode.malformedDocument,
@@ -337,10 +352,26 @@ final class SlicePreviewResolver {
     String routePath,
     Map<String, Object?> document,
     Map<String, Object?> schema,
+    bool hasVersionDiagnostic,
   ) {
     final diagnostics = <SlicePreviewDiagnostic>[];
-    final schemaVersion = schema['schemaVersion'];
-    if (schemaVersion is int && document['schemaVersion'] != schemaVersion) {
+    // draft 2020-12: the version bounds live under
+    // properties.schemaVersion, not a nonexistent top-level key (#497)
+    final properties = schema['properties'];
+    final schemaVersionSpec = properties is Map
+        ? properties['schemaVersion']
+        : null;
+    final bounds = schemaVersionSpec is Map ? schemaVersionSpec : null;
+    final minimum = bounds?['minimum'];
+    final maximum = bounds?['maximum'];
+    final documentVersion = document['schemaVersion'];
+    // one version diagnostic per document: when the runtime floor already
+    // rejected this version, the schema must not emit a duplicate mismatch
+    if (!hasVersionDiagnostic &&
+        documentVersion is int &&
+        minimum is int &&
+        maximum is int &&
+        (documentVersion < minimum || documentVersion > maximum)) {
       diagnostics.add(
         SlicePreviewDiagnostic(
           code: SlicePreviewDiagnosticCode.schemaVersionMismatch,
@@ -348,8 +379,8 @@ final class SlicePreviewResolver {
           message:
               'the document version disagrees with the schema it '
               'references',
-          expected: '$schemaVersion',
-          actual: '${document['schemaVersion']?.runtimeType ?? 'absent'}',
+          expected: '$minimum..$maximum',
+          actual: '$documentVersion',
         ),
       );
     }

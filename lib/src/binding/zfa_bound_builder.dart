@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
+import 'package:zuraffa_ui/src/binding/zfa_set_state_guard.dart';
 
 /// A widget that rebuilds only its own subtree when a binding's value changes.
 ///
@@ -94,7 +95,7 @@ class _ZfaBoundBuilderState extends State<ZfaBoundBuilder> {
   }
 
   void _onChanged() {
-    if (mounted) setState(() {});
+    zfaSafeSetState(this, () => setState(() {}));
   }
 
   @override
