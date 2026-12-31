@@ -3956,6 +3956,10 @@ package:zuraffa_ui/dynamic_ui.dart:
     context (getter: UiRenderContext)
     node (getter: CollectionUiNode)
     createState (method: State<ZfaDataTableNode> Function())
+  ZfaDiagnosticFallback (class extends StatelessWidget):
+    new (const constructor: ZfaDiagnosticFallback Function({Key? key, required String message}))
+    message (getter: String)
+    build (method: Widget Function(BuildContext))
   ZfaDividerDisplay (class extends StatelessWidget):
     new (const constructor: ZfaDividerDisplay Function({Key? key, required ZfaDividerNode node}))
     node (getter: ZfaDividerNode)
@@ -17316,6 +17320,7 @@ package:zuraffa_ui/zfa.dart:
     wireName (getter: String)
     format (method: String Function(DateTime))
     parse (method: ZfaCoercionResult<DateTime> Function(String))
+  ZfaDiagnosticFallback (see above)
   ZfaDialog (see above)
   ZfaDividerDisplay (see above)
   ZfaDividerNode (see above)
