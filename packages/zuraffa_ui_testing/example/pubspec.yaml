@@ -2,6 +2,12 @@ name: zuraffa_ui_testing_example
 description: Runnable offline verification example for zuraffa_ui_testing.
 publish_to: none
 
+# Workspace member: siblings (zuraffa_ui, zuraffa_ui_testing) resolve from
+# this checkout natively, so no dependency_overrides are needed. Overrides
+# on workspace members are forbidden by the CI Flutter toolchain (3.50.4),
+# and the hosted/path mix they papered over returns without member status.
+resolution: workspace
+
 environment:
   sdk: ">=3.11.0 <4.0.0"
   flutter: ">=3.47.0"
@@ -21,14 +27,3 @@ dev_dependencies:
   zuraffa_ui_testing:
     path: ..
 
-# Resolve sibling workspace packages from this checkout when running this
-# example standalone (outside the workspace root). The zuraffa_ui override is
-# load-bearing: packages/zuraffa_ui_testing declares zuraffa_ui from pub.dev,
-# and without this override the workspace cannot mix that hosted dependency
-# with the path dependency the example needs (workspace resolution failure,
-# #478).
-dependency_overrides:
-  zuraffa_ast:
-    path: ../../zuraffa_ast
-  zuraffa_ui:
-    path: ../../..
