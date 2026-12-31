@@ -146,6 +146,11 @@ class _LiveUiFrameController {
   void resetStreamState() {
     _revision = null;
     _resyncInFlight = null;
+    // Drop the max-seen revision too: an abandoned in-flight resync's
+    // completion would otherwise queue a stale follow-up on the fresh
+    // attachment and rewind _revision to the previous session (PR #550
+    // review finding).
+    _maxSeenRevision = null;
     _generation++;
   }
 

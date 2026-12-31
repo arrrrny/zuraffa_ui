@@ -252,4 +252,93 @@ void main() {
     );
     expect(_storeDoc(store).root, isA<ZfaColumnNode>());
   });
+
+  testWidgets('a re-attach mid-resync does not queue a stale follow-up from '
+      'the previous session', (tester) async {
+    final r1 = Completer<UiScreenDocument?>();
+    final linkB = _TestLink();
+    var calls = 0;
+    Future<UiScreenDocument?> resync() {
+      calls++;
+      // The first resync (triggered by the gap) is held open so a gap frame
+      // can arrive while it is in flight; later calls answer at once.
+      if (calls == 1) return r1.future;
+      return Future.syncValue(
+        _document(_column(<UiNode>[_text('display.title', 'FRESH')])),
+      );
+    }
+
+    Widget live(_TestLink l) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: UiScreenRenderer.live(
+        screenId: 'catalog.home',
+        controller: _TestController(),
+        store: store,
+        link: l,
+        resync: resync,
+        onIssue: issues.add,
+      ),
+    );
+
+    await tester.pumpWidget(live(link));
+    await tester.pump();
+
+    // Frame 5 is a gap -> starts resync #1 (held open).
+    await link.send(_frame(5, 'A'));
+    await tester.pump();
+    expect(calls, 1, reason: 'the first gap starts one resync');
+
+    // Frame 9 arrives while resync #1 is in flight; it is tracked as the max
+    // seen so the completion can queue a follow-up (issue #507 catch-up).
+    await link.send(_frame(9, 'B'));
+    await tester.pump();
+    expect(calls, 1, reason: 'the gap frame joins the in-flight resync');
+
+    // Re-attach with a fresh link: didUpdateWidget -> attachLink ->
+    // resetStreamState (new generation, _revision null, resync slot cleared).
+    // The abandoned resync #1 is still pending and must not resurrect the
+    // old session's max-seen revision as a stale follow-up on the fresh one.
+    await tester.pumpWidget(live(linkB));
+    await tester.pump();
+
+    // Complete resync #1 with the OLD session's snapshot (revision 5). Its
+    // completion must not queue a follow-up on the re-attached controller.
+    r1.complete(_document(_column(<UiNode>[_text('display.title', 'R1')])));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump();
+    }
+    expect(
+      calls,
+      1,
+      reason:
+          'a re-attach mid-resync must not queue a stale follow-up resync '
+          'from the previous session: resetStreamState must clear '
+          '_maxSeenRevision (review finding on PR #550)',
+    );
+
+    // Consequence: the fresh session is not polluted with the previous
+    // session's revision, so a frame below the stale max (6) is a fresh gap
+    // (a legit resync), not a duplicate of the stale revision 9.
+    final dupBefore = issues
+        .where((i) => i.kind == UiScreenLiveIssueKind.duplicatePatch)
+        .length;
+    await linkB.send(_frame(6, 'FRESH6'));
+    await tester.pump();
+    expect(
+      issues
+          .where((i) => i.kind == UiScreenLiveIssueKind.duplicatePatch)
+          .length,
+      dupBefore,
+      reason:
+          'the fresh session must not treat frame 6 as a duplicate of a '
+          'stale revision from the previous session',
+    );
+    expect(
+      calls,
+      2,
+      reason: 'frame 6 starts a fresh resync on the re-attached session',
+    );
+
+    await linkB.close();
+  });
 }
