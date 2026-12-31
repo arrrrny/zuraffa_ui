@@ -9,7 +9,6 @@ environment:
 
 # Workspace member: resolved with the zuraffa_ui workspace so zuraffa_ui and
 # zuraffa_ui_testing resolve to the local working copies.
-resolution: workspace
 
 dependencies:
   flutter:
