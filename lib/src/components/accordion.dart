@@ -9,6 +9,7 @@ import 'package:zuraffa_ui/src/utils/animate.dart';
 import 'package:zuraffa_ui/src/utils/animation_builder.dart';
 import 'package:zuraffa_ui/src/utils/effects.dart';
 import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
+import 'package:zuraffa_ui/src/utils/focus_node_owner.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/provider.dart';
 part '../presentation/controllers/accordion_controller.dart';
@@ -93,43 +94,35 @@ class ShadAccordion<T> extends StatefulWidget {
 }
 
 class ShadAccordionState<T> extends State<ShadAccordion<T>> {
-  ShadAccordionController<T>? _controller;
+  final _controllerResource = OwnedResource<ShadAccordionController<T>>(
+    disposer: (c) => c.dispose(),
+  );
 
-  ShadAccordionController<T> get effectiveController {
-    if (widget.controller != null) return widget.controller!;
-    if (_controller != null) return _controller!;
-    return switch (widget.variant) {
-      ShadAccordionVariant.single => _controller ??= ShadAccordionController<T>(
-        widget.initialValue != null && widget.initialValue!.isNotEmpty
-            ? widget.initialValue!.first
-            : null,
-      ),
-      ShadAccordionVariant.multiple =>
-        _controller ??= ShadAccordionController<T>.multiple(
-          widget.initialValue,
-        ),
-    };
-  }
+  ShadAccordionController<T> get effectiveController =>
+      _controllerResource.adopt(
+        widget.controller,
+        () => widget.variant == ShadAccordionVariant.single
+            ? ShadAccordionController<T>(
+                widget.initialValue != null && widget.initialValue!.isNotEmpty
+                    ? widget.initialValue!.first
+                    : null,
+              )
+            : ShadAccordionController<T>.multiple(widget.initialValue),
+      );
 
   @override
   void dispose() {
-    _controller?.dispose();
+    // Never disposes an external controller; only the owned one.
+    _controllerResource.disposeIfOwned();
     super.dispose();
   }
 
   @override
   void didUpdateWidget(covariant ShadAccordion<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Switched from internal to external controller: dispose internal.
-    if (oldWidget.controller == null && widget.controller != null) {
-      _controller?.dispose();
-      _controller = null;
-    }
-    // Switched from external to internal or variant changed: recreate lazily.
-    if ((oldWidget.controller != null && widget.controller == null) ||
+    if (oldWidget.controller != widget.controller ||
         (oldWidget.variant != widget.variant && widget.controller == null)) {
-      _controller?.dispose();
-      _controller = null;
+      _controllerResource.disposeIfOwned();
     }
   }
 
@@ -275,48 +268,27 @@ class ShadAccordionItem<T> extends StatefulWidget {
 }
 
 class _ShadAccordionItemState<T> extends State<ShadAccordionItem<T>>
-    with SingleTickerProviderStateMixin {
+    with
+        SingleTickerProviderStateMixin,
+        ShadFocusNodeOwnerMixin<ShadAccordionItem<T>> {
   final hovered = ValueNotifier(false);
-  FocusNode? _focusNode;
-
-  FocusNode get focusNode => widget.focusNode ?? _focusNode!;
 
   @override
-  void initState() {
-    super.initState();
-    if (widget.focusNode == null) _focusNode = FocusNode();
-    focusNode.addListener(onFocusChange);
-  }
+  FocusNode? get externalFocusNode => widget.focusNode;
+
+  @override
+  void onFocusNodeChanged() => hovered.value = focusNode.hasFocus;
 
   @override
   void didUpdateWidget(covariant ShadAccordionItem<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Internal -> external: detach from internal, attach to external.
-    if (oldWidget.focusNode == null && widget.focusNode != null) {
-      _focusNode?.removeListener(onFocusChange);
-      _focusNode?.dispose();
-      _focusNode = null;
-      widget.focusNode!.addListener(onFocusChange);
-    }
-    // External -> internal: detach from external, create internal, attach.
-    if (oldWidget.focusNode != null && widget.focusNode == null) {
-      oldWidget.focusNode!.removeListener(onFocusChange);
-      _focusNode?.dispose();
-      _focusNode = FocusNode();
-      focusNode.addListener(onFocusChange);
-    }
+    syncFocusNodeOwner(oldWidget.focusNode);
   }
 
   @override
   void dispose() {
-    focusNode.removeListener(onFocusChange);
-    _focusNode?.dispose();
     hovered.dispose();
-    super.dispose();
-  }
-
-  void onFocusChange() {
-    hovered.value = focusNode.hasFocus;
+    super.dispose(); // mixin detaches/disposes the owned focus node
   }
 
   @override
