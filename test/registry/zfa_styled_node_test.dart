@@ -2,7 +2,7 @@
 // wire radius straight into BorderRadius.circular, corrupting border rendering
 // / asserting in Flutter. The width/height/maxWidth/margin clamps above it did
 // not cover radius. Every negative or non-finite radius must be clamped to
-// unset (null); a positive radius still applies.
+// unset (null); zero and positive radii still apply.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_ui/src/ast/ui_style.dart';
@@ -52,7 +52,7 @@ void main() {
         tester,
         const UiStyle.fromTrusted(
           background: 'surface.primary',
-          radius: -5.0,
+          radius: -5,
         ),
       );
       expect(tester.takeException(), isNull);
@@ -63,7 +63,7 @@ void main() {
   testWidgets('styled_node: a NaN wire radius is clamped', (tester) async {
     await pumpStyled(
       tester,
-      UiStyle.fromTrusted(
+      const UiStyle.fromTrusted(
         background: 'surface.primary',
         radius: double.nan,
       ),
@@ -72,10 +72,12 @@ void main() {
     expect(decorationOf(tester).borderRadius, isNull);
   });
 
-  testWidgets('styled_node: an infinite wire radius is clamped', (tester) async {
+  testWidgets('styled_node: an infinite wire radius is clamped', (
+    tester,
+  ) async {
     await pumpStyled(
       tester,
-      UiStyle.fromTrusted(
+      const UiStyle.fromTrusted(
         background: 'surface.primary',
         radius: double.infinity,
       ),
@@ -89,10 +91,38 @@ void main() {
       tester,
       const UiStyle.fromTrusted(
         background: 'surface.primary',
-        radius: 8.0,
+        radius: 8,
       ),
     );
     expect(tester.takeException(), isNull);
-    expect(decorationOf(tester).borderRadius, BorderRadius.circular(8.0));
+    expect(decorationOf(tester).borderRadius, BorderRadius.circular(8));
   });
+
+  testWidgets('styled_node: a zero radius still applies as BorderRadius.zero', (
+    tester,
+  ) async {
+    await pumpStyled(
+      tester,
+      const UiStyle.fromTrusted(
+        background: 'surface.primary',
+        radius: 0,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(decorationOf(tester).borderRadius, BorderRadius.circular(0));
+  });
+
+  testWidgets(
+    'styled_node: a style with background but no radius leaves it unset',
+    (
+      tester,
+    ) async {
+      await pumpStyled(
+        tester,
+        const UiStyle.fromTrusted(background: 'surface.primary'),
+      );
+      expect(tester.takeException(), isNull);
+      expect(decorationOf(tester).borderRadius, isNull);
+    },
+  );
 }
