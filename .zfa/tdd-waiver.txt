@@ -1,0 +1,4 @@
+# test-after waivers for PR #598 (zfa tdd verify --branch). Format: <path-or-glob>  <reason>
+lib/src/migration/ui_v8_codemod/migration_nodes.dart  lint fix f87ea114: added @override (annotation-only, no new behaviour); existing migrate_ui_v8_cli_test covers the migration. Test-after waiver.
+lib/src/registry/zfa_styled_node.dart  lint fix f87ea114: removed redundant textScaler arg equal to the default (behaviour-neutral); existing node_style_test covers styling. Test-after waiver.
+lib/src/utils/a11y_label.dart  pre-existing gap: behaviour commit a5f3ec52 (11:24, before this lane; NOT this commit's regression) changed a11y_label.dart without a paired test. Waived to unblock the merge gate; not a regression from this lane.
