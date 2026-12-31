@@ -4,14 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
 class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const MyAppBar({
-    super.key,
-    this.title,
-    this.titleWidget,
-  }) : assert(
-         (title != null) ^ (titleWidget != null),
-         'Must provide either title or titleWidget',
-       );
+  const MyAppBar({super.key, this.title, this.titleWidget})
+    : assert(
+        (title != null) ^ (titleWidget != null),
+        'Must provide either title or titleWidget',
+      );
 
   final String? title;
   final Widget? titleWidget;

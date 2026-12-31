@@ -106,4 +106,5 @@ const List<String> uiSupportedIcons = <String>[
   'play',
   'pause',
   'loader-circle',
+  'shopping-cart',
 ];
