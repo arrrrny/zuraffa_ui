@@ -191,6 +191,49 @@ final class _TestController
   void dispose() {}
 }
 
+/// A controller whose dispatch always fails with an [AppFailure] — drives the
+/// `UiActionFailed` path of the renderers.
+final class _FailingIntentController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _FailingIntentController() : _state = ZfaSignal<Object>(Object(), 0);
+
+  final ZfaSignal<Object> _state;
+
+  @override
+  ZfaSignal<Object> get state => _state;
+
+  @override
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async => Result<Object?, AppFailure>.err(
+    AppFailure.network(message: 'controller failed'),
+  );
+
+  @override
+  void dispose() {}
+}
+
+/// A controller whose dispatch throws — drives the renderers' catch path.
+final class _ThrowingIntentController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _ThrowingIntentController() : _state = ZfaSignal<Object>(Object(), 0);
+
+  final ZfaSignal<Object> _state;
+
+  @override
+  ZfaSignal<Object> get state => _state;
+
+  @override
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async => throw StateError('controller exploded');
+
+  @override
+  void dispose() {}
+}
+
 ZfaIntentDecoder _testDecoder = (payload) {
   final id = payload['id'];
   if (id is! String) {
@@ -545,6 +588,68 @@ void main() {
       );
       expect(controller.sourceContractIds.single, 'interactive.input');
     });
+
+    testWidgets('surfaces a controller failure after submit', (tester) async {
+      final controller = _FailingIntentController();
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry(
+          decoders: <String, ZfaIntentDecoder>{
+            'test_intent': _testDecoder,
+          },
+        ),
+        controller: controller,
+      );
+      await pump(
+        tester,
+        _node(
+          interactiveType: 'input',
+          label: 'Price',
+          bind: 'ui:/editDraft/price',
+          valueType: 'double',
+          onSubmittedIntent: <String, Object?>{'kind': 'test_intent', 'id': 'submit'},
+        ),
+        uiState: binder,
+        actions: dispatcher,
+      );
+      await tester.enterText(find.byType(ShadInput), '7.5');
+      await tester.pump();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text('controller failed'), findsOneWidget);
+    });
+
+    testWidgets('surfaces a thrown controller error after submit', (
+      tester,
+    ) async {
+      final controller = _ThrowingIntentController();
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry(
+          decoders: <String, ZfaIntentDecoder>{
+            'test_intent': _testDecoder,
+          },
+        ),
+        controller: controller,
+      );
+      await pump(
+        tester,
+        _node(
+          interactiveType: 'input',
+          label: 'Price',
+          bind: 'ui:/editDraft/price',
+          valueType: 'double',
+          onSubmittedIntent: <String, Object?>{'kind': 'test_intent', 'id': 'submit'},
+        ),
+        uiState: binder,
+        actions: dispatcher,
+      );
+      await tester.enterText(find.byType(ShadInput), '7.5');
+      await tester.pump();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('controller exploded'), findsOneWidget);
+    });
   });
 
   group('button renderer', () {
@@ -742,6 +847,87 @@ void main() {
         tester.widget<ShadButton>(find.byType(ShadButton)).enabled,
         isTrue,
       );
+    });
+  });
+
+  group('action failure surfacing', () {
+    testWidgets('a button surfaces a controller failure after the tap', (
+      tester,
+    ) async {
+      final controller = _FailingIntentController();
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry(
+          decoders: <String, ZfaIntentDecoder>{
+            'test_intent': _testDecoder,
+          },
+        ),
+        controller: controller,
+      );
+      await pump(
+        tester,
+        _node(
+          interactiveType: 'button',
+          label: 'Save',
+          onTapIntent: <String, Object?>{'kind': 'test_intent', 'id': 'save'},
+        ),
+        uiState: binder,
+        actions: dispatcher,
+      );
+      await tester.tap(find.byType(ShadButton));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text('controller failed'), findsOneWidget);
+    });
+
+    testWidgets('a button surfaces a navigation failure when no port is '
+        'present', (tester) async {
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry(),
+        controller: _TestIntentController(),
+      );
+      await pump(
+        tester,
+        _node(
+          interactiveType: 'button',
+          label: 'Go',
+          onTapIntent: <String, Object?>{
+            'kind': 'navigate',
+            'mode': 'go',
+            'name': 'details',
+          },
+        ),
+        actions: dispatcher,
+      );
+      await tester.tap(find.byType(ShadButton));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('ZfaNavigationPort'), findsOneWidget);
+    });
+
+    testWidgets('a button surfaces a thrown controller error', (tester) async {
+      final controller = _ThrowingIntentController();
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry(
+          decoders: <String, ZfaIntentDecoder>{
+            'test_intent': _testDecoder,
+          },
+        ),
+        controller: controller,
+      );
+      await pump(
+        tester,
+        _node(
+          interactiveType: 'button',
+          label: 'Save',
+          onTapIntent: <String, Object?>{'kind': 'test_intent', 'id': 'save'},
+        ),
+        uiState: binder,
+        actions: dispatcher,
+      );
+      await tester.tap(find.byType(ShadButton));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('controller exploded'), findsOneWidget);
     });
   });
 
