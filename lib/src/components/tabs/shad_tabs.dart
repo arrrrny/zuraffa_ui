@@ -236,51 +236,63 @@ class ShadTabsState<T> extends State<ShadTabs<T>> with RestorationMixin {
 
     final effectiveMaintainState = widget.maintainState ?? true;
 
-    Widget tabBar = Row(
-      spacing: widget.tabsGap ?? tabsTheme.tabsGap ?? 0,
-      children: widget.tabs,
-    );
-
-    if (effectiveTabBarConstraints != null) {
-      tabBar = ConstrainedBox(
-        constraints: effectiveTabBarConstraints,
-        child: tabBar,
-      );
-    }
-
-    if (scrollable) {
-      tabBar = ScrollConfiguration(
-        // The scrolling tabs should not show an overscroll indicator.
-        behavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
-        child: SingleChildScrollView(
-          dragStartBehavior: effectiveDragStartBehavior,
-          scrollDirection: Axis.horizontal,
-          controller: scrollController,
-          padding: effectivePadding,
-          physics: widget.physics,
-          child: tabBar,
-        ),
-      );
-    } else {
-      tabBar = Padding(padding: effectivePadding, child: tabBar);
-    }
-
-    // Decorate before aligning, otherwise the decoration fills the whole
-    // Align instead of respecting tabBarConstraints (#695).
-    tabBar = ShadDecorator(decoration: effectiveDecoration, child: tabBar);
-
-    final effectiveTabBarAlignment =
-        widget.tabBarAlignment ?? tabsTheme.tabBarAlignment;
-    if (effectiveTabBarAlignment != null) {
-      tabBar = Align(alignment: effectiveTabBarAlignment, child: tabBar);
-    }
-
     return ShadProvider(
       data: this as ShadTabsState<Object?>,
       notifyUpdate: (_) => true,
       child: ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
+          // Build the tab bar inside the controller listener so selection
+          // changes rebuild the tabs (selected state + decoration) live.
+          Widget tabBar = Row(
+            spacing: widget.tabsGap ?? tabsTheme.tabsGap ?? 0,
+            children: scrollable
+                ? widget.tabs
+                : [
+                    for (final tab in widget.tabs)
+                      Expanded(flex: tab.flex, child: tab),
+                  ],
+          );
+
+          if (effectiveTabBarConstraints != null) {
+            tabBar = ConstrainedBox(
+              constraints: effectiveTabBarConstraints,
+              child: tabBar,
+            );
+          }
+
+          if (scrollable) {
+            tabBar = ScrollConfiguration(
+              // The scrolling tabs should not show an overscroll indicator.
+              behavior: ScrollConfiguration.of(
+                context,
+              ).copyWith(overscroll: false),
+              child: SingleChildScrollView(
+                dragStartBehavior: effectiveDragStartBehavior,
+                scrollDirection: Axis.horizontal,
+                controller: scrollController,
+                padding: effectivePadding,
+                physics: widget.physics,
+                child: tabBar,
+              ),
+            );
+          } else {
+            tabBar = Padding(padding: effectivePadding, child: tabBar);
+          }
+
+          // Decorate before aligning, otherwise the decoration fills the whole
+          // Align instead of respecting tabBarConstraints (#695).
+          tabBar = ShadDecorator(
+            decoration: effectiveDecoration,
+            child: tabBar,
+          );
+
+          final effectiveTabBarAlignment =
+              widget.tabBarAlignment ?? tabsTheme.tabBarAlignment;
+          if (effectiveTabBarAlignment != null) {
+            tabBar = Align(alignment: effectiveTabBarAlignment, child: tabBar);
+          }
+
           return Column(
             children: [
               tabBar,

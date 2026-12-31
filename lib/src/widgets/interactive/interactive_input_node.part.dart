@@ -117,21 +117,26 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
     if (binding == null) return;
     _effect = ZfaEffect(this, () {
       final next = binding.value;
-      if (next == _lastValue) return;
-      _lastValue = next;
       final twoWay = _twoWay;
       if (twoWay != null) {
-        // The two-way controller reconciles the field itself: it preserves
-        // the caret and an in-flight IME composition, and defers a patch that
-        // conflicts with text the user is still editing.
+        // The two-way controller reconciles accepted local edits and external
+        // patches itself, so it already shows [next] when nothing pending is
+        // unreconciled. Applying then would be a redundant no-op that still
+        // forces a rebuild (issue #514).
+        if (twoWay.lastReconciledValue == next) return;
+        _lastValue = next;
         twoWay.applyExternal(revision: ++_externalRevision);
-      } else if (_controller.text == _lastAcceptedText) {
-        _controller.text = binding.format(next);
-        _lastAcceptedText = _controller.text;
-        _error = null;
-        _violation = null;
+      } else {
+        if (next == _lastValue) return;
+        _lastValue = next;
+        if (_controller.text == _lastAcceptedText) {
+          _controller.text = binding.format(next);
+          _lastAcceptedText = _controller.text;
+          _error = null;
+          _violation = null;
+        }
+        zfaSafeSetState(this, () => setState(() {}));
       }
-      zfaSafeSetState(this, () => setState(() {}));
     });
   }
 
