@@ -11,7 +11,14 @@ class _ZuraffaAppState extends State<ZuraffaApp> {
     super.didUpdateWidget(oldWidget);
     if (widget.auditBus != oldWidget.auditBus) {
       // The observer is built around one bus; rebind it to the new one so the
-      // route events keep reaching the bus the app actually uses.
+      // route events keep reaching the bus the app actually uses. When the
+      // switch is from the internally created bus to an externally supplied
+      // one, dispose the internal bus: the caller owns the external bus now,
+      // and the internal one is ours to release (#489).
+      if (widget.auditBus != null && _createdBus != null) {
+        _createdBus!.dispose();
+        _createdBus = null;
+      }
       _observer = ZuraffaRouteObserver(bus: _bus);
     }
   }
@@ -241,15 +248,32 @@ class ZfaViolationChrome extends StatelessWidget {
         if (!enabled || violations.isEmpty) {
           return child;
         }
+        final banner = SafeArea(
+          bottom: false,
+          child: Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: _ZfaViolationBanner(violations: violations),
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('zfa-violation-clear'),
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0xCCB3261E),
+                  foregroundColor: Colors.white,
+                ),
+                icon: const Icon(Icons.close),
+                onPressed: bus.clear,
+              ),
+            ],
+          ),
+        );
         final chrome = Stack(
           children: [
             Positioned.fill(child: child),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: _ZfaViolationBanner(violations: violations),
-            ),
+            Positioned(top: 0, left: 0, right: 0, child: banner),
           ],
         );
         if (Directionality.maybeOf(context) != null) {

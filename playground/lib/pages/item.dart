@@ -164,9 +164,7 @@ class ItemIcon extends StatelessWidget {
     return ShadItem.outline(
       media: const ShadItemMedia.icon(child: Icon(LucideIcons.shieldAlert)),
       title: const Text('Security Alert'),
-      description: const Text(
-        'New login detected from unknown device.',
-      ),
+      description: const Text('New login detected from unknown device.'),
       actions: ShadButton.outline(
         size: ShadButtonSize.sm,
         onPressed: () {},
@@ -367,10 +365,7 @@ class ItemHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 child: AspectRatio(
                   aspectRatio: 1,
-                  child: Image.network(
-                    model.image,
-                    fit: BoxFit.cover,
-                  ),
+                  child: Image.network(model.image, fit: BoxFit.cover),
                 ),
               ),
               title: Text(model.name),

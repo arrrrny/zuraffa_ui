@@ -22,10 +22,7 @@ class MyStringProperty extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 20),
-        ),
+        Text(label, style: const TextStyle(fontSize: 20)),
         const SizedBox(height: 8),
         ShadInput(
           initialValue: initialValue,

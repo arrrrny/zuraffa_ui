@@ -104,11 +104,15 @@ SlicePreviewSpec twoRouteSpec({
   allowedSlots: allowedSlots,
 );
 
-/// The schema the fixture routes reference.
+/// The schema the fixture routes reference, in draft 2020-12 shape: the
+/// `schemaVersion` bounds live under `properties`, matching
+/// `schema/ui_screen_document.schema.json` (#497).
 Map<String, Object?> fixtureSchema() => const <String, Object?>{
   r'$id': 'https://zuraffa.dev/ui_screen_document.schema.json',
-  'schemaVersion': 1,
   'required': <String>['screenId', 'title', 'schemaVersion', 'root'],
+  'properties': <String, Object?>{
+    'schemaVersion': <String, Object?>{'minimum': 1, 'maximum': 8},
+  },
 };
 
 /// The assets bundle matching [twoRouteSpec].

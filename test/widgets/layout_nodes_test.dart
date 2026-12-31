@@ -13,6 +13,7 @@ import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/ast/ui_style.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
 import 'package:zuraffa_ui/src/components/card.dart';
+import 'package:zuraffa_ui/src/components/tabs.dart' show ShadTabs;
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
 
 final class _TestController
@@ -574,5 +575,149 @@ void main() {
     final result = const UiScreenBoundaryParser().parse(document.toWire());
 
     expect(result.isOk, isFalse);
+  });
+
+  group('ZfaTabsNode', () {
+    UiNode tabsNode({
+      bool showA = true,
+      bool showC = true,
+      int initialIndex = 0,
+    }) => ZfaTabsNode.fromTrusted(
+      contractId: 'tabs',
+      initialIndex: initialIndex,
+      labels: const ['A', 'B', 'C'],
+      children: [
+        _text('panel-a body', visibleWhen: 'ui:/showA == true'),
+        _text('panel-b body'),
+        _text('panel-c body', visibleWhen: 'ui:/showC == true'),
+      ],
+    );
+
+    testWidgets(
+      'hiding the selected tab falls back and notifies listeners',
+      (tester) async {
+        await _pump(
+          tester,
+          tabsNode(),
+          params: {'showA': true, 'showC': true},
+        );
+        final controller = tester
+            .widget<ShadTabs<int>>(find.byType(ShadTabs<int>).first)
+            .controller!;
+        expect(controller.selected, 0);
+
+        var notifications = 0;
+        controller.addListener(() => notifications++);
+
+        // Live patch hides the selected panel A: the fallback to the first
+        // remaining visible tab (B) must go through the controller's notify
+        // path, not a silent build-time field assignment.
+        await _pump(
+          tester,
+          tabsNode(showA: false),
+          params: {'showA': false, 'showC': true},
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(
+          controller.selected,
+          1,
+          reason: 'falls back to first remaining visible tab B',
+        );
+        expect(
+          notifications,
+          greaterThan(0),
+          reason: 'listener must learn the fallback via select() notify',
+        );
+        expect(find.text('panel-b body'), findsOneWidget);
+        expect(find.text('panel-a body'), findsNothing);
+      },
+    );
+
+    testWidgets('hiding a non-selected tab leaves the selection alone', (
+      tester,
+    ) async {
+      await _pump(tester, tabsNode(), params: {'showA': true, 'showC': true});
+      final controller = tester
+          .widget<ShadTabs<int>>(find.byType(ShadTabs<int>).first)
+          .controller!;
+      expect(controller.selected, 0);
+
+      await _pump(
+        tester,
+        tabsNode(showC: false),
+        params: {'showA': true, 'showC': false},
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        controller.selected,
+        0,
+        reason: 'selection unchanged when another tab is hidden',
+      );
+    });
+  });
+
+  group('ZfaAccordionNode', () {
+    UiNode accordionNode({List<int> initialOpen = const <int>[0]}) =>
+        ZfaColumnNode.fromTrusted(
+          contractId: 'col',
+          children: [
+            ZfaAccordionNode.fromTrusted(
+              contractId: 'acc',
+              initialOpen: initialOpen,
+              allowMultiple: false,
+              labels: const ['Panel 0', 'Panel 1'],
+              children: [_text('panel-0 body'), _text('panel-1 body')],
+            ),
+          ],
+        );
+
+    testWidgets('patching initialOpen opens the newly selected panel', (
+      tester,
+    ) async {
+      await _pump(tester, accordionNode());
+      expect(find.text('panel-0 body'), findsOneWidget);
+      expect(find.text('panel-1 body'), findsNothing);
+
+      // Live patch initialOpen [0] -> [1]: the accordion must remount with the
+      // new initial panels and open panel 1.
+      await _pump(tester, accordionNode(initialOpen: const [1]));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('panel-1 body'),
+        findsOneWidget,
+        reason: 'patched initialOpen [1] opens panel 1',
+      );
+      expect(find.text('panel-0 body'), findsNothing);
+    });
+
+    testWidgets(
+      'rebuilding with unchanged initialOpen preserves the user toggle',
+      (tester) async {
+        await _pump(tester, accordionNode());
+        expect(find.text('panel-0 body'), findsOneWidget);
+
+        // User toggles panel 0 closed.
+        await tester.tap(find.text('Panel 0'));
+        await tester.pumpAndSettle();
+        expect(find.text('panel-0 body'), findsNothing);
+
+        // Rebuild with the SAME initialOpen [0]: the stable key must preserve
+        // the closed state and NOT reopen panel 0.
+        await _pump(tester, accordionNode());
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('panel-0 body'),
+          findsNothing,
+          reason: 'unchanged initialOpen must preserve the closed panel 0',
+        );
+        expect(find.text('panel-1 body'), findsNothing);
+      },
+    );
   });
 }

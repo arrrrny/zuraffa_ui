@@ -48,4 +48,31 @@ void main() {
           'package, never under lib/: ${offenders.join(', ')}',
     );
   });
+
+  test('zuraffa_ui_testing example participates in workspace resolution', () {
+    final pubspec =
+        loadYaml(
+              File(
+                'packages/zuraffa_ui_testing/example/pubspec.yaml',
+              ).readAsStringSync(),
+            )
+            as YamlMap;
+
+    expect(
+      pubspec['resolution'],
+      'workspace',
+      reason:
+          'the nested Flutter example must resolve working-copy workspace '
+          'members instead of mixing path and hosted package sources',
+    );
+
+    final rootPubspec =
+        loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+    expect(
+      rootPubspec['workspace'],
+      contains('packages/zuraffa_ui_testing/example'),
+      reason:
+          'workspace-resolution packages must be named by the root workspace',
+    );
+  });
 }

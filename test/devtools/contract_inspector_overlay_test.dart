@@ -11,12 +11,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
-import 'package:zuraffa_ui/src/ast/ui_node.dart';
-import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/dynamic_ui.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_two_way_binding.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
-import 'package:zuraffa_ui/src/devtools/zfa_contract_inspector_overlay.dart';
 
 final class _Draft {
   const _Draft({this.title = '', this.token = ''});
@@ -205,6 +203,52 @@ void main() {
     expect(find.textContaining('note:'), findsOne);
   });
 
+  testWidgets(
+    'overlay controls clear MediaQuery padding insets; child untouched',
+    (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            padding: EdgeInsets.only(top: 44, bottom: 34, left: 16, right: 16),
+          ),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: SizedBox(
+              width: 400,
+              height: 600,
+              child: _overlay(uiState: binder),
+            ),
+          ),
+        ),
+      );
+
+      // The toggle rail is wrapped in SafeArea(right: false): it clears the
+      // top/bottom/left insets without shifting horizontally on the right.
+      final toggleTopLeft = tester.getTopLeft(
+        find.byKey(ZfaContractInspectorOverlay.toggleKey),
+      );
+      expect(toggleTopLeft.dy, greaterThanOrEqualTo(44));
+      expect(toggleTopLeft.dx, greaterThanOrEqualTo(16));
+
+      // The details panel is wrapped in SafeArea(top: false): after selecting a
+      // node its bottom edge clears the bottom inset.
+      await tester.tap(_badge('checkout-button'));
+      await tester.pump();
+      final detailsBottom = tester
+          .getRect(find.byKey(ZfaContractInspectorOverlay.detailsKey))
+          .bottom;
+      expect(detailsBottom, lessThanOrEqualTo(600 - 34));
+
+      // widget.child sits outside SafeArea: its layout is untouched by the
+      // insets.
+      final childTopLeft = tester.getTopLeft(find.text('rendered-child'));
+      expect(childTopLeft.dx, 0);
+      expect(childTopLeft.dy, 0);
+    },
+  );
+
   test('the inspector is a debug-only surface', () {
     expect(ZfaContractInspectorOverlay.isEnabledInThisBuild, kDebugMode);
   });
@@ -334,5 +378,106 @@ void main() {
       );
       expect(binding.note, isNull);
     });
+  });
+
+  // Issue #474 (bug): `_inspectBinding` minted a ZfaBoundSignal per
+  // inspection and never disposed it, so repeated badge taps leaked a bound
+  // signal (and its effect/watch) onto the resolver's owner island. These
+  // tests fail before the fix and pass after. The reclamation pattern is the
+  // proven one from test/devtools/xray_capture_leak_test.dart (#429): the Dart
+  // VM exposes no explicit System.gc, so collection is provoked by allocation
+  // pressure and yields. The slice is deliberately kept alive (like a live
+  // screen) so a leaked bound signal/effect stays retained by it and keeps
+  // the resolver owner strongly reachable — the strict direction the sibling
+  // test could not express once it dropped the store/root too.
+  group('dispose (issue #474)', () {
+    /// Allocation pressure that yields to the event loop each round.
+    Future<void> pressure(int rounds) async {
+      for (var round = 0; round < rounds; round++) {
+        final sink = <List<int>>[];
+        for (var i = 0; i < 3000; i++) {
+          sink.add(List<int>.filled(48, i));
+        }
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    /// Pressures the heap until [ref] is reclaimed or the budget is spent.
+    ///
+    /// Returns true when reclaimed. The caller must have dropped every strong
+    /// reference to [ref] first; a `false` means something still roots it (a
+    /// real leak) or the budget was too small — the sensitivity control below
+    /// proves the budget is sufficient for a released object.
+    Future<bool> collect(WeakReference<Object> ref) async {
+      for (var round = 0; round < 400 && ref.target != null; round++) {
+        await pressure(1);
+      }
+      return ref.target == null;
+    }
+
+    test(
+      'reclamation check is not vacuous: held object survives pressure',
+      () async {
+        final holder = <Object>[Object()];
+        final retained = WeakReference<Object>(holder.first);
+        await pressure(200);
+        expect(
+          retained.target,
+          isNotNull,
+          reason:
+              'a strongly retained object must survive pressure; if this '
+              'fails the reclamation check below is not trustworthy',
+        );
+      },
+    );
+
+    test(
+      'repeated domain inspections do not retain the resolver owner',
+      () async {
+        late final WeakReference<Object> ownerRef;
+        // Held alive outside the closure so a leaked bound signal/effect stays
+        // retained by the live slice; the slice holds the owner weakly, so this
+        // does not by itself keep the owner alive.
+        late final ZfaSignal<Object?> slice;
+
+        void inspectRepeatedly() {
+          final owner = Object();
+          ownerRef = WeakReference<Object>(owner);
+          slice = ZfaSignal<Object?>(owner, <String>['a', 'b']);
+          final domainState = ZfaDomainState()..register('/listIds', slice);
+          final resolver = ZfaBindingResolver(
+            owner: owner,
+            domainState: domainState,
+          );
+          for (var i = 0; i < 8; i++) {
+            final binding = ZfaContractInspection.inspect(
+              const ZfaTextNode.fromTrusted(
+                contractId: 'bound',
+                bind: 'domain:/listIds',
+                text: 'x',
+              ),
+              resolver: resolver,
+            ).binding!;
+            // The read path stays correct across inspections.
+            expect(binding.valueType, 'List<String>');
+            expect(binding.note, isNull);
+            expect(binding.digest, startsWith('fnv1a32:'));
+          }
+          // owner/domainState/resolver fall out of scope here without being
+          // disposed: with the fix every inspection already disposed its bound
+          // signal, so nothing retained [owner].
+        }
+
+        inspectRepeatedly();
+
+        expect(
+          await collect(ownerRef),
+          isTrue,
+          reason:
+              'issue #474: 8 domain inspections leaked ZfaBoundSignals '
+              'subscribed to the live slice, retaining the resolver owner',
+        );
+      },
+    );
   });
 }

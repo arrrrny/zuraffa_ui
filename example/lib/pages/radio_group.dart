@@ -62,10 +62,7 @@ class _RadioPageState extends State<RadioPage> {
           },
           axis: axis,
           items: NotifyAbout.values.map(
-            (e) => ShadRadio(
-              value: e,
-              label: Text(e.message),
-            ),
+            (e) => ShadRadio(value: e, label: Text(e.message)),
           ),
         ),
       ],

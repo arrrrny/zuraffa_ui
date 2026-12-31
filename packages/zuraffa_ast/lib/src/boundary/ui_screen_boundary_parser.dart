@@ -445,19 +445,45 @@ class UiScreenBoundaryParser {
     List<FieldViolation> violations, {
     bool isTemplateSpan = false,
   }) {
-    final match = _schemePrefix.firstMatch(value);
-    if (match == null) {
+    final trimmed = value.trim();
+    if (!_hasExpressionSyntax(trimmed)) {
+      // A single binding token (or a bare template span like `store:`):
+      // validate the whole string, exactly as the direct fast path did.
+      final match = _schemePrefix.firstMatch(trimmed);
+      if (match == null) {
+        return;
+      }
+      _reportInvalidBinding(trimmed, match.group(1)!, path, violations);
       return;
     }
-    final scheme = match.group(1)!;
-    if (isTemplateSpan && !bindingSchemes.contains(scheme)) {
-      // A template span is an expression first: `${a: 1}` starts with an
-      // identifier and a colon, not a binding scheme, so leave it to the
-      // expression engine instead of reporting a false unknown-scheme
-      // violation.
-      return;
+    // A compound expression: every binding URI token outside string literals
+    // must validate. Quoted strings are stripped first so a URL or colon
+    // inside one is never read as a binding.
+    final scanned = _stripStringLiterals(trimmed);
+    for (final match in _bindingToken.allMatches(scanned)) {
+      final scheme = match.group(1)!;
+      final target = match.group(2)!;
+      if (!bindingSchemes.contains(scheme)) {
+        // Inside a template span the expression engine owns plain keys, so a
+        // non-scheme token is not a binding. Outside, only a URI-shaped target
+        // (a leading path or a fragment) is a binding, not a plain object key.
+        if (isTemplateSpan || !_looksLikeUriTarget(target)) continue;
+      }
+      _reportInvalidBinding('$scheme:$target', scheme, path, violations);
     }
-    final uri = ZfaBindingUri.parse(value);
+  }
+
+  /// Reports [candidate] when it is not a valid binding URI, using the scheme
+  /// from its prefix: a known scheme that fails to parse is
+  /// `invalid_binding_uri`, an unknown scheme is `unknown_binding_scheme`. A
+  /// well-formed candidate is silent.
+  void _reportInvalidBinding(
+    String candidate,
+    String scheme,
+    String path,
+    List<FieldViolation> violations,
+  ) {
+    final uri = ZfaBindingUri.parse(candidate);
     if (uri is! ZfaInvalidBindingUri) {
       return;
     }
@@ -475,6 +501,71 @@ class UiScreenBoundaryParser {
       ),
     );
   }
+
+  /// A binding-URI token outside string literals: a scheme, a colon, and a
+  /// non-empty target that stops at expression delimiters. The negative
+  /// lookbehind keeps an identifier prefix (`xui:/name`) or an object key
+  /// (`foo:`) from being read as a URI; the target stops at whitespace and at
+  /// the boolean/comparison delimiters so a compound expression splits into
+  /// one token per binding URI.
+  static final RegExp _bindingToken = RegExp(
+    r'(?<![A-Za-z0-9_.\-/])([A-Za-z][A-Za-z0-9+.\-]*):([^\s()&|!=<>,?;]+)',
+  );
+
+  /// True when [value] is a compound expression rather than a single binding
+  /// token: whitespace, a quoted string, or a boolean operator. A bare token
+  /// (`store:Entity/key/field`) is fast-pathed whole.
+  ///
+  /// A bare ternary `?` is deliberately not a trigger: it is ambiguous with a
+  /// `store-query:` query string (`Product?where=x`) and would otherwise
+  /// truncate that standalone URI. `&&`/`||` cannot appear inside a binding
+  /// URI (the target stops at them), so they are safe triggers.
+  static bool _hasExpressionSyntax(String value) {
+    if (value.isEmpty) return false;
+    if (value.contains(' ') ||
+        value.contains('\t') ||
+        value.contains('\n') ||
+        value.contains('\r')) {
+      return true;
+    }
+    if (value.contains("'") || value.contains('"')) return true;
+    return value.contains('&&') || value.contains('||');
+  }
+
+  /// Removes single- and double-quoted string literals (respecting `\` escapes)
+  /// so their contents are never scanned as binding URIs. Each literal is
+  /// replaced by a space so adjacent tokens are not joined across it.
+  static String _stripStringLiterals(String value) {
+    final buffer = StringBuffer();
+    var index = 0;
+    while (index < value.length) {
+      final ch = value[index];
+      if (ch == '"' || ch == "'") {
+        buffer.write(' ');
+        index++;
+        while (index < value.length) {
+          if (value[index] == r'\') {
+            index += 2; // skip the escaped character (incl. \" or \')
+            continue;
+          }
+          if (value[index] == ch) {
+            index++;
+            break;
+          }
+          index++;
+        }
+        continue;
+      }
+      buffer.write(ch);
+      index++;
+    }
+    return buffer.toString();
+  }
+
+  /// True when an unknown-scheme target is URI-shaped (a leading path or a
+  /// fragment) rather than a plain object-literal key.
+  static bool _looksLikeUriTarget(String target) =>
+      target.startsWith('/') || target.contains('#');
 
   /// Validates every `${…}` span of [template] as a binding or expression.
   ///
@@ -510,12 +601,7 @@ class UiScreenBoundaryParser {
             ),
           );
         } else {
-          _checkBindingValue(
-            span,
-            path,
-            violations,
-            isTemplateSpan: true,
-          );
+          _checkBindingValue(span, path, violations, isTemplateSpan: true);
         }
         cursor = match.end;
         continue;

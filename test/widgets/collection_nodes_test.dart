@@ -24,6 +24,34 @@ import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
 
+/// JSON-Pointer unescape (`~0` → `~`, `~1` → `/`) in one RFC 6901 pass.
+String _unescapeJsonPointer(String token) => token.replaceAllMapped(
+  RegExp('~([01])'),
+  (Match m) => m.group(1) == '1' ? '/' : '~',
+);
+
+/// Resolves `UiScreenDocument` pointers and, in addition, descends into the
+/// `initialLocalParams` map by JSON-Pointer-unescaped key, so a column can aim
+/// at a map key containing `~`, `/`, a space or `%` — the special characters
+/// the cell-binding encoder has to escape.
+ZorphyLens<UiScreenDocument, Object?>? _resolveWithMapKeys(String pointer) {
+  const prefix = '/initialLocalParams/';
+  if (pointer.startsWith(prefix)) {
+    final key = _unescapeJsonPointer(pointer.substring(prefix.length));
+    return ZorphyLens<UiScreenDocument, Object?>(
+      path: pointer,
+      get: (doc) => doc.initialLocalParams[key],
+      set: (doc, value) => doc.copyWith(
+        initialLocalParams: <String, Object?>{
+          ...doc.initialLocalParams,
+          key: value,
+        },
+      ),
+    );
+  }
+  return UiScreenDocument.resolvePath(pointer);
+}
+
 final class _TestController
     extends ZfaController<Object, ZorphyIntentBase, Object> {
   _TestController() : _state = ZfaSignal<Object>(Object(), Object());
@@ -754,6 +782,150 @@ void main() {
       // One bound cell per row: an int key must not fall back to static text.
       expect(find.byType(ZfaBoundBuilder), findsNWidgets(2));
     });
+
+    testWidgets('a non-slash column sorts and matches the slash form', (
+      tester,
+    ) async {
+      // The issue's 'price' is illustrative: the fixture entity has no price
+      // field, so the numeric path uses schemaVersion (the string path is
+      // covered by the existing '/title' test). The path FORM — no leading
+      // '/' — is what is under test, and it must canonicalize identically.
+      store.upsert(
+        UiScreenDocument.descriptor,
+        _entity('a', title: 'C', version: 3),
+      );
+      store.upsert(
+        UiScreenDocument.descriptor,
+        _entity('b', title: 'A'),
+      );
+      store.upsert(
+        UiScreenDocument.descriptor,
+        _entity('c', title: 'B', version: 2),
+      );
+      final controller = _TestIntentController();
+      final sortIntent = <String, Object?>{
+        'kind': 'test_intent',
+        'field': r'${sort.field}',
+        'direction': r'${sort.direction}',
+      };
+
+      await pump(
+        tester,
+        _collection(
+          collectionType: 'dataTable',
+          bind: 'store-query:UiScreenDocument',
+          columns: const <String>['schemaVersion'],
+          sortIntent: sortIntent,
+        ),
+        actions: dispatcher(controller),
+      );
+      await tester.tap(find.text('schemaVersion'));
+      await tester.pump();
+
+      // Ascending numeric: b(1), c(2), a(3).
+      expect(
+        tester.getTopLeft(find.text('1')).dy,
+        lessThan(tester.getTopLeft(find.text('2')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('2')).dy,
+        lessThan(tester.getTopLeft(find.text('3')).dy),
+      );
+      // The non-slash path is canonicalized to '/schemaVersion' in the SortSpec.
+      expect(
+        intentDigestOf(controller.dispatched.last),
+        'test_intent:/schemaVersion:asc',
+      );
+
+      await tester.tap(find.text('schemaVersion'));
+      await tester.pump();
+
+      // Descending: a(3), c(2), b(1).
+      expect(
+        tester.getTopLeft(find.text('3')).dy,
+        lessThan(tester.getTopLeft(find.text('2')).dy),
+      );
+      expect(
+        intentDigestOf(controller.dispatched.last),
+        'test_intent:/schemaVersion:desc',
+      );
+
+      // The slash form behaves identically.
+      final slashController = _TestIntentController();
+      await pump(
+        tester,
+        _collection(
+          collectionType: 'dataTable',
+          bind: 'store-query:UiScreenDocument',
+          columns: const <String>['/schemaVersion'],
+          sortIntent: sortIntent,
+        ),
+        actions: dispatcher(slashController),
+      );
+      await tester.tap(find.text('schemaVersion'));
+      await tester.pump();
+      expect(
+        tester.getTopLeft(find.text('1')).dy,
+        lessThan(tester.getTopLeft(find.text('2')).dy),
+      );
+      expect(
+        intentDigestOf(slashController.dispatched.single),
+        'test_intent:/schemaVersion:asc',
+      );
+    });
+
+    testWidgets(
+      'a special-character column pointer binds and shows the value',
+      (tester) async {
+        final scoped = ZfaBindingResolver(owner: Object(), store: store)
+          ..registerType(
+            UiScreenDocument.descriptor,
+            resolvePath: _resolveWithMapKeys,
+          );
+        store.upsert(
+          UiScreenDocument.descriptor,
+          UiScreenDocument.fromTrusted(
+            screenId: 'a',
+            title: 'Row',
+            schemaVersion: 1,
+            root: const ZfaTextNode.fromTrusted(
+              contractId: 'root',
+              text: 'root',
+            ),
+            initialLocalParams: const <String, Object?>{
+              'a b': 'value space',
+              'p/q': 'value slash',
+              'a~b': 'value tilde',
+              'a%b': 'value percent',
+            },
+          ),
+        );
+
+        // One column per special character: a literal space, RFC 6901 ~1 (/),
+        // RFC 6901 ~0 (~), and '%' — the URI-transport character a raw pointer
+        // percent-decodes as malformed. All four must build a valid binding and
+        // show the value rather than a diagnostic.
+        await pump(
+          tester,
+          _collection(
+            collectionType: 'dataTable',
+            bind: 'store-query:UiScreenDocument',
+            columns: const <String>[
+              '/initialLocalParams/a b',
+              '/initialLocalParams/p~1q',
+              '/initialLocalParams/a~0b',
+              '/initialLocalParams/a%b',
+            ],
+          ),
+          bindingResolver: scoped,
+        );
+
+        expect(find.text('value space'), findsOneWidget);
+        expect(find.text('value slash'), findsOneWidget);
+        expect(find.text('value tilde'), findsOneWidget);
+        expect(find.text('value percent'), findsOneWidget);
+      },
+    );
   });
 
   test('collection fields round-trip through the wire codec', () {
