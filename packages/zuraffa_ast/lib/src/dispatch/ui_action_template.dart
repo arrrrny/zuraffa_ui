@@ -42,8 +42,9 @@ import 'package:zuraffa_ast/src/utils/json_pointer.dart';
 ///
 /// * `item` and `param` are addressed by dot path (`${item.id}`,
 ///   `${param.sku}`); a numeric segment indexes a list (`${item.tags.0}`).
-/// * `ui` and `store` are addressed by JSON pointer (`${ui:/deleteReason}`,
-///   `${store:/cart/items/0/qty}`), RFC 6901 escapes included.
+/// * `ui`, `store` and `local` are addressed by JSON pointer
+///   (`${ui:/deleteReason}`, `${store:/cart/items/0/qty}`,
+///   `${local:/itemId}`), RFC 6901 escapes included.
 ///
 /// A namespace with an empty path (`${item}`) resolves to the whole map.
 ///
@@ -59,6 +60,7 @@ class UiActionContext {
     this.store = const <String, Object?>{},
     this.param = const <String, Object?>{},
     this.sort = const <String, Object?>{},
+    this.localParams = const <String, Object?>{},
   });
 
   /// The current row/item the action was triggered from.
@@ -75,6 +77,10 @@ class UiActionContext {
 
   /// The SortSpec of a table header action (`field`, `direction`) by dot path.
   final Map<String, Object?> sort;
+
+  /// Document-local parameters (e.g. a screen's `initialLocalParams`) by JSON
+  /// pointer.
+  final Map<String, Object?> localParams;
 }
 
 /// The outcome of resolving a [UiActionTemplate].
@@ -482,7 +488,7 @@ _Reference? _parseReference(
     // Trim the target too: `${ui: /x}` and `${ui:/x}` must address the same
     // pointer, never one being malformed and the other looking up a padded key.
     final target = trimmed.substring(colon + 1).trim();
-    if (scheme == 'ui' || scheme == 'store') {
+    if (scheme == 'ui' || scheme == 'store' || scheme == 'local') {
       if (!target.startsWith('/')) {
         violations.add(
           FieldViolation(
@@ -510,7 +516,7 @@ _Reference? _parseReference(
     FieldViolation(
       path: path,
       expected:
-          r'one of ${item.…}, ${ui:/…}, ${store:/…}, ${param.…}, ${sort.…}',
+          r'one of ${item.…}, ${ui:/…}, ${store:/…}, ${local:/…}, ${param.…}, ${sort.…}',
       actual: 'unknown namespace "$namespace"',
       code: 'unknown_reference_namespace',
     ),
@@ -524,6 +530,7 @@ Object? _resolve(_Reference reference, UiActionContext context) {
     'sort' => context.sort,
     'ui' => context.ui,
     'store' => context.store,
+    'local' => context.localParams,
     'param' => context.param,
     _ => const <String, Object?>{},
   };
