@@ -1,45 +1,25 @@
 part of '../tabs.dart';
 
-class _ShadTabState<T> extends State<ShadTab<T>> {
-  FocusNode? _focusNode;
+class _ShadTabState<T> extends State<ShadTab<T>>
+    with ShadFocusNodeOwnerMixin<ShadTab<T>> {
+  bool focused = false;
 
-  FocusNode get focusNode => widget.focusNode ?? _focusNode!;
+  @override
+  FocusNode? get externalFocusNode => widget.focusNode;
 
-  late bool focused = focusNode.hasFocus;
+  @override
+  void onFocusNodeChanged() => setState(() => focused = focusNode.hasFocus);
 
   @override
   void initState() {
-    super.initState();
-    if (widget.focusNode == null) _focusNode = FocusNode();
-    focusNode.addListener(focusNodeListener);
+    super.initState(); // mixin creates the owned node + attaches the listener
+    focused = focusNode.hasFocus;
   }
 
   @override
   void didUpdateWidget(covariant ShadTab<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.focusNode != widget.focusNode) {
-      (oldWidget.focusNode ?? _focusNode)?.removeListener(focusNodeListener);
-      if (oldWidget.focusNode == null) {
-        // The internal node is no longer in use: it is ours to dispose.
-        _focusNode?.dispose();
-        _focusNode = null;
-      }
-      if (widget.focusNode == null) {
-        _focusNode = FocusNode();
-      }
-      focusNode.addListener(focusNodeListener);
-    }
-  }
-
-  @override
-  void dispose() {
-    focusNode.removeListener(focusNodeListener);
-    _focusNode?.dispose();
-    super.dispose();
-  }
-
-  void focusNodeListener() {
-    setState(() => focused = focusNode.hasFocus);
+    syncFocusNodeOwner(oldWidget.focusNode);
   }
 
   @override
