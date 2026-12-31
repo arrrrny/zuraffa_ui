@@ -73,6 +73,8 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
   ZfaEffect? _effect;
   ZfaTwoWayTextEditingController<Object?, Object?>? _twoWay;
   int _externalRevision = 0;
+  bool _pending = false;
+  String? _failureMessage;
 
   @override
   void initState() {
@@ -129,7 +131,7 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
         _error = null;
         _violation = null;
       }
-      if (mounted) setState(() {});
+      zfaSafeSetState(this, () => setState(() {}));
     });
   }
 
@@ -166,10 +168,10 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
     setState(() {});
   }
 
-  void _submit(Map<String, Object?> item) {
+  Future<void> _submit(Map<String, Object?> item) async {
     final actions = widget.actions;
     final raw = widget.node.onSubmittedIntent;
-    if (actions == null || raw == null || _error != null) return;
+    if (actions == null || raw == null || _error != null || _pending) return;
     final context = UiActionContext(
       ui: widget.uiState?.snapshot() ?? const <String, Object?>{},
       param: widget.params,
@@ -190,14 +192,47 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
       setState(() => _violation = first);
       return;
     }
-    unawaited(
-      actions.dispatch(
+    setState(() => _pending = true);
+    try {
+      final outcome = await actions.dispatch(
         raw,
         context: context,
         sourceContractId: widget.node.contractId,
         navigation: widget.navigation,
-      ),
-    );
+      );
+      if (!mounted) return;
+      setState(() {
+        _failureMessage = null;
+        switch (outcome) {
+          case UiActionFailed(:final failure) ||
+              UiActionNavigationFailed(:final failure):
+            _failureMessage = failure.message;
+          case UiActionRejected(:final violations):
+            if (violations.isNotEmpty) {
+              final first = violations.first;
+              assert(() {
+                debugPrint(
+                  'ZfaInputNode(${widget.node.contractId}): ${first.path}: '
+                  'expected ${first.expected}, got ${first.actual}',
+                );
+                return true;
+              }());
+              _violation = first;
+            }
+          case UiActionBlockedInFlight() ||
+              UiActionNavigationBlockedInFlight() ||
+              UiActionDispatched() ||
+              UiActionNavigated():
+            break;
+        }
+      });
+    } on Object catch (error) {
+      if (mounted) {
+        setState(() => _failureMessage = 'submit failed: $error');
+      }
+    } finally {
+      if (mounted) setState(() => _pending = false);
+    }
   }
 
   @override
@@ -205,12 +240,21 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
     final theme = ShadTheme.of(context);
     final label = widget.node.label;
     final violation = _violation;
-    final error =
-        _error ??
-        (violation == null
-            ? null
-            : ShadLocalizations.of(context).input.invalidValue);
-    final helper = error ?? widget.node.helperText;
+    final String? helper;
+    final bool helperIsError;
+    if (_error != null) {
+      helper = _error;
+      helperIsError = true;
+    } else if (_failureMessage != null) {
+      helper = _failureMessage;
+      helperIsError = true;
+    } else if (violation != null) {
+      helper = ShadLocalizations.of(context).input.invalidValue;
+      helperIsError = true;
+    } else {
+      helper = widget.node.helperText;
+      helperIsError = false;
+    }
     return Semantics(
       label: label,
       textField: true,
@@ -234,16 +278,18 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
                     ? null
                     : Text(widget.node.placeholder!),
                 onChanged: _onChanged,
-                onSubmitted: (_) => _submit(ZfaItemScope.itemOf(context)),
+                onSubmitted: (_) => unawaited(
+                  _submit(ZfaItemScope.itemOf(context)),
+                ),
               ),
             ),
             if (helper != null)
               Text(
                 helper,
                 style: theme.textTheme.small.copyWith(
-                  color: error == null
-                      ? theme.colorScheme.mutedForeground
-                      : theme.colorScheme.destructive,
+                  color: helperIsError
+                      ? theme.colorScheme.destructive
+                      : theme.colorScheme.mutedForeground,
                 ),
               ),
           ],

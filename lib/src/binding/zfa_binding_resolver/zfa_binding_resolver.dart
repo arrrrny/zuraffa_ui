@@ -27,6 +27,23 @@ final class ZfaBindingResolver {
   final Map<String, ZfaBindingType<ZorphyEntityBase<Object?>>> _types =
       <String, ZfaBindingType<ZorphyEntityBase<Object?>>>{};
 
+  /// Whether this resolver carries a document `localParams` provider for
+  /// `local:` bindings.
+  ///
+  /// A resolver without it cannot answer a `local:` URI, so a host resolver
+  /// must not seize `local:` bindings the document can answer itself.
+  bool get hasLocalParams => _localParams != null;
+
+  /// Whether [reference] is a `local:` binding, classified by the same
+  /// [ZfaBindingUri.parse] the resolver stack uses everywhere, so a scheme
+  /// check never diverges on whitespace or a malformed URI.
+  ///
+  /// Shared by the render context and the X-Ray capture resolver: a part
+  /// cannot import the URI library directly, so the classification lives here
+  /// and both callers agree on it.
+  static bool isLocalBindingReference(String reference) =>
+      ZfaBindingUri.parse(reference) is ZfaLocalBindingUri;
+
   /// The store's own identity for [key]: canonical for a value, never an
   /// address.
   ///

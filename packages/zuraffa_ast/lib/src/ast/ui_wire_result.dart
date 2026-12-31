@@ -141,29 +141,59 @@ bool isJsonSafe(Object? value, {int maxDepth = 64}) {
 /// Structural equality over JSON values: lists compare item by item, maps
 /// entry by entry (order aside), everything else with `==`.
 ///
-/// Like [isJsonSafe] the walk is iterative and bounded: a container nested
-/// deeper than [maxDepth] answers `false`, so a cyclic or very deep value
-/// cannot hang the comparison or overflow the stack. A cyclic value is equal
-/// only to itself ([identical]); that restriction is what keeps
-/// [jsonValueHash] consistent with this equality.
-bool jsonValueEquals(Object? a, Object? b, {int maxDepth = 64}) {
+/// Like [isJsonSafe] the walk is iterative and bounded, and unlike the old
+/// depth-only walk it tracks identity: a container already on the current
+/// path is a cycle, answered by identical on the pair — a cyclic value is
+/// equal only to itself, which is what keeps [jsonValueHash] consistent with
+/// this equality. A visit budget ([maxVisitedValues], one per container pair)
+/// bounds the total work of a diamond DAG, where acyclic sharing would
+/// otherwise re-walk the same subtree once per path and blow up
+/// exponentially; a budget breach answers `false`. A container nested deeper
+/// than [maxDepth] also answers `false`.
+bool jsonValueEquals(
+  Object? a,
+  Object? b, {
+  int maxDepth = 64,
+  int maxVisitedValues = 50000,
+}) {
+  final onPath = <Object>{};
   final stack = <_EqualityFrame>[_EqualityFrame(a, b, 0)];
+  var visited = 0;
   while (stack.isNotEmpty) {
     final frame = stack.removeLast();
+    if (frame.leaving) {
+      onPath.remove(frame.left);
+      onPath.remove(frame.right);
+      continue;
+    }
     final left = frame.left;
     final right = frame.right;
     if (identical(left, right)) continue;
     if (left is List && right is List) {
-      if (left.length != right.length || frame.depth > maxDepth) return false;
+      if (frame.depth > maxDepth) return false;
+      if (!onPath.add(left) || !onPath.add(right)) {
+        return identical(left, right);
+      }
+      if (left.length != right.length) return false;
+      if (++visited > maxVisitedValues) return false;
+      stack.add(_EqualityFrame.leave(left, right));
       for (var i = 0; i < left.length; i++) {
         stack.add(_EqualityFrame(left[i], right[i], frame.depth + 1));
       }
       continue;
     }
     if (left is Map && right is Map) {
-      if (left.length != right.length || frame.depth > maxDepth) return false;
+      if (frame.depth > maxDepth) return false;
+      if (!onPath.add(left) || !onPath.add(right)) {
+        return identical(left, right);
+      }
+      if (left.length != right.length) return false;
       for (final entry in left.entries) {
         if (!right.containsKey(entry.key)) return false;
+      }
+      if (++visited > maxVisitedValues) return false;
+      stack.add(_EqualityFrame.leave(left, right));
+      for (final entry in left.entries) {
         stack.add(
           _EqualityFrame(entry.value, right[entry.key], frame.depth + 1),
         );
@@ -178,51 +208,82 @@ bool jsonValueEquals(Object? a, Object? b, {int maxDepth = 64}) {
 /// The structural hash matching [jsonValueEquals]: equal JSON values hash
 /// equal, map order aside.
 ///
-/// Bounded like [jsonValueEquals]: a container nested deeper than [maxDepth]
-/// hashes to a constant, which can only make unequal values collide, never
-/// make equal values disagree.
-int jsonValueHash(Object? value, {int maxDepth = 64}) {
+/// Bounded like [jsonValueEquals] and with the same identity tracking: a
+/// container already on the current path is a cycle and hashes to a constant
+/// (stopping that descent), and a visit budget ([maxVisitedValues]) breach
+/// hashes to a constant. As with the depth bound, those can only make unequal
+/// values collide, never make equal values disagree.
+int jsonValueHash(
+  Object? value, {
+  int maxDepth = 64,
+  int maxVisitedValues = 50000,
+}) {
+  final onPath = <Object>{};
   final results = <int>[];
-  final stack = <_HashFrame>[_HashFrame.value(value, 0)];
+  final stack = <Object>[_HashFrame.value(value, 0)];
+  var visited = 0;
   while (stack.isNotEmpty) {
     final frame = stack.removeLast();
-    switch (frame.kind) {
+    if (frame is _HashLeave) {
+      onPath.remove(frame.value);
+      continue;
+    }
+    final f = frame as _HashFrame;
+    switch (f.kind) {
       case _HashKind.value:
-        final current = frame.value;
+        final current = f.value;
         if (current is List) {
-          if (frame.depth > maxDepth) {
+          if (f.depth > maxDepth) {
             results.add(0);
             continue;
           }
+          if (onPath.contains(current)) {
+            results.add(0); // cycle: constant, stop descending this path
+            continue;
+          }
+          if (++visited > maxVisitedValues) {
+            return 0; // budget: bounded constant
+          }
+          onPath.add(current);
+          stack.add(_HashLeave(current));
           stack.add(_HashFrame.list(current.length));
           for (var i = current.length - 1; i >= 0; i--) {
-            stack.add(_HashFrame.value(current[i], frame.depth + 1));
+            stack.add(_HashFrame.value(current[i], f.depth + 1));
           }
           continue;
         }
         if (current is Map) {
-          if (frame.depth > maxDepth) {
+          if (f.depth > maxDepth) {
             results.add(0);
             continue;
           }
+          if (onPath.contains(current)) {
+            results.add(0); // cycle: constant, stop descending this path
+            continue;
+          }
+          if (++visited > maxVisitedValues) {
+            return 0; // budget: bounded constant
+          }
+          onPath.add(current);
+          stack.add(_HashLeave(current));
           final keys = current.keys.toList(growable: false);
           stack.add(_HashFrame.map(keys));
           for (var i = keys.length - 1; i >= 0; i--) {
-            stack.add(_HashFrame.value(current[keys[i]], frame.depth + 1));
+            stack.add(_HashFrame.value(current[keys[i]], f.depth + 1));
           }
           continue;
         }
         results.add(current.hashCode);
       case _HashKind.list:
-        final start = results.length - frame.count;
+        final start = results.length - f.count;
         final items = results.sublist(start);
         results.length = start;
         results.add(Object.hashAll(items));
       case _HashKind.map:
-        final start = results.length - frame.keys.length;
+        final start = results.length - f.keys.length;
         var hash = 0;
-        for (var i = 0; i < frame.keys.length; i++) {
-          hash ^= Object.hash(frame.keys[i], results[start + i]);
+        for (var i = 0; i < f.keys.length; i++) {
+          hash ^= Object.hash(f.keys[i], results[start + i]);
         }
         results.length = start;
         results.add(hash);
@@ -232,11 +293,14 @@ int jsonValueHash(Object? value, {int maxDepth = 64}) {
 }
 
 class _EqualityFrame {
-  const _EqualityFrame(this.left, this.right, this.depth);
+  const _EqualityFrame(this.left, this.right, this.depth) : leaving = false;
+
+  const _EqualityFrame.leave(this.left, this.right) : depth = 0, leaving = true;
 
   final Object? left;
   final Object? right;
   final int depth;
+  final bool leaving;
 }
 
 enum _HashKind { value, list, map }
@@ -264,6 +328,13 @@ class _HashFrame {
   final int depth;
   final int count;
   final List<Object?> keys;
+}
+
+/// Leaves [value] on the hash path once its subtree is done.
+class _HashLeave {
+  const _HashLeave(this.value);
+
+  final Object? value;
 }
 
 class _JsonFrame {

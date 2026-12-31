@@ -2,14 +2,17 @@
 //
 // Every assertion runs on the generated surface (`fromTrusted`, `toWire`,
 // `fromWire`) plus the plain-Dart resolver: no mirrors, no dynamic maps.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_style.dart';
 import 'package:zuraffa_ui/src/ast/ui_theme_tokens.dart';
 import 'package:zuraffa_ui/src/ast/zfa_breakpoint.dart';
 import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/theme/color_scheme/slate.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
+import 'package:zuraffa_ui/src/widgets/display/display_node_builders.dart';
 
 void main() {
   final lightTheme = ShadThemeData(
@@ -329,6 +332,46 @@ void main() {
 
       expect(decoded.isOk, isTrue);
       expect(decoded.valueOrNull, spacing);
+    });
+  });
+
+  group('ZfaTextDisplay text scaling (issue 471)', () {
+    testWidgets('renders at baseFontSize * 2, not baseFontSize * 4', (
+      tester,
+    ) async {
+      final baseFontSize = lightTheme.textTheme.h1.fontSize!;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(500, 800),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: ZfaThemeScope(
+              tokens: ZfaThemeTokens.fromThemeData(lightTheme),
+              child: const ZfaTextDisplay(
+                node: ZfaTextNode.fromTrusted(
+                  contractId: 'text.node',
+                  template: 'hi',
+                  style: UiStyle.fromTrusted(
+                    typography: 'text.headline',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // `_resolveStyle` must not pre-scale: the resolved typography carries
+      // the base size and the ambient TextScaler applies it exactly once.
+      final paragraph =
+          find.text('hi').evaluate().single.renderObject! as RenderParagraph;
+      final effective = paragraph.textScaler.scale(
+        paragraph.text.style!.fontSize!,
+      );
+      expect(effective, baseFontSize * 2);
     });
   });
 }

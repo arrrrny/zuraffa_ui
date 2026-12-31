@@ -70,6 +70,11 @@ final class UiScreenLivePatchFrame implements ZorphyPatch<UiScreenDocument> {
         'be ints',
       );
     }
+    if (rawRevision < 0) {
+      throw const FormatException(
+        'corrupt UiScreenLivePatchFrame: revision must be >= 0',
+      );
+    }
     return UiScreenLivePatchFrame(
       revision: rawRevision,
       protocolVersion: rawProtocol,
