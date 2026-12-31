@@ -17,20 +17,23 @@ class _ShadTabState<T> extends State<ShadTab<T>> {
   @override
   void didUpdateWidget(covariant ShadTab<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.focusNode == null && oldWidget.focusNode != null) {
-      focusNode.removeListener(focusNodeListener);
-      _focusNode = FocusNode();
-      focusNode.addListener(focusNodeListener);
-    } else if (widget.focusNode != null && oldWidget.focusNode == null) {
-      focusNode.removeListener(focusNodeListener);
-      _focusNode?.dispose();
-      _focusNode = null;
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _focusNode)?.removeListener(focusNodeListener);
+      if (oldWidget.focusNode == null) {
+        // The internal node is no longer in use: it is ours to dispose.
+        _focusNode?.dispose();
+        _focusNode = null;
+      }
+      if (widget.focusNode == null) {
+        _focusNode = FocusNode();
+      }
       focusNode.addListener(focusNodeListener);
     }
   }
 
   @override
   void dispose() {
+    focusNode.removeListener(focusNodeListener);
     _focusNode?.dispose();
     super.dispose();
   }
