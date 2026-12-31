@@ -4,10 +4,6 @@ analyzer:
   errors:
     specify_nonobvious_property_types: ignore
     cascade_invocations: ignore
-  exclude:
-    - build/**
-    # Generated zorphy parts.
-    - "**/*.zorphy.dart"
 
 formatter:
   trailing_commas: preserve
