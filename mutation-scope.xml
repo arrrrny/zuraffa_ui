@@ -106,6 +106,11 @@
     <file>lib/src/components/date_picker/widget.dart</file>
     <file>lib/src/components/date_picker/state.dart</file>
     <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault.dart</file>
+    <!-- Equality-engine split (pure relocation, no behavior change): the private
+         _ValuePair/_ValueItem/_sameValue/_pushContainer engine moved out of the
+         former 640-LOC zfa_binding_fault.dart into this part to respect the
+         600-LOC ceiling (issue #286). Same library, api.txt unchanged. -->
+    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_equality.dart</file>
     <file>lib/src/binding/zfa_binding_resolver/zfa_binding_resolver.dart</file>
     <file>lib/src/components/input/shad_input.dart</file>
     <file>lib/src/components/input/shad_input_state.dart</file>
