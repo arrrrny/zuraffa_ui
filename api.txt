@@ -19342,34 +19342,33 @@ package:zuraffa_ast/src/dispatch/ui_action_template.dart (^8.0.0-dev.72):
   UiActionTemplateViolations (see above)
 package:zuraffa_ast/src/migration/ui_schema_version.dart (^8.0.0-dev.72):
   UiScreenSchemaVersion (see above)
-package:zuraffa_core/src/di/zfa_container.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/di/zfa_container.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   ZfaContainer (referenced)
-package:zuraffa_core/src/di/zuraffa_bootstrap.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/di/zuraffa_bootstrap.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   ZuraffaBootstrap (referenced)
-package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/durable/store/zfa_document.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   ZfaDocument (referenced)
-package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/durable/store/zfa_store.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   ZfaStore (referenced)
-package:zuraffa_core/src/durable/store/zfa_watch.dart (^8.0.0-dev.72):
   ZfaWatch (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/context/zfa_market_context.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/context/zfa_market_context.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   ZfaMarketContext (referenced)
-package:zuraffa_core/src/runtime/controller/zfa_controller.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/controller/zfa_controller.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   ZfaController (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/failure/result.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   Result (referenced)
-package:zuraffa_core/src/runtime/link/zfa_link.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/link/zfa_link.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   ZfaLink (referenced)
-package:zuraffa_core/src/runtime/money/zfa_money.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/money/zfa_money.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   ZfaMoney (referenced)
-package:zuraffa_core/src/runtime/route/zfa_navigation_port.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/route/zfa_navigation_port.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   ZfaNavigationPort (referenced)
-package:zuraffa_core/src/runtime/signals/zfa_signals.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/signals/zfa_signals.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   ZfaComputed (referenced)
   ZfaSignal (referenced)
-package:zuraffa_core/src/runtime/state/async_slice.dart (^8.0.0-dev.72):
+package:zuraffa_core/src/runtime/state/async_slice.dart (>=8.0.0-dev.72 <8.0.0-dev.73):
   AsyncSlice (referenced)
