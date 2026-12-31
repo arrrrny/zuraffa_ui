@@ -45,8 +45,9 @@ class ZfaStyledNode extends StatelessWidget {
             tokens,
             // Resolve unscaled: the descendant [Text] widgets apply the
             // ambient [TextScaler] exactly once. Pre-scaling here and letting
-            // the widgets scale again doubles the scale (issue 471).
-            textScaler: TextScaler.noScaling,
+            // the widgets scale again doubles the scale (issue 471). The
+            // [textScaler] default is [TextScaler.noScaling], so it is not
+            // passed explicitly.
           );
     return _decorate(resolved, child);
   }
