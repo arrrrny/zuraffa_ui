@@ -4,6 +4,9 @@
 //
 // These tests fail on the unfixed tree (the decode constructs the frame with
 // negative/out-of-range metadata and never throws) and pass after the fix.
+//
+// #507: a wire frame with rawRevision < 0 must be rejected; regression test
+// (bug mode, §2b) — RED on the unfixed tree, GREEN after the fix.
 import 'package:test/test.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart'; // PatchValue
 import 'package:zuraffa_ast/zuraffa_ast.dart';
@@ -25,7 +28,7 @@ UiScreenLivePatchFrame makeFrame({
 );
 
 void main() {
-  group('UiScreenLivePatchFrame.decode metadata validation (issue #480)', () {
+  group('UiScreenLivePatchFrame.decode metadata validation (#480/#507)', () {
     test('decode rejects negative revision', () {
       final live = makeFrame(
         revision: -1,
@@ -81,5 +84,31 @@ void main() {
         );
       },
     );
+
+    test('decode rejects a negative revision injected into the wire', () {
+      final wire = UiScreenLivePatchFrame(
+        revision: 7,
+        patch: UiScreenDocumentPatch(),
+      ).toWire();
+      expect(
+        () => UiScreenLivePatchFrame.decode(<String, Object?>{
+          ...wire,
+          'revision': -5,
+        }),
+        throwsA(isA<FormatException>()),
+        reason: 'a negative wire revision must be rejected as corrupt',
+      );
+    });
+
+    test('decode round-trips a positive revision (control)', () {
+      final frame = UiScreenLivePatchFrame(
+        revision: 7,
+        patch: UiScreenDocumentPatch(),
+      );
+      final decoded = UiScreenLivePatchFrame.decode(frame.toWire());
+      expect(decoded, isA<UiScreenLivePatchFrame>());
+      expect((decoded as UiScreenLivePatchFrame).revision, 7);
+      expect(decoded.patch.toWire(), frame.patch.toWire());
+    });
   });
 }
