@@ -1,27 +1,39 @@
 part of '../slider.dart';
 
 class _ShadSliderState extends State<ShadSlider> {
-  late final controller =
-      widget.controller ??
-      ShadSliderController(
-        initialValue: widget.initialValue!,
-      );
-
+  ShadSliderController? _controller;
+  bool _ownsController = false;
   FocusNode? _focusNode;
   FocusNode get focusNode => widget.focusNode ?? (_focusNode ??= FocusNode());
+
+  @override
+  void initState() {
+    super.initState();
+    _adoptController();
+  }
+
+  /// Attaches the widget's controller (unowned) or a fresh internal one
+  /// (owned), disposing the previous controller only when this state owned
+  /// it. Ownership is explicit so an externally-owned controller is never
+  /// disposed by this state (issue #517).
+  void _adoptController() {
+    if (_ownsController) {
+      _controller?.dispose();
+    }
+    if (widget.controller != null) {
+      _controller = widget.controller;
+      _ownsController = false;
+    } else {
+      _controller = ShadSliderController(initialValue: widget.initialValue!);
+      _ownsController = true;
+    }
+  }
 
   @override
   void didUpdateWidget(covariant ShadSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
-      // Dispose the old controller if it was internally created
-      if (oldWidget.controller == null) {
-        oldWidget.controller?.dispose();
-      }
-      // Initialize the new controller if it's null
-      if (widget.controller == null) {
-        controller.value = widget.initialValue!;
-      }
+      _adoptController();
     }
 
     if (oldWidget.focusNode != widget.focusNode) {
@@ -40,9 +52,10 @@ class _ShadSliderState extends State<ShadSlider> {
   @override
   void dispose() {
     _focusNode?.dispose();
-    // dispose the internal controller
-    if (widget.controller == null) {
-      controller.dispose();
+    // Dispose the internal controller only; an external one belongs to the
+    // caller and is never disposed here (issue #517).
+    if (_ownsController) {
+      _controller?.dispose();
     }
     super.dispose();
   }
@@ -58,8 +71,8 @@ class _ShadSliderState extends State<ShadSlider> {
           ((clampedValue - effectiveMin) / step).round() * step + effectiveMin;
     }
 
-    if (clampedValue != controller.value) {
-      controller.value = clampedValue;
+    if (clampedValue != _controller!.value) {
+      _controller!.value = clampedValue;
       widget.onChanged?.call(clampedValue);
     }
   }
@@ -105,7 +118,7 @@ class _ShadSliderState extends State<ShadSlider> {
       increment *= 10;
     }
 
-    var newValue = controller.value;
+    var newValue = _controller!.value;
 
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowLeft:
@@ -218,7 +231,7 @@ class _ShadSliderState extends State<ShadSlider> {
       },
       builder: (context, focused, child) {
         return ValueListenableBuilder(
-          valueListenable: controller,
+          valueListenable: _controller!,
           builder: (context, value, child) {
             return LayoutBuilder(
               builder: (context, constraints) {
@@ -268,11 +281,11 @@ class _ShadSliderState extends State<ShadSlider> {
                           : null,
                       onPanStart: widget.enabled
                           ? (details) =>
-                                widget.onChangeStart?.call(controller.value)
+                                widget.onChangeStart?.call(_controller!.value)
                           : null,
                       onPanEnd: widget.enabled
                           ? (details) =>
-                                widget.onChangeEnd?.call(controller.value)
+                                widget.onChangeEnd?.call(_controller!.value)
                           : null,
                       child: Stack(
                         children: [
@@ -403,12 +416,13 @@ class _ShadSliderState extends State<ShadSlider> {
                                 : null,
                             onPanStart: widget.enabled
                                 ? (details) => widget.onChangeStart?.call(
-                                    controller.value,
+                                    _controller!.value,
                                   )
                                 : null,
                             onPanEnd: widget.enabled
-                                ? (details) =>
-                                      widget.onChangeEnd?.call(controller.value)
+                                ? (details) => widget.onChangeEnd?.call(
+                                    _controller!.value,
+                                  )
                                 : null,
                             child: focused
                                 ? Container(
