@@ -5,4 +5,3 @@ part 'zfa_binding_resolver/zfa_binding_fault.dart';
 part 'zfa_binding_resolver/zfa_binding_fault_wire.dart';
 part 'zfa_binding_resolver/zfa_binding_fault_equal.dart';
 part 'zfa_binding_resolver/zfa_binding_resolver.dart';
-part 'zfa_binding_resolver/zfa_binding_state.dart';
