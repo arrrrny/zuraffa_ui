@@ -121,126 +121,120 @@ class _ShadTabState<T> extends State<ShadTab<T>> {
     final effectiveTextStyle =
         widget.textStyle ?? tabsTheme.tabTextStyle ?? theme.textTheme.small;
 
-    Widget tab = ListenableBuilder(
-      listenable: inherited.controller,
-      builder: (context, _) {
-        final selected = inherited.controller.selected == widget.value;
-        final isFirstTab = inherited.orderedValues.first == widget.value;
-        final isLastTab = inherited.orderedValues.last == widget.value;
+    final selected = inherited.controller.selected == widget.value;
+    final isFirstTab = inherited.orderedValues.first == widget.value;
+    final isLastTab = inherited.orderedValues.last == widget.value;
 
-        final defaultDecoration = switch (theme.disableSecondaryBorder) {
-          true => ShadDecoration(
-            border: ShadBorder.all(
-              radius: BorderRadius.circular(2),
-              width: 0,
-              padding: const EdgeInsets.all(2),
-            ),
-            focusedBorder: ShadBorder.all(
-              width: 2,
-              radius: BorderRadius.circular(2),
-              color: theme.colorScheme.ring,
-            ),
+    final defaultDecoration = switch (theme.disableSecondaryBorder) {
+      true => ShadDecoration(
+        border: ShadBorder.all(
+          radius: BorderRadius.circular(2),
+          width: 0,
+          padding: const EdgeInsets.all(2),
+        ),
+        focusedBorder: ShadBorder.all(
+          width: 2,
+          radius: theme.radius,
+          color: theme.colorScheme.ring,
+        ),
+      ),
+      false => ShadDecoration(
+        border: ShadBorder.all(radius: BorderRadius.circular(2), width: 0),
+        secondaryBorder: ShadBorder.all(
+          width: 0,
+          radius: BorderRadius.circular(2),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            isFirstTab ? 4 : 2,
+            4,
+            isLastTab ? 4 : 2,
+            4,
           ),
-          false => ShadDecoration(
-            border: ShadBorder.all(radius: BorderRadius.circular(2), width: 0),
-            secondaryBorder: ShadBorder.all(
-              width: 0,
-              radius: BorderRadius.circular(2),
-              padding: EdgeInsetsDirectional.fromSTEB(
-                isFirstTab ? 4 : 2,
-                4,
-                isLastTab ? 4 : 2,
-                4,
-              ),
-            ),
-            secondaryFocusedBorder: ShadBorder.all(
-              width: 2,
-              radius: theme.radius,
-              padding: EdgeInsetsDirectional.fromSTEB(
-                isFirstTab ? 2 : 0,
-                2,
-                isLastTab ? 2 : 0,
-                2,
-              ),
-              color: theme.colorScheme.ring,
-            ),
+        ),
+        secondaryFocusedBorder: ShadBorder.all(
+          width: 2,
+          radius: theme.radius,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            isFirstTab ? 2 : 0,
+            2,
+            isLastTab ? 2 : 0,
+            2,
           ),
-        };
+          color: theme.colorScheme.ring,
+        ),
+      ),
+    };
 
-        final effectiveDecoration = defaultDecoration
-            .merge(
-              selected
-                  ? tabsTheme.tabSelectedDecoration ?? tabsTheme.tabDecoration
-                  : tabsTheme.tabDecoration,
-            )
-            .merge(widget.decoration);
+    final effectiveDecoration = defaultDecoration
+        .merge(
+          selected
+              ? tabsTheme.tabSelectedDecoration ?? tabsTheme.tabDecoration
+              : tabsTheme.tabDecoration,
+        )
+        .merge(widget.decoration);
 
-        return ShadButton.secondary(
-          canRequestFocus: selected,
-          leading: widget.leading,
-          trailing: widget.trailing,
-          focusNode: focusNode,
-          height: widget.preferredSize.height,
-          width: effectiveWidth,
-          backgroundColor: selected
-              ? effectiveSelectedBackgroundColor
-              : effectiveBackgroundColor,
-          hoverBackgroundColor: selected
-              ? effectiveSelectedHoverBackgroundColor
-              : effectiveHoverBackgroundColor,
-          padding: effectivePadding,
-          decoration: effectiveDecoration,
-          foregroundColor: selected
-              ? effectiveSelectedForegroundColor
-              : effectiveForegroundColor,
-          shadows: selected ? effectiveSelectedShadows : effectiveShadows,
-          onPressed: () {
-            onMayChanged();
-            widget.onPressed?.call();
-          },
-          enabled: widget.enabled,
-          onLongPress: widget.onLongPress,
-          size: effectiveSize,
-          cursor: effectiveCursor,
-          hoverForegroundColor: effectiveHoverForegroundColor,
-          autofocus: widget.autofocus,
-          pressedBackgroundColor: effectivePressedBackgroundColor,
-          pressedForegroundColor: effectivePressedForegroundColor,
-          gradient: effectiveGradient,
-          textDecoration: effectiveTextDecoration,
-          hoverTextDecoration: effectiveHoverTextDecoration,
-          statesController: widget.statesController,
-          mainAxisAlignment: effectiveMainAxisAlignment,
-          crossAxisAlignment: effectiveCrossAxisAlignment,
-          hoverStrategies: effectiveHoverStrategies,
-          onHoverChange: widget.onHoverChange,
-          onTapDown: widget.onTapDown,
-          onTapUp: widget.onTapUp,
-          onTapCancel: widget.onTapCancel,
-          onLongPressStart: widget.onLongPressStart,
-          onLongPressCancel: widget.onLongPressCancel,
-          onLongPressUp: widget.onLongPressUp,
-          onLongPressDown: widget.onLongPressDown,
-          onLongPressEnd: widget.onLongPressEnd,
-          onDoubleTap: widget.onDoubleTap,
-          onDoubleTapDown: widget.onDoubleTapDown,
-          onDoubleTapCancel: widget.onDoubleTapCancel,
-          longPressDuration: widget.longPressDuration,
-          onFocusChange: (focused) {
-            if (focused) onMayChanged();
-          },
-          child: DefaultTextStyle.merge(
-            style: effectiveTextStyle,
-            child: widget.child,
-          ),
-        );
-      },
+    return Semantics(
+      container: true,
+      selected: selected,
+      label: extractSemanticLabel(widget.child),
+      child: ShadButton.secondary(
+        canRequestFocus: selected,
+        leading: widget.leading,
+        trailing: widget.trailing,
+        focusNode: focusNode,
+        height: widget.preferredSize.height,
+        width: effectiveWidth,
+        backgroundColor: selected
+            ? effectiveSelectedBackgroundColor
+            : effectiveBackgroundColor,
+        hoverBackgroundColor: selected
+            ? effectiveSelectedHoverBackgroundColor
+            : effectiveHoverBackgroundColor,
+        padding: effectivePadding,
+        decoration: effectiveDecoration,
+        foregroundColor: selected
+            ? effectiveSelectedForegroundColor
+            : effectiveForegroundColor,
+        shadows: selected ? effectiveSelectedShadows : effectiveShadows,
+        onPressed: () {
+          onMayChanged();
+          widget.onPressed?.call();
+        },
+        enabled: widget.enabled,
+        onLongPress: widget.onLongPress,
+        size: effectiveSize,
+        cursor: effectiveCursor,
+        hoverForegroundColor: effectiveHoverForegroundColor,
+        autofocus: widget.autofocus,
+        pressedBackgroundColor: effectivePressedBackgroundColor,
+        pressedForegroundColor: effectivePressedForegroundColor,
+        gradient: effectiveGradient,
+        textDecoration: effectiveTextDecoration,
+        hoverTextDecoration: effectiveHoverTextDecoration,
+        statesController: widget.statesController,
+        mainAxisAlignment: effectiveMainAxisAlignment,
+        crossAxisAlignment: effectiveCrossAxisAlignment,
+        hoverStrategies: effectiveHoverStrategies,
+        onHoverChange: widget.onHoverChange,
+        onTapDown: widget.onTapDown,
+        onTapUp: widget.onTapUp,
+        onTapCancel: widget.onTapCancel,
+        onLongPressStart: widget.onLongPressStart,
+        onLongPressCancel: widget.onLongPressCancel,
+        onLongPressUp: widget.onLongPressUp,
+        onLongPressDown: widget.onLongPressDown,
+        onLongPressEnd: widget.onLongPressEnd,
+        onDoubleTap: widget.onDoubleTap,
+        onDoubleTapDown: widget.onDoubleTapDown,
+        onDoubleTapCancel: widget.onDoubleTapCancel,
+        longPressDuration: widget.longPressDuration,
+        onFocusChange: (focused) {
+          if (focused) onMayChanged();
+        },
+        child: DefaultTextStyle.merge(
+          style: effectiveTextStyle,
+          child: widget.child,
+        ),
+      ),
     );
-
-    if (!inherited.scrollable) {
-      tab = Expanded(flex: widget.flex, child: tab);
-    }
-
-    return tab;
   }
 }

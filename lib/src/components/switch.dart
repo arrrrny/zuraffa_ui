@@ -5,6 +5,7 @@ import 'package:zuraffa_ui/src/components/disabled.dart';
 import 'package:zuraffa_ui/src/raw_components/focusable.dart';
 import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
+import 'package:zuraffa_ui/src/utils/a11y_label.dart';
 import 'package:zuraffa_ui/src/utils/animate.dart';
 import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/extensions/text_style.dart';
@@ -325,51 +326,55 @@ class _ShadSwitchState extends State<ShadSwitch>
       ),
     );
 
-    return ShadDisabled(
-      showForbiddenCursor: true,
-      disabled: !widget.enabled,
-      disabledOpacity: 1,
-      child: GestureDetector(
-        onTap: widget.onChanged == null ? null : onTap,
-        child: Row(
-          textDirection: direction,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            switchWidget,
-            if (widget.label != null)
-              Flexible(
-                child: Padding(
-                  padding: effectivePadding,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: DefaultTextStyle(
-                          style: theme.textTheme.muted.copyWith(
-                            fontWeight: FontWeight.w500,
-                            color: theme.colorScheme.foreground,
-                          ),
-                          child: widget.label!,
-                        ),
-                      ),
-                      if (widget.sublabel != null)
+    return Semantics(
+      label: extractSemanticLabel(widget.label),
+      toggled: widget.value,
+      child: ShadDisabled(
+        showForbiddenCursor: true,
+        disabled: !widget.enabled,
+        disabledOpacity: 1,
+        child: GestureDetector(
+          onTap: widget.onChanged == null ? null : onTap,
+          child: Row(
+            textDirection: direction,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ExcludeSemantics(child: switchWidget),
+              if (widget.label != null)
+                Flexible(
+                  child: Padding(
+                    padding: effectivePadding,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
                         MouseRegion(
                           cursor: SystemMouseCursors.click,
                           child: DefaultTextStyle(
-                            style: theme.textTheme.muted.fallback(
-                              color: theme.colorScheme.mutedForeground,
+                            style: theme.textTheme.muted.copyWith(
+                              fontWeight: FontWeight.w500,
+                              color: theme.colorScheme.foreground,
                             ),
-                            child: widget.sublabel!,
+                            child: ExcludeSemantics(child: widget.label),
                           ),
                         ),
-                    ],
+                        if (widget.sublabel != null)
+                          MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: DefaultTextStyle(
+                              style: theme.textTheme.muted.fallback(
+                                color: theme.colorScheme.mutedForeground,
+                              ),
+                              child: widget.sublabel!,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

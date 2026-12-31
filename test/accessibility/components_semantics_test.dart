@@ -192,11 +192,10 @@ void main() {
             harness(
               ShadPopover(
                 visible: true,
-                popover: (context) =>
-                    TextButton(
-                      onPressed: () {},
-                      child: const Text('Popover action'),
-                    ),
+                popover: (context) => TextButton(
+                  onPressed: () {},
+                  child: const Text('Popover action'),
+                ),
                 child: const Text('Child'),
               ),
             ),
@@ -245,8 +244,16 @@ void main() {
           await tester.pumpAndSettle();
 
           // The active tab must speak its label and expose the selected flag.
+          // Note: ShadTab is generic (ShadTab<T>), and the test pumps two tabs,
+          // so the finder must target the selected tab by value (a bare or
+          // untyped ShadTab finder either matches nothing or matches both,
+          // and getSemantics requires exactly one). Assertions unchanged.
           final tabNodes = tester
-              .getSemantics(find.byType(ShadTab))
+              .getSemantics(
+                find.byWidgetPredicate(
+                  (w) => w is ShadTab<String> && w.value == 'account',
+                ),
+              )
               .getSemanticsData();
           expect(
             tabNodes.label,
