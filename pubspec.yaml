@@ -19,7 +19,6 @@ environment:
 # this checkout during development, and published as its own archive.
 workspace:
   - packages/zuraffa_ast
-  - packages/zuraffa_ast/example
   - packages/zuraffa_ui_testing
   - packages/zuraffa_ui_testing/example
   - example

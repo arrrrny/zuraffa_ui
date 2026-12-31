@@ -2,11 +2,6 @@ name: zuraffa_ast_example
 description: Runnable offline verification example for zuraffa_ast.
 publish_to: none
 
-# Resolved with the zuraffa_ui workspace (#194): a workspace member, so its
-# path dependency on zuraffa_ast resolves to the working copy instead of being
-# treated as an external path package in the root graph.
-resolution: workspace
-
 environment:
   sdk: ">=3.11.0 <4.0.0"
 
