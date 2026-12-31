@@ -337,5 +337,54 @@ void main() {
 
       await tester.pumpAndSettle();
     });
+
+    testWidgets(
+      'ShadTabs: non-uniform flex values yield non-uniform tab widths',
+      (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          createTestWidget(
+            const SizedBox(
+              width: 800,
+              child: const ShadTabs<String>(
+                value: 'a',
+                tabs: const [
+                  const ShadTab(
+                    value: 'a',
+                    content: const SizedBox.shrink(),
+                    child: const Text('A'),
+                  ),
+                  const ShadTab(
+                    value: 'b',
+                    content: const SizedBox.shrink(),
+                    flex: 3,
+                    child: const Text('B'),
+                  ),
+                  const ShadTab(
+                    value: 'c',
+                    content: const SizedBox.shrink(),
+                    child: const Text('C'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final tabs = find.byWidgetPredicate((w) => w is ShadTab<String>);
+        expect(tabs, findsNWidgets(3));
+        final w0 = tester.getSize(tabs.at(0)).width;
+        final w1 = tester.getSize(tabs.at(1)).width;
+        final w2 = tester.getSize(tabs.at(2)).width;
+        // flex 1/3/1 over 800 logical px -> ~160/480/160 (ShadTab.flex is
+        // public, shad_tab.dart:101; it must reach the Row's Expanded).
+        expect(w0, closeTo(160, 1));
+        expect(w1, closeTo(480, 1));
+        expect(w2, closeTo(160, 1));
+        expect(w1, greaterThan(w0 * 2));
+      },
+    );
   });
 }

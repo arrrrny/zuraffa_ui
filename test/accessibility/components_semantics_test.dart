@@ -342,6 +342,53 @@ void main() {
           handle.dispose();
         },
       );
+
+      testWidgets(
+        'ShadSlider: the value is announced by exactly one semantics node',
+        (WidgetTester tester) async {
+          final handle = tester.ensureSemantics();
+
+          await tester.pumpWidget(
+            harness(ShadSlider(initialValue: 33, max: 100)),
+          );
+          await tester.pumpAndSettle();
+
+          // The value is announced by exactly one slider node (the root
+          // Semantics). The track is a separate labeled tappable surface
+          // required by labeledTapTargetGuideline, but it is not a slider
+          // node; the thumb is bare.
+          int sliderNodes = 0;
+          void walk(SemanticsNode n) {
+            final d = n.getSemanticsData();
+            if (d.flagsCollection.isSlider && d.value == '33.0') {
+              sliderNodes++;
+            }
+            n.visitChildren((c) {
+              walk(c);
+              return true;
+            });
+          }
+
+          walk(tester.getSemantics(find.byType(ShadSlider)));
+          expect(
+            sliderNodes,
+            1,
+            reason: 'exactly one slider node announces the value',
+          );
+
+          final data = tester
+              .getSemantics(find.byType(ShadSlider))
+              .getSemanticsData();
+          expect(
+            data.flagsCollection.isSlider,
+            isTrue,
+            reason: 'the slider node must carry the slider flag',
+          );
+          expect(data.value, '33.0');
+
+          handle.dispose();
+        },
+      );
     },
   );
 }

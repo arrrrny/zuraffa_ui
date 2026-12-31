@@ -248,7 +248,10 @@ class ShadTabsState<T> extends State<ShadTabs<T>> with RestorationMixin {
             spacing: widget.tabsGap ?? tabsTheme.tabsGap ?? 0,
             children: scrollable
                 ? widget.tabs
-                : [for (final tab in widget.tabs) Expanded(child: tab)],
+                : [
+                    for (final tab in widget.tabs)
+                      Expanded(flex: tab.flex, child: tab),
+                  ],
           );
 
           if (effectiveTabBarConstraints != null) {

@@ -225,7 +225,10 @@ class _ShadSliderState extends State<ShadSlider> {
       valueListenable: _controller!,
       builder: (context, value, child) {
         return Semantics(
+          slider: true,
           label:
+              widget.semanticFormatterCallback?.call(value) ?? value.toString(),
+          value:
               widget.semanticFormatterCallback?.call(value) ?? value.toString(),
           child: ShadFocusable(
             canRequestFocus: widget.enabled,
@@ -416,7 +419,6 @@ class _ShadSliderState extends State<ShadSlider> {
                                     2 -
                                 (focused ? focusRingTotalSpace / 2 : 0),
                             child: Semantics(
-                              slider: true,
                               label:
                                   widget.semanticFormatterCallback?.call(
                                     value,
