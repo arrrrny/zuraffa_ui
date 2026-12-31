@@ -765,10 +765,10 @@ void main() {
     ) async {
       await tester.pumpWidget(
         wrap(
-          ZfaCommandPalette(
+          const ZfaCommandPalette(
             autofocus: true,
-            commands: const [ZfaCommand(id: 'one', label: 'One')],
-            child: const SizedBox(width: 200, height: 100),
+            commands: [ZfaCommand(id: 'one', label: 'One')],
+            child: SizedBox(width: 200, height: 100),
           ),
         ),
       );
