@@ -15,6 +15,20 @@ void main() {
     );
   }
 
+  /// The item's title underline tracks its focusNode (`hovered ===
+  /// focusNode.hasFocus`), so it is the observable for focus tracking.
+  bool hasUnderlineTitle(WidgetTester tester) => find
+      .descendant(
+        of: find.byType(ShadAccordionItem<String>),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DefaultTextStyle &&
+              widget.style.decoration == TextDecoration.underline,
+        ),
+      )
+      .evaluate()
+      .isNotEmpty;
+
   group('ShadAccordion', () {
     testWidgets('renders single variant correctly', (
       WidgetTester tester,
@@ -254,5 +268,93 @@ void main() {
         matchesGoldenFile('goldens/accordion.png'),
       );
     });
+
+    /// Regression #520: `didUpdateWidget` never handled an external -> external
+    /// `focusNode` swap, so the item kept listening on the old node and never
+    /// attached to the new one. The title underline tracks the item's
+    /// `focusNode.hasFocus`, which makes the leak observable.
+    testWidgets(
+      'tracks focus after swapping two external focusNodes (regression #520)',
+      (WidgetTester tester) async {
+        final nodeA = FocusNode();
+        final nodeB = FocusNode();
+        addTearDown(nodeA.dispose);
+        addTearDown(nodeB.dispose);
+
+        Widget build(FocusNode focusNode) => createTestWidget(
+              ShadAccordion<String>(
+                children: [
+                  ShadAccordionItem<String>(
+                    value: 'item1',
+                    title: const Text('Item 1'),
+                    focusNode: focusNode,
+                    child: const Text('Content 1'),
+                  ),
+                ],
+              ),
+            );
+
+        await tester.pumpWidget(build(nodeA));
+        await tester.pumpAndSettle();
+        expect(hasUnderlineTitle(tester), isFalse,
+            reason: 'unfocused item shows no title underline');
+
+        // External -> external swap: the listener must move to nodeB.
+        await tester.pumpWidget(build(nodeB));
+        await tester.pumpAndSettle();
+
+        nodeB.requestFocus();
+        await tester.pumpAndSettle();
+        expect(nodeB.hasFocus, isTrue);
+        expect(hasUnderlineTitle(tester), isTrue,
+            reason: 'focus on the swapped-in node must be tracked');
+
+        nodeA.requestFocus();
+        await tester.pumpAndSettle();
+        expect(nodeB.hasFocus, isFalse);
+        expect(hasUnderlineTitle(tester), isFalse,
+            reason: 'the old external node must no longer drive the item');
+      },
+    );
+
+    /// Negative control for the same fix: swapping in the identical node
+    /// instance must not disturb focus tracking (the `!=` guard must hold).
+    testWidgets(
+      'swapping in the identical focusNode keeps focus tracking (regression #520 guard)',
+      (WidgetTester tester) async {
+        final node = FocusNode();
+        addTearDown(node.dispose);
+
+        Widget build() => createTestWidget(
+              ShadAccordion<String>(
+                children: [
+                  ShadAccordionItem<String>(
+                    value: 'item1',
+                    title: const Text('Item 1'),
+                    focusNode: node,
+                    child: const Text('Content 1'),
+                  ),
+                ],
+              ),
+            );
+
+        await tester.pumpWidget(build());
+        await tester.pumpAndSettle();
+        node.requestFocus();
+        await tester.pumpAndSettle();
+        expect(node.hasFocus, isTrue);
+        expect(hasUnderlineTitle(tester), isTrue);
+
+        await tester.pumpWidget(build());
+        await tester.pumpAndSettle();
+        expect(hasUnderlineTitle(tester), isTrue,
+            reason: 'rebuilding with the same node must not drop the listener');
+
+        node.unfocus();
+        await tester.pumpAndSettle();
+        expect(node.hasFocus, isFalse);
+        expect(hasUnderlineTitle(tester), isFalse);
+      },
+    );
   });
 }
