@@ -30,6 +30,7 @@ class ZfaButtonNode extends StatefulWidget {
 
 class _ZfaButtonNodeState extends State<ZfaButtonNode> {
   bool _pending = false;
+  List<String> _failures = const <String>[];
   ZfaEffect? _controllerEffect;
   Set<String>? _lastInFlight;
   Map<String, Object?>? _cachedSnapshot;
@@ -119,18 +120,48 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
     final actions = widget.context.actions;
     final raw = widget.node.onTapIntent;
     if (actions == null || raw == null) return;
-    setState(() => _pending = true);
+    setState(() {
+      _pending = true;
+      _failures = const <String>[];
+    });
     try {
-      await actions.dispatch(
+      final outcome = await actions.dispatch(
         raw,
         context: _actionContext(item),
         sourceContractId: widget.node.contractId,
         navigation: widget.context.navigation,
       );
+      if (!mounted) return;
+      setState(() => _failures = _failureMessages(outcome));
+    } on Object catch (error) {
+      if (mounted) {
+        setState(() => _failures = <String>['action failed: $error']);
+      }
     } finally {
       if (mounted) setState(() => _pending = false);
     }
   }
+
+  /// The lines to show for [outcome]: real failures surface; the blocked and
+  /// successful variants stay quiet (the button is already disabled while a
+  /// duplicate digest is in flight, so there is nothing new to report).
+  static List<String> _failureMessages(UiActionOutcome outcome) =>
+      switch (outcome) {
+        UiActionFailed(:final failure) ||
+        UiActionNavigationFailed(:final failure) => <String>[failure.message],
+        UiActionRejected(:final violations) =>
+          violations
+              .map(
+                (violation) =>
+                    '${violation.path}: expected ${violation.expected}, '
+                    'got ${violation.actual}',
+              )
+              .toList(growable: false),
+        UiActionBlockedInFlight() ||
+        UiActionNavigationBlockedInFlight() ||
+        UiActionDispatched() ||
+        UiActionNavigated() => const <String>[],
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +189,9 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
         );
       }
     }
-    final child = busy
+    final messages = <String>[...violations, ..._failures];
+    final theme = ShadTheme.of(context);
+    final row = busy
         ? const SizedBox.square(
             dimension: 16,
             child: ShadProgress(minHeight: 16),
@@ -166,10 +199,26 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (violations.isNotEmpty) const Text('⚠ '),
+              if (messages.isNotEmpty) const Text('⚠ '),
               // The button hands this Row a bounded width; a long label wraps
               // inside it instead of overflowing (#217).
               Flexible(child: Text(label)),
+            ],
+          );
+    final child = messages.isEmpty
+        ? row
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              row,
+              for (final message in messages)
+                Text(
+                  message,
+                  style: theme.textTheme.small.copyWith(
+                    color: theme.colorScheme.destructive,
+                  ),
+                ),
             ],
           );
     final button = switch (widget.node.variant) {
@@ -192,7 +241,7 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
     return Semantics(
       button: true,
       label: label,
-      hint: violations.isEmpty ? null : violations.join('; '),
+      hint: messages.isEmpty ? null : messages.join('; '),
       enabled: onPressed != null,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
