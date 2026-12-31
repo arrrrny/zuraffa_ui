@@ -3,7 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
-import 'package:zuraffa_ast/zuraffa_ast.dart' show uiScreenJsonSchema;
+import 'package:zuraffa_ast/zuraffa_ast.dart'
+    show UiBreakpointStyles, UiStyle, uiScreenJsonSchema;
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
@@ -149,6 +150,7 @@ void main() {
 
 const _schemaPath = 'schema/ui_screen_document.schema.json';
 const _astPath = 'packages/zuraffa_ast/lib/src/ast/ui_node.zorphy.dart';
+const _uiStyleAstPath = 'packages/zuraffa_ast/lib/src/ast/ui_style.dart';
 const _codemod = UiV8Codemod();
 
 Map<String, Object?> _loadSchema() =>
@@ -406,6 +408,29 @@ Map<String, Set<String>> _astFieldSets(String source) {
     ).allMatches(keys).map((match) => match.group(0)!).toSet();
   }
   return result;
+}
+
+/// The getter names declared by `abstract class <classHeader>` in [source],
+/// as a set. Reads the hand-written AST source (not the generated
+/// `.zorphy.dart`), so a getter added to [classHeader] without a schema
+/// property shows up as a drift here.
+Set<String> _declaredGetters(String source, String classHeader) {
+  final start = source.indexOf(classHeader);
+  expect(
+    start,
+    greaterThanOrEqualTo(0),
+    reason: 'class header not found: $classHeader',
+  );
+  final blockEnd = source.indexOf('\n}', start);
+  expect(
+    blockEnd,
+    greaterThan(start),
+    reason: 'unclosed class block: $classHeader',
+  );
+  final block = source.substring(start, blockEnd);
+  return RegExp(
+    r'\bget\s+([A-Za-z_][A-Za-z0-9_]*)\s*;',
+  ).allMatches(block).map((match) => match.group(1)!).toSet();
 }
 
 void _schemaTests() {
@@ -703,6 +728,100 @@ void _schemaTests() {
         );
       }
     });
+
+    test('uiStyle and uiBreakpointStyles schema keys match the Dart getters '
+        'exactly', () {
+      final source = File(_uiStyleAstPath).readAsStringSync();
+      final styleGetters = _declaredGetters(
+        source,
+        r'abstract class $UiStyle {',
+      );
+      final breakpointGetters = _declaredGetters(
+        source,
+        r'abstract class $UiBreakpointStyles {',
+      );
+
+      final defs = schema[r'$defs']! as Map;
+      final uiStyleProperties = (defs['uiStyle']! as Map)['properties']! as Map;
+      expect(
+        styleGetters,
+        uiStyleProperties.keys.toSet(),
+        reason: 'UiStyle getters drifted from $defs.uiStyle.properties',
+      );
+
+      expect(
+        defs.containsKey('uiBreakpointStyles'),
+        isTrue,
+        reason: 'missing $defs.uiBreakpointStyles',
+      );
+      final breakpointProperties =
+          (defs['uiBreakpointStyles']! as Map)['properties']! as Map;
+      expect(
+        breakpointGetters,
+        breakpointProperties.keys.toSet(),
+        reason:
+            'UiBreakpointStyles getters drifted from '
+            '$defs.uiBreakpointStyles.properties',
+      );
+    });
+
+    test(
+      'a UiScreenDocument style with typography/spacing/breakpoints '
+      'validates, while an unknown key under style.breakpoints is rejected',
+      () {
+        final document = UiScreenDocument.fromTrusted(
+          screenId: 'typography-home',
+          title: 'Typography',
+          schemaVersion: 8,
+          root: const ZfaTextNode.fromTrusted(
+            contractId: 'display.title',
+            text: 'Hello',
+            style: UiStyle.fromTrusted(
+              typography: 'text.headline',
+              spacing: 'space.md',
+              breakpoints: UiBreakpointStyles.fromTrusted(
+                compact: UiStyle.fromTrusted(typography: 'text.body'),
+                medium: UiStyle.fromTrusted(spacing: 'space.lg'),
+                expanded: UiStyle.fromTrusted(typography: 'text.display'),
+              ),
+            ),
+          ),
+          initialLocalParams: const <String, Object?>{},
+        );
+
+        final wire = document.toWire();
+
+        // The clean fixture: the schema accepts the new uiStyle fields and
+        // every breakpoint member. Regression — the unfixed schema rejects
+        // typography/spacing/breakpoints under additionalProperties: false.
+        expect(validator.validate(wire, schema), isEmpty);
+
+        // Negative control: an unknown key under style.breakpoints is
+        // rejected. Checked against the uiStyle def directly — the
+        // whole-document oneOf would collapse the deep error into a
+        // "matches 0 variants" aggregate and hide the specific violation.
+        final brokenWire = jsonDecode(jsonEncode(wire)) as Map<String, Object?>;
+        final brokenStyle =
+            (brokenWire['root']! as Map<String, Object?>)['style']!
+                as Map<String, Object?>;
+        brokenStyle['breakpoints'] = <String, Object?>{
+          ...brokenStyle['breakpoints']! as Map<String, Object?>,
+          'wide': <String, Object?>{},
+        };
+        final violations = validator.validate(
+          brokenStyle,
+          _resolveSchema(schema, r'#/$defs/uiStyle'),
+        );
+        expect(violations, isNotEmpty);
+        expect(
+          violations.any((v) => v.contains('unexpected property "wide"')),
+          isTrue,
+          reason:
+              'expected an unexpected-property violation for '
+              'breakpoints.wide, got: $violations',
+        );
+      },
+    );
 
     test('unknown optional fields: schema rejects, reader tolerates, '
         'strict reader rejects', () {
