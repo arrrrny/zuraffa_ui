@@ -8,6 +8,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
+import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
+import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
+import 'package:zuraffa_ui/src/migration/ui_v8_codemod.dart';
 
 import '../../bin/migrate_ui_v8.dart' as cli;
 
@@ -18,6 +22,64 @@ import '../../bin/migrate_ui_v8.dart' as cli;
 /// properties under test are process-level: the exit code of a missing
 /// option value, an atomic rename instead of a truncating write, and a
 /// traversal that never follows a symlink.
+
+final class _CounterIntent implements ZorphyIntentBase {
+  const _CounterIntent(this.payload);
+
+  final Map<String, Object?> payload;
+
+  String intentDigest() => 'counter.inc:${payload['delta']}';
+
+  @override
+  String toString() => '_CounterIntent($payload)';
+}
+
+ZorphyBoundaryResult<ZorphyIntentBase> _counterIncFromWire(
+  Map<String, Object?> payload,
+) {
+  final delta = payload['delta'];
+  if (delta is! num) {
+    return BoundaryErr<ZorphyIntentBase>(
+      targetType: 'CounterIntent',
+      violations: [
+        FieldViolation(
+          path: '/delta',
+          expected: 'number',
+          actual: delta == null ? 'null' : delta.runtimeType.toString(),
+        ),
+      ],
+    );
+  }
+  return BoundaryOk<ZorphyIntentBase>(_CounterIntent(payload));
+}
+
+final class _RecordingController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _RecordingController() : _state = ZfaSignal<Object>(Object(), 0);
+
+  final ZfaSignal<Object> _state;
+  final List<ZorphyIntentBase> dispatches = <ZorphyIntentBase>[];
+
+  @override
+  ZfaSignal<Object> get state => _state;
+
+  @override
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async {
+    dispatches.add(intent);
+    return const Result<Object?, AppFailure>.ok(null);
+  }
+
+  @override
+  void dispose() {}
+}
+
+UiActionContext _dispatchContext() => const UiActionContext(
+  item: {'id': 'p-1'},
+);
+
 void main() {
   group('migrate_ui_v8 CLI (#258)', () {
     late Directory root;
@@ -306,5 +368,243 @@ void main() {
       expect(result.stdout, contains('real/home.json'));
       expect(result.stdout, isNot(contains('hidden.json')));
     });
+  });
+  group('UiV8Codemod v8 migration (#479)', () {
+    Map<String, Object?> migrateWire(String v7Json) {
+      final result = const UiV8Codemod().migrate(
+        v7Json,
+        document: 'test.v7.json',
+      );
+      expect(result.isOk, isTrue, reason: '${result.error}');
+      return result.migratedWire()!;
+    }
+
+    Map<String, Object?>? findNode(
+      Map<String, Object?> node,
+      String contractId,
+    ) {
+      if (node['contractId'] == contractId) return node;
+      final children = node['children'];
+      if (children is List) {
+        for (final child in children) {
+          if (child is Map<String, Object?>) {
+            final found = findNode(child, contractId);
+            if (found != null) return found;
+          }
+        }
+      }
+      return null;
+    }
+
+    Map<String, Object?> rootOf(Map<String, Object?> wire) =>
+        wire['root']! as Map<String, Object?>;
+
+    Map<String, Object?> intentOf(
+      Map<String, Object?> node,
+      String contractId,
+    ) => findNode(node, contractId)!['onTapIntent']! as Map<String, Object?>;
+
+    test('separator with orientation/thickness migrates to ZfaDividerNode', () {
+      final wire = migrateWire(
+        jsonEncode(<String, Object?>{
+          'schemaVersion': 1,
+          'root': <String, Object?>{
+            'widgetType': 'column',
+            'children': <Object?>[
+              <String, Object?>{
+                'widgetType': 'separator',
+                'id': 'sep1',
+                'orientation': 'vertical',
+                'thickness': 2,
+              },
+            ],
+          },
+        }),
+      );
+      final node = findNode(rootOf(wire), 'sep1')!;
+      expect(node['nodeType'], 'zfa_divider_node');
+      expect(node['orientation'], 'vertical');
+      expect(node['thickness'], 2);
+    });
+
+    test(
+      'separator with an invalid orientation is not forwarded',
+      () {
+        final result = const UiV8Codemod().migrate(
+          jsonEncode(<String, Object?>{
+            'schemaVersion': 1,
+            'root': <String, Object?>{
+              'widgetType': 'column',
+              'children': <Object?>[
+                <String, Object?>{
+                  'widgetType': 'separator',
+                  'id': 'sep2',
+                  'orientation': 'diagonal',
+                },
+              ],
+            },
+          }),
+          document: 'test.v7.json',
+        );
+        expect(result.isOk, isTrue);
+        final node = findNode(rootOf(result.migratedWire()!), 'sep2')!;
+        expect(node['nodeType'], 'zfa_divider_node');
+        expect(node.containsKey('orientation'), isFalse);
+        expect(
+          result.diagnostics.any(
+            (d) =>
+                d.kind == UiMigrationDiagnosticKind.droppedField &&
+                d.jsonPointer.endsWith('/orientation'),
+          ),
+          isTrue,
+        );
+      },
+    );
+
+    test(
+      'tabs with labeled panes migrates to ZfaTabsNode',
+      () {
+        final result = const UiV8Codemod().migrate(
+          jsonEncode(<String, Object?>{
+            'schemaVersion': 1,
+            'root': <String, Object?>{
+              'widgetType': 'column',
+              'children': <Object?>[
+                <String, Object?>{
+                  'widgetType': 'tabs',
+                  'id': 'tabs1',
+                  'value': 'account',
+                  'tabs': <Object?>[
+                    <String, Object?>{'value': 'account', 'label': 'Account'},
+                    <String, Object?>{'value': 'password', 'label': 'Password'},
+                  ],
+                  'panes': <Object?>[
+                    <String, Object?>{
+                      'value': 'account',
+                      'content': <Object?>[
+                        <String, Object?>{
+                          'widgetType': 'text',
+                          'text': 'account settings',
+                        },
+                      ],
+                    },
+                    <String, Object?>{
+                      'value': 'password',
+                      'content': <Object?>[
+                        <String, Object?>{
+                          'widgetType': 'text',
+                          'text': 'password settings',
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          }),
+          document: 'test.v7.json',
+        );
+        expect(result.isOk, isTrue);
+        expect(
+          result.diagnostics.where(
+            (d) => d.reason.contains('v8 has no tabs node'),
+          ),
+          isEmpty,
+          reason: 'the stale approximatedNode must be gone',
+        );
+        final node = findNode(rootOf(result.migratedWire()!), 'tabs1')!;
+        expect(node['nodeType'], 'zfa_tabs_node');
+        expect(node['labels'], <String>['Account', 'Password']);
+        expect(node['children'], hasLength(2));
+        final children = node['children']! as List;
+        final texts = children
+            .map((c) => (c as Map<String, Object?>)['text'])
+            .toList();
+        expect(texts, <String>['account settings', 'password settings']);
+        // the tabs-level selected value is still reported as dropped
+        expect(
+          result.diagnostics.any(
+            (d) =>
+                d.kind == UiMigrationDiagnosticKind.droppedField &&
+                d.jsonPointer.endsWith('/value'),
+          ),
+          isTrue,
+        );
+      },
+    );
+
+    test(
+      'action intent migrates to a kind map passing the kind check',
+      () async {
+        final wire = migrateWire(
+          jsonEncode(<String, Object?>{
+            'schemaVersion': 1,
+            'root': <String, Object?>{
+              'widgetType': 'column',
+              'children': <Object?>[
+                <String, Object?>{
+                  'widgetType': 'button',
+                  'id': 'btn1',
+                  'label': 'Increment',
+                  'action': <String, Object?>{
+                    'action': 'counter.inc',
+                    'args': <String, Object?>{'delta': 1},
+                  },
+                },
+                <String, Object?>{
+                  'widgetType': 'button',
+                  'id': 'btn2',
+                  'label': 'Spoof',
+                  'action': <String, Object?>{
+                    'action': 'counter.inc',
+                    'args': <String, Object?>{'kind': 'spoofed', 'delta': 2},
+                  },
+                },
+              ],
+            },
+          }),
+        );
+        final root = rootOf(wire);
+        final intent1 = intentOf(root, 'btn1');
+        expect(intent1['kind'], 'counter.inc');
+        expect(intent1['delta'], 1);
+        expect(intent1.containsKey('action'), isFalse);
+        expect(intent1.containsKey('args'), isFalse);
+
+        final intent2 = intentOf(root, 'btn2');
+        expect(
+          intent2['kind'],
+          'counter.inc',
+        ); // spoofed args.kind did not overwrite
+        expect(intent2['delta'], 2);
+        expect(intent2.containsKey('action'), isFalse);
+
+        // The emitted maps pass the UiActionDispatcher kind check and decode.
+        final controller = _RecordingController();
+        final dispatcher = UiActionDispatcher(
+          codecs: ZfaIntentCodecRegistry()
+            ..register('counter.inc', _counterIncFromWire),
+          controller: controller,
+        );
+        final ctx = _dispatchContext();
+        expect(
+          await dispatcher.dispatch(
+            intent1,
+            context: ctx,
+            sourceContractId: 'test.btn1',
+          ),
+          isA<UiActionDispatched>(),
+        );
+        expect(
+          await dispatcher.dispatch(
+            intent2,
+            context: ctx,
+            sourceContractId: 'test.btn2',
+          ),
+          isA<UiActionDispatched>(),
+        );
+        expect(controller.dispatches, hasLength(2));
+      },
+    );
   });
 }

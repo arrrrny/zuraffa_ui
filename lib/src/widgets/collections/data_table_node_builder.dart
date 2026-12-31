@@ -10,10 +10,9 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
-import 'package:zuraffa_ui/src/ast/ui_node.dart';
+import 'package:zuraffa_ui/ast.dart';
 import 'package:zuraffa_ui/src/binding/zfa_bound_builder.dart';
 import 'package:zuraffa_ui/src/components/table.dart';
-import 'package:zuraffa_ui/src/dispatch/ui_action_template.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/utils/json_pointer.dart';
 import 'package:zuraffa_ui/src/widgets/collections/collection_node_builders.dart';
@@ -56,16 +55,21 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
 
   String? get _entityType => collectionEntityType(widget.node);
 
+  /// Normalizes a column path to a JSON Pointer by ensuring a leading '/'.
+  static String _normalizePointer(String path) =>
+      path.startsWith('/') ? path : '/$path';
+
   void _toggleSort(String path) {
+    final normalized = _normalizePointer(path);
     setState(() {
-      if (_sortPath == path) {
+      if (_sortPath != null && _normalizePointer(_sortPath!) == normalized) {
         _sortDirection = _sortDirection == 'asc' ? 'desc' : 'asc';
       } else {
-        _sortPath = path;
+        _sortPath = normalized;
         _sortDirection = 'asc';
       }
     });
-    _dispatchSort(path, _sortDirection);
+    _dispatchSort(normalized, _sortDirection);
   }
 
   void _dispatchSort(String path, String direction) {
@@ -117,15 +121,16 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
   }
 
   Object? _sortValue(ZfaCollectionRow row, String path) {
+    final pointer = _normalizePointer(path);
     final typeName = row.typeName ?? _entityType;
     final resolver = widget.context.resolver;
     if (typeName == null || resolver == null) {
       final item = row.item;
-      return item == null ? null : readJsonPointer(item, path);
+      return item == null ? null : readJsonPointer(item, pointer);
     }
     final entity = row.entity ?? resolver.documentFor(typeName, row.key)?.value;
     if (entity == null) return null;
-    return resolver.selectPath(typeName, entity, path);
+    return resolver.selectPath(typeName, entity, pointer);
   }
 
   static int _compareValues(Object? a, Object? b) {
@@ -225,11 +230,15 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
   }
 
   Widget _headerCell(String path) {
+    final pointer = _normalizePointer(path);
     final typeName = _entityType;
     final resolver = widget.context.resolver;
     final sortable =
-        typeName != null && (resolver?.canResolvePath(typeName, path) ?? false);
-    final active = _sortPath == path;
+        typeName != null &&
+        (resolver?.canResolvePath(typeName, pointer) ?? false);
+    final active =
+        _sortPath != null &&
+        _normalizePointer(_sortPath!) == _normalizePointer(path);
     final label = _columnLabel(path);
     return _TapTarget(
       onTap: sortable ? () => _toggleSort(path) : null,
@@ -270,7 +279,7 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
   }
 
   Widget _cell(ZfaRowData data, String path) {
-    final pointer = path.startsWith('/') ? path : '/$path';
+    final pointer = _normalizePointer(path);
     final typeName = data.typeName ?? _entityType;
     final resolver = widget.context.resolver;
     final key = data.key;
@@ -284,7 +293,8 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
       final keySegment = _keySegment(key);
       if (keySegment != null) {
         return ZfaBoundBuilder(
-          binding: 'store:$typeName/${Uri.encodeComponent(keySegment)}$pointer',
+          binding:
+              'store:$typeName/${Uri.encodeComponent(keySegment)}${encodeJsonPointer(pointer)}',
           resolver: resolver,
           builder: (context, value) => Text(
             _format(value),

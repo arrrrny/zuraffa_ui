@@ -615,15 +615,42 @@ void main() {
 
       expect(calls, 1, reason: 'the second gap joins the in-flight resync');
       completer.complete(_document(_column(children: <UiNode>[_input()])));
-      await tester.pump();
+      // Let resync #1 complete and the follow-up resync (catching up to the
+      // frame-9 sent during it) run (#507).
+      for (var i = 0; i < 20 && calls < 2; i++) {
+        await tester.pump();
+      }
+      expect(
+        calls,
+        2,
+        reason: 'a follow-up resync catches up to frames sent during the first',
+      );
 
-      // The resynced revision is 5, so the next frame is 6, not a gap.
+      // Caught up to revision 9: frame 6 is stale (a duplicate) and frame 10
+      // is the next contiguous frame. On the unfixed tree _revision stayed 5,
+      // so frame 6 applied and frame 10 was a new gap.
       await link.send(
-        UiScreenLivePatchFrame(revision: 6, patch: titlePatch('Six')),
+        UiScreenLivePatchFrame(revision: 6, patch: titlePatch('Stale')),
       );
       await tester.pump();
-      expect(find.text('Six'), findsOneWidget);
-      expect(issues, isEmpty);
+      expect(
+        issues.where((i) => i.kind == UiScreenLiveIssueKind.duplicatePatch),
+        isNotEmpty,
+        reason: 'frame 6 is behind the caught-up revision 9',
+      );
+
+      await link.send(
+        UiScreenLivePatchFrame(revision: 10, patch: titlePatch('Ten')),
+      );
+      await tester.pump();
+      expect(find.text('Ten'), findsOneWidget);
+      expect(
+        issues
+            .where((i) => i.kind == UiScreenLiveIssueKind.duplicatePatch)
+            .length,
+        1,
+        reason: 'only the stale frame 6 duplicated; frame 10 applied cleanly',
+      );
     });
 
     testWidgets('a resync returning another screen is rejected', (

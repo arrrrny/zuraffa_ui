@@ -70,6 +70,14 @@ class _LiveUiFrameController {
   /// [_revision] backwards and install an older snapshot over a newer one.
   Future<void>? _resyncInFlight;
 
+  /// The highest revision seen on the stream while a resync was in flight.
+  ///
+  /// Frames that arrive during an in-flight resync and would start another one
+  /// are dropped by [requestResync]; remembering the highest of them lets the
+  /// completion queue a follow-up resync so the controller does not silently
+  /// stall behind the sender (issue #507).
+  int? _maxSeenRevision;
+
   /// Whether the store effect has already run once.
   bool _started = false;
 
@@ -138,6 +146,11 @@ class _LiveUiFrameController {
   void resetStreamState() {
     _revision = null;
     _resyncInFlight = null;
+    // Drop the max-seen revision too: an abandoned in-flight resync's
+    // completion would otherwise queue a stale follow-up on the fresh
+    // attachment and rewind _revision to the previous session (PR #550
+    // review finding).
+    _maxSeenRevision = null;
     _generation++;
   }
 
@@ -158,6 +171,16 @@ class _LiveUiFrameController {
           UiScreenLiveIssueKind.incompatibleProtocol,
           'protocol ${frame.protocolVersion} is not '
           '${UiScreenLivePatchFrame.currentProtocolVersion}',
+        );
+        return;
+      }
+      // A negative revision is corrupt, not a gap: reject it before the
+      // `frame.revision > 1` first-frame guard (which a negative value would
+      // otherwise fall through and apply, poisoning _revision). (issue #507)
+      if (frame.revision < 0) {
+        report(
+          UiScreenLiveIssueKind.corruptFrame,
+          'negative revision ${frame.revision}',
         );
         return;
       }
@@ -193,25 +216,46 @@ class _LiveUiFrameController {
   }
 
   void requestResync(UiScreenLivePatchFrame frame) {
-    if (_resyncInFlight != null) return;
-    final future = doResync(frame);
+    if (_resyncInFlight != null) {
+      // A resync is already running: remember how far the sender got so the
+      // completion can queue a follow-up instead of dropping the frame
+      // (issue #507).
+      if (frame.revision > (_maxSeenRevision ?? -1)) {
+        _maxSeenRevision = frame.revision;
+      }
+      return;
+    }
+    _startResync(frame.revision);
+  }
+
+  void _startResync(int revision) {
+    final future = doResync(revision);
     _resyncInFlight = future;
     unawaited(
       future.whenComplete(() {
         // A re-attach may have replaced it while this one was pending; only
         // clear the slot when it is still ours.
         if (identical(_resyncInFlight, future)) _resyncInFlight = null;
+        final maxSeen = _maxSeenRevision;
+        _maxSeenRevision = null;
+        final current = _revision;
+        // Frames that arrived during the resync may be newer than the snapshot
+        // that just landed: catch up with a follow-up instead of stalling
+        // behind the sender (issue #507).
+        if (maxSeen != null && (current == null || maxSeen > current)) {
+          _startResync(maxSeen);
+        }
       }),
     );
   }
 
-  Future<void> doResync(UiScreenLivePatchFrame frame) async {
+  Future<void> doResync(int revision) async {
     final resync = _state.widget.resync;
     if (resync == null) {
       report(
         UiScreenLiveIssueKind.revisionGap,
         'revision gap: expected ${(_revision ?? -1) + 1}, '
-        'got ${frame.revision}',
+        'got $revision',
       );
       return;
     }
@@ -225,7 +269,7 @@ class _LiveUiFrameController {
       if (_state.mounted && generation == _generation) {
         report(
           UiScreenLiveIssueKind.revisionGap,
-          'resync failed at revision ${frame.revision}: $error',
+          'resync failed at revision $revision: $error',
         );
       }
       return;
@@ -234,7 +278,7 @@ class _LiveUiFrameController {
     if (snapshot == null) {
       report(
         UiScreenLiveIssueKind.revisionGap,
-        'revision gap at ${frame.revision}: resync returned no snapshot',
+        'revision gap at $revision: resync returned no snapshot',
       );
       return;
     }
@@ -261,7 +305,7 @@ class _LiveUiFrameController {
     final last = _revision;
     // Never decrease: a delta may have advanced the revision while the
     // snapshot was in flight.
-    if (last == null || frame.revision > last) _revision = frame.revision;
+    if (last == null || revision > last) _revision = revision;
   }
 
   void apply(ZorphyPatch<UiScreenDocument> patch, {int? revision}) {

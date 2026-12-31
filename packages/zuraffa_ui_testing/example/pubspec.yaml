@@ -1,23 +1,32 @@
 name: zuraffa_ui_testing_example
 description: Runnable offline verification example for zuraffa_ui_testing.
 publish_to: none
+
+# Workspace member so it resolves zuraffa_ui/zuraffa_ui_testing against the
+# local working copies (not the hosted sidecar), removing the path/hosted mix
+# that made resolution forbidden (#562).
 resolution: workspace
 
 environment:
   sdk: ">=3.11.0 <4.0.0"
   flutter: ">=3.47.0"
 
+# Workspace member: resolved with the zuraffa_ui workspace so zuraffa_ui and
+# zuraffa_ui_testing resolve to the local working copies.
+
 dependencies:
   flutter:
     sdk: flutter
   zorphy_annotation: ^3.11.8
   zuraffa_core: ^8.0.0-dev.72
-  zuraffa_ui:
-    path: ../../..
+  # Workspace members: the root workspace resolves zuraffa_ui and
+  # zuraffa_ui_testing to the local working copies (hosted constraints are
+  # satisfied by the members). Path deps here conflicted with
+  # zuraffa_ui_testing's hosted zuraffa_ui in pub's solver.
+  zuraffa_ui: ^8.0.0-dev.72
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   very_good_analysis: ^11.0.0
-  zuraffa_ui_testing:
-    path: ..
+  zuraffa_ui_testing: ^8.0.0-dev.72
