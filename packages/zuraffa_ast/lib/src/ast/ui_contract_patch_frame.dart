@@ -18,6 +18,7 @@ import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_ast/src/ast/ui_node.dart';
 import 'package:zuraffa_ast/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ast/src/ast/ui_wire_result.dart';
+import 'package:zuraffa_ast/src/boundary/ui_screen_boundary_parser.dart';
 
 /// One leaf update: `set <field> on the node with <contractId>`.
 @immutable
@@ -175,6 +176,41 @@ final class UiPatchFieldNotSettable implements Exception {
       'field "${op.field}"';
 }
 
+/// A patch that would rewrite a node's identity or type.
+///
+/// `contractId` is a node's stable identity and `nodeType` its discriminator;
+/// replacing either through an op would orphan references or change the node's
+/// schema under the caller's feet, so such ops are forbidden (#500).
+final class UiPatchImmutableField implements Exception {
+  /// Creates the error for [op].
+  const UiPatchImmutableField(this.op);
+
+  /// The op that named an immutable field.
+  final UiPatchOp op;
+
+  @override
+  String toString() =>
+      'UiPatchImmutableField: node "${op.contractId}" cannot be patched on '
+      'immutable field "${op.field}"';
+}
+
+/// A patch whose result fails boundary validation: a duplicate contract id, a
+/// schema version the runtime does not speak, or an unparseable binding URI
+/// introduced by the patch (#500).
+final class UiPatchBoundaryViolation implements Exception {
+  /// Creates the error for the patched document's [violations].
+  const UiPatchBoundaryViolation(this.violations);
+
+  /// Why the patched document is out of contract.
+  final List<FieldViolation> violations;
+
+  @override
+  String toString() =>
+      'UiPatchBoundaryViolation: patched document failed boundary '
+      'validation: '
+      '${violations.map((v) => '${v.path} (${v.code})').join('; ')}';
+}
+
 /// One versioned frame of leaf updates.
 final class UiScreenPatchFrame {
   /// Creates a frame.
@@ -218,6 +254,26 @@ final class UiScreenPatchFrame {
   /// The wire key carrying the op list.
   static const String opsKey = 'ops';
 
+  /// The deepest node tree the patch walk descends; mirrors the codec default
+  /// (`UiNode.fromWire`'s `maxDepth`).
+  static const int maxPatchDepth = 64;
+
+  /// The most nodes the patch walk indexes; mirrors the schema and
+  /// `UiScreenBoundaryParser` document limit (`maxNodes`).
+  static const int maxPatchNodes = 500;
+
+  /// The most ops a decoded frame may carry; bounds decode work. A document
+  /// holds at most [maxPatchNodes] nodes, so a legitimate frame is far below.
+  static const int maxPatchOps = 10000;
+
+  /// The wire keys that identify a node and must not be patchable (#500).
+  static const String _contractIdField = 'contractId';
+  static const String _nodeTypeField = 'nodeType';
+
+  /// The single boundary parser every apply validates against.
+  static const UiScreenBoundaryParser _boundaryParser =
+      UiScreenBoundaryParser();
+
   /// The sender's monotonic revision.
   final int revision;
 
@@ -234,24 +290,95 @@ final class UiScreenPatchFrame {
     opsKey: <Object?>[for (final op in ops) op.toWire()],
   };
 
-  /// Applies every op to [document].
+  /// Applies every op to [document] in a single bounded pass (#500).
   ///
-  /// Returns the patched document, decoded again through the strict node
-  /// codec so an op can only land on a field the node vocabulary declares.
+  /// The root is encoded once, every op is applied to that one shared wire
+  /// (targets located by a single iterative, capped index), and the result is
+  /// decoded once through the strict node codec with a depth cap and then
+  /// validated once against the screen boundary. Applying all ops in one pass
+  /// keeps this O(tree + ops) instead of O(ops x tree), and the single
+  /// boundary validation rejects a patched document that would be out of
+  /// contract (duplicate contract ids, bad bindings, ...).
+  ///
   /// An op whose contract id is absent throws [UiPatchTargetMissing]; one
   /// naming a node that has no such settable field throws
-  /// [UiPatchFieldNotSettable]; one whose value does not decode throws an
-  /// [ArgumentError].
+  /// [UiPatchFieldNotSettable]; one that would rewrite a node's identity or
+  /// type (`contractId`/`nodeType`) throws [UiPatchImmutableField]; one whose
+  /// value does not decode throws an [ArgumentError]; and a frame whose result
+  /// fails boundary validation throws [UiPatchBoundaryViolation].
   ///
   /// [revision] is carried for the caller, not consulted here: the document
   /// tracks no revision, so ordering (apply only a newer frame) is the
   /// caller's responsibility.
   UiScreenDocument apply(UiScreenDocument document) {
-    var root = document.root;
-    for (final op in ops) {
-      root = _applyToNode(root, op);
+    // One extraction into a fresh, mutable wire; every op lands on it.
+    final rootWire = document.root.toWire();
+    // One iterative, capped index: contractId -> node wires with pointers.
+    final index = <String, List<_NodeRef>>{};
+    _indexNodes(rootWire, index);
+
+    // Per-op target pointer, aligned with [ops], for exact-violation
+    // attribution after the single decode.
+    final pointers = List<String?>.filled(ops.length, null);
+    for (var i = 0; i < ops.length; i++) {
+      final op = ops[i];
+      if (op.field == _contractIdField || op.field == _nodeTypeField) {
+        throw UiPatchImmutableField(op);
+      }
+      final refs = index[op.contractId];
+      if (refs == null || refs.isEmpty) throw UiPatchTargetMissing(op);
+      if (refs.length > 1) {
+        throw StateError(
+          'the document carries ${refs.length} nodes with contract id '
+          '"${op.contractId}"; contract ids must be unique',
+        );
+      }
+      final ref = refs.single;
+      pointers[i] = ref.pointer;
+      ref.wire[op.field] = op.value; // mutate the shared, fresh wire
     }
-    return document.copyWith(root: root);
+
+    // One strict decode (depth-capped), then one boundary validation.
+    final decoded = UiNode.fromWire(
+      rootWire,
+      mode: ZorphyWireMode.strict,
+    );
+    switch (decoded) {
+      case BoundaryOk<UiNode>(:final value):
+        final patched = document.copyWith(root: value);
+        final violations = _boundaryParser.validate(patched);
+        if (violations.isNotEmpty) throw UiPatchBoundaryViolation(violations);
+        return patched;
+      case BoundaryErr<UiNode>(:final violations):
+        // Exact target-pointer attribution: an `unknown_field` exactly at an
+        // op's target + field is not settable; anything else is a value/type
+        // rejection. No trailing-segment guessing (the #500 misclassification).
+        for (var i = 0; i < ops.length; i++) {
+          final op = ops[i];
+          final expected = '${pointers[i]}/${op.field}';
+          if (violations.any(
+            (v) => v.code == 'unknown_field' && v.path == expected,
+          )) {
+            throw UiPatchFieldNotSettable(op);
+          }
+        }
+        if (ops.length == 1) {
+          final op = ops.single;
+          throw ArgumentError.value(
+            op.value,
+            '${op.contractId}.${op.field}',
+            'rejected at ${violations.first.path}: expected '
+                '${violations.first.expected}, got ${violations.first.actual}',
+          );
+        }
+        final first = violations.first;
+        throw ArgumentError.value(
+          null,
+          'patched document',
+          'rejected at ${first.path}: expected ${first.expected}, '
+              'got ${first.actual}',
+        );
+    }
   }
 
   /// Decodes [raw], enforcing the protocol version and the one-op-per-leaf
@@ -304,6 +431,18 @@ final class UiScreenPatchFrame {
         ),
       );
     } else {
+      if (opsRaw.length > maxPatchOps) {
+        return WireErr<UiScreenPatchFrame>(
+          <WireViolation>[
+            WireViolation(
+              path: '/$opsKey',
+              expected: 'at most $maxPatchOps ops',
+              actual: '${opsRaw.length}',
+              code: 'too_many_patch_ops',
+            ),
+          ],
+        );
+      }
       for (var i = 0; i < opsRaw.length; i++) {
         final op = UiPatchOp.fromWire(opsRaw[i], '/$opsKey/$i', violations);
         if (op != null) ops.add(op);
@@ -344,58 +483,68 @@ final class UiScreenPatchFrame {
     );
   }
 
-  UiNode _applyToNode(UiNode node, UiPatchOp op) {
-    final wire = node.toWire();
-    final matches = <Map<String, Object?>>[];
-    _collectNodes(wire, op.contractId, matches);
-    if (matches.isEmpty) throw UiPatchTargetMissing(op);
-    if (matches.length > 1) {
-      throw StateError(
-        'the document carries ${matches.length} nodes with contract id '
-        '"${op.contractId}"; contract ids must be unique',
-      );
-    }
-    matches.single[op.field] = op.value;
-    final decoded = UiNode.fromWire(wire, mode: ZorphyWireMode.strict);
-    switch (decoded) {
-      case BoundaryOk<UiNode>(:final value):
-        return value;
-      case BoundaryErr<UiNode>(:final violations):
-        // The strict decode reports the unknown key at its full pointer
-        // (`/children[0]/notAField`), so match on the trailing segment.
-        final leaf = '/${op.field}';
-        final unknownField = violations.any(
-          (v) =>
-              v.code == 'unknown_field' &&
-              (v.path == leaf || v.path.endsWith(leaf)),
-        );
-        if (unknownField) throw UiPatchFieldNotSettable(op);
-        final first = violations.first;
+  /// Indexes every node in [root] by contract id with its JSON pointer.
+  ///
+  /// Iterative (explicit stack) and bounded: depth and node count are capped,
+  /// so a pathological tree fails closed instead of recursing or running away
+  /// (#500). This replaces the old recursive `_collectNodes`, which the old
+  /// per-op apply ran once per op and risked stack overflow on deep input.
+  static void _indexNodes(
+    Map<String, Object?> root,
+    Map<String, List<_NodeRef>> out, {
+    int maxDepth = maxPatchDepth,
+    int maxNodes = maxPatchNodes,
+  }) {
+    final stack = <(Object?, String, int)>[(root, '', 0)];
+    var nodeCount = 0;
+    while (stack.isNotEmpty) {
+      final (value, pointer, depth) = stack.removeLast();
+      if (depth > maxDepth) {
         throw ArgumentError.value(
-          op.value,
-          '${op.contractId}.${op.field}',
-          'rejected at ${first.path}: expected ${first.expected}, '
-              'got ${first.actual}',
+          depth,
+          'depth',
+          'document exceeds maxPatchDepth $maxDepth',
         );
-    }
-  }
-
-  static void _collectNodes(
-    Object? value,
-    String contractId,
-    List<Map<String, Object?>> out,
-  ) {
-    if (value is Map<String, Object?>) {
-      if (value['nodeType'] is String && value['contractId'] == contractId) {
-        out.add(value);
       }
-      for (final child in value.values) {
-        _collectNodes(child, contractId, out);
-      }
-    } else if (value is List) {
-      for (final item in value) {
-        _collectNodes(item, contractId, out);
+      if (value is Map<String, Object?>) {
+        final nodeType = value['nodeType'];
+        final contractId = value['contractId'];
+        if (nodeType is String && contractId is String) {
+          if (++nodeCount > maxNodes) {
+            throw ArgumentError.value(
+              nodeCount,
+              'nodes',
+              'document exceeds maxPatchNodes $maxNodes',
+            );
+          }
+          (out[contractId] ??= <_NodeRef>[]).add((
+            wire: value,
+            pointer: pointer,
+          ));
+        }
+        for (final entry in value.entries) {
+          final child = entry.value;
+          if (child is Map<String, Object?>) {
+            stack.add((child, '$pointer/${entry.key}', depth + 1));
+          } else if (child is List) {
+            for (var i = 0; i < child.length; i++) {
+              final item = child[i];
+              if (item is Map<String, Object?> || item is List) {
+                stack.add((item, '$pointer/${entry.key}[$i]', depth + 1));
+              }
+            }
+          }
+        }
+      } else if (value is List) {
+        for (var i = 0; i < value.length; i++) {
+          final item = value[i];
+          if (item is Map<String, Object?> || item is List) {
+            stack.add((item, '$pointer[$i]', depth + 1));
+          }
+        }
       }
     }
   }
 }
+
+typedef _NodeRef = ({Map<String, Object?> wire, String pointer});
