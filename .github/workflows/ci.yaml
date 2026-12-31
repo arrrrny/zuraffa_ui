@@ -57,11 +57,15 @@ jobs:
       - name: Activate zfa
         run: dart pub global activate zuraffa_codegen "$ZURAFFA_CODEGEN_VERSION"
       - name: Proof check
-        # TODO(arrrrny/zuraffa_codegen#1246): `zfa proof check` exits 2 on this
-        # repo today (the generated ZFA014 share and the ZFA010/ZFA012 slice are
-        # still open), so it is advisory until those land. A permanently red
-        # check on every PR and on master would train everyone to ignore it and
-        # mask a real regression later.
+        # Advisory: `zfa proof check` exits non-zero on this repo with 11 ZFA014
+        # errors — all pre-existing lint-suppression (`ignore`) comments
+        # (avoid_catching_errors / deprecated_member_use / must_be_immutable and
+        # the generated component_aliases.dart:6 file ignore), out of scope here.
+        # The 5 ZFA012 errors from the deprecated ZfaXray*.toJson() aliases are
+        # removed by this PR (issue #487), leaving zero ZFA012. The ZFA014 share
+        # stays open until those suppressions are revisited; a permanently red
+        # check would train everyone to ignore it and mask a real regression
+        # later, so it stays advisory (continue-on-error).
         continue-on-error: true
         run: |
           # The activated executables live in the pub-cache bin.
