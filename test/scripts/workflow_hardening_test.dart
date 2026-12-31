@@ -391,17 +391,21 @@ String jobRawText(String jobName) {
 }
 
 group('loc-ceiling job covers the monorepo packages (#523)', () {
-  test('scans root lib and packages/zuraffa_ast/lib and packages/zuraffa_ui_testing/lib', () {
+  test('scans root lib and both package lib dirs', () {
     final run = jobStepRun(
       'loc-ceiling',
       'Fail on any hand-written lib file over 600 LOC',
     );
-    expect(run, contains('find lib'), reason: 'root lib must stay in the scan');
+    expect(
+      run,
+      contains('find lib'),
+      reason: 'root lib must stay in the scan',
+    );
     expect(run, contains('packages/zuraffa_ast/lib'));
     expect(run, contains('packages/zuraffa_ui_testing/lib'));
   });
 
-  test('explicitly handles the generated schema payload instead of counting it', () {
+  test('explicitly handles the generated schema payload', () {
     final run = jobStepRun(
       'loc-ceiling',
       'Fail on any hand-written lib file over 600 LOC',
@@ -409,8 +413,8 @@ group('loc-ceiling job covers the monorepo packages (#523)', () {
     expect(
       run,
       contains('ui_screen_json_schema_payload.dart'),
-      reason: 'the generated schema payload must be explicitly excluded/handled, '
-          'not silently counted as a hand-written violation',
+      reason: 'the generated schema payload must be explicitly '
+          'excluded/handled, not silently counted',
     );
   });
 });
