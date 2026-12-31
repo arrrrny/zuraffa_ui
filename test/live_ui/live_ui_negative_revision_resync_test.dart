@@ -189,9 +189,9 @@ void main() {
       tester,
       resync: () {
         calls++;
-        // The first resync (triggered by the gap) is held open so a second
-        // gap frame can arrive while it is in flight; the follow-up returns
-        // at once.
+        // The first resync (triggered by the gap) is held open so a second gap
+        // frame can arrive while it is in flight; the follow-up returns at
+        // once.
         if (calls == 1) return r1.future;
         return Future.syncValue(
           _document(_column(<UiNode>[_text('display.title', 'CAUGHT')])),
