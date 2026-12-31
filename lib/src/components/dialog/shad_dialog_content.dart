@@ -28,26 +28,26 @@ Widget _buildShadDialogContent(BuildContext context, ShadDialog dialogWidget) {
               effectiveDialogTheme.closeIconData == null
           ? null
           : ShadIconButton.ghost(
-                icon: Icon(
-                  size: 16,
-                  dialogWidget.closeIconData ??
-                      effectiveDialogTheme.closeIconData ??
-                      LucideIcons.x,
-                ),
-                // 44x44 logical hit target (>= 36 minimum; 44 on touch) so
-                // the close control is not a 20x20 target (#527 A5).
-                width: 44,
-                height: 44,
-                padding: EdgeInsets.zero,
-                foregroundColor: theme.colorScheme.foreground.withValues(
-                  alpha: .5,
-                ),
-                hoverBackgroundColor: const Color(0x00000000),
-                hoverForegroundColor: theme.colorScheme.foreground,
-                pressedForegroundColor: theme.colorScheme.foreground,
-                semanticLabel: closeLabel,
-                onPressed: () => Navigator.of(context).pop(),
-              ));
+              icon: Icon(
+                size: 16,
+                dialogWidget.closeIconData ??
+                    effectiveDialogTheme.closeIconData ??
+                    LucideIcons.x,
+              ),
+              // 44x44 logical hit target (>= 36 minimum; 44 on touch) so
+              // the close control is not a 20x20 target (#527 A5).
+              width: 44,
+              height: 44,
+              padding: EdgeInsets.zero,
+              foregroundColor: theme.colorScheme.foreground.withValues(
+                alpha: .5,
+              ),
+              hoverBackgroundColor: const Color(0x00000000),
+              hoverForegroundColor: theme.colorScheme.foreground,
+              pressedForegroundColor: theme.colorScheme.foreground,
+              semanticLabel: closeLabel,
+              onPressed: () => Navigator.of(context).pop(),
+            ));
 
   final effectiveCloseIconPosition =
       dialogWidget.closeIconPosition ??
