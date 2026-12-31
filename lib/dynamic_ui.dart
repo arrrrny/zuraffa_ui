@@ -19,6 +19,7 @@ export 'src/ast/zfa_breakpoint.dart';
 export 'src/boundary/ui_boundary_error_card.dart';
 export 'src/boundary/ui_screen_boundary_parser.dart';
 // Devtools (debug/profile-only X-Ray surface)
+export 'src/devtools/zfa_contract_inspector_overlay.dart';
 export 'src/devtools/zfa_xray_actions.dart';
 export 'src/devtools/zfa_xray_element.dart';
 export 'src/devtools/zfa_xray_seam.dart';

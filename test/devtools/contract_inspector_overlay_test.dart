@@ -11,12 +11,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
-import 'package:zuraffa_ui/src/ast/ui_node.dart';
-import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/dynamic_ui.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_two_way_binding.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
-import 'package:zuraffa_ui/src/devtools/zfa_contract_inspector_overlay.dart';
 
 final class _Draft {
   const _Draft({this.title = '', this.token = ''});
@@ -204,6 +202,52 @@ void main() {
     expect(find.textContaining('path: Product/sku-1/price'), findsOne);
     expect(find.textContaining('note:'), findsOne);
   });
+
+  testWidgets(
+    'overlay controls clear MediaQuery padding insets; child untouched',
+    (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            padding: EdgeInsets.only(top: 44, bottom: 34, left: 16, right: 16),
+          ),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: SizedBox(
+              width: 400,
+              height: 600,
+              child: _overlay(uiState: binder),
+            ),
+          ),
+        ),
+      );
+
+      // The toggle rail is wrapped in SafeArea(right: false): it clears the
+      // top/bottom/left insets without shifting horizontally on the right.
+      final toggleTopLeft = tester.getTopLeft(
+        find.byKey(ZfaContractInspectorOverlay.toggleKey),
+      );
+      expect(toggleTopLeft.dy, greaterThanOrEqualTo(44));
+      expect(toggleTopLeft.dx, greaterThanOrEqualTo(16));
+
+      // The details panel is wrapped in SafeArea(top: false): after selecting a
+      // node its bottom edge clears the bottom inset.
+      await tester.tap(_badge('checkout-button'));
+      await tester.pump();
+      final detailsBottom = tester
+          .getRect(find.byKey(ZfaContractInspectorOverlay.detailsKey))
+          .bottom;
+      expect(detailsBottom, lessThanOrEqualTo(600 - 34));
+
+      // widget.child sits outside SafeArea: its layout is untouched by the
+      // insets.
+      final childTopLeft = tester.getTopLeft(find.text('rendered-child'));
+      expect(childTopLeft.dx, 0);
+      expect(childTopLeft.dy, 0);
+    },
+  );
 
   test('the inspector is a debug-only surface', () {
     expect(ZfaContractInspectorOverlay.isEnabledInThisBuild, kDebugMode);
