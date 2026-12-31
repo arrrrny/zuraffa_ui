@@ -291,19 +291,18 @@ class _ShadAccordionItemState<T> extends State<ShadAccordionItem<T>>
   @override
   void didUpdateWidget(covariant ShadAccordionItem<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Internal -> external: detach from internal, attach to external.
-    if (oldWidget.focusNode == null && widget.focusNode != null) {
-      _focusNode?.removeListener(onFocusChange);
-      _focusNode?.dispose();
-      _focusNode = null;
-      widget.focusNode!.addListener(onFocusChange);
-    }
-    // External -> internal: detach from external, create internal, attach.
-    if (oldWidget.focusNode != null && widget.focusNode == null) {
-      oldWidget.focusNode!.removeListener(onFocusChange);
-      _focusNode?.dispose();
-      _focusNode = FocusNode();
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _focusNode)?.removeListener(onFocusChange);
+      if (oldWidget.focusNode == null) {
+        // The internal node is no longer in use: it is ours to dispose.
+        _focusNode?.dispose();
+        _focusNode = null;
+      }
+      if (widget.focusNode == null) {
+        _focusNode = FocusNode();
+      }
       focusNode.addListener(onFocusChange);
+      hovered.value = focusNode.hasFocus;
     }
   }
 
