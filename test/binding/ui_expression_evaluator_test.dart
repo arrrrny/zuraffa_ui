@@ -507,6 +507,24 @@ void main() {
         diagnosticOfFault(UiExpressionFault.limitExceeded),
       );
     });
+
+    test('a cyclic value compared to itself is true (identity shortcut)', () {
+      final a = <String, Object?>{'self': null};
+      a['self'] = a;
+      final resolve = fromMap({'ui:/x': a});
+      expect(valueOf(compile('ui:/x == ui:/x', resolve: resolve)), isTrue);
+    });
+
+    test('lists and maps of different lengths are not equal', () {
+      final resolve = fromMap({
+        'ui:/la': <Object?>[1, 2],
+        'ui:/lb': <Object?>[1, 2, 3],
+        'ui:/ma': <String, Object?>{'a': 1},
+        'ui:/mb': <String, Object?>{'a': 1, 'b': 2},
+      });
+      expect(valueOf(compile('ui:/la == ui:/lb', resolve: resolve)), isFalse);
+      expect(valueOf(compile('ui:/ma == ui:/mb', resolve: resolve)), isFalse);
+    });
   });
 
   test('the evaluator uses no mirrors and no dynamic property maps', () {
