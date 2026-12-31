@@ -342,6 +342,18 @@ void main() {
 
       expect(find.text('Hello from host'), findsOneWidget);
       expect(find.text('Hello from local'), findsNothing);
+
+      // X-Ray capture: the host-with-localParams path must win in capture too.
+      // Without this, reverting live_ui_binding_resolver.dart's capture
+      // dispatch to the old `startsWith('local:')` workaround would still pass
+      // the suite — the regression test only covers the fallback direction.
+      final probe = ZfaXraySeam.activeProbe!;
+      final greeting = _nodeById(_captureJson(probe), 'greeting');
+      expect(greeting, isNotNull, reason: 'the local binding must be captured');
+      expect(greeting!['resolvedText'], 'Hello from host');
+      final title = _nodeById(_captureJson(probe), 'title');
+      expect(title, isNotNull, reason: 'the store binding must be captured');
+      expect(title!['resolvedText'], 'Home');
     },
   );
 }
