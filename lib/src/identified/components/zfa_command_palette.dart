@@ -42,26 +42,25 @@ class ZfaCommand {
   final VoidCallback? onSelected;
 }
 
-/// A `Cmd+K` command palette over [child].
+/// A command palette over [child] that opens on `Cmd+K`/`Ctrl+K`, or on
+/// [shortcut] when one is given.
 ///
-/// Pressing [shortcut] anywhere in the focused subtree opens a modal palette:
-/// a filter input, a keyboard-navigable result list (arrow keys, Enter, Escape)
-/// and the [commands]. Choosing a command pops the palette and runs its
-/// [ZfaCommand.onSelected] (and [onSelected]).
+/// Pressing the accelerator anywhere in the focused subtree opens a modal
+/// palette: a filter input, a keyboard-navigable result list (arrow keys,
+/// Enter, Escape) and the [commands]. Choosing a command pops the palette and
+/// runs its [ZfaCommand.onSelected] (and [onSelected]).
 class ZfaCommandPalette extends StatefulWidget with ZfaContract {
   /// Creates a command palette.
   const ZfaCommandPalette({
     super.key,
     required this.commands,
     required this.child,
-    this.shortcut = const SingleActivator(
-      LogicalKeyboardKey.keyK,
-      meta: true,
-    ),
+    this.shortcut,
     this.placeholder = 'Type a command…',
     this.emptyLabel = 'No matching command',
     this.onSelected,
     this.contractEnabled = true,
+    this.autofocus = false,
   });
 
   /// The commands to offer.
@@ -71,7 +70,11 @@ class ZfaCommandPalette extends StatefulWidget with ZfaContract {
   final Widget child;
 
   /// The accelerator that opens the palette.
-  final ShortcutActivator shortcut;
+  ///
+  /// When null (the default) the palette binds both `Cmd+K` and `Ctrl+K`, so
+  /// it opens on every platform; set this to bind a custom accelerator
+  /// instead.
+  final ShortcutActivator? shortcut;
 
   /// The filter field's placeholder.
   final String placeholder;
@@ -87,6 +90,13 @@ class ZfaCommandPalette extends StatefulWidget with ZfaContract {
 
   @override
   final bool contractEnabled;
+
+  /// Whether the palette takes initial keyboard focus.
+  ///
+  /// Defaults to `false` so several desktop widgets can mount inside one
+  /// workspace shell without contending for initial focus; the host opts
+  /// in explicitly.
+  final bool autofocus;
 
   /// Opens the palette imperatively and returns the chosen command.
   static Future<ZfaCommand?> open(
@@ -125,11 +135,18 @@ class _ZfaCommandPaletteState extends State<ZfaCommandPalette> {
 
   @override
   Widget build(BuildContext context) {
+    final bindings = <ShortcutActivator, VoidCallback>{};
+    if (widget.shortcut != null) {
+      bindings[widget.shortcut!] = _open;
+    } else {
+      bindings[const SingleActivator(LogicalKeyboardKey.keyK, meta: true)] =
+          _open;
+      bindings[const SingleActivator(LogicalKeyboardKey.keyK, control: true)] =
+          _open;
+    }
     return CallbackShortcuts(
-      bindings: <ShortcutActivator, VoidCallback>{
-        widget.shortcut: _open,
-      },
-      child: Focus(autofocus: true, child: widget.child),
+      bindings: bindings,
+      child: Focus(autofocus: widget.autofocus, child: widget.child),
     );
   }
 }

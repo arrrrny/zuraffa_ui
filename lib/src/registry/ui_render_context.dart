@@ -163,9 +163,13 @@ final class UiRenderContext {
   /// instead of minting an empty resolver per read. It is cached for the
   /// context's lifetime, so the documents and preview signals it owns are
   /// reused across builds.
-  ZfaBindingResolver get bindingResolver =>
-      resolver ??
-      (_fallbackResolver ??= ZfaBindingResolver(
+  ZfaBindingResolver get bindingResolver => resolver ?? _documentResolver;
+
+  /// The document-scoped resolver: a [ZfaBindingResolver] over this context's
+  /// store and the document's own inline JSON, created on first use. A host
+  /// resolver that does not own `local:` falls back to it.
+  ZfaBindingResolver get _documentResolver =>
+      _fallbackResolver ??= ZfaBindingResolver(
         owner: this,
         store: store,
         // The document's own inline JSON is what a `local:` binding
@@ -173,24 +177,27 @@ final class UiRenderContext {
         // document's new parameters visible to every binding that resolves
         // through the fallback.
         localParams: () => localParams,
-      ));
+      );
 
   ZfaBindingResolver? _fallbackResolver;
 
   /// The resolver [reference] reads through in a display leaf, a template
   /// span or an `enabledWhen` expression.
   ///
-  /// The host's [resolver] owns every scheme when it supplied one. Without a
-  /// host resolver only `local:` still resolves, through [bindingResolver]:
-  /// it addresses the document's own inline JSON, which this context always
-  /// carries. Every other scheme stays unresolved, preserving the contract
-  /// that a binding without a host resolver renders its static fallback.
+  /// The host's [resolver] owns every scheme when it supplied one — except
+  /// `local:`, which the host owns only when it carries its own `localParams`
+  /// ([ZfaBindingResolver.hasLocalParams]). Otherwise `local:` falls back to
+  /// the document-scoped resolver ([_documentResolver]), which addresses the
+  /// document's own inline JSON. Without a host resolver, `local:` resolves
+  /// through that same document-scoped resolver and every other scheme stays
+  /// unresolved, preserving the contract that a binding without a host
+  /// resolver renders its static fallback.
   ZfaBindingResolver? bindingResolverFor(String reference) {
     final host = resolver;
-    if (host != null) return host;
-    return ZfaBindingUri.parse(reference) is ZfaLocalBindingUri
-        ? bindingResolver
-        : null;
+    if (ZfaBindingUri.parse(reference) is ZfaLocalBindingUri) {
+      return host != null && host.hasLocalParams ? host : _documentResolver;
+    }
+    return host;
   }
 
   /// Compiled `visibleWhen` expressions, one per `(node, source)`.

@@ -140,10 +140,22 @@ mixin _MigrationSupport {
     final name = action['action'];
     if (name is! String) return action;
     final args = action['args'];
-    return <String, Object?>{
-      'action': name,
-      if (args is Map) 'args': _asMap(args),
-    };
+    if (args is! Map) return <String, Object?>{'kind': name};
+    final flattened = <String, Object?>{..._asMap(args)};
+    if (flattened.containsKey('kind')) {
+      // The intent kind is the discriminator the dispatcher reads from
+      // `/kind`; an argument that happens to be named `kind` must not
+      // overwrite it.
+      flattened.remove('kind');
+      report(
+        UiMigrationDiagnosticKind.decision,
+        '$path/$key/args/kind',
+        "the argument 'kind' was dropped; the intent kind "
+            "'$name' is the discriminator",
+        'InteractiveUiNode.onTapIntent / onSubmittedIntent',
+      );
+    }
+    return <String, Object?>{'kind': name, ...flattened};
   }
 
   static String _dotted(String pointer) {

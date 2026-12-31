@@ -65,28 +65,124 @@ String _describeViolation(FieldViolation violation) =>
     '${violation.path} (expected ${violation.expected}, '
     'got ${violation.actual})';
 
+/// A value pair for the [ _sameValue ] open-set: identity on both slots, so
+/// re-entering the SAME two object instances is a cycle, while two distinct
+/// but equal instances are not.
+@immutable
+class _ValuePair {
+  const _ValuePair(this.a, this.b);
+
+  final Object? a;
+  final Object? b;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _ValuePair && identical(a, other.a) && identical(b, other.b);
+
+  @override
+  int get hashCode => Object.hash(identityHashCode(a), identityHashCode(b));
+}
+
+/// One entry on the [ _sameValue ] work stack: a pair to compare, or the
+/// closing marker that drops a container's pair from the open set once its
+/// children have been processed.
+class _ValueItem {
+  _ValueItem(this.a, this.b, this.closing);
+
+  final Object? a;
+  final Object? b;
+
+  /// True when this item closes the container pair (a, b) rather than being
+  /// one more pair to compare.
+  final bool closing;
+}
+
 /// Structural equality for bound values: two diagnostics with the same fault
-/// are the same value, and two lists are the same value when their elements
-/// are, so a recompute that changes nothing does not notify.
+/// are the same value, and two lists/maps are the same value when their
+/// elements/entries are, so a recompute that changes nothing does not notify.
 ///
-/// The list case matters: `ZfaStore.watchQuery` mints a fresh
+/// The list/map case matters: `ZfaStore.watchQuery` mints a fresh
 /// `List.unmodifiable` on every recompute, so two equal query results are
 /// never `==` and identity comparison would notify on every mutation of the
-/// type.
+/// type. `Map`s now compare by content too, so an equal Map copy no longer
+/// notifies.
+///
+/// The walk is iterative over an explicit stack, so a deeply nested value
+/// cannot overflow the stack, and an open-set keyed by value identity
+/// terminates cycles (a re-entered pair is a cycle and the structures agree
+/// there). Scalars and diagnostics keep their previous comparison.
 bool _sameValue(Object? a, Object? b) {
+  if (identical(a, b)) return true;
   if (a is ZfaBindingDiagnostic && b is ZfaBindingDiagnostic) {
     return a.fault == b.fault &&
         a.binding == b.binding &&
         a.message == b.message;
   }
-  if (a is List && b is List) {
-    if (a.length != b.length) return false;
-    for (var index = 0; index < a.length; index++) {
-      if (!_sameValue(a[index], b[index])) return false;
+  final open = <_ValuePair>{};
+  final stack = <_ValueItem>[_ValueItem(a, b, false)];
+  while (stack.isNotEmpty) {
+    final item = stack.last;
+    if (item.closing) {
+      open.remove(_ValuePair(item.a, item.b));
+      stack.removeLast();
+      continue;
     }
-    return true;
+    final x = item.a;
+    final y = item.b;
+    if (identical(x, y)) {
+      stack.removeLast();
+      continue;
+    }
+    if (x is ZfaBindingDiagnostic && y is ZfaBindingDiagnostic) {
+      if (x.fault == y.fault &&
+          x.binding == y.binding &&
+          x.message == y.message) {
+        stack.removeLast();
+        continue;
+      }
+      return false;
+    }
+    if (x is List && y is List) {
+      if (x.length != y.length) return false;
+      _pushContainer(stack, open, x, y, [
+        for (var i = 0; i < x.length; i++) _ValueItem(x[i], y[i], false),
+      ]);
+    } else if (x is Map && y is Map) {
+      if (x.length != y.length) return false;
+      if (x.keys.any((k) => !y.containsKey(k))) return false;
+      _pushContainer(stack, open, x, y, [
+        for (final k in x.keys) _ValueItem(x[k], y[k], false),
+      ]);
+    } else if (x is List || x is Map || y is List || y is Map) {
+      return false; // a container against a non-container, or List vs Map
+    } else {
+      if (x != y) return false;
+      stack.removeLast();
+      continue;
+    }
   }
-  return a == b;
+  return true;
+}
+
+/// Pushes a container pair [x]/[y] and its pre-built [children] onto [stack],
+/// marking the pair open and, on a re-entry (cycle), dropping it as equal.
+/// The closing marker removes the pair from [open] once all children run.
+void _pushContainer(
+  List<_ValueItem> stack,
+  Set<_ValuePair> open,
+  Object? x,
+  Object? y,
+  List<_ValueItem> children,
+) {
+  final key = _ValuePair(x, y);
+  if (!open.add(key)) {
+    // A re-entered container is a cycle; treat it as equal and drop it.
+    stack.removeLast();
+    return;
+  }
+  stack.removeLast();
+  stack.add(_ValueItem(x, y, true)); // close marker, below the children
+  children.reversed.forEach(stack.add);
 }
 
 /// Resolves an entity type name and JSON Pointer to a [ZorphyLens].
@@ -439,50 +535,84 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
   }
 
   /// Checks the wire shape [ZorphyFilter.fromWire] assumes, so its casts
-  /// never fail with a [TypeError].
+  /// never fail with a [TypeError], and bounds the walk so a crafted
+  /// `store-query:` wire cannot overflow the stack.
   ///
-  /// The decode documents [FormatException] for a bad wire; every shape it
-  /// would instead cast blindly (`op` / `field` text, a nested filter map, the
-  /// `and`/`or` filter list) is rejected here with that same exception.
+  /// The walk is iterative (explicit stack, no recursion) and caps depth and
+  /// node count; both throw the documented [FormatException], which
+  /// `_bindStoreQuery` maps to an `invalidQuery` diagnostic. Rejections match
+  /// the old per-node shape checks exactly; the caps only bound the work.
   static void _validateFilterWire(Map<String, Object?> wire) {
-    final op = wire['op'];
-    if (op != null && op is! String) {
-      throw FormatException(
-        'Invalid ZorphyFilter wire (op must be text): $wire',
-      );
-    }
-    final field = wire['field'];
-    if (field != null && field is! String) {
-      throw FormatException(
-        'Invalid ZorphyFilter wire (field must be text): $wire',
-      );
-    }
-    switch (op) {
-      case 'nested':
-      case 'not':
-        final filter = wire['filter'];
-        if (filter is! Map<String, Object?>) {
-          throw FormatException(
-            'Invalid ZorphyFilter wire (filter must be a map): $wire',
-          );
-        }
-        _validateFilterWire(filter);
-      case 'and':
-      case 'or':
-        final filters = wire['filters'];
-        if (filters is! List) {
-          throw FormatException(
-            'Invalid ZorphyFilter wire (filters must be a list): $wire',
-          );
-        }
-        for (final entry in filters) {
-          if (entry is! Map<String, Object?>) {
+    const maxDepth = 64;
+    const maxNodes = 2000;
+    final nodes = [wire];
+    final depths = [1];
+    var count = 1;
+    while (nodes.isNotEmpty) {
+      final node = nodes.last;
+      final depth = depths.last;
+      nodes.removeLast();
+      depths.removeLast();
+      if (depth > maxDepth) {
+        throw FormatException(
+          'ZorphyFilter wire is nested too deeply (max depth $maxDepth, '
+          'reached depth $depth)',
+        );
+      }
+      final op = node['op'];
+      if (op != null && op is! String) {
+        throw FormatException(
+          'Invalid ZorphyFilter wire (op must be text) at depth $depth',
+        );
+      }
+      final field = node['field'];
+      if (field != null && field is! String) {
+        throw FormatException(
+          'Invalid ZorphyFilter wire (field must be text) at depth $depth',
+        );
+      }
+      switch (op) {
+        case 'nested':
+        case 'not':
+          final filter = node['filter'];
+          if (filter is! Map<String, Object?>) {
             throw FormatException(
-              'Invalid ZorphyFilter wire (every filter must be a map): $wire',
+              'Invalid ZorphyFilter wire (filter must be a map) at depth '
+              '$depth',
             );
           }
-          _validateFilterWire(entry);
-        }
+          if (++count > maxNodes) {
+            throw const FormatException(
+              'ZorphyFilter wire is too large (max nodes $maxNodes)',
+            );
+          }
+          nodes.add(filter);
+          depths.add(depth + 1);
+        case 'and':
+        case 'or':
+          final filters = node['filters'];
+          if (filters is! List) {
+            throw FormatException(
+              'Invalid ZorphyFilter wire (filters must be a list) at depth '
+              '$depth',
+            );
+          }
+          for (final entry in filters) {
+            if (entry is! Map<String, Object?>) {
+              throw FormatException(
+                'Invalid ZorphyFilter wire (every filter must be a map) at '
+                'depth $depth',
+              );
+            }
+            if (++count > maxNodes) {
+              throw const FormatException(
+                'ZorphyFilter wire is too large (max nodes $maxNodes)',
+              );
+            }
+            nodes.add(entry);
+            depths.add(depth + 1);
+          }
+      }
     }
   }
 
