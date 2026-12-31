@@ -10,6 +10,9 @@ import 'dart:convert';
 
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 import 'package:zuraffa_core/runtime.dart';
+// core 8.0.0-dev.73 moved ZfaLink to the umbrella barrel (io.dart on the VM);
+// the renderer gets it from there via the facade. (ZUI-019)
+import 'package:zuraffa_core/zuraffa_core.dart' show ZfaLink;
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
