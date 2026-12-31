@@ -105,7 +105,7 @@ void main() {
       final duplicate = _violations(result).singleWhere(
         (v) => v.code == 'duplicate_contract_id',
       );
-      expect(duplicate.path, '/root/children[1]/contractId');
+      expect(duplicate.path, '/root/children/1/contractId');
       expect(duplicate.expected, 'unique contractId');
       expect(duplicate.actual, contains('duplicate'));
     });
@@ -125,8 +125,36 @@ void main() {
         _violations(
           result,
         ).where((v) => v.code == 'duplicate_contract_id').map((v) => v.path),
-        contains('/root/items[1]/contractId'),
+        contains('/root/items/1/contractId'),
       );
+    });
+
+    test('a cyclic reference inside a list element uses an RFC 6901 path', () {
+      // The raw guard reports the cycle with the list index as an RFC 6901
+      // token (/0), not bracket notation ([0]).
+      final cyclic = <String, Object?>{'self': null};
+      cyclic['self'] = cyclic; // deliberate cycle for the guard
+      final result = _parser.parse(<String, Object?>{
+        'screenId': 'home',
+        'title': 'Home',
+        'schemaVersion': 1,
+        'root': <String, Object?>{
+          'nodeType': 'layout',
+          'contractId': 'layout.page',
+          'children': <Object?>[cyclic],
+        },
+        'initialLocalParams': <String, Object?>{},
+      });
+
+      final paths = _violations(result).map((v) => v.path).toList();
+      expect(
+        paths,
+        anyElement(contains('/root/children/0/self')),
+        reason:
+            'list index in a violation path must be RFC 6901 (/0), '
+            'not bracket notation ([0])',
+      );
+      expect(paths, isNot(anyElement(contains('/root/children[0]/self'))));
     });
 
     test('an empty contractId is rejected', () {

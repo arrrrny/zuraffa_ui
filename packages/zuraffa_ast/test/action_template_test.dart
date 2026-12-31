@@ -176,7 +176,42 @@ void main() {
 
       final violations = _violations(template.resolve(_context()));
 
-      expect(violations.single.path, '/lines[0]/sku');
+      expect(violations.single.path, '/lines/0/sku');
+    });
+
+    test('a cyclic payload inside a list uses an RFC 6901 path', () {
+      final cyclic = <String, Object?>{'self': null};
+      cyclic['self'] = cyclic; // deliberate cycle for the raw guard
+      final template = UiActionTemplate(<String, Object?>{
+        'lines': <Object?>[cyclic],
+      });
+
+      final paths = _violations(
+        template.resolve(_context()),
+      ).map((v) => v.path).toList();
+      expect(
+        paths,
+        anyElement((String p) => p == '/lines/0/self'),
+        reason: 'list index in a guard path must be RFC 6901 (/0), not [0]',
+      );
+      expect(paths, isNot(anyElement(contains('/lines[0]/self'))));
+      expect(
+        paths,
+        isNot(anyElement(contains('//'))),
+        reason: 'no empty RFC 6901 token (//key) may appear in a path',
+      );
+    });
+
+    test('a map key with / escapes to ~1 in the path (not //key)', () {
+      const template = UiActionTemplate({
+        'x': <String, Object?>{'a/b': r'${item.missing}'},
+      });
+
+      final paths = _violations(
+        template.resolve(_context()),
+      ).map((v) => v.path).toList();
+      expect(paths, anyElement(contains('/x/a~1b')));
+      expect(paths, isNot(anyElement(contains('/x/a//b'))));
     });
 
     test('a ~0 pointer token unescapes to ~', () {

@@ -90,6 +90,42 @@ final class _ThrowingPatch implements ZorphyPatch<UiScreenDocument> {
   Set<String> get changedPaths => const <String>{};
 }
 
+/// Counts [ZorphyPatch.apply] invocations to prove a live frame applies a
+/// patch exactly once (issue #515: the controller used to apply once for
+/// validation and again inside the store commit).
+class _CountingPatch implements ZorphyPatch<UiScreenDocument> {
+  _CountingPatch(this.inner);
+
+  final ZorphyPatch<UiScreenDocument> inner;
+  int applyCount = 0;
+
+  @override
+  bool get isEmpty => inner.isEmpty;
+
+  @override
+  bool get isNotEmpty => inner.isNotEmpty;
+
+  @override
+  UiScreenDocument apply(UiScreenDocument target) {
+    applyCount++;
+    return inner.apply(target);
+  }
+
+  @override
+  ZorphyPatch<UiScreenDocument> compose(ZorphyPatch<UiScreenDocument> next) =>
+      inner.compose(next);
+
+  @override
+  ZorphyPatch<UiScreenDocument> invert(UiScreenDocument before) =>
+      inner.invert(before);
+
+  @override
+  Map<String, Object?> toWire() => inner.toWire();
+
+  @override
+  Set<String> get changedPaths => inner.changedPaths;
+}
+
 /// Runs [body] with Flutter's build-scheduling debug trace on, returning the
 /// lines that say the live renderer was scheduled for a rebuild.
 ///
@@ -919,6 +955,37 @@ void main() {
             'didUpdateWidget must not call setState: it is already '
             'building',
       );
+    });
+
+    testWidgets('a live frame applies its patch exactly once', (tester) async {
+      final inner = UiScreenDocumentPatch(
+        root: PatchValue.set(
+          _column(
+            children: <UiNode>[
+              const ZfaTextNode.fromTrusted(
+                contractId: 'display.title',
+                text: 'Hello v2',
+              ),
+              _input(),
+            ],
+          ),
+        ),
+      );
+      final counting = _CountingPatch(inner);
+
+      await pumpLive(tester);
+      await link.send(counting); // a bare patch frame
+      await tester.pump();
+
+      expect(
+        counting.applyCount,
+        1,
+        reason:
+            'one live frame must apply the patch once, not twice '
+            '(validation + store commit)',
+      );
+      expect(find.text('Hello v2'), findsOneWidget);
+      expect(find.text('Hello'), findsNothing);
     });
   });
 }

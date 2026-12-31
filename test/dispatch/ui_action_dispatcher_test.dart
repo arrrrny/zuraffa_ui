@@ -646,7 +646,7 @@ void main() {
 
       final violations = _violations(template.resolve(_context()));
 
-      expect(violations.single.path, '/lines[0]/sku');
+      expect(violations.single.path, '/lines/0/sku');
     });
 
     test('a ~0 pointer token unescapes to ~', () {

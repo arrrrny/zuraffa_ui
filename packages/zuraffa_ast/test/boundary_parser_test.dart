@@ -124,7 +124,7 @@ void main() {
       final duplicate = _violations(result).singleWhere(
         (v) => v.code == 'duplicate_contract_id',
       );
-      expect(duplicate.path, '/root/children[1]/contractId');
+      expect(duplicate.path, '/root/children/1/contractId');
       expect(duplicate.expected, 'unique contractId');
       expect(duplicate.actual, contains('duplicate'));
     });
@@ -144,7 +144,7 @@ void main() {
         _violations(
           result,
         ).where((v) => v.code == 'duplicate_contract_id').map((v) => v.path),
-        contains('/root/items[1]/contractId'),
+        contains('/root/items/1/contractId'),
       );
     });
 
