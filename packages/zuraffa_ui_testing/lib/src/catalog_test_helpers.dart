@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_core/io.dart' show ZfaLink;
 import 'package:zuraffa_core/runtime.dart';
 
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
