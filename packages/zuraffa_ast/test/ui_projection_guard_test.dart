@@ -11,23 +11,24 @@ void main() {
 
     Matcher violatesWithViolation() => throwsA(isA<ProjectionViolation>());
 
-    test('audit traverses a Map value under a structural key (reported payload)',
-        () {
-      // The exact payload from the issue: the whole bind subtree used to be
-      // skipped, so neither the script nor the password was ever scanned.
-      expect(
-        () => guard.audit(<String, Object?>{
-          'bind': <String, Object?>{
-            'evil': '<script>alert(1)</script>',
-            'password': 'secret',
-          },
-        }),
-        violatesWithViolation(),
-      );
-    });
+    test(
+      'audit traverses a Map value under a structural key (reported payload)',
+      () {
+        // The exact payload from the issue: the whole bind subtree used to be
+        // skipped, so neither the script nor the password was ever scanned.
+        expect(
+          () => guard.audit(<String, Object?>{
+            'bind': <String, Object?>{
+              'evil': '<script>alert(1)</script>',
+              'password': 'secret',
+            },
+          }),
+          violatesWithViolation(),
+        );
+      },
+    );
 
-    test('audit scans the content of a Map value under a structural key',
-        () {
+    test('audit scans the content of a Map value under a structural key', () {
       expect(
         () => guard.audit(<String, Object?>{
           'bind': <String, Object?>{'evil': '<script>alert(1)</script>'},
