@@ -5,18 +5,12 @@ void main() {
   group('MapExtensions', () {
     group('toNestedMap', () {
       test('converts simple dot notation to nested map', () {
-        final flatMap = {
-          'user.name': 'John',
-          'user.email': 'john@example.com',
-        };
+        final flatMap = {'user.name': 'John', 'user.email': 'john@example.com'};
 
         final result = flatMap.toNestedMap();
 
         expect(result, {
-          'user': {
-            'name': 'John',
-            'email': 'john@example.com',
-          },
+          'user': {'name': 'John', 'email': 'john@example.com'},
         });
       });
 
@@ -32,10 +26,7 @@ void main() {
         expect(result, {
           'user': {
             'profile': {
-              'settings': {
-                'theme': 'dark',
-                'language': 'en',
-              },
+              'settings': {'theme': 'dark', 'language': 'en'},
               'bio': 'Developer',
             },
           },
@@ -54,10 +45,7 @@ void main() {
 
         expect(result, {
           'username': 'john_doe',
-          'user': {
-            'email': 'john@example.com',
-            'age': 30,
-          },
+          'user': {'email': 'john@example.com', 'age': 30},
           'active': true,
         });
       });
@@ -97,9 +85,7 @@ void main() {
           'user': {
             'name': 'John',
             'email': 'john@example.com',
-            'profile': {
-              'age': 30,
-            },
+            'profile': {'age': 30},
           },
         });
       });
@@ -113,10 +99,7 @@ void main() {
         final result = colonMap.toNestedMap(separator: ':');
 
         expect(result, {
-          'user': {
-            'name': 'John',
-            'email': 'john@example.com',
-          },
+          'user': {'name': 'John', 'email': 'john@example.com'},
         });
       });
 
@@ -130,9 +113,7 @@ void main() {
 
         // The nested structure should override the flat value
         expect(result, {
-          'user': {
-            'email': 'john@example.com',
-          },
+          'user': {'email': 'john@example.com'},
         });
       });
 
@@ -161,25 +142,17 @@ void main() {
       });
 
       test('handles null values', () {
-        final flatMap = {
-          'user.name': null,
-          'user.email': 'john@example.com',
-        };
+        final flatMap = {'user.name': null, 'user.email': 'john@example.com'};
 
         final result = flatMap.toNestedMap();
 
         expect(result, {
-          'user': {
-            'name': null,
-            'email': 'john@example.com',
-          },
+          'user': {'name': null, 'email': 'john@example.com'},
         });
       });
 
       test('handles keys with multiple levels', () {
-        final flatMap = {
-          'a.b.c.d.e.f': 'deep value',
-        };
+        final flatMap = {'a.b.c.d.e.f': 'deep value'};
 
         final result = flatMap.toNestedMap();
 
@@ -188,9 +161,7 @@ void main() {
             'b': {
               'c': {
                 'd': {
-                  'e': {
-                    'f': 'deep value',
-                  },
+                  'e': {'f': 'deep value'},
                 },
               },
             },
@@ -216,10 +187,7 @@ void main() {
     group('getByPath', () {
       test('retrieves simple nested value', () {
         final map = {
-          'user': {
-            'name': 'John',
-            'email': 'john@example.com',
-          },
+          'user': {'name': 'John', 'email': 'john@example.com'},
         };
 
         expect(map.getByPath('user.name'), 'John');
@@ -230,9 +198,7 @@ void main() {
         final map = {
           'user': {
             'profile': {
-              'settings': {
-                'theme': 'dark',
-              },
+              'settings': {'theme': 'dark'},
             },
           },
         };
@@ -243,9 +209,7 @@ void main() {
       test('retrieves value with custom separator', () {
         final map = {
           'user': {
-            'profile': {
-              'age': 30,
-            },
+            'profile': {'age': 30},
           },
         };
 
@@ -255,9 +219,7 @@ void main() {
 
       test('returns null for non-existent path', () {
         final map = {
-          'user': {
-            'name': 'John',
-          },
+          'user': {'name': 'John'},
         };
 
         expect(map.getByPath('user.email'), null);
@@ -266,19 +228,14 @@ void main() {
 
       test('returns null when intermediate value is not a map', () {
         final map = {
-          'user': {
-            'name': 'John',
-          },
+          'user': {'name': 'John'},
         };
 
         expect(map.getByPath('user.name.invalid'), null);
       });
 
       test('retrieves top-level value without separator', () {
-        final map = {
-          'username': 'john_doe',
-          'email': 'john@example.com',
-        };
+        final map = {'username': 'john_doe', 'email': 'john@example.com'};
 
         expect(map.getByPath('username'), 'john_doe');
         expect(map.getByPath('email'), 'john@example.com');
@@ -310,20 +267,14 @@ void main() {
         final map = {
           'user': {
             'profile': {
-              'settings': {
-                'theme': 'dark',
-                'language': 'en',
-              },
+              'settings': {'theme': 'dark', 'language': 'en'},
             },
           },
         };
 
         final settings = map.getByPath('user.profile.settings');
         expect(settings, isA<Map<String, dynamic>>());
-        expect(settings, {
-          'theme': 'dark',
-          'language': 'en',
-        });
+        expect(settings, {'theme': 'dark', 'language': 'en'});
       });
 
       test('handles empty map', () {
@@ -335,9 +286,7 @@ void main() {
         'handles multiple levels with same separator character in value',
         () {
           final map = {
-            'user': {
-              'email': 'test@example.com',
-            },
+            'user': {'email': 'test@example.com'},
           };
 
           // The separator in the value shouldn't affect path traversal
@@ -347,9 +296,7 @@ void main() {
 
       test('returns null for empty path segment', () {
         final map = {
-          'user': {
-            'name': 'John',
-          },
+          'user': {'name': 'John'},
         };
 
         // Path like 'user..name' would have an empty segment
@@ -362,9 +309,7 @@ void main() {
             'b': {
               'c': {
                 'd': {
-                  'e': {
-                    'f': 'deep value',
-                  },
+                  'e': {'f': 'deep value'},
                 },
               },
             },
@@ -375,9 +320,7 @@ void main() {
       });
 
       test('handles path with single segment', () {
-        final map = {
-          'topLevel': 'value',
-        };
+        final map = {'topLevel': 'value'};
 
         expect(map.getByPath('topLevel'), 'value');
       });
@@ -409,17 +352,12 @@ void main() {
 
       test('recursively merges nested maps', () {
         final map1 = {
-          'user': {
-            'name': 'John',
-            'country': 'Italy',
-          },
+          'user': {'name': 'John', 'country': 'Italy'},
           'custom_field': 'custom_value',
         };
 
         final map2 = {
-          'user': {
-            'name': 'Jane',
-          },
+          'user': {'name': 'Jane'},
         };
 
         final result = map1.deepMerge(map2);
@@ -459,10 +397,7 @@ void main() {
         final map1 = {
           'level1': {
             'level2': {
-              'level3': {
-                'a': 1,
-                'b': 2,
-              },
+              'level3': {'a': 1, 'b': 2},
               'other': 'value',
             },
           },
@@ -471,10 +406,7 @@ void main() {
         final map2 = {
           'level1': {
             'level2': {
-              'level3': {
-                'b': 3,
-                'c': 4,
-              },
+              'level3': {'b': 3, 'c': 4},
             },
           },
         };
@@ -497,26 +429,17 @@ void main() {
 
       test('adds new keys to nested maps', () {
         final map1 = {
-          'user': {
-            'name': 'John',
-          },
+          'user': {'name': 'John'},
         };
 
         final map2 = {
-          'user': {
-            'email': 'john@example.com',
-            'age': 30,
-          },
+          'user': {'email': 'john@example.com', 'age': 30},
         };
 
         final result = map1.deepMerge(map2);
 
         expect(result, {
-          'user': {
-            'name': 'John',
-            'email': 'john@example.com',
-            'age': 30,
-          },
+          'user': {'name': 'John', 'email': 'john@example.com', 'age': 30},
         });
       });
 

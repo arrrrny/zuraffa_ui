@@ -426,9 +426,7 @@ void main() {
       expect(state.value.editDraft.price, 0);
     });
 
-    testWidgets('follows an external patch of the bound slice', (
-      tester,
-    ) async {
+    testWidgets('follows an external patch of the bound slice', (tester) async {
       await pump(
         tester,
         _node(
@@ -483,9 +481,7 @@ void main() {
 
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(
-          decoders: <String, ZfaIntentDecoder>{
-            'test_intent': _testDecoder,
-          },
+          decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
         ),
         controller: _TestIntentController(),
       );
@@ -496,10 +492,7 @@ void main() {
           label: 'Price',
           bind: 'ui:/editDraft/price',
           valueType: 'double',
-          onSubmittedIntent: <String, Object?>{
-            'kind': 'test_intent',
-            'id': 42,
-          },
+          onSubmittedIntent: <String, Object?>{'kind': 'test_intent', 'id': 42},
         ),
         uiState: binder,
         actions: dispatcher,
@@ -523,9 +516,7 @@ void main() {
     ) async {
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(
-          decoders: <String, ZfaIntentDecoder>{
-            'test_intent': _testDecoder,
-          },
+          decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
         ),
         controller: _TestIntentController(),
       );
@@ -534,10 +525,7 @@ void main() {
         _node(
           interactiveType: 'input',
           label: 'Price',
-          onSubmittedIntent: <String, Object?>{
-            'kind': 'test_intent',
-            'id': 42,
-          },
+          onSubmittedIntent: <String, Object?>{'kind': 'test_intent', 'id': 42},
         ),
         actions: dispatcher,
       );
@@ -556,9 +544,7 @@ void main() {
       final controller = _TestIntentController();
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(
-          decoders: <String, ZfaIntentDecoder>{
-            'test_intent': _testDecoder,
-          },
+          decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
         ),
         controller: controller,
       );
@@ -593,9 +579,7 @@ void main() {
       final controller = _FailingIntentController();
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(
-          decoders: <String, ZfaIntentDecoder>{
-            'test_intent': _testDecoder,
-          },
+          decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
         ),
         controller: controller,
       );
@@ -628,9 +612,7 @@ void main() {
       final controller = _ThrowingIntentController();
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(
-          decoders: <String, ZfaIntentDecoder>{
-            'test_intent': _testDecoder,
-          },
+          decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
         ),
         controller: controller,
       );
@@ -679,9 +661,7 @@ void main() {
       final controller = _TestIntentController();
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(
-          decoders: <String, ZfaIntentDecoder>{
-            'test_intent': _testDecoder,
-          },
+          decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
         ),
         controller: controller,
       );
@@ -691,10 +671,7 @@ void main() {
           interactiveType: 'button',
           label: 'Save',
           variant: 'secondary',
-          onTapIntent: <String, Object?>{
-            'kind': 'test_intent',
-            'id': 'save',
-          },
+          onTapIntent: <String, Object?>{'kind': 'test_intent', 'id': 'save'},
         ),
         uiState: binder,
         actions: dispatcher,
@@ -713,9 +690,7 @@ void main() {
       final controller = _TestIntentController()..gate = Completer<void>();
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(
-          decoders: <String, ZfaIntentDecoder>{
-            'test_intent': _testDecoder,
-          },
+          decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
         ),
         controller: controller,
       );
@@ -724,10 +699,7 @@ void main() {
         _node(
           interactiveType: 'button',
           label: 'Save',
-          onTapIntent: <String, Object?>{
-            'kind': 'test_intent',
-            'id': 'save',
-          },
+          onTapIntent: <String, Object?>{'kind': 'test_intent', 'id': 'save'},
         ),
         uiState: binder,
         actions: dispatcher,
@@ -757,9 +729,7 @@ void main() {
       final controller = _TestIntentController()..gate = Completer<void>();
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(
-          decoders: <String, ZfaIntentDecoder>{
-            'test_intent': _testDecoder,
-          },
+          decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
         ),
         controller: controller,
       );
@@ -774,10 +744,7 @@ void main() {
         _node(
           interactiveType: 'button',
           label: 'Save',
-          onTapIntent: <String, Object?>{
-            'kind': 'test_intent',
-            'id': 'save',
-          },
+          onTapIntent: <String, Object?>{'kind': 'test_intent', 'id': 'save'},
         ),
         uiState: binder,
         actions: dispatcher,
@@ -808,9 +775,7 @@ void main() {
         uiState: binder,
         actions: UiActionDispatcher(
           codecs: ZfaIntentCodecRegistry(
-            decoders: <String, ZfaIntentDecoder>{
-              'test_intent': _testDecoder,
-            },
+            decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
           ),
           controller: _TestIntentController(),
         ),
@@ -834,9 +799,7 @@ void main() {
         uiState: binder,
         actions: UiActionDispatcher(
           codecs: ZfaIntentCodecRegistry(
-            decoders: <String, ZfaIntentDecoder>{
-              'test_intent': _testDecoder,
-            },
+            decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
           ),
           controller: _TestIntentController(),
         ),
@@ -863,9 +826,7 @@ void main() {
       final controller = _FailingIntentController();
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(
-          decoders: <String, ZfaIntentDecoder>{
-            'test_intent': _testDecoder,
-          },
+          decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
         ),
         controller: controller,
       );
@@ -914,9 +875,7 @@ void main() {
       final controller = _ThrowingIntentController();
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(
-          decoders: <String, ZfaIntentDecoder>{
-            'test_intent': _testDecoder,
-          },
+          decoders: <String, ZfaIntentDecoder>{'test_intent': _testDecoder},
         ),
         controller: controller,
       );

@@ -44,9 +44,7 @@ Future<void> pumpDirection(
       locale: Locale(direction == TextDirection.rtl ? 'ar' : 'en'),
       supportedLocales: const [Locale('ar'), Locale('en')],
       home: Scaffold(
-        body: Center(
-          child: SizedBox(width: 320, child: child),
-        ),
+        body: Center(child: SizedBox(width: 320, child: child)),
       ),
     ),
   );
@@ -66,11 +64,7 @@ void expectClean(
   required TextDirection direction,
 }) {
   final error = tester.takeException();
-  expect(
-    error,
-    isNull,
-    reason: '$caseName threw in ${direction.name}: $error',
-  );
+  expect(error, isNull, reason: '$caseName threw in ${direction.name}: $error');
 }
 
 void main() {
@@ -193,9 +187,9 @@ void main() {
             tester,
             Builder(
               builder: (context) => ZfaButton(
-                onPressed: () => ZfaToaster.of(context).show(
-                  ShadToast(title: Text(text), description: Text(text)),
-                ),
+                onPressed: () => ZfaToaster.of(
+                  context,
+                ).show(ShadToast(title: Text(text), description: Text(text))),
                 child: const Text('show toast'),
               ),
             ),
@@ -218,12 +212,7 @@ void main() {
           await pumpDirection(
             tester,
             ShadBreadcrumb(
-              children: [
-                Text(text),
-                Text(text),
-                Text(text),
-                Text(text),
-              ],
+              children: [Text(text), Text(text), Text(text), Text(text)],
             ),
             direction,
           );
@@ -323,10 +312,7 @@ void main() {
           body: Center(
             child: SizedBox(
               width: 320,
-              child: ZfaCard(
-                title: Text(longGerman),
-                child: Text(longCjk),
-              ),
+              child: ZfaCard(title: Text(longGerman), child: Text(longCjk)),
             ),
           ),
         ),

@@ -8,11 +8,7 @@ import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 void main() {
   // Helper method to create a test widget wrapped in ShadApp and Scaffold
   Widget createTestWidget(Widget child) {
-    return ShadApp(
-      home: Scaffold(
-        body: child,
-      ),
-    );
+    return ShadApp(home: Scaffold(body: child));
   }
 
   group('ShadCheckbox', () {
@@ -20,11 +16,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        createTestWidget(
-          const ShadCheckbox(
-            value: false,
-          ),
-        ),
+        createTestWidget(const ShadCheckbox(value: false)),
       );
 
       // Check no icon (unchecked state) inside AnimatedSwitcher
@@ -45,11 +37,7 @@ void main() {
 
     testWidgets('renders checked state correctly', (WidgetTester tester) async {
       await tester.pumpWidget(
-        createTestWidget(
-          const ShadCheckbox(
-            value: true,
-          ),
-        ),
+        createTestWidget(const ShadCheckbox(value: true)),
       );
 
       // Check icon is present (checked state) inside AnimatedSwitcher
@@ -138,8 +126,7 @@ void main() {
           matching: find.byType(Icon),
         ),
         findsOneWidget,
-        reason:
-            '''Checked state should show the checkmark icon within AnimatedSwitcher''',
+        reason: '''Checked state should show the checkmark icon within AnimatedSwitcher''',
       );
 
       // Tap again to toggle back
@@ -207,12 +194,7 @@ void main() {
     testWidgets('applies custom size correctly', (WidgetTester tester) async {
       const customSize = 24.0;
       await tester.pumpWidget(
-        createTestWidget(
-          const ShadCheckbox(
-            value: true,
-            size: customSize,
-          ),
-        ),
+        createTestWidget(const ShadCheckbox(value: true, size: customSize)),
       );
 
       // Check SizedBox applies custom size (target the one wrapping
@@ -239,12 +221,7 @@ void main() {
     testWidgets('applies custom color correctly', (WidgetTester tester) async {
       const customColor = Colors.red;
       await tester.pumpWidget(
-        createTestWidget(
-          const ShadCheckbox(
-            value: true,
-            color: customColor,
-          ),
-        ),
+        createTestWidget(const ShadCheckbox(value: true, color: customColor)),
       );
 
       // Check ShadDecorator applies custom color when checked
@@ -284,12 +261,7 @@ void main() {
     testWidgets('handles focus correctly', (WidgetTester tester) async {
       final focusNode = FocusNode();
       await tester.pumpWidget(
-        createTestWidget(
-          ShadCheckbox(
-            value: false,
-            focusNode: focusNode,
-          ),
-        ),
+        createTestWidget(ShadCheckbox(value: false, focusNode: focusNode)),
       );
 
       // Focus the checkbox
@@ -310,11 +282,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        createTestWidget(
-          const ShadCheckbox(
-            value: false,
-          ),
-        ),
+        createTestWidget(const ShadCheckbox(value: false)),
       );
 
       // Check only checkbox is rendered (no label/sublabel)

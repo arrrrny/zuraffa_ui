@@ -106,10 +106,7 @@ void main() {
     });
 
     test('overrideFamilyWithBuilder forces the builder family', () {
-      const base = TextStyle(
-        fontFamily: 'Custom',
-        fontWeight: FontWeight.w600,
-      );
+      const base = TextStyle(fontFamily: 'Custom', fontWeight: FontWeight.w600);
       final g = GoogleFontTextStyle(
         base,
         builder: _builder('GF'),

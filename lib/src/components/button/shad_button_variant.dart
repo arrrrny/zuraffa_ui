@@ -1,21 +1,10 @@
 part of '../button.dart';
 
 /// Variants available for the [ShadButton] widget.
-enum ShadButtonVariant {
-  primary,
-  destructive,
-  outline,
-  secondary,
-  ghost,
-  link,
-}
+enum ShadButtonVariant { primary, destructive, outline, secondary, ghost, link }
 
 /// Size options available for the [ShadButton] widget.
-enum ShadButtonSize {
-  regular,
-  sm,
-  lg,
-}
+enum ShadButtonSize { regular, sm, lg }
 
 /// A highly customizable button widget with variant and size options.
 ///

@@ -12,11 +12,7 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 /// direction-aware by construction and RTL safety is settled by the renderer
 /// rather than read here.
 class ZfaThemeScope extends InheritedWidget {
-  const ZfaThemeScope({
-    super.key,
-    required this.tokens,
-    required super.child,
-  });
+  const ZfaThemeScope({super.key, required this.tokens, required super.child});
 
   /// The token set in scope.
   final ZfaThemeTokens tokens;
@@ -25,9 +21,7 @@ class ZfaThemeScope extends InheritedWidget {
   static ZfaThemeTokens of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<ZfaThemeScope>();
     if (scope == null) {
-      throw FlutterError(
-        'ZfaThemeScope.of() found no ZfaThemeScope ancestor.',
-      );
+      throw FlutterError('ZfaThemeScope.of() found no ZfaThemeScope ancestor.');
     }
     return scope.tokens;
   }

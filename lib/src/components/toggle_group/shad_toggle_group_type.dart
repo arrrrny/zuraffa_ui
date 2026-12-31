@@ -255,9 +255,7 @@ class ShadToggleGroupState<T> extends State<ShadToggleGroup<T>> {
     final enabledItems = widget.items.where(_isEnabled);
     final tabStop = _tabStop;
     final selected = selectedValues;
-    return enabledItems.firstWhereOrNull(
-          (i) => focusNodeFor(i).hasFocus,
-        ) ??
+    return enabledItems.firstWhereOrNull((i) => focusNodeFor(i).hasFocus) ??
         enabledItems.firstWhereOrNull((i) => selected.contains(i.value)) ??
         (tabStop == null
             ? null
@@ -267,9 +265,7 @@ class ShadToggleGroupState<T> extends State<ShadToggleGroup<T>> {
 
   /// Makes the group a single Tab stop.
   void _updateTabStop() {
-    final externalNodes = {
-      for (final item in widget.items) ?item.focusNode,
-    };
+    final externalNodes = {for (final item in widget.items) ?item.focusNode};
     _restoreExternalFocusNodes(except: externalNodes);
     for (final node in externalNodes) {
       _externalSkipTraversal.putIfAbsent(node, () => node.skipTraversal);

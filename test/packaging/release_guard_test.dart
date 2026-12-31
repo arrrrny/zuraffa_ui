@@ -50,13 +50,10 @@ void main() {
   });
 
   test('zuraffa_ui_testing example participates in workspace resolution', () {
-    final pubspec =
-        loadYaml(
-              File(
-                'packages/zuraffa_ui_testing/example/pubspec.yaml',
-              ).readAsStringSync(),
-            )
-            as YamlMap;
+    final pubspec = loadYaml(
+      File('packages/zuraffa_ui_testing/example/pubspec.yaml')
+          .readAsStringSync(),
+    ) as YamlMap;
 
     expect(
       pubspec['resolution'],

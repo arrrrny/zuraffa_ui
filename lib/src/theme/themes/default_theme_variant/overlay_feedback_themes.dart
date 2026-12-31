@@ -198,10 +198,7 @@ ShadSheetTheme __sheetTheme(
   BorderRadius radius,
   ShadTextTheme effectiveTextTheme,
 ) {
-  return const ShadSheetTheme(
-    radius: BorderRadius.zero,
-    expandCrossSide: true,
-  );
+  return const ShadSheetTheme(radius: BorderRadius.zero, expandCrossSide: true);
 }
 
 ShadProgressTheme __progressTheme(
@@ -231,17 +228,10 @@ ShadAccordionTheme __accordionTheme(
     duration: duration,
     maintainState: false,
     iconEffects: const [
-      RotateEffect(
-        begin: 0,
-        end: .5,
-        duration: duration,
-        curve: bezierCurve,
-      ),
+      RotateEffect(begin: 0, end: .5, duration: duration, curve: bezierCurve),
     ],
     curve: bezierCurve,
-    titleStyle: effectiveTextTheme.list.copyWith(
-      fontWeight: FontWeight.w500,
-    ),
+    titleStyle: effectiveTextTheme.list.copyWith(fontWeight: FontWeight.w500),
   );
 }
 
@@ -325,11 +315,7 @@ ShadTabsTheme __tabsTheme(
     padding: EdgeInsets.zero,
     decoration: ShadDecoration(
       color: colorScheme.muted,
-      border: ShadBorder.all(
-        radius: radius,
-        width: 0,
-        color: colorScheme.ring,
-      ),
+      border: ShadBorder.all(radius: radius, width: 0, color: colorScheme.ring),
     ),
     tabDecoration: ShadDecoration(
       border: ShadBorder.all(

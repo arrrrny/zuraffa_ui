@@ -145,90 +145,79 @@ void main() {
       expect(find.text('visible'), findsNothing);
     });
 
-    testWidgets(
-      'resolves local: in a template, a bind and enabledWhen '
-      'without a resolver',
-      (tester) async {
-        final store = ZfaStore(
-          registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
-            UiScreenDocument.descriptor,
-          ]),
-        );
-        UiScreenDocument document({required bool flag}) =>
-            UiScreenDocument.fromTrusted(
-              screenId: 'home',
-              title: 'Home',
-              schemaVersion: 8,
-              root: ZfaColumnNode.fromTrusted(
-                contractId: 'root',
-                children: <UiNode>[
-                  const ZfaTextNode.fromTrusted(
-                    contractId: 'template',
-                    // The store span must stay verbatim (no host resolver),
-                    // and the local span still resolves after it: the
-                    // positional read stays aligned when only some
-                    // placeholders bind.
-                    template:
-                        r'Mixed: ${store:UiScreenDocument/home/title} '
-                        r'/ ${local:/title}',
-                  ),
-                  const ZfaTextNode.fromTrusted(
-                    contractId: 'bound',
-                    bind: 'local:/title',
-                  ),
-                  InteractiveUiNode.fromTrusted(
-                    contractId: 'field',
-                    enabled: true,
-                    interactiveType: 'input',
-                    label: 'Name',
-                    enabledWhen: 'local:/flag',
-                  ),
-                ],
-              ),
-              initialLocalParams: <String, Object?>{
-                'title': 'Score card',
-                'flag': flag,
-              },
-            );
-
-        Future<void> pump(UiScreenDocument document) => tester.pumpWidget(
-          ShadTheme(
-            data: ShadThemeData(),
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: MediaQuery(
-                data: const MediaQueryData(),
-                child: UiScreenRenderer.fromDocument(
-                  document,
-                  controller: _TestController(),
-                  store: store,
-                  registry: ZfaWidgetRegistry.defaultRegistry(),
+    testWidgets('resolves local: in a template, a bind and enabledWhen '
+        'without a resolver', (tester) async {
+      final store = ZfaStore(
+        registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
+          UiScreenDocument.descriptor,
+        ]),
+      );
+      UiScreenDocument document({required bool flag}) =>
+          UiScreenDocument.fromTrusted(
+            screenId: 'home',
+            title: 'Home',
+            schemaVersion: 8,
+            root: ZfaColumnNode.fromTrusted(
+              contractId: 'root',
+              children: <UiNode>[
+                const ZfaTextNode.fromTrusted(
+                  contractId: 'template',
+                  // The store span must stay verbatim (no host resolver),
+                  // and the local span still resolves after it: the
+                  // positional read stays aligned when only some
+                  // placeholders bind.
+                  template:
+                      r'Mixed: ${store:UiScreenDocument/home/title} '
+                      r'/ ${local:/title}',
                 ),
+                const ZfaTextNode.fromTrusted(
+                  contractId: 'bound',
+                  bind: 'local:/title',
+                ),
+                InteractiveUiNode.fromTrusted(
+                  contractId: 'field',
+                  enabled: true,
+                  interactiveType: 'input',
+                  label: 'Name',
+                  enabledWhen: 'local:/flag',
+                ),
+              ],
+            ),
+            initialLocalParams: <String, Object?>{
+              'title': 'Score card',
+              'flag': flag,
+            },
+          );
+
+      Future<void> pump(UiScreenDocument document) => tester.pumpWidget(
+        ShadTheme(
+          data: ShadThemeData(),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: MediaQuery(
+              data: const MediaQueryData(),
+              child: UiScreenRenderer.fromDocument(
+                document,
+                controller: _TestController(),
+                store: store,
+                registry: ZfaWidgetRegistry.defaultRegistry(),
               ),
             ),
           ),
-        );
+        ),
+      );
 
-        await pump(document(flag: false));
-        expect(
-          find.text(
-            r'Mixed: ${store:UiScreenDocument/home/title} / Score card',
-          ),
-          findsOneWidget,
-          reason: 'only local: falls back; store: stays verbatim',
-        );
-        expect(find.text('Score card'), findsOneWidget);
-        expect(
-          tester.widget<ShadInput>(find.byType(ShadInput)).enabled,
-          isFalse,
-        );
+      await pump(document(flag: false));
+      expect(
+        find.text(r'Mixed: ${store:UiScreenDocument/home/title} / Score card'),
+        findsOneWidget,
+        reason: 'only local: falls back; store: stays verbatim',
+      );
+      expect(find.text('Score card'), findsOneWidget);
+      expect(tester.widget<ShadInput>(find.byType(ShadInput)).enabled, isFalse);
 
-        await pump(document(flag: true));
-        expect(
-          tester.widget<ShadInput>(find.byType(ShadInput)).enabled,
-          isTrue,
-        );
-      },
-    );
+      await pump(document(flag: true));
+      expect(tester.widget<ShadInput>(find.byType(ShadInput)).enabled, isTrue);
+    });
   });
 }

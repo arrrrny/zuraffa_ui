@@ -260,16 +260,10 @@ void main() {
       final state = tester.state<ShadSonnerState>(find.byKey(sonnerKey));
 
       state.show(
-        const ShadToast(
-          title: Text('one'),
-          duration: Duration(seconds: 30),
-        ),
+        const ShadToast(title: Text('one'), duration: Duration(seconds: 30)),
       );
       state.show(
-        const ShadToast(
-          title: Text('two'),
-          duration: Duration(seconds: 30),
-        ),
+        const ShadToast(title: Text('two'), duration: Duration(seconds: 30)),
       );
       // Let the temporarily-hidden toast finish its forward animation. The
       // first pump primes the ticker (its start time is set on the first

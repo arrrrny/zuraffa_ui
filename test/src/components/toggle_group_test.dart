@@ -196,11 +196,7 @@ void main() {
           ShadToggleGroup<String>(
             items: const [
               ShadToggleGroupItem(value: 'a', child: Text('A')),
-              ShadToggleGroupItem(
-                value: 'b',
-                enabled: false,
-                child: Text('B'),
-              ),
+              ShadToggleGroupItem(value: 'b', enabled: false, child: Text('B')),
             ],
           ),
         ),
@@ -211,9 +207,7 @@ void main() {
       expect(isPressed(tester, 'B'), isFalse);
 
       await tester.pumpWidget(
-        createTestWidget(
-          ShadToggleGroup<String>(enabled: false, items: items),
-        ),
+        createTestWidget(ShadToggleGroup<String>(enabled: false, items: items)),
       );
       await tester.tap(find.text('A'), warnIfMissed: false);
       await tester.pump();
@@ -292,9 +286,7 @@ void main() {
               disableSecondaryBorder: disableSecondaryBorder,
             ),
             home: Scaffold(
-              body: Center(
-                child: ShadToggleGroup<String>(items: items),
-              ),
+              body: Center(child: ShadToggleGroup<String>(items: items)),
             ),
           ),
         );
@@ -317,9 +309,7 @@ void main() {
     testWidgets('keeps the selection when switching controllers', (
       tester,
     ) async {
-      final controller = ShadToggleGroupController<String>(
-        initialValue: {'b'},
-      );
+      final controller = ShadToggleGroupController<String>(initialValue: {'b'});
       addTearDown(controller.dispose);
 
       Widget build(ShadToggleGroupController<String>? controller) {
@@ -513,9 +503,7 @@ void main() {
       }
     });
 
-    testWidgets('multiple items are exposed as toggle buttons', (
-      tester,
-    ) async {
+    testWidgets('multiple items are exposed as toggle buttons', (tester) async {
       final handle = tester.ensureSemantics();
       try {
         await tester.pumpWidget(
@@ -695,11 +683,7 @@ void main() {
             items: const [
               ShadToggleGroupItem(value: 'a', child: Text('A')),
               ShadToggleGroupItem(value: 'b', child: Text('B')),
-              ShadToggleGroupItem(
-                value: 'c',
-                enabled: false,
-                child: Text('C'),
-              ),
+              ShadToggleGroupItem(value: 'c', enabled: false, child: Text('C')),
             ],
           ),
         ),

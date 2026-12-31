@@ -12,10 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/zuraffa_ui.dart';
 
-Widget _app(Widget child) => Directionality(
-  textDirection: TextDirection.ltr,
-  child: child,
-);
+Widget _app(Widget child) =>
+    Directionality(textDirection: TextDirection.ltr, child: child);
 
 void main() {
   testWidgets('a report rebuilds the signal subscriber', (tester) async {

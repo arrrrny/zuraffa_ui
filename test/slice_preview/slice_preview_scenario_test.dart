@@ -49,9 +49,8 @@ void main() {
       const Duration(seconds: 2),
     );
     expect(
-      SlicePreviewScenarioState.of(
-        SliceScenario.corruptBoundary,
-      ).corruptDocument,
+      SlicePreviewScenarioState.of(SliceScenario.corruptBoundary)
+          .corruptDocument,
       isTrue,
     );
   });
@@ -60,9 +59,8 @@ void main() {
     final owner = Object();
     final domainState = ZfaDomainState();
 
-    SlicePreviewScenarioState.of(
-      SliceScenario.stale,
-    ).registerDomain(domainState, owner);
+    SlicePreviewScenarioState.of(SliceScenario.stale)
+        .registerDomain(domainState, owner);
 
     expect(domainState.pointers, <String>['/items']);
     expect(

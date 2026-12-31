@@ -31,28 +31,27 @@ extension OmitFamilyAndPackageExtension on TextStyle {
   }
 }
 
-typedef GoogleFontBuilder =
-    TextStyle Function({
-      TextStyle? textStyle,
-      Color? color,
-      Color? backgroundColor,
-      double? fontSize,
-      FontWeight? fontWeight,
-      FontStyle? fontStyle,
-      double? letterSpacing,
-      double? wordSpacing,
-      TextBaseline? textBaseline,
-      double? height,
-      Locale? locale,
-      Paint? foreground,
-      Paint? background,
-      List<ui.Shadow>? shadows,
-      List<ui.FontFeature>? fontFeatures,
-      TextDecoration? decoration,
-      Color? decorationColor,
-      TextDecorationStyle? decorationStyle,
-      double? decorationThickness,
-    });
+typedef GoogleFontBuilder = TextStyle Function({
+  TextStyle? textStyle,
+  Color? color,
+  Color? backgroundColor,
+  double? fontSize,
+  FontWeight? fontWeight,
+  FontStyle? fontStyle,
+  double? letterSpacing,
+  double? wordSpacing,
+  TextBaseline? textBaseline,
+  double? height,
+  Locale? locale,
+  Paint? foreground,
+  Paint? background,
+  List<ui.Shadow>? shadows,
+  List<ui.FontFeature>? fontFeatures,
+  TextDecoration? decoration,
+  Color? decorationColor,
+  TextDecorationStyle? decorationStyle,
+  double? decorationThickness,
+});
 
 // Workaround for google fonts, see https://github.com/material-foundation/flutter-packages/issues/35
 class GoogleFontTextStyle extends TextStyle {
@@ -138,10 +137,7 @@ class GoogleFontTextStyle extends TextStyle {
             ? builder(fontWeight: fontWeight, fontStyle: fontStyle).fontFamily
             : null);
     if (overrideFamilyWithBuilder) {
-      family = builder(
-        fontWeight: fontWeight,
-        fontStyle: fontStyle,
-      ).fontFamily;
+      family = builder(fontWeight: fontWeight, fontStyle: fontStyle).fontFamily;
     }
     return super.copyWith(
       inherit: inherit,

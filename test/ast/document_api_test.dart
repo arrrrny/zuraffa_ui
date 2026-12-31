@@ -42,11 +42,7 @@ void main() {
 
     test('rejects malformed ids', () {
       for (final bad in ['single', '.a.b', 'a..b', 'a. b', 'a.b.']) {
-        expect(
-          () => ContractId.parse(bad),
-          throwsArgumentError,
-          reason: bad,
-        );
+        expect(() => ContractId.parse(bad), throwsArgumentError, reason: bad);
       }
     });
 
@@ -117,10 +113,9 @@ void main() {
 
     test('resolves a key with its named arguments', () {
       expect(
-        catalog.resolve(
-          const LocalizationKey('listing.grid.availability'),
-          {'count': 3},
-        ),
+        catalog.resolve(const LocalizationKey('listing.grid.availability'), {
+          'count': 3,
+        }),
         '3 in stock',
       );
       expect(catalog.contains(const LocalizationKey('listing.title')), isTrue);
@@ -132,9 +127,8 @@ void main() {
         throwsStateError,
       );
       expect(
-        () => catalog.resolve(
-          const LocalizationKey('listing.grid.availability'),
-        ),
+        () =>
+            catalog.resolve(const LocalizationKey('listing.grid.availability')),
         throwsArgumentError,
       );
     });
@@ -154,10 +148,7 @@ void main() {
       );
       // The whole header value is a secret, not just its first token.
       expect(
-        guard.text(
-          'Authorization: Basic dXNlcjpwYXNzd29yZA==',
-          field: 'title',
-        ),
+        guard.text('Authorization: Basic dXNlcjpwYXNzd29yZA==', field: 'title'),
         '[redacted-credential]',
       );
       expect(
@@ -185,10 +176,9 @@ void main() {
     });
 
     test('allowlists attribute keys', () {
-      expect(
-        guard.attributes({'brand': 'Acme', 'color': 'red'}),
-        {'brand': 'Acme'},
-      );
+      expect(guard.attributes({'brand': 'Acme', 'color': 'red'}), {
+        'brand': 'Acme',
+      });
     });
 
     test('audits a finished document and refuses forbidden content', () {
@@ -331,9 +321,10 @@ void main() {
       expect(decoded, isA<WireOk<UiScreenPatchFrame>>());
       expect(decoded.valueOrNull!.revision, 2);
 
-      final badProtocol = UiScreenPatchFrame.fromWire(
-        {...wire, UiScreenPatchFrame.protocolVersionKey: 99},
-      );
+      final badProtocol = UiScreenPatchFrame.fromWire({
+        ...wire,
+        UiScreenPatchFrame.protocolVersionKey: 99,
+      });
       expect(badProtocol, isA<WireErr<UiScreenPatchFrame>>());
       expect(
         violationsOf(badProtocol).single.code,

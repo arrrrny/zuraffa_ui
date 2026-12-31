@@ -19,10 +19,7 @@ void main() {
         final enabledData = tester
             .getSemantics(find.byType(EditableText))
             .getSemanticsData();
-        expect(
-          enabledData.flagsCollection.isEnabled.toBoolOrNull(),
-          isTrue,
-        );
+        expect(enabledData.flagsCollection.isEnabled.toBoolOrNull(), isTrue);
 
         await tester.pumpWidget(
           createTestWidget(const ShadInput(enabled: false)),
@@ -30,10 +27,7 @@ void main() {
         final disabledData = tester
             .getSemantics(find.byType(EditableText))
             .getSemanticsData();
-        expect(
-          disabledData.flagsCollection.isEnabled.toBoolOrNull(),
-          isFalse,
-        );
+        expect(disabledData.flagsCollection.isEnabled.toBoolOrNull(), isFalse);
       } finally {
         semanticsHandle.dispose();
       }
@@ -41,15 +35,10 @@ void main() {
 
     testWidgets('ShadInput matches goldens', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(
-          const ShadInput(placeholder: Text('Email')),
-        ),
+        createTestWidget(const ShadInput(placeholder: Text('Email'))),
       );
 
-      expect(
-        find.byType(ShadInput),
-        matchesGoldenFile('goldens/input.png'),
-      );
+      expect(find.byType(ShadInput), matchesGoldenFile('goldens/input.png'));
     });
   });
 }

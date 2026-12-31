@@ -229,9 +229,7 @@ void main() {
   group('violation banner', () {
     testWidgets('follows the scoped market direction', (tester) async {
       final bus = ZfaAuditBus()
-        ..report(
-          ZfaContractViolation(code: 'test.banner', message: 'boom'),
-        );
+        ..report(ZfaContractViolation(code: 'test.banner', message: 'boom'));
       addTearDown(bus.dispose);
 
       await tester.pumpWidget(

@@ -29,10 +29,7 @@ class ZfaBoundBuilder extends StatefulWidget {
 
   /// Builds the leaf for a broken binding; when absent the diagnostic is
   /// passed to [builder] as the value.
-  final Widget Function(
-    BuildContext context,
-    ZfaBindingDiagnostic diagnostic,
-  )?
+  final Widget Function(BuildContext context, ZfaBindingDiagnostic diagnostic)?
   diagnosticBuilder;
 
   @override

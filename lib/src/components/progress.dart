@@ -247,10 +247,7 @@ class ShadIndeterminateProgress extends StatelessWidget {
       builder: (context, constraints) {
         final containerWidth = constraints.maxWidth;
         final bar = Container(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: borderRadius,
-          ),
+          decoration: BoxDecoration(color: color, borderRadius: borderRadius),
         );
 
         return Stack(
@@ -345,10 +342,7 @@ class ShadDeterminateProgress extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       widthFactor: clampedValue,
       child: Container(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: borderRadius,
-        ),
+        decoration: BoxDecoration(color: color, borderRadius: borderRadius),
       ),
     );
   }

@@ -471,11 +471,7 @@ final class ZfaTwoWayTextEditingController<S, V> extends TextEditingController {
 
   void _replaceText(String nextText, {bool preserveComposing = true}) {
     final current = value;
-    final selection = _selectionFor(
-      current.selection,
-      current.text,
-      nextText,
-    );
+    final selection = _selectionFor(current.selection, current.text, nextText);
     final composing = preserveComposing
         ? _composingFor(current.composing, nextText)
         : TextRange.empty;

@@ -103,10 +103,7 @@ class UiBoundaryErrorCard extends StatelessWidget {
     final accent = scheme?.destructive ?? _fallbackAccent;
     final background = scheme == null
         ? _fallbackBackground
-        : Color.alphaBlend(
-            accent.withValues(alpha: 0.08),
-            scheme.background,
-          );
+        : Color.alphaBlend(accent.withValues(alpha: 0.08), scheme.background);
     final text = scheme?.foreground ?? _fallbackText;
     final details = showDetails ?? (agentPreview || kDebugMode);
     final limit = maxViolations < 0 ? 0 : maxViolations;

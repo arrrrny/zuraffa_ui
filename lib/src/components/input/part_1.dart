@@ -1,9 +1,6 @@
 part of '../input.dart';
 
-String? _localizedLabel(
-  ContextMenuButtonType type,
-  ShadLocalizationsData l,
-) {
+String? _localizedLabel(ContextMenuButtonType type, ShadLocalizationsData l) {
   return switch (type) {
     ContextMenuButtonType.cut => l.input.cut,
     ContextMenuButtonType.copy => l.input.copy,

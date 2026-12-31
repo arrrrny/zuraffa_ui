@@ -122,10 +122,8 @@ class _LiveUiFrameController {
     try {
       _patchSubscription = link.patches.listen(
         onFrame,
-        onError: (Object error, StackTrace stackTrace) => report(
-          UiScreenLiveIssueKind.corruptFrame,
-          'corrupt frame: $error',
-        ),
+        onError: (Object error, StackTrace stackTrace) =>
+            report(UiScreenLiveIssueKind.corruptFrame, 'corrupt frame: $error'),
       );
       // `Stream.listen` throws a StateError (an Error, not an Exception) when
       // the single-listen stream is already subscribed; there is no capability

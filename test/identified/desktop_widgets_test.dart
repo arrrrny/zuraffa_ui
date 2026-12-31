@@ -178,9 +178,7 @@ void main() {
       ZfaTreeNode(
         id: 'root',
         label: Text('Root'),
-        children: [
-          ZfaTreeNode(id: 'child', label: Text('Child')),
-        ],
+        children: [ZfaTreeNode(id: 'child', label: Text('Child'))],
       ),
     ];
 
@@ -190,10 +188,7 @@ void main() {
         wrap(
           SizedBox(
             height: 300,
-            child: ZfaTreeView(
-              nodes: nodes,
-              onSelected: (id) => selected = id,
-            ),
+            child: ZfaTreeView(nodes: nodes, onSelected: (id) => selected = id),
           ),
         ),
       );
@@ -255,11 +250,7 @@ void main() {
                   id: 'root',
                   label: Text('Root'),
                   children: [
-                    ZfaTreeNode(
-                      id: 'off',
-                      label: Text('Off'),
-                      enabled: false,
-                    ),
+                    ZfaTreeNode(id: 'off', label: Text('Off'), enabled: false),
                     ZfaTreeNode(id: 'on', label: Text('On')),
                   ],
                 ),
@@ -708,12 +699,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        wrap(
-          const SizedBox(
-            height: 300,
-            child: ZfaTreeView(nodes: treeNodes),
-          ),
-        ),
+        wrap(const SizedBox(height: 300, child: ZfaTreeView(nodes: treeNodes))),
       );
 
       final rotation = tester.widget<AnimatedRotation>(

@@ -57,10 +57,9 @@ String intentDigestOf(Object? intent) {
 ///
 /// It returns a [ZorphyBoundaryResult] so a malformed payload is a structured
 /// [BoundaryErr] with [FieldViolation]s, never a thrown `TypeError`.
-typedef ZfaIntentDecoder =
-    ZorphyBoundaryResult<ZorphyIntentBase> Function(
-      Map<String, Object?> payload,
-    );
+typedef ZfaIntentDecoder = ZorphyBoundaryResult<ZorphyIntentBase> Function(
+  Map<String, Object?> payload,
+);
 
 /// The `kind` → `fromWire` decoder map.
 ///

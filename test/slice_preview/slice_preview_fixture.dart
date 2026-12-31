@@ -47,10 +47,7 @@ Map<String, Object?> interactiveDocument(String screenId) => documentWire(
   root: ZfaColumnNode.fromTrusted(
     contractId: '$screenId.page',
     children: <UiNode>[
-      ZfaTextNode.fromTrusted(
-        contractId: '$screenId.title',
-        text: 'Checkout',
-      ),
+      ZfaTextNode.fromTrusted(contractId: '$screenId.title', text: 'Checkout'),
       AsyncBoundaryUiNode.fromTrusted(
         contractId: '$screenId.items',
         bind: 'domain:/items',

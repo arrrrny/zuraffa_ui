@@ -138,10 +138,7 @@ Future<Map<String, Object?>> _act(
 }
 
 /// The captured node with [contractId], or `null` when the capture has none.
-Map<String, Object?>? _nodeById(
-  Map<String, Object?> json,
-  String contractId,
-) {
+Map<String, Object?>? _nodeById(Map<String, Object?> json, String contractId) {
   if (json['id'] == contractId) return json;
   for (final child
       in (json['children'] as List<Object?>? ?? const <Object?>[])) {
@@ -222,11 +219,10 @@ void main() {
       reason: 'the accordion starts collapsed',
     );
 
-    final result = await _act(
-      tester,
-      handler,
-      <String, Object?>{'action': 'tap', 'contractId': 'faq'},
-    );
+    final result = await _act(tester, handler, <String, Object?>{
+      'action': 'tap',
+      'contractId': 'faq',
+    });
     expect(result['ok'], isTrue, reason: '${result['error']}');
 
     final after = _nodeById(_captureJson(probe), 'faq.panel');

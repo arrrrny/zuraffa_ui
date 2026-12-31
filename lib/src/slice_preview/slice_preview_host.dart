@@ -139,9 +139,7 @@ class _SlicePreviewDiagnosticCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        for (final line in lines) Text(line),
-      ],
+      children: <Widget>[for (final line in lines) Text(line)],
     );
   }
 }

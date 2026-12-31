@@ -10,11 +10,7 @@ import 'package:zuraffa_ui/src/theme/data.dart';
 void main() {
   // Helper method to create a test widget wrapped in ShadApp and Scaffold
   Widget createTestWidget(Widget child) {
-    return ShadApp(
-      home: Scaffold(
-        body: child,
-      ),
-    );
+    return ShadApp(home: Scaffold(body: child));
   }
 
   group('ShadBreadcrumb', () {
@@ -25,11 +21,7 @@ void main() {
         createTestWidget(
           const ShadApp(
             home: ShadBreadcrumb(
-              children: [
-                Text('Home'),
-                Text('Library'),
-                Text('Data'),
-              ],
+              children: [Text('Home'), Text('Library'), Text('Data')],
             ),
           ),
         ),
@@ -55,10 +47,7 @@ void main() {
           const ShadApp(
             home: ShadBreadcrumb(
               separator: Icon(Icons.arrow_forward_ios),
-              children: [
-                Text('Home'),
-                Text('Library'),
-              ],
+              children: [Text('Home'), Text('Library')],
             ),
           ),
         ),
@@ -133,10 +122,7 @@ void main() {
           const ShadApp(
             home: ShadBreadcrumb(
               textDirection: TextDirection.rtl,
-              children: [
-                Text('Home'),
-                Text('Library'),
-              ],
+              children: [Text('Home'), Text('Library')],
             ),
           ),
         ),
@@ -199,9 +185,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        createTestWidget(
-          const ShadBreadcrumbSeparator(),
-        ),
+        createTestWidget(const ShadBreadcrumbSeparator()),
       );
 
       expect(find.byType(ShadBreadcrumbSeparator), findsOneWidget);
@@ -213,11 +197,7 @@ void main() {
     testWidgets('renders default ellipsis correctly', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(
-        createTestWidget(
-          const ShadBreadcrumbEllipsis(),
-        ),
-      );
+      await tester.pumpWidget(createTestWidget(const ShadBreadcrumbEllipsis()));
 
       expect(find.byType(ShadBreadcrumbEllipsis), findsOneWidget);
       expect(find.byIcon(LucideIcons.ellipsis), findsOneWidget);
@@ -230,9 +210,7 @@ void main() {
         const ShadApp(
           home: Scaffold(
             body: ShadBreadcrumbDropdown(
-              items: [
-                ShadBreadcrumbDropMenuItem(child: Text('Item 1')),
-              ],
+              items: [ShadBreadcrumbDropMenuItem(child: Text('Item 1'))],
               child: Text('Dropdown'),
             ),
           ),
@@ -247,9 +225,7 @@ void main() {
         const ShadApp(
           home: Scaffold(
             body: ShadBreadcrumbDropdown(
-              items: [
-                ShadBreadcrumbDropMenuItem(child: Text('Item 1')),
-              ],
+              items: [ShadBreadcrumbDropMenuItem(child: Text('Item 1'))],
               child: Text('Dropdown'),
             ),
           ),
@@ -292,9 +268,7 @@ void main() {
         const ShadApp(
           home: Scaffold(
             body: ShadBreadcrumbDropdown(
-              items: [
-                ShadBreadcrumbDropMenuItem(child: Text('Item 1')),
-              ],
+              items: [ShadBreadcrumbDropMenuItem(child: Text('Item 1'))],
               child: Text('Dropdown'),
             ),
           ),
@@ -343,15 +317,11 @@ void main() {
         ShadApp(
           theme: ShadThemeData(
             brightness: Brightness.light,
-            breadcrumbTheme: const ShadBreadcrumbTheme(
-              spacing: testSpacing,
-            ),
+            breadcrumbTheme: const ShadBreadcrumbTheme(spacing: testSpacing),
           ),
           home: const Scaffold(
             body: ShadBreadcrumbDropdown(
-              items: [
-                ShadBreadcrumbDropMenuItem(child: Text('Item 1')),
-              ],
+              items: [ShadBreadcrumbDropMenuItem(child: Text('Item 1'))],
               child: Text('Dropdown'),
             ),
           ),
@@ -367,9 +337,7 @@ void main() {
         const ShadApp(
           home: Scaffold(
             body: ShadBreadcrumbDropdown(
-              items: [
-                ShadBreadcrumbDropMenuItem(child: Text('Item 1')),
-              ],
+              items: [ShadBreadcrumbDropMenuItem(child: Text('Item 1'))],
               child: Text('Dropdown'),
             ),
           ),
@@ -389,9 +357,7 @@ void main() {
       await tester.pumpWidget(
         const ShadApp(
           home: Scaffold(
-            body: ShadBreadcrumbDropMenuItem(
-              child: Text('Menu Item'),
-            ),
+            body: ShadBreadcrumbDropMenuItem(child: Text('Menu Item')),
           ),
         ),
       );
@@ -423,9 +389,7 @@ void main() {
       await tester.pumpWidget(
         const ShadApp(
           home: Scaffold(
-            body: ShadBreadcrumbDropMenuItem(
-              child: Text('Non-clickable Item'),
-            ),
+            body: ShadBreadcrumbDropMenuItem(child: Text('Non-clickable Item')),
           ),
         ),
       );
@@ -440,11 +404,7 @@ void main() {
     testWidgets('applies default padding', (tester) async {
       await tester.pumpWidget(
         const ShadApp(
-          home: Scaffold(
-            body: ShadBreadcrumbDropMenuItem(
-              child: Text('Item'),
-            ),
-          ),
+          home: Scaffold(body: ShadBreadcrumbDropMenuItem(child: Text('Item'))),
         ),
       );
 
@@ -476,11 +436,7 @@ void main() {
     testWidgets('uses ghost button variant', (tester) async {
       await tester.pumpWidget(
         const ShadApp(
-          home: Scaffold(
-            body: ShadBreadcrumbDropMenuItem(
-              child: Text('Item'),
-            ),
-          ),
+          home: Scaffold(body: ShadBreadcrumbDropMenuItem(child: Text('Item'))),
         ),
       );
 
@@ -494,11 +450,7 @@ void main() {
           home: Scaffold(
             body: ShadBreadcrumbDropMenuItem(
               child: Row(
-                children: [
-                  Icon(Icons.home),
-                  SizedBox(width: 8),
-                  Text('Home'),
-                ],
+                children: [Icon(Icons.home), SizedBox(width: 8), Text('Home')],
               ),
             ),
           ),
@@ -549,10 +501,7 @@ void main() {
       await tester.pumpWidget(
         const ShadApp(
           home: Scaffold(
-            body: ShadBreadcrumbDropdown(
-              items: [],
-              child: Text('Empty'),
-            ),
+            body: ShadBreadcrumbDropdown(items: [], child: Text('Empty')),
           ),
         ),
       );

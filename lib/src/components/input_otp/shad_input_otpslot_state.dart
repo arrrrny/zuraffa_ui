@@ -129,10 +129,7 @@ class _ShadInputOTPSlotState extends State<ShadInputOTPSlot> {
 
     final defaultDecoration = ShadDecoration(
       disableSecondaryBorder: true,
-      focusedBorder: ShadBorder.all(
-        color: theme.colorScheme.ring,
-        width: 2,
-      ),
+      focusedBorder: ShadBorder.all(color: theme.colorScheme.ring, width: 2),
       border: ShadBorder(
         top: ShadBorderSide(color: theme.colorScheme.border, width: 1),
         bottom: ShadBorderSide(color: theme.colorScheme.border, width: 1),

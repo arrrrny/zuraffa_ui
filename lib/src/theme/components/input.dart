@@ -93,9 +93,6 @@ class ShadInputTheme with _$ShadInputTheme {
   /// {@macro ShadInput.useBrowserContextMenu}
   final bool? useBrowserContextMenu;
 
-  static ShadInputTheme? lerp(
-    ShadInputTheme? a,
-    ShadInputTheme? b,
-    double t,
-  ) => _$ShadInputTheme.lerp(a, b, t);
+  static ShadInputTheme? lerp(ShadInputTheme? a, ShadInputTheme? b, double t) =>
+      _$ShadInputTheme.lerp(a, b, t);
 }

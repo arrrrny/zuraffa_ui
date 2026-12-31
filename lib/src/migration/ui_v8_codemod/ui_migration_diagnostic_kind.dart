@@ -272,10 +272,7 @@ class UiV8Codemod {
     );
   }
 
-  UiMigrationResult _alreadyV8(
-    Map<String, Object?> payload,
-    String document,
-  ) {
+  UiMigrationResult _alreadyV8(Map<String, Object?> payload, String document) {
     final decoded = const UiScreenBoundaryParser().parse(payload);
     return switch (decoded) {
       BoundaryOk<UiScreenDocument>(:final value) => UiMigrationResult(

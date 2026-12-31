@@ -25,10 +25,7 @@ void main() {
         ),
       );
 
-      expect(
-        find.byType(ShadToast),
-        matchesGoldenFile('goldens/toast.png'),
-      );
+      expect(find.byType(ShadToast), matchesGoldenFile('goldens/toast.png'));
     });
   });
 

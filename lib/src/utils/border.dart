@@ -104,26 +104,10 @@ class ShadBorder {
       canMerge: b?.canMerge ?? a?.canMerge ?? true,
       padding: EdgeInsetsGeometry.lerp(a?.padding, b?.padding, t),
       radius: BorderRadiusGeometry.lerp(a?.radius, b?.radius, t),
-      top: ShadBorderSide.lerp(
-        a?.top,
-        b?.top,
-        t,
-      ),
-      right: ShadBorderSide.lerp(
-        a?.right,
-        b?.right,
-        t,
-      ),
-      bottom: ShadBorderSide.lerp(
-        a?.bottom,
-        b?.bottom,
-        t,
-      ),
-      left: ShadBorderSide.lerp(
-        a?.left,
-        b?.left,
-        t,
-      ),
+      top: ShadBorderSide.lerp(a?.top, b?.top, t),
+      right: ShadBorderSide.lerp(a?.right, b?.right, t),
+      bottom: ShadBorderSide.lerp(a?.bottom, b?.bottom, t),
+      left: ShadBorderSide.lerp(a?.left, b?.left, t),
       offset: lerpDouble(a?.offset, b?.offset, t),
     );
   }
@@ -350,11 +334,7 @@ class ShadBorderSide with Diagnosticable {
         ),
       )
       ..add(
-        DiagnosticsProperty<bool>(
-          'canMerge',
-          canMerge,
-          defaultValue: true,
-        ),
+        DiagnosticsProperty<bool>('canMerge', canMerge, defaultValue: true),
       );
 
     properties

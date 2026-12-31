@@ -4,9 +4,7 @@ const kDefaultFontFamily = 'packages/zuraffa_ui/Geist';
 const kDefaultFontFamilyMono = 'packages/zuraffa_ui/GeistMono';
 
 abstract class ShadTextDefaultTheme {
-  static TextStyle h1Large({
-    required String family,
-  }) {
+  static TextStyle h1Large({required String family}) {
     return TextStyle(
       fontSize: 48,
       decoration: TextDecoration.none,
@@ -20,9 +18,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle h1({
-    required String family,
-  }) {
+  static TextStyle h1({required String family}) {
     return TextStyle(
       fontSize: 36,
       decoration: TextDecoration.none,
@@ -36,9 +32,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle h2({
-    required String family,
-  }) {
+  static TextStyle h2({required String family}) {
     return TextStyle(
       fontSize: 30,
       decoration: TextDecoration.none,
@@ -52,9 +46,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle h3({
-    required String family,
-  }) {
+  static TextStyle h3({required String family}) {
     return TextStyle(
       fontSize: 24,
       decoration: TextDecoration.none,
@@ -68,9 +60,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle h4({
-    required String family,
-  }) {
+  static TextStyle h4({required String family}) {
     return TextStyle(
       fontSize: 20,
       decoration: TextDecoration.none,
@@ -84,9 +74,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle p({
-    required String family,
-  }) {
+  static TextStyle p({required String family}) {
     return TextStyle(
       fontSize: 16,
       decoration: TextDecoration.none,
@@ -100,9 +88,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle blockquote({
-    required String family,
-  }) {
+  static TextStyle blockquote({required String family}) {
     return TextStyle(
       fontSize: 16,
       decoration: TextDecoration.none,
@@ -116,9 +102,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle table({
-    required String family,
-  }) {
+  static TextStyle table({required String family}) {
     return TextStyle(
       fontSize: 16,
       decoration: TextDecoration.none,
@@ -132,9 +116,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle list({
-    required String family,
-  }) {
+  static TextStyle list({required String family}) {
     return TextStyle(
       fontSize: 16,
       decoration: TextDecoration.none,
@@ -148,9 +130,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle lead({
-    required String family,
-  }) {
+  static TextStyle lead({required String family}) {
     return TextStyle(
       fontSize: 20,
       decoration: TextDecoration.none,
@@ -164,9 +144,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle large({
-    required String family,
-  }) {
+  static TextStyle large({required String family}) {
     return TextStyle(
       fontSize: 18,
       decoration: TextDecoration.none,
@@ -180,9 +158,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle small({
-    required String family,
-  }) {
+  static TextStyle small({required String family}) {
     return TextStyle(
       fontSize: 14,
       decoration: TextDecoration.none,
@@ -196,9 +172,7 @@ abstract class ShadTextDefaultTheme {
     );
   }
 
-  static TextStyle muted({
-    required String family,
-  }) {
+  static TextStyle muted({required String family}) {
     return TextStyle(
       fontSize: 14,
       decoration: TextDecoration.none,

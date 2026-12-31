@@ -19,16 +19,13 @@ void main() {
             options: [
               const Padding(
                 padding: EdgeInsets.fromLTRB(32, 6, 6, 6),
-                child: Text(
-                  'Fruits',
-                ),
+                child: Text('Fruits'),
               ),
-              ...['apple', 'banana', 'watermelon'].map(
-                (fruit) => ShadOption(
-                  value: fruit,
-                  child: Text(fruit),
-                ),
-              ),
+              ...[
+                'apple',
+                'banana',
+                'watermelon',
+              ].map((fruit) => ShadOption(value: fruit, child: Text(fruit))),
             ],
             selectedOptionBuilder: (context, value) => Text(value),
           ),
@@ -135,46 +132,45 @@ void main() {
       expect(changes.last, {'apple'});
     });
 
-    testWidgets(
-      'onChanged fires on every subsequent selection (regression)',
-      (tester) async {
-        final changes = <Set<String>?>[];
+    testWidgets('onChanged fires on every subsequent selection (regression)', (
+      tester,
+    ) async {
+      final changes = <Set<String>?>[];
 
-        await tester.pumpWidget(
-          createTestWidget(
-            ShadSelectMultipleFormField<String>(
-              onChanged: changes.add,
-              placeholder: const Text('Select fruits'),
-              selectedOptionsBuilder: (context, values) =>
-                  Text(values.join(', ')),
-              options: fruitOptions(['apple', 'banana', 'cherry']),
-            ),
+      await tester.pumpWidget(
+        createTestWidget(
+          ShadSelectMultipleFormField<String>(
+            onChanged: changes.add,
+            placeholder: const Text('Select fruits'),
+            selectedOptionsBuilder: (context, values) =>
+                Text(values.join(', ')),
+            options: fruitOptions(['apple', 'banana', 'cherry']),
           ),
-        );
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        final selectState = tester.state<ShadSelectState<String>>(
-          find.byType(ShadSelect<String>),
-        );
+      final selectState = tester.state<ShadSelectState<String>>(
+        find.byType(ShadSelect<String>),
+      );
 
-        selectState.select('apple');
-        await tester.pumpAndSettle();
-        expect(changes, hasLength(1));
-        expect(changes.last, {'apple'});
+      selectState.select('apple');
+      await tester.pumpAndSettle();
+      expect(changes, hasLength(1));
+      expect(changes.last, {'apple'});
 
-        // Before the fix this second call was silently ignored because
-        // controller.value and form-field value pointed to the same Set.
-        selectState.select('banana');
-        await tester.pumpAndSettle();
-        expect(changes, hasLength(2));
-        expect(changes.last, {'apple', 'banana'});
+      // Before the fix this second call was silently ignored because
+      // controller.value and form-field value pointed to the same Set.
+      selectState.select('banana');
+      await tester.pumpAndSettle();
+      expect(changes, hasLength(2));
+      expect(changes.last, {'apple', 'banana'});
 
-        selectState.select('cherry');
-        await tester.pumpAndSettle();
-        expect(changes, hasLength(3));
-        expect(changes.last, {'apple', 'banana', 'cherry'});
-      },
-    );
+      selectState.select('cherry');
+      await tester.pumpAndSettle();
+      expect(changes, hasLength(3));
+      expect(changes.last, {'apple', 'banana', 'cherry'});
+    });
 
     testWidgets('onChanged fires correctly when deselecting', (tester) async {
       final changes = <Set<String>?>[];
@@ -211,40 +207,37 @@ void main() {
       expect(changes.last, {'banana'});
     });
 
-    testWidgets(
-      'form value reflects every selection',
-      (tester) async {
-        final formKey = GlobalKey<ShadFormState>();
+    testWidgets('form value reflects every selection', (tester) async {
+      final formKey = GlobalKey<ShadFormState>();
 
-        await tester.pumpWidget(
-          createTestWidget(
-            ShadForm(
-              key: formKey,
-              child: ShadSelectMultipleFormField<String>(
-                id: 'fruits',
-                placeholder: const Text('Select fruits'),
-                selectedOptionsBuilder: (context, values) =>
-                    Text(values.join(', ')),
-                options: fruitOptions(['apple', 'banana', 'cherry']),
-              ),
+      await tester.pumpWidget(
+        createTestWidget(
+          ShadForm(
+            key: formKey,
+            child: ShadSelectMultipleFormField<String>(
+              id: 'fruits',
+              placeholder: const Text('Select fruits'),
+              selectedOptionsBuilder: (context, values) =>
+                  Text(values.join(', ')),
+              options: fruitOptions(['apple', 'banana', 'cherry']),
             ),
           ),
-        );
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        final selectState = tester.state<ShadSelectState<String>>(
-          find.byType(ShadSelect<String>),
-        );
+      final selectState = tester.state<ShadSelectState<String>>(
+        find.byType(ShadSelect<String>),
+      );
 
-        selectState.select('apple');
-        await tester.pumpAndSettle();
-        expect(formKey.currentState!.value['fruits'], {'apple'});
+      selectState.select('apple');
+      await tester.pumpAndSettle();
+      expect(formKey.currentState!.value['fruits'], {'apple'});
 
-        selectState.select('banana');
-        await tester.pumpAndSettle();
-        expect(formKey.currentState!.value['fruits'], {'apple', 'banana'});
-      },
-    );
+      selectState.select('banana');
+      await tester.pumpAndSettle();
+      expect(formKey.currentState!.value['fruits'], {'apple', 'banana'});
+    });
   });
 
   // https://github.com/nank1ro/flutter-shadcn-ui/issues/734
@@ -407,36 +400,35 @@ void main() {
       expect(internal().value, {'c'});
     });
 
-    testWidgets(
-      'form field initialValue on rebuild updates the form value',
-      (tester) async {
-        final formKey = GlobalKey<ShadFormState>();
+    testWidgets('form field initialValue on rebuild updates the form value', (
+      tester,
+    ) async {
+      final formKey = GlobalKey<ShadFormState>();
 
-        Widget field(String? initialValue) {
-          return createTestWidget(
-            ShadForm(
-              key: formKey,
-              child: ShadSelectFormField<String>(
-                id: 'fruit',
-                initialValue: initialValue,
-                placeholder: const Text('Select'),
-                selectedOptionBuilder: (context, value) => Text(value),
-                options: options,
-              ),
+      Widget field(String? initialValue) {
+        return createTestWidget(
+          ShadForm(
+            key: formKey,
+            child: ShadSelectFormField<String>(
+              id: 'fruit',
+              initialValue: initialValue,
+              placeholder: const Text('Select'),
+              selectedOptionBuilder: (context, value) => Text(value),
+              options: options,
             ),
-          );
-        }
+          ),
+        );
+      }
 
-        await tester.pumpWidget(field('a'));
-        expect(formKey.currentState!.value['fruit'], 'a');
-        expect(find.text('a'), findsOneWidget);
+      await tester.pumpWidget(field('a'));
+      expect(formKey.currentState!.value['fruit'], 'a');
+      expect(find.text('a'), findsOneWidget);
 
-        await tester.pumpWidget(field('c'));
-        expect(formKey.currentState!.value['fruit'], 'c');
-        expect(find.text('c'), findsOneWidget);
-        expect(find.text('a'), findsNothing);
-      },
-    );
+      await tester.pumpWidget(field('c'));
+      expect(formKey.currentState!.value['fruit'], 'c');
+      expect(find.text('c'), findsOneWidget);
+      expect(find.text('a'), findsNothing);
+    });
 
     testWidgets('form field ignores a null initialValue on update', (
       tester,
@@ -518,54 +510,53 @@ void main() {
       expect(find.text('selected:a'), findsNothing);
     });
 
-    testWidgets(
-      'form field id change keeps an external controller selection',
-      (tester) async {
-        final formKey = GlobalKey<ShadFormState>();
-        final controller = ShadSelectController<String>(initialValue: {'a'});
-        addTearDown(controller.dispose);
-        var id = 'first';
-        final changes = <String?>[];
+    testWidgets('form field id change keeps an external controller selection', (
+      tester,
+    ) async {
+      final formKey = GlobalKey<ShadFormState>();
+      final controller = ShadSelectController<String>(initialValue: {'a'});
+      addTearDown(controller.dispose);
+      var id = 'first';
+      final changes = <String?>[];
 
-        Widget field() {
-          return createTestWidget(
-            ShadForm(
-              key: formKey,
-              initialValue: const {'first': 'a', 'second': 'b'},
-              child: ShadSelectFormField<String>(
-                id: id,
-                controller: controller,
-                options: options,
-                selectedOptionBuilder: (context, value) =>
-                    Text('selected:$value'),
-                onChanged: changes.add,
-              ),
+      Widget field() {
+        return createTestWidget(
+          ShadForm(
+            key: formKey,
+            initialValue: const {'first': 'a', 'second': 'b'},
+            child: ShadSelectFormField<String>(
+              id: id,
+              controller: controller,
+              options: options,
+              selectedOptionBuilder: (context, value) =>
+                  Text('selected:$value'),
+              onChanged: changes.add,
             ),
-          );
-        }
-
-        await tester.pumpWidget(field());
-        expect(tester.takeException(), isNull);
-        expect(controller.value, {'a'});
-        expect(formKey.currentState!.value['first'], 'a');
-        expect(find.text('selected:a'), findsOneWidget);
-
-        id = 'second';
-        await tester.pumpWidget(field());
-        expect(tester.takeException(), isNull);
-        expect(changes, isEmpty);
-        expect(controller.value, {'a'});
-        expect(formKey.currentState!.value['second'], 'a');
-        expect(find.text('selected:a'), findsOneWidget);
-        expect(find.text('selected:b'), findsNothing);
-
-        final state = tester.state<ShadFormBuilderSelectState<String>>(
-          find.byType(ShadSelectFormField<String>),
+          ),
         );
-        expect(state.value, 'a');
-        expect(state.controller, same(controller));
-      },
-    );
+      }
+
+      await tester.pumpWidget(field());
+      expect(tester.takeException(), isNull);
+      expect(controller.value, {'a'});
+      expect(formKey.currentState!.value['first'], 'a');
+      expect(find.text('selected:a'), findsOneWidget);
+
+      id = 'second';
+      await tester.pumpWidget(field());
+      expect(tester.takeException(), isNull);
+      expect(changes, isEmpty);
+      expect(controller.value, {'a'});
+      expect(formKey.currentState!.value['second'], 'a');
+      expect(find.text('selected:a'), findsOneWidget);
+      expect(find.text('selected:b'), findsNothing);
+
+      final state = tester.state<ShadFormBuilderSelectState<String>>(
+        find.byType(ShadSelectFormField<String>),
+      );
+      expect(state.value, 'a');
+      expect(state.controller, same(controller));
+    });
 
     testWidgets(
       'parent setState inside onChanged does not throw when initialValue '
@@ -705,27 +696,26 @@ void main() {
       },
     );
 
-    testWidgets(
-      'form field applies a null initialValue when T is nullable',
-      (tester) async {
-        Widget field(String? initial) {
-          return createTestWidget(
-            ShadSelectFormField<String?>(
-              initialValue: initial,
-              options: const [
-                ShadOption<String?>(value: null, child: Text('None')),
-                ShadOption<String?>(value: 'a', child: Text('A')),
-              ],
-              selectedOptionBuilder: (_, v) => Text(v ?? 'None'),
-            ),
-          );
-        }
+    testWidgets('form field applies a null initialValue when T is nullable', (
+      tester,
+    ) async {
+      Widget field(String? initial) {
+        return createTestWidget(
+          ShadSelectFormField<String?>(
+            initialValue: initial,
+            options: const [
+              ShadOption<String?>(value: null, child: Text('None')),
+              ShadOption<String?>(value: 'a', child: Text('A')),
+            ],
+            selectedOptionBuilder: (_, v) => Text(v ?? 'None'),
+          ),
+        );
+      }
 
-        await tester.pumpWidget(field('a'));
-        await tester.pumpWidget(field(null));
-        expect(find.text('None'), findsOneWidget);
-      },
-    );
+      await tester.pumpWidget(field('a'));
+      await tester.pumpWidget(field(null));
+      expect(find.text('None'), findsOneWidget);
+    });
 
     // Inside a ShadForm, a null initialValue means "use the form value".
     testWidgets(

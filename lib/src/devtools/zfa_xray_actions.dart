@@ -364,10 +364,7 @@ final class ZfaXrayElementActionHandler implements ZfaXrayActionHandler {
     _dispatch(PointerUpEvent(pointer: pointer, position: position));
   }
 
-  Future<void> _slide(
-    Element element,
-    Map<String, Object?> request,
-  ) async {
+  Future<void> _slide(Element element, Map<String, Object?> request) async {
     final dx = _number(request['dx']) ?? 0;
     final dy = _number(request['dy']) ?? 0;
     final start = _actionPoint(element, drag: true);

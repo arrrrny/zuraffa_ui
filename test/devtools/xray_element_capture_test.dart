@@ -20,10 +20,7 @@ ZfaXrayTreeSnapshot _capture(
   WidgetTester tester,
   Finder anchor, {
   ZfaXrayCaptureContext context = const ZfaXrayCaptureContext(locale: 'en'),
-}) => ZfaXrayElementCapture.capture(
-  tester.element(anchor),
-  context: context,
-);
+}) => ZfaXrayElementCapture.capture(tester.element(anchor), context: context);
 
 void main() {
   group('ZfaXrayElementCapture', () {
@@ -195,10 +192,7 @@ void main() {
         same(tester.element(find.byType(ZfaContractMarker).last)),
       );
       expect(
-        ZfaXrayElementCapture.elementFor(
-          anchor,
-          contractId: 'overlay.entry@1',
-        ),
+        ZfaXrayElementCapture.elementFor(anchor, contractId: 'overlay.entry@1'),
         isNotNull,
         reason: 'query reports overlay ids, so acts must address them',
       );
@@ -394,9 +388,7 @@ void main() {
       final snapshot = _capture(
         tester,
         find.byType(ZfaContractMarker),
-        context: const ZfaXrayCaptureContext(
-          mode: ZfaXrayBuildMode.release,
-        ),
+        context: const ZfaXrayCaptureContext(mode: ZfaXrayBuildMode.release),
       );
 
       expect(snapshot.isEnabled, isFalse);

@@ -297,11 +297,7 @@ class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
   }
 
   void _informFormForFieldChange() {
-    _parentForm?.setFieldValue<T>(
-      effectiveId,
-      value,
-      notifyField: false,
-    );
+    _parentForm?.setFieldValue<T>(effectiveId, value, notifyField: false);
   }
 
   /// Registers the field’s value transformer with the provided map.

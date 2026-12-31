@@ -276,9 +276,8 @@ void main() {
     ..parent.createSync(recursive: true)
     ..writeAsStringSync('${root.toString().trimRight()}\n');
   File('lib/$_corePart').writeAsStringSync('${core.toString().trimRight()}\n');
-  File(
-    'lib/$_componentPart',
-  ).writeAsStringSync('${component.toString().trimRight()}\n');
+  File('lib/$_componentPart')
+      .writeAsStringSync('${component.toString().trimRight()}\n');
 
   final aliasCount = seen.length;
   stdout.writeln(

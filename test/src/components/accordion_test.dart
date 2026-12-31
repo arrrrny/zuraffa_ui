@@ -8,11 +8,7 @@ void main() {
   /// Wraps a widget with necessary providers and material app structure for
   /// testing.
   Widget createTestWidget(Widget child) {
-    return ShadApp(
-      home: Scaffold(
-        body: child,
-      ),
-    );
+    return ShadApp(home: Scaffold(body: child));
   }
 
   group('ShadAccordion', () {

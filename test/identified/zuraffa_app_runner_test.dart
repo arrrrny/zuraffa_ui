@@ -103,9 +103,7 @@ void main() {
       expect(identical(scopedBootstrap, booted), isTrue);
     });
 
-    testWidgets('without a bootstrap the app renders directly', (
-      tester,
-    ) async {
+    testWidgets('without a bootstrap the app renders directly', (tester) async {
       await tester.pumpWidget(const ZuraffaApp(home: Text('plain')));
       await tester.pumpAndSettle();
 

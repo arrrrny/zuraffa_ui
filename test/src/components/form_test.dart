@@ -4,11 +4,7 @@ import 'package:zuraffa_ui/zfa.dart';
 
 void main() {
   Widget createTestWidget(Widget child) {
-    return ShadApp(
-      home: Scaffold(
-        body: child,
-      ),
-    );
+    return ShadApp(home: Scaffold(body: child));
   }
 
   group('ShadForm - Dot Notation', () {
@@ -23,18 +19,12 @@ void main() {
             key: formKey,
             child: Column(
               children: [
-                ShadInputFormField(
-                  id: 'user.name',
-                  initialValue: 'John',
-                ),
+                ShadInputFormField(id: 'user.name', initialValue: 'John'),
                 ShadInputFormField(
                   id: 'user.email',
                   initialValue: 'john@example.com',
                 ),
-                ShadInputFormField(
-                  id: 'user.age',
-                  initialValue: '30',
-                ),
+                ShadInputFormField(id: 'user.age', initialValue: '30'),
               ],
             ),
           ),
@@ -46,11 +36,7 @@ void main() {
       final formValue = formKey.currentState!.value;
 
       expect(formValue, const {
-        'user': {
-          'name': 'John',
-          'email': 'john@example.com',
-          'age': '30',
-        },
+        'user': {'name': 'John', 'email': 'john@example.com', 'age': '30'},
       });
     });
 
@@ -64,10 +50,7 @@ void main() {
           ShadForm(
             key: formKey,
             initialValue: const {
-              'user': {
-                'name': 'Jane',
-                'email': 'jane@example.com',
-              },
+              'user': {'name': 'Jane', 'email': 'jane@example.com'},
             },
             child: Column(
               children: [
@@ -84,10 +67,7 @@ void main() {
       final formValue = formKey.currentState!.value;
 
       expect(formValue, {
-        'user': {
-          'name': 'Jane',
-          'email': 'jane@example.com',
-        },
+        'user': {'name': 'Jane', 'email': 'jane@example.com'},
       });
     });
 
@@ -100,10 +80,7 @@ void main() {
             key: formKey,
             child: Column(
               children: [
-                ShadInputFormField(
-                  id: 'username',
-                  initialValue: 'john_doe',
-                ),
+                ShadInputFormField(id: 'username', initialValue: 'john_doe'),
                 ShadInputFormField(
                   id: 'user.email',
                   initialValue: 'john@example.com',
@@ -126,9 +103,7 @@ void main() {
         'username': 'john_doe',
         'user': {
           'email': 'john@example.com',
-          'profile': {
-            'bio': 'Developer',
-          },
+          'profile': {'bio': 'Developer'},
         },
       });
     });
@@ -143,10 +118,7 @@ void main() {
             fieldIdSeparator: '/',
             child: Column(
               children: [
-                ShadInputFormField(
-                  id: 'user/name',
-                  initialValue: 'John',
-                ),
+                ShadInputFormField(id: 'user/name', initialValue: 'John'),
                 ShadInputFormField(
                   id: 'user/email',
                   initialValue: 'john@example.com',
@@ -162,10 +134,7 @@ void main() {
       final formValue = formKey.currentState!.value;
 
       expect(formValue, {
-        'user': {
-          'name': 'John',
-          'email': 'john@example.com',
-        },
+        'user': {'name': 'John', 'email': 'john@example.com'},
       });
     });
 
@@ -181,10 +150,7 @@ void main() {
             fieldIdSeparator: null,
             child: Column(
               children: [
-                ShadInputFormField(
-                  id: 'user.name',
-                  initialValue: 'John',
-                ),
+                ShadInputFormField(id: 'user.name', initialValue: 'John'),
                 ShadInputFormField(
                   id: 'user.email',
                   initialValue: 'john@example.com',
@@ -222,11 +188,7 @@ void main() {
               },
               'custom_field': 'custom_value',
             },
-            child: Column(
-              children: [
-                ShadInputFormField(id: 'user.name'),
-              ],
-            ),
+            child: Column(children: [ShadInputFormField(id: 'user.name')]),
           ),
         ),
       );
@@ -271,9 +233,7 @@ void main() {
         'company': {
           'department': {
             'team': {
-              'member': {
-                'name': 'Alice',
-              },
+              'member': {'name': 'Alice'},
             },
           },
         },
@@ -289,10 +249,7 @@ void main() {
             key: formKey,
             child: Column(
               children: [
-                ShadInputFormField(
-                  id: 'user.name',
-                  initialValue: 'John',
-                ),
+                ShadInputFormField(id: 'user.name', initialValue: 'John'),
               ],
             ),
           ),
@@ -308,9 +265,7 @@ void main() {
       final formValue = formKey.currentState!.value;
 
       expect(formValue, {
-        'user': {
-          'name': 'Jane',
-        },
+        'user': {'name': 'Jane'},
       });
     });
 
@@ -323,10 +278,7 @@ void main() {
             key: formKey,
             child: Column(
               children: [
-                ShadInputFormField(
-                  id: 'user.name',
-                  initialValue: 'John',
-                ),
+                ShadInputFormField(id: 'user.name', initialValue: 'John'),
                 ShadCheckboxFormField(
                   id: 'user.active',
                   initialValue: true,
@@ -348,11 +300,7 @@ void main() {
       final formValue = formKey.currentState!.value;
 
       expect(formValue, {
-        'user': {
-          'name': 'John',
-          'active': true,
-          'verified': false,
-        },
+        'user': {'name': 'John', 'active': true, 'verified': false},
       });
     });
   });
@@ -397,9 +345,7 @@ void main() {
           ShadForm(
             key: formKey,
             initialValue: const {
-              'user': {
-                'age': '30',
-              },
+              'user': {'age': '30'},
             },
             child: Column(
               children: [
@@ -418,9 +364,7 @@ void main() {
       final formValue = formKey.currentState!.value;
 
       expect(formValue, const {
-        'user': {
-          'age': '30',
-        },
+        'user': {'age': '30'},
       });
     });
   });

@@ -92,9 +92,7 @@ Widget _buildShadDialogContent(BuildContext context, ShadDialog dialogWidget) {
       (dialogWidget.descriptionStyle ??
               effectiveDialogTheme.descriptionStyle ??
               theme.textTheme.muted)
-          .fallback(
-            color: theme.colorScheme.mutedForeground,
-          );
+          .fallback(color: theme.colorScheme.mutedForeground);
 
   final effectiveAlignment =
       dialogWidget.alignment ??
@@ -280,10 +278,7 @@ Widget _buildShadDialogContent(BuildContext context, ShadDialog dialogWidget) {
 
         widget = Stack(
           children: [
-            Padding(
-              padding: effectivePadding,
-              child: widget,
-            ),
+            Padding(padding: effectivePadding, child: widget),
             if (effectiveCloseIcon != null)
               effectiveCloseIcon.positionedWith(effectiveCloseIconPosition),
           ],
@@ -318,10 +313,7 @@ Widget _buildShadDialogContent(BuildContext context, ShadDialog dialogWidget) {
 
   final result = Align(
     alignment: effectiveAlignment,
-    child: Padding(
-      padding: effectiveViewInsets,
-      child: dialog,
-    ),
+    child: Padding(padding: effectiveViewInsets, child: dialog),
   );
 
   // Mask the clamped viewInsets for the whole dialog subtree, with and

@@ -81,10 +81,8 @@ ZfaIntentDecoder _testDecoder = (payload) {
   return BoundaryOk<ZorphyIntentBase>(_TestIntent(id));
 };
 
-DisplayUiNode _text(String template) => ZfaTextNode.fromTrusted(
-  contractId: 'row.text',
-  template: template,
-);
+DisplayUiNode _text(String template) =>
+    ZfaTextNode.fromTrusted(contractId: 'row.text', template: template);
 
 CollectionUiNode _collection({
   String? collectionType,

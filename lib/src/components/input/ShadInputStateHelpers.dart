@@ -161,15 +161,10 @@ mixin _ShadInputStateHelpers on State<ShadInput>, RestorationMixin<ShadInput> {
     if (widget.onLineCountChange == null) {
       return;
     }
-    final span = TextSpan(
-      text: text,
-      style: effectiveTextStyle,
-    );
+    final span = TextSpan(text: text, style: effectiveTextStyle);
     final tp = TextPainter(
       text: span,
-      textDirection: Directionality.of(
-        context,
-      ),
+      textDirection: Directionality.of(context),
       textScaler: textScaler,
       maxLines: widget.maxLines,
       textAlign: widget.textAlign,
@@ -180,16 +175,12 @@ mixin _ShadInputStateHelpers on State<ShadInput>, RestorationMixin<ShadInput> {
     // The default caret gap is 1 pixel, so we need to account for that
     const caretGap = 1;
     // default of TextField constructor
-    tp.layout(
-      maxWidth: constraints.maxWidth - caretGap - effectiveCursorWidth,
-    );
+    tp.layout(maxWidth: constraints.maxWidth - caretGap - effectiveCursorWidth);
     final numLines = tp.computeLineMetrics().length;
     // Only fire callback if line count changed
     if (numLines != _previousLineCount) {
       _previousLineCount = numLines;
-      widget.onLineCountChange!(
-        numLines,
-      );
+      widget.onLineCountChange!(numLines);
     }
   }
 }

@@ -278,9 +278,8 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
                     ? null
                     : Text(widget.node.placeholder!),
                 onChanged: _onChanged,
-                onSubmitted: (_) => unawaited(
-                  _submit(ZfaItemScope.itemOf(context)),
-                ),
+                onSubmitted: (_) =>
+                    unawaited(_submit(ZfaItemScope.itemOf(context))),
               ),
             ),
             if (helper != null)

@@ -28,11 +28,8 @@ class ZfaSliderNode extends StatelessWidget {
     final binding = this.context.uiState?.binding(node.bind ?? '');
     return _BindObserver(
       binding: binding,
-      builder: (buildContext, bound) => _ZfaSliderField(
-        node: node,
-        binding: bound,
-        enabled: enabled,
-      ),
+      builder: (buildContext, bound) =>
+          _ZfaSliderField(node: node, binding: bound, enabled: enabled),
     );
   }
 }

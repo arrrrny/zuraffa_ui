@@ -53,9 +53,10 @@ void main(List<String> arguments) {
     final type = FileSystemEntity.typeSync(evidence);
     if (type == FileSystemEntityType.directory) {
       final files =
-          Directory(
-              evidence,
-            ).listSync(recursive: true).whereType<File>().toList()
+          Directory(evidence)
+              .listSync(recursive: true)
+              .whereType<File>()
+              .toList()
             ..sort((a, b) => a.path.compareTo(b.path));
       if (files.isEmpty) {
         problems.add('evidence directory has no files: $evidence');
@@ -421,10 +422,7 @@ Map<String, Object?> _buildReceipt({
         );
         targets[target] = <String, Object?>{'status': 'missing'};
       } else {
-        targets[target] = <String, Object?>{
-          'status': 'not_run',
-          'reason': gap,
-        };
+        targets[target] = <String, Object?>{'status': 'not_run', 'reason': gap};
       }
       continue;
     }
@@ -479,9 +477,7 @@ Map<String, Object?> _buildReceipt({
       'localizedCurrency': byKind['localized_currency'],
       'livePatchPreservation': byKind['live_patch_preservation'],
     },
-    'artifacts': <String, Object?>{
-      'files': _artifactFacts(options.artifacts),
-    },
+    'artifacts': <String, Object?>{'files': _artifactFacts(options.artifacts)},
     'records': records,
   };
 }

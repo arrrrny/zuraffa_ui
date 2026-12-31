@@ -373,9 +373,7 @@ void main() {
       expect(flexes, <int>[2, 1, 1, 3, 1, 3, 1, 3]);
     });
 
-    testWidgets('the card action dispatches its intent on tap', (
-      tester,
-    ) async {
+    testWidgets('the card action dispatches its intent on tap', (tester) async {
       final controller = _TestIntentController();
       final dispatcher = UiActionDispatcher(
         codecs: ZfaIntentCodecRegistry(

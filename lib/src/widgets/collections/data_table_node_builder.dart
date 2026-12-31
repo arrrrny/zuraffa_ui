@@ -250,9 +250,7 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
           children: <Widget>[
-            Expanded(
-              child: Text(label, overflow: TextOverflow.ellipsis),
-            ),
+            Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
             if (active) Text(_sortDirection == 'desc' ? '▼' : '▲'),
           ],
         ),
@@ -296,10 +294,8 @@ class _ZfaDataTableNodeState extends State<ZfaDataTableNode> {
           binding:
               'store:$typeName/${Uri.encodeComponent(keySegment)}${encodeJsonPointer(pointer)}',
           resolver: resolver,
-          builder: (context, value) => Text(
-            _format(value),
-            overflow: TextOverflow.ellipsis,
-          ),
+          builder: (context, value) =>
+              Text(_format(value), overflow: TextOverflow.ellipsis),
           diagnosticBuilder: (context, diagnostic) => Text(
             '⚠ ${diagnostic.message}',
             maxLines: 2,

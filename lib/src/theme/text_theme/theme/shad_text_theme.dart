@@ -422,11 +422,7 @@ class ShadTextTheme {
     );
   }
 
-  static ShadTextTheme? lerp(
-    ShadTextTheme? a,
-    ShadTextTheme? b,
-    double t,
-  ) {
+  static ShadTextTheme? lerp(ShadTextTheme? a, ShadTextTheme? b, double t) {
     if (identical(a, b) && a != null) {
       return a;
     }

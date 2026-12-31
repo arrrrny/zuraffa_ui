@@ -68,10 +68,7 @@ void main() {
         });
 
         expect(result.isOk, isFalse);
-        expect(
-          _violations(result).map((v) => v.path),
-          contains('/root'),
-        );
+        expect(_violations(result).map((v) => v.path), contains('/root'));
       },
     );
 
@@ -102,9 +99,8 @@ void main() {
       );
 
       expect(result.isOk, isFalse);
-      final duplicate = _violations(result).singleWhere(
-        (v) => v.code == 'duplicate_contract_id',
-      );
+      final duplicate = _violations(result)
+          .singleWhere((v) => v.code == 'duplicate_contract_id');
       expect(duplicate.path, '/root/children[1]/contractId');
       expect(duplicate.expected, 'unique contractId');
       expect(duplicate.actual, contains('duplicate'));
@@ -122,9 +118,9 @@ void main() {
 
       expect(result.isOk, isFalse);
       expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'duplicate_contract_id').map((v) => v.path),
+        _violations(result)
+            .where((v) => v.code == 'duplicate_contract_id')
+            .map((v) => v.path),
         contains('/root/items[1]/contractId'),
       );
     });
@@ -133,9 +129,8 @@ void main() {
       final result = _parser.parse(_raw(root: _display('')));
 
       expect(result.isOk, isFalse);
-      final empty = _violations(result).singleWhere(
-        (v) => v.code == 'empty_contract_id',
-      );
+      final empty = _violations(result)
+          .singleWhere((v) => v.code == 'empty_contract_id');
       expect(empty.path, '/root/contractId');
     });
 
@@ -150,9 +145,8 @@ void main() {
       );
 
       expect(result.isOk, isFalse);
-      final binding = _violations(result).singleWhere(
-        (v) => v.code == 'invalid_binding_uri',
-      );
+      final binding = _violations(result)
+          .singleWhere((v) => v.code == 'invalid_binding_uri');
       expect(binding.path, '/root/visibleWhen');
     });
 
@@ -169,9 +163,9 @@ void main() {
 
       expect(result.isOk, isFalse);
       expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
+        _violations(result)
+            .where((v) => v.code == 'invalid_binding_uri')
+            .map((v) => v.path),
         contains('/root/enabledWhen'),
       );
     });
@@ -210,9 +204,8 @@ void main() {
         );
 
         expect(result.isOk, isFalse);
-        final unknown = _violations(result).singleWhere(
-          (v) => v.code == 'unknown_binding_scheme',
-        );
+        final unknown = _violations(result)
+            .singleWhere((v) => v.code == 'unknown_binding_scheme');
         expect(unknown.path, '/root/visibleWhen');
         expect(unknown.actual, contains('javascript'));
       },
@@ -230,9 +223,9 @@ void main() {
 
       expect(result.isOk, isFalse);
       expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'unknown_binding_scheme').map((v) => v.path),
+        _violations(result)
+            .where((v) => v.code == 'unknown_binding_scheme')
+            .map((v) => v.path),
         contains('/root/bind'),
       );
     });
@@ -249,9 +242,9 @@ void main() {
 
       expect(result.isOk, isFalse);
       expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
+        _violations(result)
+            .where((v) => v.code == 'invalid_binding_uri')
+            .map((v) => v.path),
         contains('/root/compareAtBind'),
       );
     });
@@ -269,9 +262,9 @@ void main() {
 
       expect(result.isOk, isFalse);
       expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
+        _violations(result)
+            .where((v) => v.code == 'invalid_binding_uri')
+            .map((v) => v.path),
         contains('/root/bind'),
       );
     });
@@ -304,9 +297,8 @@ void main() {
       );
 
       expect(result.isOk, isFalse);
-      final span = _violations(result).singleWhere(
-        (v) => v.code == 'invalid_template_span',
-      );
+      final span = _violations(result)
+          .singleWhere((v) => v.code == 'invalid_template_span');
       expect(span.path, '/root/template');
     });
 
@@ -454,10 +446,7 @@ void main() {
       return tester.pumpWidget(
         Directionality(
           textDirection: TextDirection.ltr,
-          child: MediaQuery(
-            data: const MediaQueryData(),
-            child: card,
-          ),
+          child: MediaQuery(data: const MediaQueryData(), child: card),
         ),
       );
     }
@@ -612,10 +601,7 @@ void main() {
     test('masks token-looking runs and bearer credentials', () {
       const secret = 'abcdefghijklmnopqrstuvwxyz012345';
       expect(redactBoundaryActual('token $secret'), isNot(contains(secret)));
-      expect(
-        redactBoundaryActual('Bearer $secret'),
-        isNot(contains(secret)),
-      );
+      expect(redactBoundaryActual('Bearer $secret'), isNot(contains(secret)));
     });
 
     test('truncates long values', () {

@@ -124,11 +124,7 @@ ShadButtonSizesTheme __buttonSizesTheme(
       height: 44,
       padding: EdgeInsets.symmetric(horizontal: 32, vertical: 8),
     ),
-    icon: ShadButtonSizeTheme(
-      height: 40,
-      width: 40,
-      padding: EdgeInsets.zero,
-    ),
+    icon: ShadButtonSizeTheme(height: 40, width: 40, padding: EdgeInsets.zero),
   );
 }
 
@@ -146,10 +142,7 @@ ShadToggleTheme __primaryToggleTheme(
     selectedForegroundColor: colorScheme.accentForeground,
     selectedHoverForegroundColor: colorScheme.accentForeground,
     decoration: ShadDecoration(
-      border: ShadBorder.all(
-        radius: radius,
-        width: 0,
-      ),
+      border: ShadBorder.all(radius: radius, width: 0),
     ),
     gap: 8,
   );

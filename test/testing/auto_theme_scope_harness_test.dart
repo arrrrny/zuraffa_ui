@@ -12,6 +12,7 @@ import 'package:zuraffa_ui/src/registry/zfa_theme_scope.dart';
 import 'package:zuraffa_ui/src/theme/color_scheme/zinc.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
+
 import '../../packages/zuraffa_ui_testing/test/contract_id_finders.dart';
 
 final class _TestController
@@ -57,9 +58,7 @@ void main() {
   testWidgets('pumpUiScreen mounts a default ZfaThemeScope', (tester) async {
     // Zinc is not the default slate theme, so the assertion below cannot be
     // satisfied by ZfaThemeTokens.defaultTokens.
-    final theme = ShadThemeData(
-      colorScheme: const ShadZincColorScheme.light(),
-    );
+    final theme = ShadThemeData(colorScheme: const ShadZincColorScheme.light());
     await tester.pumpUiScreen(
       _styledScreen(),
       controller: _TestController(),

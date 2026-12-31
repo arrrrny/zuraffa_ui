@@ -64,10 +64,7 @@ class ShadDialogRoute<T> extends PopupRoute<T> {
     if (transitionBuilder != null) {
       return transitionBuilder!(context, animation, secondaryAnimation, child);
     }
-    return FadeTransition(
-      opacity: animation,
-      child: child,
-    );
+    return FadeTransition(opacity: animation, child: child);
   }
 }
 
@@ -194,7 +191,4 @@ Future<T?> showShadDialog<T>({
 }
 
 /// Variants available for the [ShadDialog] widget.
-enum ShadDialogVariant {
-  primary,
-  alert,
-}
+enum ShadDialogVariant { primary, alert }

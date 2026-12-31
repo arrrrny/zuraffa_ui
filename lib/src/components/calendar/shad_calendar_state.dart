@@ -142,9 +142,7 @@ class _ShadCalendarState extends State<ShadCalendar>
         (widget.headerTextStyle ??
                 theme.calendarTheme.headerTextStyle ??
                 theme.textTheme.small)
-            .fallback(
-              color: theme.colorScheme.foreground,
-            );
+            .fallback(color: theme.colorScheme.foreground);
 
     final effectiveWeekdaysPadding =
         widget.weekdaysPadding ??
@@ -155,9 +153,7 @@ class _ShadCalendarState extends State<ShadCalendar>
         (widget.weekdaysTextStyle ??
                 theme.calendarTheme.weekdaysTextStyle ??
                 theme.textTheme.muted.copyWith(fontSize: 12.8))
-            .fallback(
-              color: theme.colorScheme.mutedForeground,
-            );
+            .fallback(color: theme.colorScheme.mutedForeground);
 
     final effectiveWeekdaysTextAlign =
         widget.weekdaysTextAlign ??
@@ -189,43 +185,31 @@ class _ShadCalendarState extends State<ShadCalendar>
         (widget.insideRangeDayButtonTextStyle ??
                 theme.calendarTheme.insideRangeDayButtonTextStyle ??
                 theme.textTheme.small)
-            .fallback(
-              color: theme.colorScheme.foreground,
-            );
+            .fallback(color: theme.colorScheme.foreground);
 
     final effectiveSelectedDayButtonTextStyle =
         (widget.selectedDayButtonTextStyle ??
                 theme.calendarTheme.selectedDayButtonTextStyle ??
-                theme.textTheme.small.copyWith(
-                  fontWeight: FontWeight.normal,
-                ))
+                theme.textTheme.small.copyWith(fontWeight: FontWeight.normal))
             .fallback(color: theme.colorScheme.primaryForeground);
 
     final effectiveDayButtonTextStyle =
         (widget.dayButtonTextStyle ??
                 theme.calendarTheme.dayButtonTextStyle ??
-                theme.textTheme.small.copyWith(
-                  fontWeight: FontWeight.normal,
-                ))
-            .fallback(
-              color: theme.colorScheme.foreground,
-            );
+                theme.textTheme.small.copyWith(fontWeight: FontWeight.normal))
+            .fallback(color: theme.colorScheme.foreground);
 
     final effectiveDayButtonOutsideMonthTextStyle =
         (widget.dayButtonOutsideMonthTextStyle ??
                 theme.calendarTheme.dayButtonOutsideMonthTextStyle ??
                 theme.textTheme.muted)
-            .fallback(
-              color: theme.colorScheme.mutedForeground,
-            );
+            .fallback(color: theme.colorScheme.mutedForeground);
 
     final effectiveWeekNumbersTextStyle =
         (widget.weekNumbersTextStyle ??
                 theme.calendarTheme.weekNumbersTextStyle ??
                 theme.textTheme.muted.copyWith(fontSize: 12.8))
-            .fallback(
-              color: theme.colorScheme.mutedForeground,
-            );
+            .fallback(color: theme.colorScheme.mutedForeground);
 
     final effectiveDayButtonSize =
         widget.dayButtonSize ?? theme.calendarTheme.dayButtonSize ?? 36;
@@ -318,16 +302,13 @@ class _ShadCalendarState extends State<ShadCalendar>
           effectiveDropdownFormatMonth(DateTime(currentMonth.year, value)),
         );
       },
-      options: List.generate(
-        12,
-        (index) {
-          final d = DateTime(currentMonth.year, index + 1);
-          return ShadOption(
-            value: index + 1,
-            child: Text(effectiveFormatMonth(d)),
-          );
-        },
-      ),
+      options: List.generate(12, (index) {
+        final d = DateTime(currentMonth.year, index + 1);
+        return ShadOption(
+          value: index + 1,
+          child: Text(effectiveFormatMonth(d)),
+        );
+      }),
       onChanged: (month) {
         if (month != null) {
           goToMonth(DateTime(currentMonth.year, month));
@@ -458,9 +439,7 @@ class _ShadCalendarState extends State<ShadCalendar>
                                           width: effectiveCaptionLayoutGap,
                                         ),
                                         Text(
-                                          effectiveFormatYear(
-                                            dateModel.month,
-                                          ),
+                                          effectiveFormatYear(dateModel.month),
                                           style: effectiveHeaderTextStyle,
                                         ),
                                       ],
@@ -483,9 +462,7 @@ class _ShadCalendarState extends State<ShadCalendar>
                                           width: effectiveCaptionLayoutGap,
                                         ),
                                         Text(
-                                          effectiveFormatMonth(
-                                            dateModel.month,
-                                          ),
+                                          effectiveFormatMonth(dateModel.month),
                                           style: effectiveHeaderTextStyle,
                                         ),
                                       ],
@@ -505,30 +482,27 @@ class _ShadCalendarState extends State<ShadCalendar>
                     padding: effectiveWeekdaysPadding,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: List.generate(
-                        columnsCount,
-                        (index) {
-                          if (effectiveShowWeekNumbers && index == 0) {
-                            return Expanded(
-                              child: Text(
-                                effectiveWeekNumbersHeaderText,
-                                style: effectiveWeekNumbersHeaderTextStyle,
-                                textAlign: effectiveWeekdaysTextAlign,
-                              ),
-                            );
-                          }
-                          final date = dateModel.firstDateShown.addDays(
-                            index - (effectiveShowWeekNumbers ? 1 : 0),
-                          );
+                      children: List.generate(columnsCount, (index) {
+                        if (effectiveShowWeekNumbers && index == 0) {
                           return Expanded(
                             child: Text(
-                              effectiveFormatWeekday(date),
-                              style: effectiveWeekdaysTextStyle,
+                              effectiveWeekNumbersHeaderText,
+                              style: effectiveWeekNumbersHeaderTextStyle,
                               textAlign: effectiveWeekdaysTextAlign,
                             ),
                           );
-                        },
-                      ),
+                        }
+                        final date = dateModel.firstDateShown.addDays(
+                          index - (effectiveShowWeekNumbers ? 1 : 0),
+                        );
+                        return Expanded(
+                          child: Text(
+                            effectiveFormatWeekday(date),
+                            style: effectiveWeekdaysTextStyle,
+                            textAlign: effectiveWeekdaysTextAlign,
+                          ),
+                        );
+                      }),
                     ),
                   ),
                 ),
@@ -537,9 +511,8 @@ class _ShadCalendarState extends State<ShadCalendar>
                     DirectionalFocusAction:
                         CallbackAction<DirectionalFocusIntent>(
                           onInvoke: (intent) {
-                            FocusScope.of(
-                              context,
-                            ).focusInDirection(intent.direction);
+                            FocusScope.of(context)
+                                .focusInDirection(intent.direction);
                             return null;
                           },
                         ),

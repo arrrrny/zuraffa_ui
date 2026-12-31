@@ -21,10 +21,7 @@ void main() {
     contractId: 'layout.row',
     style: style,
     children: [
-      const ZfaTextNode.fromTrusted(
-        contractId: 'display.text',
-        text: 'hello',
-      ),
+      const ZfaTextNode.fromTrusted(contractId: 'display.text', text: 'hello'),
     ],
   );
   const display = ZfaTextNode.fromTrusted(
@@ -84,10 +81,7 @@ void main() {
       });
 
       expect(decoded.isOk, isFalse);
-      expect(
-        decoded.getOrThrow,
-        throwsA(isA<StateError>()),
-      );
+      expect(decoded.getOrThrow, throwsA(isA<StateError>()));
     });
 
     test('resolvePath addresses inherited and branch fields', () {
@@ -134,10 +128,7 @@ void main() {
     });
 
     test('the principal key is screenId', () {
-      expect(
-        UiScreenDocument.descriptor.principalKeyField.name,
-        'screenId',
-      );
+      expect(UiScreenDocument.descriptor.principalKeyField.name, 'screenId');
       expect(document.principalKey, 'home');
     });
 

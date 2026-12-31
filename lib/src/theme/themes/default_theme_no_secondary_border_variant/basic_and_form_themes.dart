@@ -25,9 +25,7 @@ ShadTooltipTheme _tooltipTheme(
     anchor: const ShadAnchorAuto(
       followerAnchor: Alignment.topCenter,
       targetAnchor: Alignment.topCenter,
-      fallback: ShadAnchorAuto(
-        offset: Offset(0, 4),
-      ),
+      fallback: ShadAnchorAuto(offset: Offset(0, 4)),
     ),
     duration: Animate.defaultDuration,
     reverseDuration: Duration.zero,
@@ -210,10 +208,7 @@ ShadSwitchTheme _switchTheme(ShadColorScheme colorScheme) {
         width: 0,
         padding: const EdgeInsets.all(2),
       ),
-      focusedBorder: ShadBorder.all(
-        radius: radius,
-        width: 2,
-      ),
+      focusedBorder: ShadBorder.all(radius: radius, width: 2),
     ),
   );
 }

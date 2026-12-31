@@ -219,9 +219,6 @@ class ShadSheetTheme with _$ShadSheetTheme {
   /// {@macro ShadSheet.dragHandleExtent}
   final double? dragHandleExtent;
 
-  static ShadSheetTheme? lerp(
-    ShadSheetTheme? a,
-    ShadSheetTheme? b,
-    double t,
-  ) => _$ShadSheetTheme.lerp(a, b, t);
+  static ShadSheetTheme? lerp(ShadSheetTheme? a, ShadSheetTheme? b, double t) =>
+      _$ShadSheetTheme.lerp(a, b, t);
 }

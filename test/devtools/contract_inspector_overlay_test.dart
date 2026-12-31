@@ -22,10 +22,8 @@ final class _Draft {
   final String title;
   final String token;
 
-  _Draft copyWith({String? title, String? token}) => _Draft(
-    title: title ?? this.title,
-    token: token ?? this.token,
-  );
+  _Draft copyWith({String? title, String? token}) =>
+      _Draft(title: title ?? this.title, token: token ?? this.token);
 }
 
 final _titleLens = ZorphyLens<_Draft, String>(
@@ -162,10 +160,7 @@ void main() {
   testWidgets('opt-in payload exposure still redacts secret keys', (
     tester,
   ) async {
-    await _pump(
-      tester,
-      _overlay(uiState: binder, includePayloads: true),
-    );
+    await _pump(tester, _overlay(uiState: binder, includePayloads: true));
 
     await tester.tap(_badge('checkout-button'));
     await tester.pump();
@@ -195,19 +190,14 @@ void main() {
     await tester.tap(_badge('price-text'));
     await tester.pump();
 
-    expect(
-      find.textContaining('binding: store:Product/sku-1/price'),
-      findsOne,
-    );
+    expect(find.textContaining('binding: store:Product/sku-1/price'), findsOne);
     expect(find.textContaining('path: Product/sku-1/price'), findsOne);
     expect(find.textContaining('note:'), findsOne);
   });
 
   testWidgets(
     'overlay controls clear MediaQuery padding insets; child untouched',
-    (
-      tester,
-    ) async {
+    (tester) async {
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(
@@ -261,9 +251,8 @@ void main() {
     // f9b2386d), so read the root and the library's part and assert the
     // property over the whole overlay source. The assertions are unchanged;
     // the scope covers the part too (more coverage, not less).
-    final root = File(
-      'lib/src/devtools/zfa_contract_inspector_overlay.dart',
-    ).readAsStringSync();
+    final root = File('lib/src/devtools/zfa_contract_inspector_overlay.dart')
+        .readAsStringSync();
     final part = File(
       'lib/src/devtools/zfa_contract_inspector_overlay/'
       'zfa_inspector_binding.dart',
@@ -291,10 +280,7 @@ void main() {
         ]),
       )..upsert(UiScreenDocument.descriptor, document);
       final domainState = ZfaDomainState()
-        ..register(
-          '/listIds',
-          ZfaSignal<Object?>(owner, <String>['a', 'b']),
-        );
+        ..register('/listIds', ZfaSignal<Object?>(owner, <String>['a', 'b']));
       resolver =
           ZfaBindingResolver(
             owner: owner,
@@ -307,11 +293,7 @@ void main() {
     });
 
     ZfaContractInspection inspect(String bind) => ZfaContractInspection.inspect(
-      ZfaTextNode.fromTrusted(
-        contractId: 'bound',
-        bind: bind,
-        text: 'x',
-      ),
+      ZfaTextNode.fromTrusted(contractId: 'bound', bind: bind, text: 'x'),
       resolver: resolver,
     );
 
@@ -320,10 +302,7 @@ void main() {
         'store:UiScreenDocument/${document.screenId}/title',
       ).binding!;
 
-      expect(
-        binding.path,
-        'UiScreenDocument/${document.screenId}/title',
-      );
+      expect(binding.path, 'UiScreenDocument/${document.screenId}/title');
       expect(binding.valueType, 'String');
       expect(binding.digest, startsWith('fnv1a32:'));
       expect(binding.note, isNull);
@@ -344,20 +323,14 @@ void main() {
       ).binding!;
 
       expect(binding.valueType, 'ZfaBindingDiagnostic');
-      expect(
-        binding.note,
-        '"/nope" addresses no field of the bound entity',
-      );
+      expect(binding.note, '"/nope" addresses no field of the bound entity');
     });
 
     test('an unregistered domain slice surfaces the diagnostic note', () {
       final binding = inspect('domain:/missing').binding!;
 
       expect(binding.valueType, 'ZfaBindingDiagnostic');
-      expect(
-        binding.note,
-        'no domain slice registered under "/missing"',
-      );
+      expect(binding.note, 'no domain slice registered under "/missing"');
     });
 
     test('a store-query path carries the filter text', () {
@@ -368,9 +341,8 @@ void main() {
           'value': 'x',
         }),
       );
-      final binding = inspect(
-        'store-query:UiScreenDocument?where=$where',
-      ).binding!;
+      final binding = inspect('store-query:UiScreenDocument?where=$where')
+          .binding!;
 
       expect(
         binding.path,

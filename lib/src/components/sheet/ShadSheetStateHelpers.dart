@@ -153,10 +153,7 @@ mixin _ShadSheetStateHelpers on State<ShadSheet>, TickerProvider {
       animationController.forward();
     }
 
-    widget.onDragEnd?.call(
-      details,
-      isClosing: isClosing,
-    );
+    widget.onDragEnd?.call(details, isClosing: isClosing);
 
     if (isClosing) {
       if (widget.onClosing != null) {

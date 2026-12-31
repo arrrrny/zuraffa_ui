@@ -246,10 +246,7 @@ class ShadContextMenuState extends State<ShadContextMenu> {
 }
 
 /// The variant of the context menu item.
-enum ShadContextMenuItemVariant {
-  primary,
-  inset,
-}
+enum ShadContextMenuItemVariant { primary, inset }
 
 class ShadContextMenuItem extends StatefulWidget {
   const ShadContextMenuItem({

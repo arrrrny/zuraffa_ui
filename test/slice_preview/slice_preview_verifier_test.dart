@@ -12,6 +12,7 @@ import 'package:zuraffa_ui/src/slice_preview/slice_preview_receipt.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_resolver.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_scenario.dart';
 import 'package:zuraffa_ui/src/slice_preview/slice_preview_spec.dart';
+
 import '../../packages/zuraffa_ui_testing/test/slice_preview_verifier.dart';
 
 import 'slice_preview_fixture.dart';
@@ -100,11 +101,8 @@ final class _Runtime {
   UiActionDispatcher dispatcher(ZfaIntentCodecRegistry codecs) =>
       UiActionDispatcher(codecs: codecs, controller: intentController);
 
-  ZfaBindingResolver bindingResolver(Object owner) => ZfaBindingResolver(
-    owner: owner,
-    store: store,
-    domainState: domainState,
-  );
+  ZfaBindingResolver bindingResolver(Object owner) =>
+      ZfaBindingResolver(owner: owner, store: store, domainState: domainState);
 }
 
 ZfaIntentCodecRegistry _codecs() => ZfaIntentCodecRegistry(
@@ -116,13 +114,7 @@ ZfaIntentCodecRegistry _codecs() => ZfaIntentCodecRegistry(
   },
 );
 
-Future<
-  (
-    SlicePreviewReceipt,
-    _Runtime,
-  )
->
-_verify(
+Future<(SlicePreviewReceipt, _Runtime)> _verify(
   WidgetTester tester, {
   SlicePreviewSpec? spec,
   SlicePreviewAssets? assets,
@@ -140,9 +132,8 @@ _verify(
   );
   final runtime = _Runtime();
   final owner = Object();
-  SlicePreviewScenarioState.of(
-    resolvedSpec.scenario,
-  ).registerDomain(runtime.domainState, owner);
+  SlicePreviewScenarioState.of(resolvedSpec.scenario)
+      .registerDomain(runtime.domainState, owner);
   final resolvedRegistry =
       registry ??
       (ZfaWidgetRegistry.defaultRegistry()
@@ -327,10 +318,7 @@ void main() {
 
   testWidgets('a registry that cannot render a node is diagnosed before '
       'launch', (tester) async {
-    final (receipt, _) = await _verify(
-      tester,
-      registry: ZfaWidgetRegistry(),
-    );
+    final (receipt, _) = await _verify(tester, registry: ZfaWidgetRegistry());
 
     expect(receipt.verdict, SlicePreviewVerdict.boundaryFailure);
     expect(

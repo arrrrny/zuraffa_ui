@@ -8,10 +8,7 @@ part of '../calendar.dart';
 @immutable
 class ShadDateTimeRange {
   /// Creates a date range for the given start and end [DateTime].
-  const ShadDateTimeRange({
-    this.start,
-    this.end,
-  });
+  const ShadDateTimeRange({this.start, this.end});
 
   /// The start of the range of dates.
   final DateTime? start;

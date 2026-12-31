@@ -307,9 +307,7 @@ void main() {
               child: const Directionality(
                 textDirection: TextDirection.ltr,
                 child: MediaQuery(
-                  data: MediaQueryData(
-                    textScaler: TextScaler.linear(1.3),
-                  ),
+                  data: MediaQueryData(textScaler: TextScaler.linear(1.3)),
                   child: Padding(
                     padding: EdgeInsets.all(12),
                     // The listing-grid cell: a thumbnail beside a flexible
@@ -497,10 +495,7 @@ void main() {
           timeZoneId: 'Europe/Berlin',
           isRtl: false,
         );
-        expect(
-          formatZfaMoney(usd, market: market),
-          contains('1.234.567,89'),
-        );
+        expect(formatZfaMoney(usd, market: market), contains('1.234.567,89'));
         // The sign layout is the locale's, not a hand-written '-'.
         expect(
           formatZfaMoney(
@@ -686,10 +681,7 @@ void main() {
     testWidgets('a bound leaf follows a single-field patch in one frame', (
       tester,
     ) async {
-      await pump(
-        tester,
-        _display(bind: 'store:UiScreenDocument/home/title'),
-      );
+      await pump(tester, _display(bind: 'store:UiScreenDocument/home/title'));
       expect(find.text('Hello'), findsOneWidget);
 
       store.patch(
@@ -719,9 +711,7 @@ void main() {
                     screenId: 'home',
                     title: 'Home',
                     schemaVersion: 1,
-                    root: _display(
-                      bind: 'store:UiScreenDocument/home/title',
-                    ),
+                    root: _display(bind: 'store:UiScreenDocument/home/title'),
                     initialLocalParams: const <String, Object?>{},
                   ),
                   controller: _TestController(),

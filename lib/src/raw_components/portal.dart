@@ -396,10 +396,7 @@ class _ShadPortalState extends State<ShadPortal> {
     }
   }
 
-  Widget buildAutoPosition(
-    BuildContext context,
-    ShadAnchorAuto anchor,
-  ) {
+  Widget buildAutoPosition(BuildContext context, ShadAnchorAuto anchor) {
     if (anchor.followTargetOnResize) {
       MediaQuery.sizeOf(context);
     }
@@ -440,10 +437,7 @@ class _ShadPortalState extends State<ShadPortal> {
     );
   }
 
-  Widget buildManualPosition(
-    BuildContext context,
-    ShadAnchor anchor,
-  ) {
+  Widget buildManualPosition(BuildContext context, ShadAnchor anchor) {
     final textDirection = Directionality.maybeOf(context);
     return CompositedTransformFollower(
       link: layerLink,
@@ -454,10 +448,7 @@ class _ShadPortalState extends State<ShadPortal> {
     );
   }
 
-  Widget buildGlobalPosition(
-    BuildContext context,
-    ShadGlobalAnchor anchor,
-  ) {
+  Widget buildGlobalPosition(BuildContext context, ShadGlobalAnchor anchor) {
     return CustomSingleChildLayout(
       delegate: ShadPositionDelegate(
         target: anchor.offset,

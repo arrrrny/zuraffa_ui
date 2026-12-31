@@ -12,11 +12,7 @@ import 'package:zuraffa_ui/src/utils/extensions/date_time.dart';
 void main() {
   // Helper method to create a test widget wrapped in ShadApp and Scaffold
   Widget createTestWidget(Widget child) {
-    return ShadApp(
-      home: Scaffold(
-        body: child,
-      ),
-    );
+    return ShadApp(home: Scaffold(body: child));
   }
 
   group('ShadCalendar', () {
@@ -26,11 +22,7 @@ void main() {
       final now = DateTime.now();
       final initialMonth = DateTime(now.year, now.month);
       await tester.pumpWidget(
-        createTestWidget(
-          ShadCalendar(
-            initialMonth: initialMonth,
-          ),
-        ),
+        createTestWidget(ShadCalendar(initialMonth: initialMonth)),
       );
 
       // Check if the current month is displayed in the header
@@ -72,10 +64,7 @@ void main() {
       expect(weekdayRowFinder, findsOneWidget);
 
       final weekdayTexts = tester.widgetList(
-        find.descendant(
-          of: weekdayRowFinder,
-          matching: find.byType(Text),
-        ),
+        find.descendant(of: weekdayRowFinder, matching: find.byType(Text)),
       );
       expect(weekdayTexts.length, 7); // 7 weekdays
     });
@@ -104,11 +93,7 @@ void main() {
     testWidgets('renders range variant correctly', (WidgetTester tester) async {
       final now = DateTime(2024);
       await tester.pumpWidget(
-        createTestWidget(
-          ShadCalendar.range(
-            initialMonth: DateTime(2024),
-          ),
-        ),
+        createTestWidget(ShadCalendar.range(initialMonth: DateTime(2024))),
       );
 
       // Check if the current month is displayed
@@ -124,11 +109,7 @@ void main() {
     ) async {
       final initialMonth = DateTime(2023, 10);
       await tester.pumpWidget(
-        createTestWidget(
-          ShadCalendar(
-            initialMonth: initialMonth,
-          ),
-        ),
+        createTestWidget(ShadCalendar(initialMonth: initialMonth)),
       );
 
       // Check if the initial month is displayed
@@ -240,11 +221,7 @@ void main() {
     ) async {
       final initialMonth = DateTime(2023, 10);
       await tester.pumpWidget(
-        createTestWidget(
-          ShadCalendar(
-            initialMonth: initialMonth,
-          ),
-        ),
+        createTestWidget(ShadCalendar(initialMonth: initialMonth)),
       );
 
       // Check initial month
@@ -310,9 +287,7 @@ void main() {
           'AND right arrow key is pressed '
           'THEN focus moves to the next day', (WidgetTester tester) async {
         await tester.pumpWidget(
-          createTestWidget(
-            ShadCalendar(initialMonth: DateTime(2025, 9)),
-          ),
+          createTestWidget(ShadCalendar(initialMonth: DateTime(2025, 9))),
         );
 
         await focusDay(tester, '1');
@@ -328,9 +303,7 @@ void main() {
           'AND left arrow key is pressed '
           'THEN focus moves to the previous day', (WidgetTester tester) async {
         await tester.pumpWidget(
-          createTestWidget(
-            ShadCalendar(initialMonth: DateTime(2025, 9)),
-          ),
+          createTestWidget(ShadCalendar(initialMonth: DateTime(2025, 9))),
         );
 
         await focusDay(tester, '1');
@@ -350,9 +323,7 @@ void main() {
         WidgetTester tester,
       ) async {
         await tester.pumpWidget(
-          createTestWidget(
-            ShadCalendar(initialMonth: DateTime(2025, 9)),
-          ),
+          createTestWidget(ShadCalendar(initialMonth: DateTime(2025, 9))),
         );
 
         await focusDay(tester, '8');
@@ -371,11 +342,7 @@ void main() {
         WidgetTester tester,
       ) async {
         await tester.pumpWidget(
-          createTestWidget(
-            ShadCalendar(
-              initialMonth: DateTime(2025, 9),
-            ),
-          ),
+          createTestWidget(ShadCalendar(initialMonth: DateTime(2025, 9))),
         );
 
         await focusDay(tester, '1');

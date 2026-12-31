@@ -80,10 +80,7 @@ class _ShadButtonState extends State<ShadButton> {
     };
   }
 
-  ShadButtonSizeTheme sizeTheme(
-    ShadThemeData theme,
-    ShadButtonSize size,
-  ) {
+  ShadButtonSizeTheme sizeTheme(ShadThemeData theme, ShadButtonSize size) {
     switch (size) {
       case ShadButtonSize.sm:
         return buttonTheme(theme).sizesTheme?.sm ?? theme.buttonSizesTheme.sm!;
@@ -173,9 +170,8 @@ class _ShadButtonState extends State<ShadButton> {
     if (widget.hoverForegroundColor != null) {
       return widget.hoverForegroundColor!;
     }
-    final btnThemeHoverForegroundColor = buttonTheme(
-      theme,
-    ).hoverForegroundColor;
+    final btnThemeHoverForegroundColor = buttonTheme(theme)
+        .hoverForegroundColor;
     assert(
       btnThemeHoverForegroundColor != null,
       'Button hoverForegroundColor is null in ShadButtonTheme',
@@ -193,10 +189,7 @@ class _ShadButtonState extends State<ShadButton> {
         buttonTheme(theme).pressedForegroundColor!;
   }
 
-  TextDecoration? textDecoration(
-    ShadThemeData theme, {
-    required bool hovered,
-  }) {
+  TextDecoration? textDecoration(ShadThemeData theme, {required bool hovered}) {
     if (hovered) {
       return widget.hoverTextDecoration ??
           buttonTheme(theme).hoverTextDecoration;
@@ -327,10 +320,7 @@ class _ShadButtonState extends State<ShadButton> {
             child: DefaultTextStyle(
               style: effectiveTextStyle.copyWith(
                 color: effectiveForegroundColor,
-                decoration: textDecoration(
-                  theme,
-                  hovered: hovered,
-                ),
+                decoration: textDecoration(theme, hovered: hovered),
                 decorationColor: foreground(theme),
                 decorationStyle: TextDecorationStyle.solid,
               ),

@@ -77,10 +77,7 @@ ShadInputOTPTheme __inputOTPTheme(
     middleRadius: BorderRadius.zero,
     decoration: ShadDecoration(
       disableSecondaryBorder: true,
-      focusedBorder: ShadBorder.all(
-        color: colorScheme.ring,
-        width: 2,
-      ),
+      focusedBorder: ShadBorder.all(color: colorScheme.ring, width: 2),
       border: ShadBorder(
         top: ShadBorderSide(color: colorScheme.border, width: 1),
         bottom: ShadBorderSide(color: colorScheme.border, width: 1),
@@ -149,9 +146,7 @@ ShadStickySectionListTheme __stickySectionListTheme(
     padding: EdgeInsets.zero,
     headerPadding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
     headerBackgroundColor: colorScheme.background,
-    headerBorder: ShadBorder(
-      bottom: ShadBorderSide(color: colorScheme.border),
-    ),
+    headerBorder: ShadBorder(bottom: ShadBorderSide(color: colorScheme.border)),
     inlineHeaderPadding: const EdgeInsets.symmetric(
       horizontal: 24,
       vertical: 12,

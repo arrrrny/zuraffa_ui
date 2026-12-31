@@ -171,9 +171,7 @@ void main() {
     testWidgets('forwards padding and leading to the engine', (tester) async {
       const padding = EdgeInsets.all(4);
       await tester.pumpWidget(
-        wrap(
-          const ZfaInput(padding: padding, leading: Text('lead')),
-        ),
+        wrap(const ZfaInput(padding: padding, leading: Text('lead'))),
       );
       final engine = tester.widget<ShadInput>(find.byType(ShadInput));
       expect(engine.padding, padding);
@@ -181,11 +179,7 @@ void main() {
     });
 
     testWidgets('forwards maxLines and minLines to the engine', (tester) async {
-      await tester.pumpWidget(
-        wrap(
-          const ZfaInput(maxLines: 8, minLines: 2),
-        ),
-      );
+      await tester.pumpWidget(wrap(const ZfaInput(maxLines: 8, minLines: 2)));
       final engine = tester.widget<ShadInput>(find.byType(ShadInput));
       expect(engine.maxLines, 8);
       expect(engine.minLines, 2);
@@ -197,9 +191,7 @@ void main() {
       final groupId = UniqueKey();
       void onPressedOutside(PointerDownEvent event) {}
       await tester.pumpWidget(
-        wrap(
-          ZfaInput(groupId: groupId, onPressedOutside: onPressedOutside),
-        ),
+        wrap(ZfaInput(groupId: groupId, onPressedOutside: onPressedOutside)),
       );
       final engine = tester.widget<ShadInput>(find.byType(ShadInput));
       expect(engine.groupId, same(groupId));
@@ -389,76 +381,73 @@ void main() {
     // Flutter Dialog widget, so the canonical byType(Dialog)-scoped finders
     // used by certification tests matched nothing and dismissal taps fell
     // through (click-through misfire).
-    testWidgets(
-      'places a Flutter Dialog so byType(Dialog) scopes resolve the '
-      'certified dialog and its close icon',
-      (tester) async {
-        await tester.pumpWidget(
-          wrap(
-            ZfaButton(
-              child: const Text('open dialog'),
-              onPressed: () => ZfaDialog.show<void>(
-                tester.element(find.byType(ZfaButton)),
-                title: const Text('dialog title'),
-                child: const Text('dialog body'),
-              ),
+    testWidgets('places a Flutter Dialog so byType(Dialog) scopes resolve the '
+        'certified dialog and its close icon', (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          ZfaButton(
+            child: const Text('open dialog'),
+            onPressed: () => ZfaDialog.show<void>(
+              tester.element(find.byType(ZfaButton)),
+              title: const Text('dialog title'),
+              child: const Text('dialog body'),
             ),
           ),
-        );
-        await tester.tap(find.text('open dialog'));
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.tap(find.text('open dialog'));
+      await tester.pumpAndSettle();
 
-        expect(find.byType(ZfaDialog), findsOneWidget);
-        expect(
-          find.byType(Dialog),
-          findsOneWidget,
-          reason:
-              'the Flutter-canonical Dialog scope must exist '
-              '(zuraffa_ui#43)',
-        );
-        expect(
-          find.descendant(
-            of: find.ancestor(
-              of: find.text('dialog title'),
-              matching: find.byType(Dialog),
-            ),
-            matching: find.byType(ShadDialog),
+      expect(find.byType(ZfaDialog), findsOneWidget);
+      expect(
+        find.byType(Dialog),
+        findsOneWidget,
+        reason:
+            'the Flutter-canonical Dialog scope must exist '
+            '(zuraffa_ui#43)',
+      );
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('dialog title'),
+            matching: find.byType(Dialog),
           ),
-          findsOneWidget,
-          reason: 'the engine dialog must sit inside the Dialog scope',
-        );
-        expect(
-          find.descendant(
-            of: find.ancestor(
-              of: find.text('dialog title'),
-              matching: find.byType(Dialog),
-            ),
-            matching: find.byIcon(LucideIcons.x),
+          matching: find.byType(ShadDialog),
+        ),
+        findsOneWidget,
+        reason: 'the engine dialog must sit inside the Dialog scope',
+      );
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('dialog title'),
+            matching: find.byType(Dialog),
           ),
-          findsOneWidget,
-          reason: 'the dismissal ✕ must resolve through the Dialog scope',
-        );
+          matching: find.byIcon(LucideIcons.x),
+        ),
+        findsOneWidget,
+        reason: 'the dismissal ✕ must resolve through the Dialog scope',
+      );
 
-        // zuraffa_ui#43's Expected also requires "the tap dismisses it" —
-        // pin the dismissal half so a future change cannot keep the finder
-        // green while the scoped ✕ tap falls through again.
-        await tester.tap(
-          find.descendant(
-            of: find.ancestor(
-              of: find.text('dialog title'),
-              matching: find.byType(Dialog),
-            ),
-            matching: find.byIcon(LucideIcons.x),
+      // zuraffa_ui#43's Expected also requires "the tap dismisses it" —
+      // pin the dismissal half so a future change cannot keep the finder
+      // green while the scoped ✕ tap falls through again.
+      await tester.tap(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('dialog title'),
+            matching: find.byType(Dialog),
           ),
-        );
-        await tester.pumpAndSettle();
-        expect(
-          find.byType(ZfaDialog),
-          findsNothing,
-          reason: 'the scoped ✕ tap dismisses the certified dialog',
-        );
-      },
-    );
+          matching: find.byIcon(LucideIcons.x),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(ZfaDialog),
+        findsNothing,
+        reason: 'the scoped ✕ tap dismisses the certified dialog',
+      );
+    });
 
     testWidgets('show forwards routeSettings so the dialog route is named', (
       tester,
@@ -514,9 +503,9 @@ void main() {
             body: Builder(
               builder: (context) => ZfaButton(
                 child: const Text('fire toast'),
-                onPressed: () => ShadToaster.of(context).show(
-                  const ShadToast(title: Text('zfa toast fired')),
-                ),
+                onPressed: () =>
+                    ShadToaster.of(context)
+                        .show(const ShadToast(title: Text('zfa toast fired'))),
               ),
             ),
           ),
@@ -545,9 +534,8 @@ void main() {
             body: Builder(
               builder: (context) => ZfaButton(
                 child: const Text('fire certified toast'),
-                onPressed: () => ZfaToaster.of(context).show(
-                  const ZfaToast(title: Text('certified toast fired')),
-                ),
+                onPressed: () => ZfaToaster.of(context)
+                    .show(const ZfaToast(title: Text('certified toast fired'))),
               ),
             ),
           ),

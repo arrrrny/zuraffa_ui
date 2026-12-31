@@ -16,14 +16,10 @@ void main() {
     final fixture = Directory.systemTemp.createTempSync('issue-24-seam-');
     addTearDown(() => fixture.deleteSync(recursive: true));
     Directory('${fixture.path}/lib/src').createSync(recursive: true);
-    File(
-      '${fixture.path}/lib/zfa.dart',
-    ).writeAsStringSync('''
+    File('${fixture.path}/lib/zfa.dart').writeAsStringSync('''
 export 'src/engine.dart';
 ''');
-    File(
-      '${fixture.path}/lib/src/engine.dart',
-    ).writeAsStringSync(r'''
+    File('${fixture.path}/lib/src/engine.dart').writeAsStringSync(r'''
 // The zorphy written abstract — a codegen-only seam, never public surface.
 abstract class $$ShadNode {}
 
@@ -44,9 +40,9 @@ extension $$ShadNodeExt on ShadNode {}
       reason: 'generator failed on the fixture: ${result.stderr}',
     );
 
-    String readMapping(String relative) => File(
-      '${fixture.path}/lib/src/identified/mapping/$relative',
-    ).readAsStringSync();
+    String readMapping(String relative) =>
+        File('${fixture.path}/lib/src/identified/mapping/$relative')
+            .readAsStringSync();
     // The map is emitted as the root plus two parts; read all of them so the
     // assertions see the whole generated map.
     final mapping = [

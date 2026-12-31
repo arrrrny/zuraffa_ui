@@ -456,19 +456,17 @@ final class ZfaBindingResolver {
     ),
   );
 
-  ZfaBoundSignal _invalidKey(
-    ZfaBindingUri uri,
-    BoundaryErr<Object> error,
-  ) => _mint(
-    uri,
-    () => ZfaBindingDiagnostic(
-      fault: ZfaBindingFault.invalidKey,
-      binding: uri.raw,
-      message:
-          'the principal key is not a key of "${error.targetType}": '
-          '${error.violations.map(_describeViolation).join('; ')}',
-    ),
-  );
+  ZfaBoundSignal _invalidKey(ZfaBindingUri uri, BoundaryErr<Object> error) =>
+      _mint(
+        uri,
+        () => ZfaBindingDiagnostic(
+          fault: ZfaBindingFault.invalidKey,
+          binding: uri.raw,
+          message:
+              'the principal key is not a key of "${error.targetType}": '
+              '${error.violations.map(_describeViolation).join('; ')}',
+        ),
+      );
 
   ZfaBoundSignal _invalidPointer(ZfaBindingUri uri, String pointer) => _mint(
     uri,

@@ -25,6 +25,7 @@ import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
 import 'package:zuraffa_ui/src/dispatch/ui_action_dispatcher.dart';
 import 'package:zuraffa_ui/src/migration/ui_schema_version.dart';
 import 'package:zuraffa_ui_testing/src/catalog_test_helpers.dart';
+
 import '../../packages/zuraffa_ui_testing/test/contract_id_finders.dart';
 
 /// The marker prefix shared by every evidence line of the visual receipt.
@@ -36,11 +37,9 @@ void emitVisual(Map<String, Object?> record) {
 }
 
 /// The committed showcase document, read as the JSON asset the example ships.
-Map<String, Object?> get _catalogWire =>
-    jsonDecode(
-          File('example/lib/dynamic_catalog_screen.json').readAsStringSync(),
-        )
-        as Map<String, Object?>;
+Map<String, Object?> get _catalogWire => jsonDecode(
+  File('example/lib/dynamic_catalog_screen.json').readAsStringSync(),
+) as Map<String, Object?>;
 
 /// Decodes the showcase JSON through the generated wire codec.
 UiScreenDocument _catalog() {
@@ -181,9 +180,9 @@ void main() {
     late YamlMap lock;
 
     setUpAll(() {
-      packageConfig =
-          jsonDecode(File('.dart_tool/package_config.json').readAsStringSync())
-              as Map<String, Object?>;
+      packageConfig = jsonDecode(
+        File('.dart_tool/package_config.json').readAsStringSync(),
+      ) as Map<String, Object?>;
       pubspec = loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
       lock = loadYaml(File('pubspec.lock').readAsStringSync()) as YamlMap;
     });

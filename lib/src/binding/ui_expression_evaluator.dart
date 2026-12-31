@@ -211,21 +211,12 @@ final class UiExpression {
       _Reference(:final uri, :final accessors, :final offset) =>
         _resolveReference(uri, accessors, offset),
       _Negation(:final operand, :final offset) => _negate(operand, offset),
-      _Binary(
-        :final operator,
-        :final left,
-        :final right,
-        :final offset,
-      ) =>
+      _Binary(:final operator, :final left, :final right, :final offset) =>
         _binary(operator, left, right, offset),
     };
   }
 
-  Object? _resolveReference(
-    String uri,
-    List<_Accessor> accessors,
-    int offset,
-  ) {
+  Object? _resolveReference(String uri, List<_Accessor> accessors, int offset) {
     var current = _resolve(uri);
     for (final accessor in accessors) {
       current = switch (accessor) {

@@ -97,10 +97,7 @@ void main() {
 
   testWidgets('a route with error diagnostics renders the card, not the '
       'document', (tester) async {
-    await _pumpHost(
-      tester,
-      spec: twoRouteSpec(allowedSlots: const <String>{}),
-    );
+    await _pumpHost(tester, spec: twoRouteSpec(allowedSlots: const <String>{}));
 
     expect(find.textContaining('unregisteredSlot'), findsOneWidget);
     expect(find.text('Checkout'), findsNothing);

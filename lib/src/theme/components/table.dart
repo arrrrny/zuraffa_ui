@@ -62,9 +62,6 @@ class ShadTableTheme with _$ShadTableTheme {
   /// {@macro ShadTable.cellFooterStyle}
   final TextStyle? cellFooterStyle;
 
-  static ShadTableTheme? lerp(
-    ShadTableTheme? a,
-    ShadTableTheme? b,
-    double t,
-  ) => _$ShadTableTheme.lerp(a, b, t);
+  static ShadTableTheme? lerp(ShadTableTheme? a, ShadTableTheme? b, double t) =>
+      _$ShadTableTheme.lerp(a, b, t);
 }

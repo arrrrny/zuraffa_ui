@@ -15,14 +15,8 @@ class ShadResizablePanel extends StatelessWidget {
          pixelSize == null || pixelSize >= 0,
          'pixelSize must be greater than or equal to 0',
        ),
-       assert(
-         minSize >= 0,
-         'minSize must be greater than or equal to 0',
-       ),
-       assert(
-         maxSize >= 0,
-         'maxSize must be greater than or equal to 0',
-       ),
+       assert(minSize >= 0, 'minSize must be greater than or equal to 0'),
+       assert(maxSize >= 0, 'maxSize must be greater than or equal to 0'),
        assert(
          minSize <= maxSize,
          'minSize must be less than or equal to maxSize',
@@ -76,9 +70,6 @@ class ShadResizablePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      clipBehavior: Clip.hardEdge,
-      child: child,
-    );
+    return ClipRRect(clipBehavior: Clip.hardEdge, child: child);
   }
 }

@@ -40,9 +40,8 @@ Future<A2Evidence> subject_a2(WidgetTester tester) async {
           builder: (context) => ZfaButton(
             child: const Text('save'),
             onPressed: () {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('Saved')));
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(const SnackBar(content: Text('Saved')));
               messengerResolved = true;
             },
           ),

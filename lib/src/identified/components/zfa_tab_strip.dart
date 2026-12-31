@@ -237,11 +237,7 @@ class _ZfaTabState extends State<_ZfaTab> {
           if (tab.pinned)
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 6),
-              child: Icon(
-                LucideIcons.pin,
-                size: 12,
-                color: foreground,
-              ),
+              child: Icon(LucideIcons.pin, size: 12, color: foreground),
             ),
           if (tab.closable)
             _CloseAffordance(

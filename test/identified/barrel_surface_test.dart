@@ -84,9 +84,8 @@ void main() {
         r'^name:\s*(\S+)',
         multiLine: true,
       ).firstMatch(pubspec)!.group(1)!;
-      final fonts = File(
-        'lib/src/theme/text_theme/text_styles_default.dart',
-      ).readAsStringSync();
+      final fonts = File('lib/src/theme/text_theme/text_styles_default.dart')
+          .readAsStringSync();
       expect(
         fonts,
         contains("'packages/$name/Geist'"),
@@ -240,9 +239,8 @@ void main() {
     });
 
     test('ZuraffaApp types its themes with ZfaThemeData', () {
-      final source = File(
-        'lib/src/identified/app/zuraffa_app.dart',
-      ).readAsStringSync();
+      final source = File('lib/src/identified/app/zuraffa_app.dart')
+          .readAsStringSync();
       expect(source, contains('final ZfaThemeData? theme;'));
       expect(source, contains('final ZfaThemeData? darkTheme;'));
     });

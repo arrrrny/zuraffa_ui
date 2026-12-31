@@ -25,15 +25,13 @@ abstract class MouseAreaRegistry {
     final registry = maybeOf(context);
     assert(() {
       if (registry == null) {
-        throw FlutterError(
-          '''
+        throw FlutterError('''
 MouseRegionRegistry.of() was called with a context that does not contain a MouseRegionSurface widget.\n
   No MouseRegionSurface widget ancestor could be found starting from the context that was passed to 
   MouseRegionRegistry.of().\n
   The context used was:\n
     $context
-''',
-        );
+''');
       }
       return true;
     }());
@@ -52,17 +50,14 @@ class MouseAreaSurfaceRenderBox extends RenderProxyBoxWithHitTestBehavior
   @override
   void handleEvent(PointerEvent event, HitTestEntry entry) {
     assert(debugHandleEvent(event, entry));
-    assert(
-      () {
-        for (final region in _registeredRegions) {
-          if (!region.enabled) {
-            return false;
-          }
+    assert(() {
+      for (final region in _registeredRegions) {
+        if (!region.enabled) {
+          return false;
         }
-        return true;
-      }(),
-      'A MouseAreaRegion was registered when it was disabled.',
-    );
+      }
+      return true;
+    }(), 'A MouseAreaRegion was registered when it was disabled.');
 
     if (_registeredRegions.isEmpty) {
       return;
@@ -496,10 +491,7 @@ class ShadMouseAreaSurface extends SingleChildRenderObjectWidget {
   /// Creates a const [RenderTapRegionSurface].
   ///
   /// The [child] attribute is required.
-  const ShadMouseAreaSurface({
-    super.key,
-    required Widget super.child,
-  });
+  const ShadMouseAreaSurface({super.key, required Widget super.child});
 
   @override
   RenderObject createRenderObject(BuildContext context) {

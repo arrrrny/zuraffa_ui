@@ -16,16 +16,20 @@ import 'package:zuraffa_ui/src/widgets/layout/responsive_scaffold_builder.dart';
 /// A builder receives the typed node, never a raw property map: the sealed
 /// AST is the only node authority, so every field is read through its
 /// generated getter (no `dynamic` lookups at render time).
-typedef ZfaNodeBuilder<T extends UiNode> =
-    Widget Function(UiRenderContext context, T node);
+typedef ZfaNodeBuilder<T extends UiNode> = Widget Function(
+  UiRenderContext context,
+  T node,
+);
 
 /// Builds the native widget mounted for one registered slot.
 ///
 /// [node] has already passed the screen boundary when the screen came in
 /// through `UiScreenRenderer.fromWire`, so a slot receives exactly the
 /// validated node a built-in builder receives.
-typedef ZfaSlotBuilder =
-    Widget Function(UiRenderContext context, SlotUiNode node);
+typedef ZfaSlotBuilder = Widget Function(
+  UiRenderContext context,
+  SlotUiNode node,
+);
 
 /// Maps polymorphic [UiNode] types to their Flutter widget builders.
 ///
@@ -133,10 +137,7 @@ final class ZfaWidgetRegistry {
   Widget build(UiRenderContext context, UiNode node) {
     final builder = _resolve(node);
     final rendered = builder == null
-        ? ZfaUnknownNode(
-            node: node,
-            availableTypes: registeredNodeTypes,
-          )
+        ? ZfaUnknownNode(node: node, availableTypes: registeredNodeTypes)
         : builder(context, node);
     return ZfaContractMarker(
       // The contract id is the node's stable identity across a live morph:

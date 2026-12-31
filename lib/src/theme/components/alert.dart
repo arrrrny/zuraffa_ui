@@ -49,9 +49,6 @@ class ShadAlertTheme with _$ShadAlertTheme {
   /// {@macro ShadAlert.iconSize}
   final double? iconSize;
 
-  static ShadAlertTheme? lerp(
-    ShadAlertTheme? a,
-    ShadAlertTheme? b,
-    double t,
-  ) => _$ShadAlertTheme.lerp(a, b, t);
+  static ShadAlertTheme? lerp(ShadAlertTheme? a, ShadAlertTheme? b, double t) =>
+      _$ShadAlertTheme.lerp(a, b, t);
 }

@@ -1,11 +1,10 @@
 part of '../select.dart';
 
 /// Builder for the selected option widget in [ShadSelect].
-typedef ShadSelectedOptionBuilder<T> =
-    Widget Function(
-      BuildContext context,
-      T value,
-    );
+typedef ShadSelectedOptionBuilder<T> = Widget Function(
+  BuildContext context,
+  T value,
+);
 
 /// Defines the different variants of the [ShadSelect] widget.
 enum ShadSelectVariant { primary, search, multiple, multipleWithSearch }

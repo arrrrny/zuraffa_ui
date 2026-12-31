@@ -261,9 +261,7 @@ class ShadThemeData extends ShadBaseTheme with _$ShadThemeData {
       outlineItemTheme: effectiveVariant.outlineItemTheme().merge(
         outlineItemTheme,
       ),
-      mutedItemTheme: effectiveVariant.mutedItemTheme().merge(
-        mutedItemTheme,
-      ),
+      mutedItemTheme: effectiveVariant.mutedItemTheme().merge(mutedItemTheme),
       primaryToggleTheme: effectiveVariant.primaryToggleTheme().merge(
         primaryToggleTheme,
       ),
@@ -344,9 +342,6 @@ class ShadThemeData extends ShadBaseTheme with _$ShadThemeData {
     required super.toggleGroupTheme,
   });
 
-  static ShadThemeData? lerp(
-    ShadThemeData? a,
-    ShadThemeData? b,
-    double t,
-  ) => _$ShadThemeData.lerp(a, b, t);
+  static ShadThemeData? lerp(ShadThemeData? a, ShadThemeData? b, double t) =>
+      _$ShadThemeData.lerp(a, b, t);
 }

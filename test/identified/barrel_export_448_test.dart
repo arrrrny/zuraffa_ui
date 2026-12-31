@@ -18,9 +18,9 @@ void main() {
           child: ZfaToaster(
             child: Builder(
               builder: (context) => GestureDetector(
-                onTap: () => ZfaToaster.of(context).show(
-                  const ZfaToast(title: Text('Saved')),
-                ),
+                onTap: () =>
+                    ZfaToaster.of(context)
+                        .show(const ZfaToast(title: Text('Saved'))),
                 child: const Text('save'),
               ),
             ),

@@ -37,10 +37,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(controller.isOpen, false);
-        await tester.tap(
-          find.byKey(const Key('target')),
-          warnIfMissed: false,
-        );
+        await tester.tap(find.byKey(const Key('target')), warnIfMissed: false);
         await tester.pumpAndSettle();
         expect(controller.isOpen, true);
       },
@@ -59,10 +56,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(controller.isOpen, false);
-        await tester.tap(
-          find.byKey(const Key('target')),
-          warnIfMissed: false,
-        );
+        await tester.tap(find.byKey(const Key('target')), warnIfMissed: false);
         await tester.pumpAndSettle();
         expect(controller.isOpen, false);
       },
@@ -84,10 +78,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(controller.isOpen, false);
-        await tester.tap(
-          find.byKey(const Key('target')),
-          warnIfMissed: false,
-        );
+        await tester.tap(find.byKey(const Key('target')), warnIfMissed: false);
         await tester.pumpAndSettle();
         expect(controller.isOpen, true);
       },
@@ -109,10 +100,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(controller.isOpen, false);
-        await tester.tap(
-          find.byKey(const Key('target')),
-          warnIfMissed: false,
-        );
+        await tester.tap(find.byKey(const Key('target')), warnIfMissed: false);
         await tester.pumpAndSettle();
         expect(controller.isOpen, false);
       },
@@ -129,31 +117,19 @@ void main() {
             ShadContextMenuRegion(
               constraints: const BoxConstraints(minWidth: 300),
               items: [
-                const ShadContextMenuItem.inset(
-                  child: Text('Back'),
-                ),
+                const ShadContextMenuItem.inset(child: Text('Back')),
                 const ShadContextMenuItem.inset(
                   enabled: false,
                   child: Text('Forward'),
                 ),
-                const ShadContextMenuItem.inset(
-                  child: Text('Reload'),
-                ),
+                const ShadContextMenuItem.inset(child: Text('Reload')),
                 const ShadContextMenuItem.inset(
                   trailing: Icon(LucideIcons.chevronRight),
                   items: [
-                    ShadContextMenuItem(
-                      child: Text('Save Page As...'),
-                    ),
-                    ShadContextMenuItem(
-                      child: Text('Create Shortcut...'),
-                    ),
-                    ShadContextMenuItem(
-                      child: Text('Name Window...'),
-                    ),
-                    ShadContextMenuItem(
-                      child: Text('Developer Tools'),
-                    ),
+                    ShadContextMenuItem(child: Text('Save Page As...')),
+                    ShadContextMenuItem(child: Text('Create Shortcut...')),
+                    ShadContextMenuItem(child: Text('Name Window...')),
+                    ShadContextMenuItem(child: Text('Developer Tools')),
                   ],
                   child: Text('More Tools'),
                 ),

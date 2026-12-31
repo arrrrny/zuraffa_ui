@@ -206,9 +206,7 @@ final class ZfaContractInspection {
   }) {
     final bindLens = UiNode.resolvePath(UiNode.bindPointer);
     final rawBinding = bindLens?.get(node);
-    final intentLens = UiNode.resolvePath(
-      InteractiveUiNode.onTapIntentPointer,
-    );
+    final intentLens = UiNode.resolvePath(InteractiveUiNode.onTapIntentPointer);
     final rawIntent = intentLens?.get(node);
     return ZfaContractInspection._(
       contractId: node.contractId,
@@ -236,10 +234,7 @@ final class ZfaContractInspection {
 
   /// The lines the details panel renders.
   List<String> describe() {
-    final lines = <String>[
-      'contractId: $contractId',
-      'node: $nodeType',
-    ];
+    final lines = <String>['contractId: $contractId', 'node: $nodeType'];
     final binding = this.binding;
     if (binding != null) {
       lines.add('binding: ${binding.uri}');

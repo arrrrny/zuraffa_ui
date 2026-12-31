@@ -123,11 +123,7 @@ class ShadColorScheme {
   final Color selection;
   final Map<String, Color> custom;
 
-  static ShadColorScheme lerp(
-    ShadColorScheme a,
-    ShadColorScheme b,
-    double t,
-  ) {
+  static ShadColorScheme lerp(ShadColorScheme a, ShadColorScheme b, double t) {
     return ShadColorScheme(
       background: Color.lerp(a.background, b.background, t)!,
       foreground: Color.lerp(a.foreground, b.foreground, t)!,

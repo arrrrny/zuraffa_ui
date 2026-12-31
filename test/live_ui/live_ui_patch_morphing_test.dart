@@ -137,16 +137,14 @@ UiNode _input() => InteractiveUiNode.fromTrusted(
 UiNode _column({required List<UiNode> children}) =>
     ZfaColumnNode.fromTrusted(contractId: 'layout.page', children: children);
 
-UiScreenDocument _document(
-  UiNode root, {
-  String screenId = 'catalog.home',
-}) => UiScreenDocument.fromTrusted(
-  screenId: screenId,
-  title: 'Catalog',
-  schemaVersion: 1,
-  root: root,
-  initialLocalParams: const <String, Object?>{},
-);
+UiScreenDocument _document(UiNode root, {String screenId = 'catalog.home'}) =>
+    UiScreenDocument.fromTrusted(
+      screenId: screenId,
+      title: 'Catalog',
+      schemaVersion: 1,
+      root: root,
+      initialLocalParams: const <String, Object?>{},
+    );
 
 Widget _harness(Widget child) => ShadTheme(
   data: ShadThemeData(),
@@ -373,19 +371,14 @@ void main() {
       root: PatchValue.set(
         _column(
           children: <UiNode>[
-            ZfaTextNode.fromTrusted(
-              contractId: 'display.title',
-              text: title,
-            ),
+            ZfaTextNode.fromTrusted(contractId: 'display.title', text: title),
             _input(),
           ],
         ),
       ),
     );
 
-    testWidgets('an incompatible protocol version is rejected', (
-      tester,
-    ) async {
+    testWidgets('an incompatible protocol version is rejected', (tester) async {
       await pumpLive(tester);
       await link.send(
         UiScreenLivePatchFrame(
@@ -529,10 +522,7 @@ void main() {
       root: PatchValue.set(
         _column(
           children: <UiNode>[
-            ZfaTextNode.fromTrusted(
-              contractId: 'display.title',
-              text: title,
-            ),
+            ZfaTextNode.fromTrusted(contractId: 'display.title', text: title),
             _input(),
           ],
         ),
@@ -818,10 +808,7 @@ void main() {
       root: PatchValue.set(
         _column(
           children: <UiNode>[
-            ZfaTextNode.fromTrusted(
-              contractId: 'display.title',
-              text: title,
-            ),
+            ZfaTextNode.fromTrusted(contractId: 'display.title', text: title),
             _input(),
           ],
         ),

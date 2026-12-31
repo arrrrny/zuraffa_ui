@@ -255,9 +255,6 @@ class ShadResizableController extends ChangeNotifier {
   /// The total size of all registered panels, used to calculate available
   /// space for resizing.
   double get base => panelsInfo
-      .fold<double>(
-        0,
-        (previousValue, element) => previousValue + element.size,
-      )
+      .fold<double>(0, (previousValue, element) => previousValue + element.size)
       .asFixed(6);
 }

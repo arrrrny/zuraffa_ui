@@ -99,13 +99,10 @@ void main() {
       for (final version in <int>[1, 8]) {
         final result = _parser.parse(_wire(schemaVersion: version));
         expect(result.isOk, isTrue, reason: 'schemaVersion $version');
-        expect(
-          switch (result) {
-            BoundaryOk<UiScreenDocument>(:final value) => value.schemaVersion,
-            BoundaryErr<UiScreenDocument>() => -1,
-          },
-          version,
-        );
+        expect(switch (result) {
+          BoundaryOk<UiScreenDocument>(:final value) => value.schemaVersion,
+          BoundaryErr<UiScreenDocument>() => -1,
+        }, version);
       }
     });
 
@@ -165,10 +162,7 @@ List<String> _corpusFiles() =>
         .toList()
       ..sort());
 
-Map<String, Object?> _resolveSchema(
-  Map<String, Object?> schema,
-  String ref,
-) {
+Map<String, Object?> _resolveSchema(Map<String, Object?> schema, String ref) {
   Object? current = schema;
   for (final token in ref.substring(2).split('/')) {
     final decoded = token.replaceAll('~1', '/').replaceAll('~0', '~');
@@ -394,18 +388,17 @@ Map<String, Set<String>> _astFieldSets(String source) {
     final start = blocks[i].start;
     final end = i + 1 < blocks.length ? blocks[i + 1].start : source.length;
     final block = source.substring(start, end);
-    final tag = RegExp(
-      "'nodeType': '([a-z_]+)'",
-    ).firstMatch(block)?.group(1);
+    final tag = RegExp("'nodeType': '([a-z_]+)'").firstMatch(block)?.group(1);
     if (tag == null) continue;
     final keys = RegExp(
       r'if \(!<String>\{(.*?)\}\.contains\(key\)\)',
       dotAll: true,
     ).firstMatch(block)?.group(1);
     if (keys == null) continue;
-    result[tag] = RegExp(
-      '[A-Za-z][A-Za-z0-9_]*',
-    ).allMatches(keys).map((match) => match.group(0)!).toSet();
+    result[tag] = RegExp('[A-Za-z][A-Za-z0-9_]*')
+        .allMatches(keys)
+        .map((match) => match.group(0)!)
+        .toSet();
   }
   return result;
 }
@@ -428,9 +421,10 @@ Set<String> _declaredGetters(String source, String classHeader) {
     reason: 'unclosed class block: $classHeader',
   );
   final block = source.substring(start, blockEnd);
-  return RegExp(
-    r'\bget\s+([A-Za-z_][A-Za-z0-9_]*)\s*;',
-  ).allMatches(block).map((match) => match.group(1)!).toSet();
+  return RegExp(r'\bget\s+([A-Za-z_][A-Za-z0-9_]*)\s*;')
+      .allMatches(block)
+      .map((match) => match.group(1)!)
+      .toSet();
 }
 
 void _schemaTests() {
@@ -621,13 +615,9 @@ void _schemaTests() {
     });
 
     test('the schema validates the real example document', () {
-      final example =
-          jsonDecode(
-                File(
-                  'example/lib/dynamic_catalog_screen.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, Object?>;
+      final example = jsonDecode(
+        File('example/lib/dynamic_catalog_screen.json').readAsStringSync(),
+      ) as Map<String, Object?>;
       expect(
         validator.validate(example, schema),
         isEmpty,
@@ -636,13 +626,9 @@ void _schemaTests() {
     });
 
     test('the schema validates an agent-synthesized Score Card', () {
-      final scoreCard =
-          jsonDecode(
-                File(
-                  'test/schema/fixtures/score_card_screen.json',
-                ).readAsStringSync(),
-              )
-              as Map<String, Object?>;
+      final scoreCard = jsonDecode(
+        File('test/schema/fixtures/score_card_screen.json').readAsStringSync(),
+      ) as Map<String, Object?>;
       expect(
         validator.validate(scoreCard, schema),
         isEmpty,
@@ -700,9 +686,10 @@ void _schemaTests() {
       final source = File(_astPath).readAsStringSync();
 
       // 1. The nodeType vocabulary.
-      final astTags = RegExp(
-        "case '([a-z_]+_node)':",
-      ).allMatches(source).map((match) => match.group(1)!).toSet();
+      final astTags = RegExp("case '([a-z_]+_node)':")
+          .allMatches(source)
+          .map((match) => match.group(1)!)
+          .toSet();
       final schemaTags = <String>{
         for (final entry
             in ((schema[r'$defs']! as Map)['uiNode']! as Map)['oneOf']! as List)
@@ -833,14 +820,10 @@ void _schemaTests() {
       final tolerant = const UiScreenBoundaryParser().parse(payload);
       expect(tolerant.isOk, isTrue, reason: 'forward-compatible ignore');
 
-      final strict = const UiScreenBoundaryParser(
-        mode: ZorphyWireMode.strict,
-      ).parse(payload);
+      final strict = const UiScreenBoundaryParser(mode: ZorphyWireMode.strict)
+          .parse(payload);
       expect(strict.isOk, isFalse);
-      expect(
-        _violations(strict).map((v) => v.code),
-        contains('unknown_field'),
-      );
+      expect(_violations(strict).map((v) => v.code), contains('unknown_field'));
     });
 
     test('an unknown variant is rejected by both schema and reader', () {

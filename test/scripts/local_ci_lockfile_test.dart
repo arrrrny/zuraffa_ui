@@ -26,11 +26,10 @@ void main() {
     Future<Directory> sandboxWithWorkflow(String stepsYaml) async {
       final sandbox = await Directory.systemTemp.createTemp('issue34_ci_');
       addTearDown(() => sandbox.delete(recursive: true));
-      Directory(
-        '${sandbox.path}/.github/workflows',
-      ).createSync(recursive: true);
-      File('${sandbox.path}/.github/workflows/poison.yaml').writeAsStringSync(
-        '''
+      Directory('${sandbox.path}/.github/workflows')
+          .createSync(recursive: true);
+      File('${sandbox.path}/.github/workflows/poison.yaml')
+          .writeAsStringSync('''
 name: Poison
 on: push
 jobs:
@@ -38,8 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-$stepsYaml''',
-      );
+$stepsYaml''');
       return sandbox;
     }
 
@@ -50,16 +48,9 @@ $stepsYaml''',
       final script = File('scripts/local_ci.sh').absolute.path;
       final result = await Process.run(
         'bash',
-        <String>[
-          script,
-          '--event',
-          'push',
-        ],
+        <String>[script, '--event', 'push'],
         workingDirectory: sandbox.path,
-        environment: {
-          ...Platform.environment,
-          'LOCAL_CI_ROOT': sandbox.path,
-        },
+        environment: {...Platform.environment, 'LOCAL_CI_ROOT': sandbox.path},
       );
       return (result.exitCode, '${result.stdout}${result.stderr}');
     }
@@ -207,9 +198,8 @@ $stepsYaml''',
       // resolves to the sandbox root, and a dev-edge cycle is legal).
       final sibling = Directory('${sandbox.path}/packages/zuraffa_ui_testing');
       await sibling.create(recursive: true);
-      await File('packages/zuraffa_ui_testing/pubspec.yaml').copy(
-        '${sibling.path}/pubspec.yaml',
-      );
+      await File('packages/zuraffa_ui_testing/pubspec.yaml')
+          .copy('${sibling.path}/pubspec.yaml');
       // The root is a pub workspace (#194): every member's manifest must be
       // present or resolution fails before the platform floor is reached.
       for (final member in const [

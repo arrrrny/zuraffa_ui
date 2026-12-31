@@ -1,9 +1,6 @@
 part of '../app.dart';
 
-enum ShadAppType {
-  shadcn,
-  custom,
-}
+enum ShadAppType { shadcn, custom }
 
 class ShadApp extends StatefulWidget {
   /// Creates a [ShadApp] providing a [ShadTheme].

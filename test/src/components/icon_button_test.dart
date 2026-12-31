@@ -12,11 +12,7 @@ void main() {
   group('ShadIconButton', () {
     testWidgets('ShadIconButton matches goldens', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(
-          const ShadIconButton(
-            icon: Icon(Icons.add),
-          ),
-        ),
+        createTestWidget(const ShadIconButton(icon: Icon(Icons.add))),
       );
 
       expect(
@@ -28,9 +24,7 @@ void main() {
     testWidgets('ShadIconButton.destructive matches goldens', (tester) async {
       await tester.pumpWidget(
         createTestWidget(
-          const ShadIconButton.destructive(
-            icon: Icon(Icons.add),
-          ),
+          const ShadIconButton.destructive(icon: Icon(Icons.add)),
         ),
       );
 
@@ -42,11 +36,7 @@ void main() {
 
     testWidgets('ShadIconButton.outline matches goldens', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(
-          const ShadIconButton.outline(
-            icon: Icon(Icons.add),
-          ),
-        ),
+        createTestWidget(const ShadIconButton.outline(icon: Icon(Icons.add))),
       );
 
       expect(
@@ -56,11 +46,7 @@ void main() {
     });
     testWidgets('ShadIconButton.secondary matches goldens', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(
-          const ShadIconButton.secondary(
-            icon: Icon(Icons.add),
-          ),
-        ),
+        createTestWidget(const ShadIconButton.secondary(icon: Icon(Icons.add))),
       );
 
       expect(
@@ -71,11 +57,7 @@ void main() {
 
     testWidgets('ShadIconButton.ghost matches goldens', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(
-          const ShadIconButton.ghost(
-            icon: Icon(Icons.add),
-          ),
-        ),
+        createTestWidget(const ShadIconButton.ghost(icon: Icon(Icons.add))),
       );
 
       expect(
@@ -88,10 +70,7 @@ void main() {
       const customIconSize = 10.0;
       await tester.pumpWidget(
         createTestWidget(
-          const ShadIconButton(
-            icon: Icon(Icons.add),
-            iconSize: customIconSize,
-          ),
+          const ShadIconButton(icon: Icon(Icons.add), iconSize: customIconSize),
         ),
       );
 

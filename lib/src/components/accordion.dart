@@ -14,10 +14,7 @@ import 'package:zuraffa_ui/src/utils/provider.dart';
 part '../presentation/controllers/accordion_controller.dart';
 
 /// Variants available for the [ShadAccordion] widget.
-enum ShadAccordionVariant {
-  single,
-  multiple,
-}
+enum ShadAccordionVariant { single, multiple }
 
 /// A customizable accordion widget that manages collapsible items.
 ///
@@ -350,9 +347,7 @@ class _ShadAccordionItemState<T> extends State<ShadAccordionItem<T>>
         final effectiveTitleStyle =
             (widget.titleStyle ??
                     theme.accordionTheme.titleStyle ??
-                    theme.textTheme.list.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ))
+                    theme.textTheme.list.copyWith(fontWeight: FontWeight.w500))
                 .fallback(color: theme.colorScheme.foreground);
 
         final effectiveUnderlineTitleOnHover =
@@ -405,10 +400,7 @@ class _ShadAccordionItemState<T> extends State<ShadAccordionItem<T>>
                 end: Offset.zero,
                 duration: effectiveDuration,
               ),
-              SizeEffect(
-                curve: effectiveCurve,
-                duration: effectiveDuration,
-              ),
+              SizeEffect(curve: effectiveCurve, duration: effectiveDuration),
             ];
 
         return ShadAnimationBuilder(

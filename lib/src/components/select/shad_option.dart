@@ -78,9 +78,8 @@ class _ShadOptionState<T> extends State<ShadOption<T>> {
       // scroll to the selected option
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        Scrollable.maybeOf(
-          context,
-        )?.position.ensureVisible(context.findRenderObject()!);
+        Scrollable.maybeOf(context)?.position
+            .ensureVisible(context.findRenderObject()!);
       });
     }
   }

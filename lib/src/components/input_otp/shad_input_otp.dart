@@ -130,10 +130,7 @@ class ShadInputOTPState extends State<ShadInputOTP> {
     required FocusNode focusNode,
     required TextEditingController controller,
   }) {
-    final slot = _RegisteredOtp(
-      focusNode: focusNode,
-      controller: controller,
-    );
+    final slot = _RegisteredOtp(focusNode: focusNode, controller: controller);
     _registeredOTPs.add(slot);
     _listenToSlot(slot);
 
@@ -268,10 +265,7 @@ class ShadInputOTPState extends State<ShadInputOTP> {
 }
 
 class ShadInputOTPGroup extends StatefulWidget {
-  const ShadInputOTPGroup({
-    super.key,
-    required this.children,
-  });
+  const ShadInputOTPGroup({super.key, required this.children});
 
   final List<Widget> children;
 

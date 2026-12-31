@@ -217,8 +217,10 @@ enum ShadSheetSide {
 /// Receives the current [ShadSheetSide] so the handle can adapt its
 /// shape or orientation to the sheet side. Returning a widget from
 /// this builder replaces the default pill entirely.
-typedef ShadSheetDragHandleBuilder =
-    Widget Function(BuildContext context, ShadSheetSide side);
+typedef ShadSheetDragHandleBuilder = Widget Function(
+  BuildContext context,
+  ShadSheetSide side,
+);
 
 /// A callback for when the user begins dragging the sheet.
 ///
@@ -228,11 +230,10 @@ typedef SheetDragStartHandler = void Function(DragStartDetails details);
 /// A callback for when the user stops dragging the sheet.
 ///
 /// Used by [ShadSheet.onDragEnd].
-typedef SheetDragEndHandler =
-    void Function(
-      DragEndDetails details, {
-      required bool isClosing,
-    });
+typedef SheetDragEndHandler = void Function(
+  DragEndDetails details, {
+  required bool isClosing,
+});
 
 /// {@template ShadSheet}
 /// A customizable sheet component that slides in from the edges of the screen.

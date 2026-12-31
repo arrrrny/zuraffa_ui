@@ -58,31 +58,11 @@ Widget buildInteractiveNode(UiRenderContext context, InteractiveUiNode node) {
     context: context,
     node: node,
     builder: (buildContext, enabled) => switch (node.interactiveType) {
-      'button' => ZfaButtonNode(
-        node: node,
-        context: context,
-        enabled: enabled,
-      ),
-      'input' => ZfaInputNode(
-        node: node,
-        context: context,
-        enabled: enabled,
-      ),
-      'toggle' => ZfaToggleNode(
-        node: node,
-        context: context,
-        enabled: enabled,
-      ),
-      'select' => ZfaSelectNode(
-        node: node,
-        context: context,
-        enabled: enabled,
-      ),
-      'slider' => ZfaSliderNode(
-        node: node,
-        context: context,
-        enabled: enabled,
-      ),
+      'button' => ZfaButtonNode(node: node, context: context, enabled: enabled),
+      'input' => ZfaInputNode(node: node, context: context, enabled: enabled),
+      'toggle' => ZfaToggleNode(node: node, context: context, enabled: enabled),
+      'select' => ZfaSelectNode(node: node, context: context, enabled: enabled),
+      'slider' => ZfaSliderNode(node: node, context: context, enabled: enabled),
       _ => ZfaPlaceholderNode(node: node, enabled: enabled),
     },
   );

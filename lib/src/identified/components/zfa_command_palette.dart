@@ -198,10 +198,7 @@ class _ZfaCommandPaletteDialogState extends State<_ZfaCommandPaletteDialog> {
     final filtered = _filtered;
     if (filtered.isEmpty) return;
     setState(() {
-      _selectedIndex = (_selectedIndex + delta).clamp(
-        0,
-        filtered.length - 1,
-      );
+      _selectedIndex = (_selectedIndex + delta).clamp(0, filtered.length - 1);
     });
   }
 
@@ -271,10 +268,7 @@ class _ZfaCommandPaletteDialogState extends State<_ZfaCommandPaletteDialog> {
                   horizontal: 8,
                   vertical: 24,
                 ),
-                child: Text(
-                  widget.emptyLabel,
-                  style: theme.textTheme.muted,
-                ),
+                child: Text(widget.emptyLabel, style: theme.textTheme.muted),
               )
             else
               ConstrainedBox(

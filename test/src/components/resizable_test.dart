@@ -308,16 +308,8 @@ void main() {
           ShadResizablePanelGroup(
             controller: controller,
             children: const [
-              ShadResizablePanel(
-                id: 1,
-                defaultSize: 0.5,
-                child: Text('One'),
-              ),
-              ShadResizablePanel(
-                id: 2,
-                defaultSize: 0.5,
-                child: Text('Two'),
-              ),
+              ShadResizablePanel(id: 1, defaultSize: 0.5, child: Text('One')),
+              ShadResizablePanel(id: 2, defaultSize: 0.5, child: Text('Two')),
             ],
           ),
         ),

@@ -259,9 +259,7 @@ void main() {
     ) async {
       await pump(
         tester,
-        _asyncBoundary(
-          errorNode: _text('async.error', 'failed'),
-        ),
+        _asyncBoundary(errorNode: _text('async.error', 'failed')),
       );
 
       expect(find.text('loading'), findsOneWidget);
@@ -456,9 +454,7 @@ void main() {
       );
 
       expect(find.text('webview:https://example.com'), findsOneWidget);
-      expect(receivedParams, <String, Object?>{
-        'url': 'https://example.com',
-      });
+      expect(receivedParams, <String, Object?>{'url': 'https://example.com'});
       expect(receivedContract, 'slot.webview');
     });
 

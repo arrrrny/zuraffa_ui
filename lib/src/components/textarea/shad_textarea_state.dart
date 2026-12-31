@@ -67,9 +67,7 @@ class _ShadTextareaState extends State<ShadTextarea> {
     final theme = ShadTheme.of(context);
 
     final effectiveTextStyle = theme.textTheme.muted
-        .copyWith(
-          color: theme.colorScheme.foreground,
-        )
+        .copyWith(color: theme.colorScheme.foreground)
         .merge(theme.textareaTheme.style)
         .merge(widget.style);
 
@@ -126,10 +124,7 @@ class _ShadTextareaState extends State<ShadTextarea> {
     final maxFontSizeScaled = textScaler.scale(maxFontSize);
 
     final effectiveConstraints =
-        widget.constraints ??
-        BoxConstraints(
-          minHeight: maxFontSizeScaled,
-        );
+        widget.constraints ?? BoxConstraints(minHeight: maxFontSizeScaled);
 
     final effectiveScrollbarPadding =
         widget.scrollbarPadding ??

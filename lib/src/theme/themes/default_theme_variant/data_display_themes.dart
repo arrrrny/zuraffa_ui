@@ -139,9 +139,7 @@ ShadTooltipTheme __tooltipTheme(
       offset: Offset(0, -4),
       followerAnchor: Alignment.topCenter,
       targetAnchor: Alignment.topCenter,
-      fallback: ShadAnchorAuto(
-        offset: Offset(0, 4),
-      ),
+      fallback: ShadAnchorAuto(offset: Offset(0, 4)),
     ),
     duration: Animate.defaultDuration,
     reverseDuration: Duration.zero,
@@ -170,9 +168,7 @@ ShadPopoverTheme __popoverTheme(
 ) {
   return ShadPopoverTheme(
     effects: const [
-      FadeEffect(
-        duration: Duration(milliseconds: 150),
-      ),
+      FadeEffect(duration: Duration(milliseconds: 150)),
       ScaleEffect(
         begin: Offset(.95, .95),
         end: Offset(1, 1),
@@ -213,9 +209,7 @@ ShadDecoration __decorationTheme(
   ShadTextTheme effectiveTextTheme,
 ) {
   return ShadDecoration(
-    secondaryBorder: ShadBorder.all(
-      width: 0,
-    ),
+    secondaryBorder: ShadBorder.all(width: 0),
     secondaryFocusedBorder: ShadBorder.all(
       width: 2,
       color: colorScheme.ring,
@@ -392,10 +386,7 @@ ShadRadioTheme __radioTheme(
     padding: const EdgeInsetsDirectional.only(start: 8),
     decoration: ShadDecoration(
       shape: BoxShape.circle,
-      border: ShadBorder.all(
-        color: colorScheme.primary,
-        width: 1,
-      ),
+      border: ShadBorder.all(color: colorScheme.primary, width: 1),
       secondaryFocusedBorder: ShadBorder.all(
         radius: radiusRounded.add(radiusRounded / 2),
         width: 2,

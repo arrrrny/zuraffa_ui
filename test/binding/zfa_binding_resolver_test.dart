@@ -169,9 +169,9 @@ void main() {
     });
 
     test('decodes the type and key but keeps the pointer verbatim', () {
-      final uri =
-          ZfaBindingUri.parse('store:UiScreenDocument/a%2Fb/root~1title')
-              as ZfaStoreBindingUri;
+      final uri = ZfaBindingUri.parse(
+        'store:UiScreenDocument/a%2Fb/root~1title',
+      ) as ZfaStoreBindingUri;
       expect(uri.principalKey, 'a/b');
       expect(uri.jsonPointer, '/root~1title');
     });
@@ -237,14 +237,14 @@ void main() {
       // The boundary used to reject these characters itself; the grammar now
       // lives here, which percent-decodes segments and does not re-impose a
       // character allowlist. This pins the permissiveness.
-      final spaced =
-          ZfaBindingUri.parse('store:UiScreenDocument/u 1/a b')
-              as ZfaStoreBindingUri;
+      final spaced = ZfaBindingUri.parse(
+        'store:UiScreenDocument/u 1/a b',
+      ) as ZfaStoreBindingUri;
       expect(spaced.principalKey, 'u 1');
       expect(spaced.jsonPointer, '/a b');
-      final quoted =
-          ZfaBindingUri.parse('store:UiScreenDocument/u"1/a"b')
-              as ZfaStoreBindingUri;
+      final quoted = ZfaBindingUri.parse(
+        'store:UiScreenDocument/u"1/a"b',
+      ) as ZfaStoreBindingUri;
       expect(quoted.principalKey, 'u"1');
       expect(quoted.jsonPointer, '/a"b');
     });
@@ -253,9 +253,9 @@ void main() {
   group('ZfaBindingUri pointer encoding', () {
     test('percent-decodes every pointer segment symmetrically', () {
       for (final pointer in <String>['/root~1title', '/a%2Fb/c d', '/a/b']) {
-        final uri =
-            ZfaBindingUri.parse('store:T/k${encodeJsonPointer(pointer)}')
-                as ZfaStoreBindingUri;
+        final uri = ZfaBindingUri.parse(
+          'store:T/k${encodeJsonPointer(pointer)}',
+        ) as ZfaStoreBindingUri;
         expect(uri.jsonPointer, pointer, reason: 'pointer $pointer');
       }
     });
@@ -274,10 +274,7 @@ void main() {
       expect(
         uriOf(
           Uri.encodeComponent(
-            jsonEncode(<String, Object?>{
-              'sellerId': 'acme',
-              'sku': 'A1',
-            }),
+            jsonEncode(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}),
           ),
         ).principalKeyValue,
         <String, Object?>{'sellerId': 'acme', 'sku': 'A1'},
@@ -298,9 +295,7 @@ void main() {
   });
 
   group('ZfaBindingResolver typed principal keys', () {
-    (ZfaBindingResolver, ZfaStore) keyedResolver(
-      _KeyedDescriptor descriptor,
-    ) {
+    (ZfaBindingResolver, ZfaStore) keyedResolver(_KeyedDescriptor descriptor) {
       final keyedStore = ZfaStore(
         registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[descriptor]),
       );
@@ -326,10 +321,7 @@ void main() {
       final (keyed, keyedStore) = keyedResolver(descriptor);
       keyedStore.upsert(
         descriptor,
-        _KeyedEntity(<String, Object?>{
-          'sellerId': 'acme',
-          'sku': 'A1',
-        }, 9),
+        _KeyedEntity(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}, 9),
       );
       final key = Uri.encodeComponent(
         jsonEncode(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}),
@@ -367,10 +359,7 @@ void main() {
       final (keyed, keyedStore) = keyedResolver(descriptor);
       keyedStore.upsert(
         descriptor,
-        _KeyedEntity(<String, Object?>{
-          'sellerId': 'acme',
-          'sku': 'A1',
-        }, 11),
+        _KeyedEntity(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}, 11),
       );
       final key = Uri.encodeComponent(
         jsonEncode(<String, Object?>{
@@ -436,10 +425,7 @@ void main() {
         'sku': 'A1',
       }, _KeyedEntity(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'}, 3));
       expect(bound.value, 3);
-      keyed.clearPreview(<String, Object?>{
-        'sellerId': 'acme',
-        'sku': 'A1',
-      });
+      keyed.clearPreview(<String, Object?>{'sellerId': 'acme', 'sku': 'A1'});
       expect(bound.value, 9);
       bound.dispose();
     });
@@ -470,10 +456,7 @@ void main() {
       );
       expect(calls, 0, reason: 'a sibling field must not rebuild the leaf');
 
-      store.upsert(
-        UiScreenDocument.descriptor,
-        doc.copyWith(title: 'changed'),
-      );
+      store.upsert(UiScreenDocument.descriptor, doc.copyWith(title: 'changed'));
       expect(bound.value, 'changed');
       expect(calls, 1);
 
@@ -631,11 +614,7 @@ void main() {
 
     test('a malformed query wire is an explicit diagnostic', () {
       final where = Uri.encodeQueryComponent(
-        jsonEncode(<String, dynamic>{
-          'field': '/nope',
-          'op': 'eq',
-          'value': 1,
-        }),
+        jsonEncode(<String, dynamic>{'field': '/nope', 'op': 'eq', 'value': 1}),
       );
       final bound = resolver.bind('store-query:UiScreenDocument?where=$where');
       expect(
@@ -803,10 +782,7 @@ void main() {
       await tester.pump();
       expect(builds, afterMount);
 
-      store.upsert(
-        UiScreenDocument.descriptor,
-        doc.copyWith(title: 'changed'),
-      );
+      store.upsert(UiScreenDocument.descriptor, doc.copyWith(title: 'changed'));
       await tester.pump();
       expect(find.text('changed'), findsOneWidget);
       expect(builds, greaterThan(afterMount));
@@ -848,9 +824,8 @@ void main() {
           child: ZfaBoundBuilder(
             binding: 'store:UiScreenDocument/${doc.screenId}',
             resolver: resolver,
-            builder: (context, value) => Text(
-              value is UiScreenDocument ? value.title : '$value',
-            ),
+            builder: (context, value) =>
+                Text(value is UiScreenDocument ? value.title : '$value'),
           ),
         ),
       );
@@ -887,13 +862,10 @@ void main() {
     });
 
     test('an equal Map re-publish on a domain binding does not notify', () {
-      final slice = ZfaSignal<Object?>(
-        owner,
-        <String, Object?>{
-          'a': 1,
-          'b': <int>[2, 3],
-        },
-      );
+      final slice = ZfaSignal<Object?>(owner, <String, Object?>{
+        'a': 1,
+        'b': <int>[2, 3],
+      });
       domainState.register('/map', slice);
       final bound = resolver.bind('domain:/map');
       expect(bound.value, <String, Object?>{

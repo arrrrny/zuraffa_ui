@@ -216,9 +216,7 @@ class ZfaThemeTokens {
     final style = typography[token.name];
     assert(() {
       if (style == null) {
-        debugPrint(
-          'ZfaThemeTokens: unknown typography token "${token.name}"',
-        );
+        debugPrint('ZfaThemeTokens: unknown typography token "${token.name}"');
       }
       return true;
     }());

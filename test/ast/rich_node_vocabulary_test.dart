@@ -147,10 +147,7 @@ void main() {
             ZfaAccordionNode.fromTrusted(
               contractId: 'layout.accordion',
               children: const <UiNode>[
-                ZfaTextNode.fromTrusted(
-                  contractId: 'duplicate',
-                  text: 'first',
-                ),
+                ZfaTextNode.fromTrusted(contractId: 'duplicate', text: 'first'),
               ],
             ),
             ZfaWrapNode.fromTrusted(

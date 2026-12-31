@@ -45,10 +45,7 @@ void main() {
     ];
 
     // Boundary (src/boundary).
-    final boundaryTypes = <Type>[
-      UiScreenBoundaryParser,
-      UiBoundaryErrorCard,
-    ];
+    final boundaryTypes = <Type>[UiScreenBoundaryParser, UiBoundaryErrorCard];
 
     // Dispatch (src/dispatch).
     final dispatchTypes = <Type>[
@@ -172,9 +169,10 @@ void main() {
     ZfaIntentDecoder? intentDecoder;
     ZfaNodeBuilder<UiNode>? nodeBuilder;
     ZfaSlotBuilder? slotBuilder;
-    expect(
-      <Object?>[intentDecoder, nodeBuilder, slotBuilder],
-      everyElement(isNull),
-    );
+    expect(<Object?>[
+      intentDecoder,
+      nodeBuilder,
+      slotBuilder,
+    ], everyElement(isNull));
   });
 }

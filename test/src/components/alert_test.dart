@@ -6,11 +6,7 @@ import 'package:zuraffa_ui/src/components/alert.dart';
 
 void main() {
   Widget createTestWidget(Widget child) {
-    return ShadApp(
-      home: Scaffold(
-        body: child,
-      ),
-    );
+    return ShadApp(home: Scaffold(body: child));
   }
 
   group('ShadAlert', () {
@@ -170,10 +166,7 @@ void main() {
         ),
       );
 
-      expect(
-        find.byType(ShadAlert),
-        matchesGoldenFile('goldens/alert.png'),
-      );
+      expect(find.byType(ShadAlert), matchesGoldenFile('goldens/alert.png'));
     });
 
     testWidgets('ShardAlert.destructive matches goldens', (tester) async {
