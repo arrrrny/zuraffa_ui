@@ -215,14 +215,22 @@ class UiActionDispatcher {
         }
         _setPending(digest, inFlight: true);
         try {
-          final result = await controller.dispatch(
-            intent,
-            _rootContext.child(
-              metadata: <String, Object>{
-                'sourceContractId': sourceContractId,
-              },
-            ),
-          );
+          final Result<Object?, AppFailure> result;
+          try {
+            result = await controller.dispatch(
+              intent,
+              _rootContext.child(
+                metadata: <String, Object>{
+                  'sourceContractId': sourceContractId,
+                },
+              ),
+            );
+          } on Object catch (error) {
+            // A controller that throws (instead of answering an [Err]) must
+            // not leak an unhandled async exception: it is contained as a
+            // typed failure, exactly like a returned one.
+            return UiActionFailed(intent, AppFailure.from(error));
+          }
           final failure = result.errorOrNull;
           if (failure != null) return UiActionFailed(intent, failure);
         } finally {
@@ -267,27 +275,38 @@ class UiActionDispatcher {
     final zfaContext = _rootContext.child(
       metadata: <String, Object>{'sourceContractId': sourceContractId},
     );
-    final result = switch (mode) {
-      'push' => await navigation.pushNamed(
-        name!,
-        pathParameters: navigationIntent.pathParameters,
-        queryParameters: navigationIntent.queryParameters,
-        context: zfaContext,
-      ),
-      'replace' => await navigation.replaceNamed(
-        name!,
-        pathParameters: navigationIntent.pathParameters,
-        queryParameters: navigationIntent.queryParameters,
-        context: zfaContext,
-      ),
-      'pop' => await navigation.pop(zfaContext),
-      _ => await navigation.goNamed(
-        name!,
-        pathParameters: navigationIntent.pathParameters,
-        queryParameters: navigationIntent.queryParameters,
-        context: zfaContext,
-      ),
-    };
+    final Result<void, AppFailure> result;
+    try {
+      result = switch (mode) {
+        'push' => await navigation.pushNamed(
+          name!,
+          pathParameters: navigationIntent.pathParameters,
+          queryParameters: navigationIntent.queryParameters,
+          context: zfaContext,
+        ),
+        'replace' => await navigation.replaceNamed(
+          name!,
+          pathParameters: navigationIntent.pathParameters,
+          queryParameters: navigationIntent.queryParameters,
+          context: zfaContext,
+        ),
+        'pop' => await navigation.pop(zfaContext),
+        _ => await navigation.goNamed(
+          name!,
+          pathParameters: navigationIntent.pathParameters,
+          queryParameters: navigationIntent.queryParameters,
+          context: zfaContext,
+        ),
+      };
+    } on Object catch (error) {
+      // A router that throws (instead of answering an [Err]) must not leak
+      // an unhandled async exception: it is contained as a typed failure.
+      return UiActionNavigationFailed(
+        mode: mode,
+        name: name,
+        failure: AppFailure.from(error),
+      );
+    }
     final failure = result.errorOrNull;
     if (failure != null) {
       return UiActionNavigationFailed(
