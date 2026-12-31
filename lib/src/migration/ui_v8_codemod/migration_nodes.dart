@@ -4,6 +4,7 @@ part of '../ui_v8_codemod.dart';
 // _MigrationNodeLeaf, on _MigrationSupport for the shared diagnostics and
 // typed reads.
 mixin _MigrationNodes on _MigrationNodeLeaf {
+  @override
   UiNode node(Map<String, Object?> raw, String path) {
     final widgetType = raw['widgetType'];
     if (widgetType is! String) {
