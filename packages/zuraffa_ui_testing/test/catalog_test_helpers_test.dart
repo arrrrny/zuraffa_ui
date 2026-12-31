@@ -7,8 +7,6 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
-import 'package:zuraffa_core/runtime.dart';
-import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/migration/ui_schema_version.dart';
 import 'package:zuraffa_ui_testing/src/catalog_test_helpers.dart';
@@ -16,29 +14,30 @@ import 'package:zuraffa_ui_testing/src/catalog_test_helpers.dart';
 /// A minimal valid showcase document with two text leaves, each carrying a
 /// distinct contract id, so patching one can be checked against the other.
 Map<String, Object?> _wireDocument() => <String, Object?>{
-      'screenId': 'test.helpers',
-      'title': 'Test helpers',
-      'schemaVersion': UiScreenSchemaVersion.current,
-      'root': <String, Object?>{
-        'nodeType': 'zfa_card_node',
-        'contractId': 'test.root',
-        'children': <Map<String, Object?>>[
-          <String, Object?>{
-            'nodeType': 'zfa_text_node',
-            'contractId': 'test.a',
-            'text': 'alpha',
-          },
-          <String, Object?>{
-            'nodeType': 'zfa_text_node',
-            'contractId': 'test.b',
-            'text': 'beta',
-          },
-        ],
+  'screenId': 'test.helpers',
+  'title': 'Test helpers',
+  'schemaVersion': UiScreenSchemaVersion.current,
+  'root': <String, Object?>{
+    'nodeType': 'zfa_card_node',
+    'contractId': 'test.root',
+    'children': <Map<String, Object?>>[
+      <String, Object?>{
+        'nodeType': 'zfa_text_node',
+        'contractId': 'test.a',
+        'text': 'alpha',
       },
-      'initialLocalParams': <String, Object?>{},
-    };
+      <String, Object?>{
+        'nodeType': 'zfa_text_node',
+        'contractId': 'test.b',
+        'text': 'beta',
+      },
+    ],
+  },
+  'initialLocalParams': <String, Object?>{},
+};
 
-UiScreenDocument _catalog() => switch (UiScreenDocument.fromWire(_wireDocument())) {
+UiScreenDocument _catalog() =>
+    switch (UiScreenDocument.fromWire(_wireDocument())) {
       BoundaryOk<UiScreenDocument>(:final value) => value,
       BoundaryErr<UiScreenDocument>(:final violations) => fail(
         'fixture rejected: ${violations.first.path}',
@@ -77,7 +76,11 @@ void main() {
       // A valid fixture resolves and the named contract id is patched.
       final patched = catalogWithText(catalog, 'test.a', 'ALPHA');
       final wire = _wireOf(patched);
-      expect(_textOf(wire, 'test.a'), 'ALPHA', reason: 'named contract id patched');
+      expect(
+        _textOf(wire, 'test.a'),
+        'ALPHA',
+        reason: 'named contract id patched',
+      );
       // ...and its siblings are untouched (isolation).
       expect(_textOf(wire, 'test.b'), 'beta', reason: 'sibling untouched');
 
