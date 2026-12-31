@@ -106,6 +106,11 @@
     <file>lib/src/components/date_picker/widget.dart</file>
     <file>lib/src/components/date_picker/state.dart</file>
     <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault.dart</file>
+    <!-- Lossless split of the former 640-LOC
+         lib/src/binding/zfa_binding_resolver/zfa_binding_fault.dart (this PR).
+         The root keeps the public API plus part directives; the fault-types
+         part carries the binding-type declarations and is scoped here. -->
+    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault_types.dart</file>
     <file>lib/src/binding/zfa_binding_resolver/zfa_binding_resolver.dart</file>
     <file>lib/src/components/input/shad_input.dart</file>
     <file>lib/src/components/input/shad_input_state.dart</file>
