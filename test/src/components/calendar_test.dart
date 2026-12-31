@@ -268,14 +268,14 @@ void main() {
     });
     group('Keyboard navigation', () {
       /// Whether [descendant] is [ancestor] or one of its descendants.
-      bool _isDescendant(Element ancestor, Element descendant) {
+      bool isDescendant(Element ancestor, Element descendant) {
         if (identical(ancestor, descendant)) return true;
         var found = false;
         void visit(Element node) {
           if (found) return;
           node.visitChildren((child) {
             if (identical(child, descendant) ||
-                _isDescendant(child, descendant)) {
+                isDescendant(child, descendant)) {
               found = true;
             }
           });
@@ -292,12 +292,12 @@ void main() {
       /// not on the Text itself, so the Text's semantics focus flag never
       /// reports it. Read the focused widget instead: it must sit inside the
       /// calendar's date GridView and wrap exactly one day number.
-      String? _focusedDayText(WidgetTester tester) {
+      String? focusedDayText(WidgetTester tester) {
         final focused = FocusManager.instance.primaryFocus?.context;
         if (focused is! Element) return null;
         final grids = find.byType(GridView).evaluate();
         if (grids.isEmpty) return null;
-        if (!grids.any((grid) => _isDescendant(grid, focused))) return null;
+        if (!grids.any((grid) => isDescendant(grid, focused))) return null;
         final dayTexts = find
             .byWidgetPredicate(
               (widget) =>
@@ -307,8 +307,9 @@ void main() {
             .evaluate();
         final days = <String>[];
         for (final text in dayTexts) {
-          if (_isDescendant(focused, text))
+          if (isDescendant(focused, text)) {
             days.add((text.widget as Text).data!);
+          }
         }
         return days.length == 1 ? days.single : null;
       }
@@ -320,14 +321,14 @@ void main() {
         int maxTabs = 31,
       }) async {
         for (var i = 0; i < maxTabs; i++) {
-          if (_focusedDayText(tester) == dayText) return;
+          if (focusedDayText(tester) == dayText) return;
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pumpAndSettle();
         }
 
         // Final check
         expect(
-          _focusedDayText(tester),
+          focusedDayText(tester),
           dayText,
           reason: 'Could not focus day $dayText after $maxTabs tabs',
         );
@@ -341,7 +342,7 @@ void main() {
 
       /// Check if a day button is focused
       bool isFocused(WidgetTester tester, String dayText) =>
-          _focusedDayText(tester) == dayText;
+          focusedDayText(tester) == dayText;
 
       testWidgets('GIVEN a day button is focused '
           'AND right arrow key is pressed '
