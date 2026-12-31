@@ -582,4 +582,228 @@ void main() {
       expect(find.text('Run File'), findsNothing);
     });
   });
+
+  group('issue 486 regressions', () {
+    const treeNodes = [
+      ZfaTreeNode(
+        id: 'root',
+        label: Text('Root'),
+        children: [ZfaTreeNode(id: 'child', label: Text('Child'))],
+      ),
+    ];
+
+    testWidgets('ZfaSidebar border is directional: end edge in RTL', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          const Directionality(
+            textDirection: TextDirection.rtl,
+            child: SizedBox(
+              height: 400,
+              child: ZfaSidebar(child: Text('Navigation')),
+            ),
+          ),
+        ),
+      );
+
+      final container = tester.widget<AnimatedContainer>(
+        find.byType(AnimatedContainer),
+      );
+      final decoration = container.decoration;
+      expect(decoration, isA<BoxDecoration>());
+      final border = (decoration! as BoxDecoration).border;
+      expect(border, isA<BorderDirectional>());
+      final directional = border! as BorderDirectional;
+      expect(directional.end, isNotNull);
+      expect(directional.start, BorderSide.none);
+    });
+
+    testWidgets('ZfaTabStrip drop highlight is on the start edge in RTL', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          const Directionality(
+            textDirection: TextDirection.rtl,
+            child: SizedBox(
+              width: 500,
+              child: ZfaTabStrip(
+                tabs: [
+                  ZfaTabStripTab(id: 'a', label: Text('Alpha')),
+                  ZfaTabStripTab(id: 'b', label: Text('Beta')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Alpha')),
+      );
+      await gesture.moveBy(const Offset(30, 0));
+      await tester.pump();
+      await gesture.moveBy(const Offset(120, 0));
+      await tester.pump();
+      await gesture.moveTo(tester.getCenter(find.text('Beta')));
+      await tester.pump();
+
+      DecoratedBox? highlighted;
+      for (final element in find
+          .ancestor(
+            of: find.text('Beta'),
+            matching: find.byType(DecoratedBox),
+          )
+          .evaluate()) {
+        final candidate = element.widget as DecoratedBox;
+        final decoration = candidate.decoration;
+        if (decoration is BoxDecoration && decoration.border != null) {
+          highlighted = candidate;
+        }
+      }
+      expect(highlighted, isNotNull, reason: 'no drag highlight on the target tab');
+      final border = (highlighted!.decoration as BoxDecoration).border;
+      expect(border, isA<BorderDirectional>());
+      final directional = border! as BorderDirectional;
+      expect(directional.start, isNotNull);
+      expect(directional.end, BorderSide.none);
+
+      await gesture.up();
+    });
+
+    testWidgets(
+      'ZfaTreeView chevron rotation is instant when animations are disabled',
+      (tester) async {
+        await tester.pumpWidget(
+          wrap(
+            const MediaQuery(
+              data: MediaQueryData(disableAnimations: true),
+              child: SizedBox(
+                height: 300,
+                child: ZfaTreeView(nodes: treeNodes),
+              ),
+            ),
+          ),
+        );
+
+        final rotation = tester.widget<AnimatedRotation>(
+          find.byType(AnimatedRotation),
+        );
+        expect(rotation.duration, Duration.zero);
+      },
+    );
+
+    testWidgets('ZfaTreeView chevron rotation animates at 120ms by default', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          const SizedBox(
+            height: 300,
+            child: ZfaTreeView(nodes: treeNodes),
+          ),
+        ),
+      );
+
+      final rotation = tester.widget<AnimatedRotation>(
+        find.byType(AnimatedRotation),
+      );
+      expect(rotation.duration, const Duration(milliseconds: 120));
+    });
+
+    testWidgets('ZfaSidebar AnimatedContainer is instant when animations are '
+        'disabled', (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: SizedBox(
+              height: 400,
+              child: ZfaSidebar(child: Text('Navigation')),
+            ),
+          ),
+        ),
+      );
+
+      final container = tester.widget<AnimatedContainer>(
+        find.byType(AnimatedContainer),
+      );
+      expect(container.duration, Duration.zero);
+    });
+
+    testWidgets('ZfaSidebar AnimatedContainer animates at 150ms by default', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          const SizedBox(
+            height: 400,
+            child: ZfaSidebar(child: Text('Navigation')),
+          ),
+        ),
+      );
+
+      final container = tester.widget<AnimatedContainer>(
+        find.byType(AnimatedContainer),
+      );
+      expect(container.duration, const Duration(milliseconds: 150));
+    });
+
+    testWidgets('ZfaCommandPalette opens on Ctrl+K as well as Cmd+K', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          ZfaCommandPalette(
+            commands: const [ZfaCommand(id: 'one', label: 'One')],
+            child: const SizedBox(width: 200, height: 100),
+          ),
+        ),
+      );
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+
+      expect(find.text('One'), findsOneWidget);
+    });
+
+    testWidgets(
+      'mounting the palette, strip shortcuts and tree together does not '
+      'autofocus by default',
+      (tester) async {
+        await tester.pumpWidget(
+          wrap(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const ZfaCommandPalette(
+                  commands: [ZfaCommand(id: 'one', label: 'One')],
+                  child: SizedBox(width: 200, height: 100),
+                ),
+                ZfaTabStripShortcuts(
+                  onClose: () {},
+                  onNext: () {},
+                  onPrevious: () {},
+                  child: const Text('tabs'),
+                ),
+                const SizedBox(
+                  height: 300,
+                  child: ZfaTreeView(nodes: treeNodes),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // With the new defaults none of the three autofocuses, so the
+        // primary focus stays the root focus scope rather than a widget
+        // focus node owned by one of them.
+        expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
+      },
+    );
+  });
 }
