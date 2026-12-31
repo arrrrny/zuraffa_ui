@@ -585,4 +585,103 @@ void main() {
       );
     });
   });
+
+  // #475: compound visibleWhen/enabledWhen expressions must validate every
+  // embedded binding URI token, not just a leading scheme. The false positive
+  // (`ui:/name == "a~2"` rejected as a malformed `ui:` URI) and the false
+  // negative (`true && bad:/x` passing silently) are the bug.
+  group('compound binding expressions (#475)', () {
+    test('ui:/name == "a~2" is accepted (quoted string ignored)', () {
+      final result = _parser.parse(
+        _raw(
+          root: ZfaTextNode.fromTrusted(
+            contractId: 'display.text',
+            visibleWhen: 'ui:/name == "a~2"',
+          ),
+        ),
+      );
+      expect(result.isOk, isTrue);
+    });
+
+    test('ui:/flag && domain:/ready is accepted', () {
+      final result = _parser.parse(
+        _raw(
+          root: ZfaTextNode.fromTrusted(
+            contractId: 'display.text',
+            visibleWhen: 'ui:/flag && domain:/ready',
+          ),
+        ),
+      );
+      expect(result.isOk, isTrue);
+    });
+
+    test('ui:/label == "http://example.com" is accepted (URL in quotes)', () {
+      final result = _parser.parse(
+        _raw(
+          root: ZfaTextNode.fromTrusted(
+            contractId: 'display.text',
+            visibleWhen: 'ui:/label == "http://example.com"',
+          ),
+        ),
+      );
+      expect(result.isOk, isTrue);
+    });
+
+    test('true && bad:/x is rejected as an unknown binding scheme', () {
+      final result = _parser.parse(
+        _raw(
+          root: ZfaTextNode.fromTrusted(
+            contractId: 'display.text',
+            visibleWhen: 'true && bad:/x',
+          ),
+        ),
+      );
+      expect(result.isOk, isFalse);
+      final violation = _violations(result).singleWhere(
+        (v) => v.code == 'unknown_binding_scheme',
+      );
+      expect(violation.path, '/root/visibleWhen');
+    });
+
+    test('true && store:Bad is rejected as an invalid binding URI', () {
+      final result = _parser.parse(
+        _raw(
+          root: InteractiveUiNode.fromTrusted(
+            contractId: 'interactive.button',
+            enabled: true,
+            enabledWhen: 'true && store:Bad',
+          ),
+        ),
+      );
+      expect(result.isOk, isFalse);
+      final violation = _violations(result).singleWhere(
+        (v) => v.code == 'invalid_binding_uri',
+      );
+      expect(violation.path, '/root/enabledWhen');
+    });
+
+    test('a ternary expression a ? b : c is accepted (not a URI)', () {
+      final result = _parser.parse(
+        _raw(
+          root: ZfaTextNode.fromTrusted(
+            contractId: 'display.text',
+            visibleWhen: 'a ? b : c',
+          ),
+        ),
+      );
+      expect(result.isOk, isTrue);
+    });
+
+    test('a template span a: 1 is accepted (expression, not a scheme)', () {
+      final result = _parser.parse(
+        _raw(
+          root: const ZfaTextNode.fromTrusted(
+            contractId: 'display.template',
+            template: r'${a: 1}',
+          ),
+        ),
+      );
+      expect(result.isOk, isTrue);
+    });
+  });
 }

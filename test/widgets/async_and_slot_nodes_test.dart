@@ -73,6 +73,35 @@ final class _RecordingIntentController
   void dispose() {}
 }
 
+/// A controller whose dispatch fails for every intent — drives the retry
+/// affordance's `UiActionFailed` path (the current code only surfaces
+/// `UiActionRejected`).
+final class _FailingRecordingController
+    extends ZfaController<Object, ZorphyIntentBase, Object> {
+  _FailingRecordingController() : _state = ZfaSignal<Object>(Object(), 0);
+
+  final ZfaSignal<Object> _state;
+
+  final List<ZorphyIntentBase> dispatched = <ZorphyIntentBase>[];
+
+  @override
+  ZfaSignal<Object> get state => _state;
+
+  @override
+  Future<Result<Object?, AppFailure>> dispatch(
+    ZorphyIntentBase intent,
+    ZfaContext ctx,
+  ) async {
+    dispatched.add(intent);
+    return Result<Object?, AppFailure>.err(
+      AppFailure.network(message: 'reload failed'),
+    );
+  }
+
+  @override
+  void dispose() {}
+}
+
 ZfaIntentDecoder _reloadDecoder = (payload) {
   if (payload['kind'] != 'reload') {
     return BoundaryErr<ZorphyIntentBase>(
@@ -351,6 +380,33 @@ void main() {
 
       expect(controller.dispatched, isEmpty);
       expect(find.textContaining('/kind'), findsOneWidget);
+    });
+
+    testWidgets('the retry affordance surfaces a failed dispatch', (
+      tester,
+    ) async {
+      final controller = _FailingRecordingController();
+      final dispatcher = UiActionDispatcher(
+        codecs: ZfaIntentCodecRegistry(
+          decoders: <String, ZfaIntentDecoder>{'reload': _reloadDecoder},
+        ),
+        controller: controller,
+      );
+      listIds.value = AsyncSlice<Object?>.failed(
+        failure: AppFailure.network(message: 'offline'),
+      );
+
+      await pump(
+        tester,
+        _asyncBoundary(retryIntent: const <String, Object?>{'kind': 'reload'}),
+        actions: dispatcher,
+      );
+
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+
+      expect(controller.dispatched, hasLength(1));
+      expect(find.textContaining('reload failed'), findsOneWidget);
     });
   });
 
