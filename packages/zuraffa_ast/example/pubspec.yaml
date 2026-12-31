@@ -1,14 +1,14 @@
 name: zuraffa_ast_example
 description: Runnable offline verification example for zuraffa_ast.
 publish_to: none
+resolution: workspace
 
 environment:
   sdk: ">=3.11.0 <4.0.0"
 
 dependencies:
   zorphy_annotation: ^3.11.8
-  zuraffa_ast:
-    path: ..
+  zuraffa_ast: ^8.0.0-dev.72
 
 dev_dependencies:
   test: ^1.25.0

@@ -1,6 +1,7 @@
 name: zuraffa_ui_testing_example
 description: Runnable offline verification example for zuraffa_ui_testing.
 publish_to: none
+resolution: workspace
 
 environment:
   sdk: ">=3.11.0 <4.0.0"
@@ -11,12 +12,10 @@ dependencies:
     sdk: flutter
   zorphy_annotation: ^3.11.8
   zuraffa_core: ^8.0.0-dev.72
-  zuraffa_ui:
-    path: ../../..
+  zuraffa_ui: ^8.0.0-dev.72
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   very_good_analysis: ^11.0.0
-  zuraffa_ui_testing:
-    path: ..
+  zuraffa_ui_testing: ^8.0.0-dev.72
