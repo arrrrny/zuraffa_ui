@@ -94,10 +94,7 @@ class _ButtonPageState extends State<ButtonPage> {
             size: size,
             enabled: enabled,
             gradient: const LinearGradient(
-              colors: [
-                Colors.cyan,
-                Colors.indigo,
-              ],
+              colors: [Colors.cyan, Colors.indigo],
             ),
             shadows: [
               BoxShadow(

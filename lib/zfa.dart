@@ -194,6 +194,8 @@ export 'src/utils/extensions/map.dart';
 export 'src/utils/extensions/set.dart';
 export 'src/utils/extensions/tap_details.dart';
 export 'src/utils/extensions/text_style.dart';
+// Exported because ShadFormBuilderFieldState (exported above) applies it.
+export 'src/utils/focus_node_owner.dart' show ShadFocusNodeOwnerMixin;
 export 'src/utils/gesture_detector.dart';
 export 'src/utils/input_formatters.dart';
 export 'src/utils/mouse_area.dart';

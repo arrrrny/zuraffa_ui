@@ -608,13 +608,10 @@ void main() {
           childCount: 0,
           reason: 'schemaVersion $version',
         );
-        expect(
-          switch (result) {
-            BoundaryOk<UiScreenDocument>(:final value) => value.schemaVersion,
-            BoundaryErr<UiScreenDocument>() => -1,
-          },
-          version,
-        );
+        expect(switch (result) {
+          BoundaryOk<UiScreenDocument>(:final value) => value.schemaVersion,
+          BoundaryErr<UiScreenDocument>() => -1,
+        }, version);
       }
     });
 

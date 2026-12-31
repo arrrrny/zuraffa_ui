@@ -36,9 +36,7 @@ class ToggleGroupPage extends StatelessWidget {
       body: Center(
         child: switch (style) {
           PlaygroundToggleGroupStyle.primary =>
-            ShadToggleGroup<String>.multiple(
-              items: items,
-            ),
+            ShadToggleGroup<String>.multiple(items: items),
           PlaygroundToggleGroupStyle.outline =>
             ShadToggleGroup<String>.multiple(
               variant: ShadToggleVariant.outline,
@@ -83,10 +81,7 @@ class ToggleGroupPage extends StatelessWidget {
               items: items,
             ),
           PlaygroundToggleGroupStyle.disabled =>
-            ShadToggleGroup<String>.multiple(
-              enabled: false,
-              items: items,
-            ),
+            ShadToggleGroup<String>.multiple(enabled: false, items: items),
         },
       ),
     );

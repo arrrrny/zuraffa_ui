@@ -143,14 +143,12 @@ class ShadSheetInheritedWidget extends InheritedWidget {
   /// Retrieves the [ShadSheetSide] from the nearest [ShadSheetInheritedWidget]
   /// ancestor.
   static ShadSheetSide of(BuildContext context) {
-    final inherited =
-        context
-                .getElementForInheritedWidgetOfExactType<
-                  ShadSheetInheritedWidget
-                >()!
-                .widget
-            as ShadSheetInheritedWidget;
-    return inherited.side;
+    final inherited = context
+        .getElementForInheritedWidgetOfExactType<ShadSheetInheritedWidget>();
+    // Standalone use (e.g. a bare ShadSheet in a test) has no ancestor scope;
+    // default to a bottom sheet instead of crashing on the null check.
+    if (inherited == null) return ShadSheetSide.bottom;
+    return (inherited.widget as ShadSheetInheritedWidget).side;
   }
 
   @override
