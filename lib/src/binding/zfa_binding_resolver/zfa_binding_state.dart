@@ -1,4 +1,5 @@
 part of '../zfa_binding_resolver.dart';
+
 /// A pointer-addressed registry over the host's domain state.
 ///
 /// The kernel's `ZfaController` exposes its state as [ZfaSignal]s, so a
