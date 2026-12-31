@@ -2,6 +2,11 @@ name: zuraffa_ui_testing_example
 description: Runnable offline verification example for zuraffa_ui_testing.
 publish_to: none
 
+# A workspace member: resolved with the zuraffa_ui workspace root so the sibling
+# packages see the working copies (zuraffa_ui/zuraffa_ast, #194) instead of
+# falling back to the hosted constraints in their published pubspecs.
+resolution: workspace
+
 environment:
   sdk: ">=3.11.0 <4.0.0"
   flutter: ">=3.47.0"
