@@ -1,6 +1,7 @@
 name: zuraffa_ui_testing_example
 description: Runnable offline verification example for zuraffa_ui_testing.
 publish_to: none
+resolution: workspace
 
 environment:
   sdk: ">=3.11.0 <4.0.0"

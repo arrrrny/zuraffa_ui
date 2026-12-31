@@ -20,6 +20,7 @@ environment:
 workspace:
   - packages/zuraffa_ast
   - packages/zuraffa_ui_testing
+  - packages/zuraffa_ui_testing/example
   - example
   - playground
 
