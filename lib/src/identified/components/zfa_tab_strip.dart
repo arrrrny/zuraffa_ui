@@ -125,8 +125,8 @@ class ZfaTabStrip extends StatelessWidget with ZfaContract {
           child: DecoratedBox(
             decoration: BoxDecoration(
               border: highlighted
-                  ? Border(
-                      left: BorderSide(color: theme.colorScheme.primary),
+                  ? BorderDirectional(
+                      start: BorderSide(color: theme.colorScheme.primary),
                     )
                   : null,
             ),
@@ -332,6 +332,7 @@ class ZfaTabStripShortcuts extends StatelessWidget {
     required this.onClose,
     required this.onNext,
     required this.onPrevious,
+    this.autofocus = false,
     required this.child,
   });
 
@@ -344,6 +345,12 @@ class ZfaTabStripShortcuts extends StatelessWidget {
 
   /// Selects the previous tab (`Ctrl+Shift+Tab`).
   final VoidCallback onPrevious;
+
+  /// Whether the shortcuts take initial keyboard focus.
+  ///
+  /// Defaults to `false` so the host controls focus when several desktop
+  /// widgets mount together.
+  final bool autofocus;
 
   /// The wrapped content.
   final Widget child;
@@ -361,7 +368,7 @@ class ZfaTabStripShortcuts extends StatelessWidget {
           shift: true,
         ): onPrevious,
       },
-      child: Focus(autofocus: true, child: child),
+      child: Focus(autofocus: autofocus, child: child),
     );
   }
 }

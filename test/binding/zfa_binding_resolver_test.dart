@@ -870,21 +870,26 @@ void main() {
       return json;
     }
 
-    test('deeply nested not filter wire is rejected, not a stack overflow', () {
-      // 30000 nested "not": the unfixed recursive _validateFilterWire overflows
-      // the Dart stack (~20k frames; jsonDecode tolerates 30000, so the crash
-      // is the validator's recursion, not the decoder). The fixed iterative
-      // walk rejects it at maxDepth with a FormatException that _bindStoreQuery
-      // maps to an invalidQuery diagnostic.
-      final where = Uri.encodeQueryComponent(deepNotWhereJson(30000));
-      final bound = resolver.bind('store-query:UiScreenDocument?where=$where');
-      expect(
-        (bound.value! as ZfaBindingDiagnostic).fault,
-        ZfaBindingFault.invalidQuery,
-        reason: 'a too-deep filter wire must be a diagnostic, not a crash',
-      );
-      bound.dispose();
-    });
+    test(
+      'a deeply nested not filter wire is rejected, not a stack overflow',
+      () {
+        // 30000 nested "not": the unfixed recursive _validateFilterWire
+        // overflows the Dart stack (~20k frames; jsonDecode tolerates 30000,
+        // so the crash is the validator's recursion, not the decoder). The
+        // fixed iterative walk rejects it at maxDepth with a FormatException
+        // that _bindStoreQuery maps to an invalidQuery diagnostic.
+        final where = Uri.encodeQueryComponent(deepNotWhereJson(30000));
+        final bound = resolver.bind(
+          'store-query:UiScreenDocument?where=$where',
+        );
+        expect(
+          (bound.value! as ZfaBindingDiagnostic).fault,
+          ZfaBindingFault.invalidQuery,
+          reason: 'a too-deep filter wire must be a diagnostic, not a crash',
+        );
+        bound.dispose();
+      },
+    );
 
     test('an equal Map re-publish on a domain binding does not notify', () {
       final slice = ZfaSignal<Object?>(
@@ -923,9 +928,9 @@ void main() {
           return node;
         }
 
-        // Equal values are the wrong probe: a swallowed overflow looks
+        // Equal values are the wrong probe: an swallowed overflow looks
         // identical to correct suppression. A DIFFERENT deep value is the
-        // real symptom: the unfixed recursive _sameValue overflows and
+        // real symptom — the unfixed recursive _sameValue overflows and
         // leaves the binding stale.
         final oldDeep = buildDeep(300000, 'old');
         final slice = ZfaSignal<Object?>(owner, oldDeep);
@@ -934,12 +939,12 @@ void main() {
         expect(identical(bound.value, oldDeep), isTrue);
         final newDeep = buildDeep(300000, 'new');
         // Unfixed: the recursive _sameValue overflows the stack on this
-        // deep value and the binding stays stale (or the effect errors). Fixed:
-        // the iterative compare sees the change and the binding takes the new
-        // value. The notify counter is deliberately not asserted for a deep
-        // value — its notification is delivered late/async in this signal
-        // runtime — so the value identity is the reliable observable of "no
-        // overflow, no stale".
+        // different deep value and the binding stays stale (or the effect
+        // errors). Fixed: the iterative compare sees the change and the
+        // binding takes the new value. The notify counter is deliberately not
+        // asserted for a deep value — its notification is delivered
+        // late/async in this signal runtime — so the value identity is the
+        // reliable observable of "no overflow, no stale".
         expect(() => slice.value = newDeep, returnsNormally);
         expect(
           identical(bound.value, newDeep),

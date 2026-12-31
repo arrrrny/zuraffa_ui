@@ -76,7 +76,8 @@ package:zuraffa_ui/zuraffa_ui.dart:
     onSelected (getter: void Function()?)
   ZfaCommandPalette (class extends StatefulWidget with ZfaContract):
     open (static method: Future<ZfaCommand?> Function(BuildContext, {required List<ZfaCommand> commands, String emptyLabel = 'No matching command', String placeholder = 'Type a command…'}))
-    new (const constructor: ZfaCommandPalette Function({required Widget child, required List<ZfaCommand> commands, bool contractEnabled = true, String emptyLabel = 'No matching command', Key? key, void Function(ZfaCommand)? onSelected, String placeholder = 'Type a command…', ShortcutActivator shortcut = SingleActivator(LogicalKeyboardKey(107), meta: true)}))
+    new (const constructor: ZfaCommandPalette Function({bool autofocus = false, required Widget child, required List<ZfaCommand> commands, bool contractEnabled = true, String emptyLabel = 'No matching command', Key? key, void Function(ZfaCommand)? onSelected, String placeholder = 'Type a command…', ShortcutActivator? shortcut}))
+    autofocus (getter: bool)
     child (getter: Widget)
     commands (getter: List<ZfaCommand>)
     contractEnabled (getter: bool)
@@ -84,7 +85,7 @@ package:zuraffa_ui/zuraffa_ui.dart:
     emptyLabel (getter: String)
     onSelected (getter: void Function(ZfaCommand)?)
     placeholder (getter: String)
-    shortcut (getter: ShortcutActivator)
+    shortcut (getter: ShortcutActivator?)
     createState (method: State<ZfaCommandPalette> Function())
   ZfaContextMenuEntry (class extends StatelessWidget with ZfaContract):
     new (const constructor: ZfaContextMenuEntry Function({required Widget child, bool contractEnabled = true, bool enabled = true, List<Widget> items = [], Key? key, Widget? leading, void Function()? onPressed, ShortcutActivator? shortcut, Widget? trailing}))
@@ -200,7 +201,8 @@ package:zuraffa_ui/zuraffa_ui.dart:
     trailing (getter: Widget?)
     build (method: Widget Function(BuildContext))
   ZfaTabStripShortcuts (class extends StatelessWidget, immutable):
-    new (const constructor: ZfaTabStripShortcuts Function({required Widget child, Key? key, required void Function() onClose, required void Function() onNext, required void Function() onPrevious}))
+    new (const constructor: ZfaTabStripShortcuts Function({bool autofocus = false, required Widget child, Key? key, required void Function() onClose, required void Function() onNext, required void Function() onPrevious}))
+    autofocus (getter: bool)
     child (getter: Widget)
     onClose (getter: void Function())
     onNext (getter: void Function())
@@ -255,7 +257,8 @@ package:zuraffa_ui/zuraffa_ui.dart:
     id (getter: Object)
     label (getter: Widget)
   ZfaTreeView (class extends StatefulWidget with ZfaContract):
-    new (const constructor: ZfaTreeView Function({bool contractEnabled = true, Set<Object> expandedIds = {}, Widget? footer, Widget? header, double? height, double indent = 16.0, Key? key, required List<ZfaTreeNode> nodes, void Function(Set<Object>)? onExpandedChanged, void Function(Object)? onSelected, Object? selectedId}))
+    new (const constructor: ZfaTreeView Function({bool autofocus = false, bool contractEnabled = true, Set<Object> expandedIds = {}, Widget? footer, Widget? header, double? height, double indent = 16.0, Key? key, required List<ZfaTreeNode> nodes, void Function(Set<Object>)? onExpandedChanged, void Function(Object)? onSelected, Object? selectedId}))
+    autofocus (getter: bool)
     contractEnabled (getter: bool)
     contractId (getter: String)
     expandedIds (getter: Set<Object>)
@@ -19242,6 +19245,7 @@ package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.72):
   ZfaDocument (referenced)
 package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.72):
   ZfaStore (referenced)
+package:zuraffa_core/src/durable/store/zfa_watch.dart (^8.0.0-dev.72):
   ZfaWatch (referenced)
 package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.72):
   ZfaContext (referenced)
