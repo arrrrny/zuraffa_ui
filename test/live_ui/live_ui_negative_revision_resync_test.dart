@@ -49,7 +49,7 @@ final class _TestLink implements ZfaLink<UiScreenDocument> {
       _controller.add(patch);
 
   @override
-  Future<void> close() async => await _controller.close();
+  Future<void> close() => _controller.close();
 }
 
 UiScreenDocument _document(UiNode root, {String screenId = 'catalog.home'}) =>
@@ -249,8 +249,8 @@ void main() {
           .length,
       issuesBefore10,
       reason:
-          'frame 10 is contiguous after the catch-up and must not be a '
-          'duplicate',
+          'frame 10 is contiguous after the catch-up and must not be '
+          'a duplicate',
     );
     expect(_storeDoc(store).root, isA<ZfaColumnNode>());
   });

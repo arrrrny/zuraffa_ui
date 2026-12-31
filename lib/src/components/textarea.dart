@@ -6,5 +6,6 @@ import 'package:zuraffa_ui/src/components/input.dart';
 import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/utils/clipboard/clipboard_service.dart';
+import 'package:zuraffa_ui/src/utils/focus_node_owner.dart';
 part 'textarea/shad_textarea.dart';
 part 'textarea/shad_textarea_state.dart';

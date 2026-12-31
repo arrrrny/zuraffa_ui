@@ -180,42 +180,45 @@ class _ShadContextMenuRegionState extends State<ShadContextMenuRegion> {
       decoration: widget.decoration,
       filter: widget.filter,
       popoverReverseDuration: widget.popoverReverseDuration,
-      child: ShadGestureDetector(
-        behavior: widget.hitTestBehavior,
-        supportedDevices: widget.supportedDevices,
-        onTapDown: (d) {
-          if (effectiveTapEnabled) {
-            if (controller.isOpen) {
-              hide();
-            } else {
-              show(d.globalPosition);
-            }
-          } else {
-            hide();
-          }
-        },
-        onSecondaryTapDown: (d) async {
-          if (kIsWeb && !isContextMenuAlreadyDisabled) {
-            await BrowserContextMenu.disableContextMenu();
-          }
-          if (!isWindows) show(d.globalPosition);
-        },
-        onSecondaryTapUp: (d) async {
-          if (isWindows) {
-            show(d.globalPosition);
-            await Future<void>.delayed(Duration.zero);
-          }
-          if (kIsWeb && !isContextMenuAlreadyDisabled) {
-            await BrowserContextMenu.enableContextMenu();
-          }
-        },
-        onLongPressStart: effectiveLongPressEnabled
-            ? (d) {
-                offset = d.globalPosition;
+      child: Semantics(
+        label: extractSemanticLabel(widget.child) ?? 'Context menu',
+        child: ShadGestureDetector(
+          behavior: widget.hitTestBehavior,
+          supportedDevices: widget.supportedDevices,
+          onTapDown: (d) {
+            if (effectiveTapEnabled) {
+              if (controller.isOpen) {
+                hide();
+              } else {
+                show(d.globalPosition);
               }
-            : null,
-        onLongPress: effectiveLongPressEnabled ? onLongPress : null,
-        child: widget.child,
+            } else {
+              hide();
+            }
+          },
+          onSecondaryTapDown: (d) async {
+            if (kIsWeb && !isContextMenuAlreadyDisabled) {
+              await BrowserContextMenu.disableContextMenu();
+            }
+            if (!isWindows) show(d.globalPosition);
+          },
+          onSecondaryTapUp: (d) async {
+            if (isWindows) {
+              show(d.globalPosition);
+              await Future<void>.delayed(Duration.zero);
+            }
+            if (kIsWeb && !isContextMenuAlreadyDisabled) {
+              await BrowserContextMenu.enableContextMenu();
+            }
+          },
+          onLongPressStart: effectiveLongPressEnabled
+              ? (d) {
+                  offset = d.globalPosition;
+                }
+              : null,
+          onLongPress: effectiveLongPressEnabled ? onLongPress : null,
+          child: widget.child,
+        ),
       ),
     );
   }

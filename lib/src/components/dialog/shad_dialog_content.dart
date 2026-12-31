@@ -17,6 +17,11 @@ Widget _buildShadDialogContent(BuildContext context, ShadDialog dialogWidget) {
       effectiveDialogTheme.backgroundColor ??
       theme.colorScheme.background;
 
+  // Localized spoken label for the default close button, exposed to
+  // semantics together with the button flag so the 20x20 ghost control is a
+  // labeled, tappable target for screen readers (A5 of #527).
+  final closeLabel = MaterialLocalizations.of(context).closeButtonLabel;
+
   final effectiveCloseIcon =
       dialogWidget.closeIcon ??
       (dialogWidget.closeIconData == null &&
@@ -29,8 +34,10 @@ Widget _buildShadDialogContent(BuildContext context, ShadDialog dialogWidget) {
                     effectiveDialogTheme.closeIconData ??
                     LucideIcons.x,
               ),
-              width: 20,
-              height: 20,
+              // 44x44 logical hit target (>= 36 minimum; 44 on touch) so
+              // the close control is not a 20x20 target (#527 A5).
+              width: 44,
+              height: 44,
               padding: EdgeInsets.zero,
               foregroundColor: theme.colorScheme.foreground.withValues(
                 alpha: .5,
@@ -38,6 +45,7 @@ Widget _buildShadDialogContent(BuildContext context, ShadDialog dialogWidget) {
               hoverBackgroundColor: const Color(0x00000000),
               hoverForegroundColor: theme.colorScheme.foreground,
               pressedForegroundColor: theme.colorScheme.foreground,
+              semanticLabel: closeLabel,
               onPressed: () => Navigator.of(context).pop(),
             ));
 

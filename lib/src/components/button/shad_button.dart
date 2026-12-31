@@ -111,6 +111,7 @@ class ShadButton extends _ShadButtonBase {
     super.expands,
     super.textStyle,
     super.canRequestFocus,
+    super.semanticLabel,
   });
 
   /// Creates a destructive variant button widget, typically for warning or
@@ -279,6 +280,7 @@ class ShadButton extends _ShadButtonBase {
     super.expands,
     super.textStyle,
     super.canRequestFocus,
+    super.semanticLabel,
   }) : variant = ShadButtonVariant.secondary;
 
   /// Creates a ghost variant button widget, typically with minimal styling.

@@ -60,6 +60,7 @@ class ShadIconButton extends StatelessWidget {
     this.onDoubleTapCancel,
     this.longPressDuration,
     this.onFocusChange,
+    this.semanticLabel,
   }) : variant = ShadButtonVariant.primary;
 
   /// Creates an icon button widget with a specified [variant], offering full
@@ -106,6 +107,7 @@ class ShadIconButton extends StatelessWidget {
     this.onDoubleTapDown,
     this.onDoubleTapCancel,
     this.longPressDuration,
+    this.semanticLabel,
   }) : assert(
          variant != ShadButtonVariant.link,
          "ShadIconButton doesn't support the link variant",
@@ -154,6 +156,7 @@ class ShadIconButton extends StatelessWidget {
     this.onDoubleTapDown,
     this.onDoubleTapCancel,
     this.longPressDuration,
+    this.semanticLabel,
   }) : variant = ShadButtonVariant.destructive;
 
   /// Creates an outline variant icon button widget, typically with a bordered
@@ -199,6 +202,7 @@ class ShadIconButton extends StatelessWidget {
     this.onDoubleTapCancel,
     this.longPressDuration,
     this.onFocusChange,
+    this.semanticLabel,
   }) : variant = ShadButtonVariant.outline;
 
   /// Creates a secondary variant icon button widget, typically for less
@@ -244,6 +248,7 @@ class ShadIconButton extends StatelessWidget {
     this.onDoubleTapCancel,
     this.longPressDuration,
     this.onFocusChange,
+    this.semanticLabel,
   }) : variant = ShadButtonVariant.secondary;
 
   /// Creates a ghost variant icon button widget, typically with minimal
@@ -289,6 +294,7 @@ class ShadIconButton extends StatelessWidget {
     this.onDoubleTapCancel,
     this.longPressDuration,
     this.onFocusChange,
+    this.semanticLabel,
   }) : variant = ShadButtonVariant.ghost;
 
   /// {@macro ShadButton.variant}
@@ -417,6 +423,9 @@ class ShadIconButton extends StatelessWidget {
   /// {@macro ShadButton.onFocusChange}
   final ValueChanged<bool>? onFocusChange;
 
+  /// {@macro ShadButton.semanticLabel}
+  final String? semanticLabel;
+
   ShadButtonTheme buttonTheme(ShadThemeData theme) {
     return switch (variant) {
       ShadButtonVariant.primary => theme.primaryButtonTheme,
@@ -483,6 +492,7 @@ class ShadIconButton extends StatelessWidget {
         onDoubleTapCancel: onDoubleTapCancel,
         longPressDuration: longPressDuration,
         onFocusChange: onFocusChange,
+        semanticLabel: semanticLabel,
         child: icon,
       ),
     );
