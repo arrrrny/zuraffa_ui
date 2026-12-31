@@ -246,24 +246,21 @@ const music = [
     artist: 'Neon Dreams',
     album: 'Electric Nights',
     duration: '3:45',
-    image:
-        'https://images.unsplash.com/photo-1650804068570-7fb2e3dbf888?q=80&w=128&fit=crop',
+    image: 'https://images.unsplash.com/photo-1650804068570-7fb2e3dbf888?q=80&w=128&fit=crop',
   ),
   (
     title: 'Coffee Shop Conversations',
     artist: 'The Morning Brew',
     album: 'Urban Stories',
     duration: '4:05',
-    image:
-        'https://images.unsplash.com/photo-1610280777472-54133d004c8c?q=80&w=128&fit=crop',
+    image: 'https://images.unsplash.com/photo-1610280777472-54133d004c8c?q=80&w=128&fit=crop',
   ),
   (
     title: 'Digital Rain',
     artist: 'Cyber Symphony',
     album: 'Binary Beats',
     duration: '3:30',
-    image:
-        'https://images.unsplash.com/photo-1602146057681-08560aee8cde?q=80&w=128&fit=crop',
+    image: 'https://images.unsplash.com/photo-1602146057681-08560aee8cde?q=80&w=128&fit=crop',
   ),
 ];
 
@@ -332,20 +329,17 @@ const models = [
   (
     name: 'v0-1.5-sm',
     description: 'Everyday tasks and UI generation.',
-    image:
-        'https://images.unsplash.com/photo-1650804068570-7fb2e3dbf888?q=80&w=640&fit=crop',
+    image: 'https://images.unsplash.com/photo-1650804068570-7fb2e3dbf888?q=80&w=640&fit=crop',
   ),
   (
     name: 'v0-1.5-lg',
     description: 'Advanced thinking or reasoning.',
-    image:
-        'https://images.unsplash.com/photo-1610280777472-54133d004c8c?q=80&w=640&fit=crop',
+    image: 'https://images.unsplash.com/photo-1610280777472-54133d004c8c?q=80&w=640&fit=crop',
   ),
   (
     name: 'v0-2.0-mini',
     description: 'Open Source model for everyone.',
-    image:
-        'https://images.unsplash.com/photo-1602146057681-08560aee8cde?q=80&w=640&fit=crop',
+    image: 'https://images.unsplash.com/photo-1602146057681-08560aee8cde?q=80&w=640&fit=crop',
   ),
 ];
 

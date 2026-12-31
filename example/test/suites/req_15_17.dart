@@ -143,9 +143,10 @@ void registerReq15To17({void Function()? onPassed}) {
     final astFile = File('../lib/ast.dart');
     expect(astFile.existsSync(), isTrue);
     final contents = astFile.readAsStringSync();
-    final exports = RegExp(
-      r"export '([^']+)'",
-    ).allMatches(contents).map((m) => m.group(1)!).toList();
+    final exports = RegExp(r"export '([^']+)'")
+        .allMatches(contents)
+        .map((m) => m.group(1)!)
+        .toList();
     expect(exports, hasLength(15));
     expect(contents, isNot(contains('ui_theme_tokens.dart')));
     expect(contents, isNot(contains('package:flutter')));
@@ -200,9 +201,8 @@ void registerReq15To17({void Function()? onPassed}) {
 
       // Resolve dart binary cleanly when running under flutter_tester.
       final dartBin =
-          File(
-            '/usr/local/share/flutter/bin/cache/dart-sdk/bin/dart',
-          ).existsSync()
+          File('/usr/local/share/flutter/bin/cache/dart-sdk/bin/dart')
+              .existsSync()
           ? '/usr/local/share/flutter/bin/cache/dart-sdk/bin/dart'
           : 'dart';
       final dillPath = '${tempDir.path}/migrate_ui_v8.dill';
