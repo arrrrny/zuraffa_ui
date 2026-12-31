@@ -1,9 +1,11 @@
 library;
 
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
+import 'package:zuraffa_ui/ast.dart' show walkUiNodes;
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_uri.dart';
@@ -12,6 +14,7 @@ import 'package:zuraffa_ui/src/devtools/zfa_xray_actions.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_element.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
+
 part 'zfa_contract_inspector_overlay/zfa_inspector_binding.dart';
 
 /// `contractId` badges and a tap-to-inspect metadata panel.
@@ -149,7 +152,7 @@ final class _ZfaContractInspectorOverlayState
   }
 
   Widget _debugBuild() {
-    final nodes = _walk(widget.root).toList(growable: false);
+    final nodes = walkUiNodes(widget.root).toList(growable: false);
     final selected = _selected;
     return Stack(
       children: <Widget>[
@@ -237,45 +240,4 @@ final class _ZfaContractInspectorOverlayState
       ],
     ),
   );
-}
-
-/// Every node of [root] in pre-order.
-///
-/// The walk switches over the sealed branches and reads typed getters: no
-/// reflection and no runtime property map ever touches a node.
-Iterable<UiNode> _walk(UiNode root) sync* {
-  yield root;
-  switch (root) {
-    case final LayoutUiNode layout:
-      for (final child in layout.children) {
-        yield* _walk(child);
-      }
-      if (layout is ZfaResponsiveScaffoldNode) {
-        for (final slot in <UiNode?>[
-          layout.appBar,
-          layout.body,
-          layout.bottomBar,
-          layout.drawer,
-          layout.rail,
-        ]) {
-          if (slot != null) yield* _walk(slot);
-        }
-      }
-    case final CollectionUiNode collection:
-      for (final item in collection.items) {
-        yield* _walk(item);
-      }
-      final template = collection.itemTemplate;
-      if (template != null) yield* _walk(template);
-    case final AsyncBoundaryUiNode asyncBoundary:
-      for (final slot in <UiNode?>[
-        asyncBoundary.loadingNode,
-        asyncBoundary.errorNode,
-        asyncBoundary.contentNode,
-      ]) {
-        if (slot != null) yield* _walk(slot);
-      }
-    case DisplayUiNode() || InteractiveUiNode() || SlotUiNode():
-      break;
-  }
 }

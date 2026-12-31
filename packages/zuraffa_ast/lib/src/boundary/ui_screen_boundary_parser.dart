@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 import 'package:zuraffa_ast/src/ast/ui_node.dart';
+import 'package:zuraffa_ast/src/ast/ui_node_traversal.dart';
 import 'package:zuraffa_ast/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ast/src/binding/zfa_binding_uri.dart';
 import 'package:zuraffa_ast/src/migration/ui_schema_version.dart';
@@ -363,59 +364,98 @@ class UiScreenBoundaryParser {
         }
       }
       if (node is LayoutUiNode) {
-        for (var i = node.children.length - 1; i >= 0; i--) {
-          stack.add(_NodeFrame(node.children[i], '$path/children[$i]'));
-        }
-        if (node is ZfaResponsiveScaffoldNode) {
-          // Slots are part of the rendered tree, so they get the same unique
-          // contractId and binding checks as children.
-          final slots = <MapEntry<String, UiNode?>>[
-            MapEntry<String, UiNode?>('appBar', node.appBar),
-            MapEntry<String, UiNode?>('body', node.body),
-            MapEntry<String, UiNode?>('bottomBar', node.bottomBar),
-            MapEntry<String, UiNode?>('drawer', node.drawer),
-            MapEntry<String, UiNode?>('rail', node.rail),
-          ];
-          for (final slot in slots.reversed) {
-            final value = slot.value;
-            if (value != null) {
-              stack.add(_NodeFrame(value, '$path/${slot.key}'));
-            }
-          }
-        }
+        _pushChildren(node, path, stack);
       } else if (node is CollectionUiNode) {
         _checkBinding(node.bind, '$path/bind', violations);
-        for (var i = node.items.length - 1; i >= 0; i--) {
-          stack.add(_NodeFrame(node.items[i], '$path/items[$i]'));
-        }
-        // The row template is part of the rendered tree: its bindings (the
-        // inline `local:` row fields included) are validated like any other
-        // node's, and its contract id joins the uniqueness check.
-        final template = node.itemTemplate;
-        if (template != null) {
-          stack.add(_NodeFrame(template, '$path/itemTemplate'));
-        }
+        _pushChildren(node, path, stack);
       } else if (node is AsyncBoundaryUiNode) {
         _checkBinding(node.bind, '$path/bind', violations);
-        // Every template is part of the rendered tree, so its nodes get the
-        // same unique-contractId and binding checks as direct children.
-        final templates = <MapEntry<String, UiNode?>>[
-          MapEntry<String, UiNode?>('loadingNode', node.loadingNode),
-          MapEntry<String, UiNode?>('errorNode', node.errorNode),
-          MapEntry<String, UiNode?>('contentNode', node.contentNode),
-        ];
-        for (final template in templates.reversed) {
-          final value = template.value;
-          if (value != null) {
-            stack.add(_NodeFrame(value, '$path/${template.key}'));
-          }
-        }
+        _pushChildren(node, path, stack);
       } else if (node is InteractiveUiNode) {
         _checkBinding(node.enabledWhen, '$path/enabledWhen', violations);
         _checkBinding(node.bind, '$path/bind', violations);
       }
     }
     return violations;
+  }
+
+  /// Pushes [node]'s children onto [stack] in the order the boundary walker
+  /// must visit them: children document-order first, then a scaffold's
+  /// deduplicated slots, a collection's row template after its items, and an
+  /// async boundary's loading/error/content templates. Paths keep the original
+  /// scheme (`/children[$i]`, `/items[$i]`, `/itemTemplate`, and the named
+  /// slot/template paths) so violations stay machine-readable. The child list
+  /// comes from the canonical `uiNodeChildren`, so deduplication and order
+  /// cannot drift from the other walkers.
+  void _pushChildren(UiNode node, String path, List<_NodeFrame> stack) {
+    if (node is ZfaResponsiveScaffoldNode) {
+      final children = node.children;
+      final ordered = uiNodeChildren(node).toList();
+      for (var i = children.length - 1; i >= 0; i--) {
+        stack.add(_NodeFrame(children[i], '$path/children[$i]'));
+      }
+      final slotNames = <String, UiNode?>{
+        'appBar': node.appBar,
+        'body': node.body,
+        'bottomBar': node.bottomBar,
+        'drawer': node.drawer,
+        'rail': node.rail,
+      };
+      // The tail of [ordered] is the deduplicated slot list in slot order;
+      // push it reversed so the slots visit in slot order, after the
+      // children (matching the original traversal order).
+      for (final slot in ordered.skip(children.length).toList().reversed) {
+        final name = slotNames.entries
+            .firstWhere(
+              (e) => e.value != null && e.value == slot,
+              orElse: () => throw StateError(
+                'unmapped scaffold slot: ${slot.contractId}',
+              ),
+            )
+            .key;
+        stack.add(_NodeFrame(slot, '$path/$name'));
+      }
+    } else if (node is LayoutUiNode) {
+      final ordered = uiNodeChildren(node).toList();
+      for (var i = ordered.length - 1; i >= 0; i--) {
+        stack.add(_NodeFrame(ordered[i], '$path/children[$i]'));
+      }
+    } else if (node is CollectionUiNode) {
+      final ordered = uiNodeChildren(node).toList();
+      final items = node.items;
+      for (var i = items.length - 1; i >= 0; i--) {
+        stack.add(_NodeFrame(items[i], '$path/items[$i]'));
+      }
+      // The row template is part of the rendered tree: its bindings (the
+      // inline `local:` row fields included) are validated like any other
+      // node's, and its contract id joins the uniqueness check.
+      if (ordered.length > items.length) {
+        stack.add(_NodeFrame(ordered.last, '$path/itemTemplate'));
+      }
+    } else if (node is AsyncBoundaryUiNode) {
+      final ordered = uiNodeChildren(node).toList();
+      final names = <String, UiNode?>{
+        'loadingNode': node.loadingNode,
+        'errorNode': node.errorNode,
+        'contentNode': node.contentNode,
+      };
+      // Push reversed so loading/error/content visit in document order;
+      // every template is part of the rendered tree, so its nodes get the
+      // same unique-contractId and binding checks as direct children.
+      for (final child in ordered.reversed) {
+        final name = names.entries
+            .firstWhere(
+              (e) => e.value != null && e.value == child,
+              orElse: () => throw StateError(
+                'unmapped async template: ${child.contractId}',
+              ),
+            )
+            .key;
+        stack.add(_NodeFrame(child, '$path/$name'));
+      }
+    }
+    // DisplayUiNode / InteractiveUiNode / SlotUiNode are leaves: their child
+    // list is empty, so there is nothing to push.
   }
 
   /// `scheme:` prefix of a binding URI; a plain expression has none.

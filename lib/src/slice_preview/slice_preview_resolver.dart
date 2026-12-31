@@ -6,7 +6,7 @@
 // resolver is pure Dart: it touches no Flutter widget and no global state.
 
 import 'package:zorphy_annotation/zorphy_annotation.dart';
-
+import 'package:zuraffa_ui/ast.dart' show walkUiNodes;
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/boundary/ui_screen_boundary_parser.dart';
@@ -388,43 +388,10 @@ final class SlicePreviewResolver {
     };
   }
 
-  /// Every node in [root], depth first, in document order.
-  static Iterable<UiNode> walk(UiNode root) sync* {
-    yield root;
-    yield* _childrenOf(root).expand(walk);
-  }
-
-  static Iterable<UiNode> _childrenOf(UiNode node) sync* {
-    switch (node) {
-      case LayoutUiNode():
-        yield* node.children;
-        if (node is ZfaResponsiveScaffoldNode) {
-          for (final child in <UiNode?>[
-            node.appBar,
-            node.body,
-            node.bottomBar,
-            node.drawer,
-            node.rail,
-          ]) {
-            if (child != null) yield child;
-          }
-        }
-      case CollectionUiNode():
-        yield* node.items;
-        final template = node.itemTemplate;
-        if (template != null) yield template;
-      case AsyncBoundaryUiNode():
-        for (final child in <UiNode?>[
-          node.loadingNode,
-          node.errorNode,
-          node.contentNode,
-        ]) {
-          if (child != null) yield child;
-        }
-      case DisplayUiNode():
-      case InteractiveUiNode():
-      case SlotUiNode():
-        break;
-    }
+  /// Every node in [root], depth first, in document order — the canonical
+  /// `walkUiNodes` from `package:zuraffa_ast` (#494), which also deduplicates
+  /// a `ZfaResponsiveScaffoldNode` slot that is already in its children.
+  static Iterable<UiNode> walk(UiNode root) {
+    return walkUiNodes(root);
   }
 }
