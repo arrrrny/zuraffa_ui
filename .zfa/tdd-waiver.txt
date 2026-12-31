@@ -1,0 +1,7 @@
+lib/src/binding/zfa_binding_resolver.dart  issue 605 refactor-only: added 2 part directives; no behavior change
+lib/src/binding/zfa_binding_resolver/zfa_binding_fault.dart  issue 605 refactor-only: split 640-LOC file into part files; public API unchanged
+lib/src/binding/zfa_binding_resolver/zfa_binding_fault_engine.dart  issue 605 refactor-only: new part (bound-signal/adapter engine) relocated from zfa_binding_fault.dart; public API unchanged
+lib/src/binding/zfa_binding_resolver/zfa_binding_fault_equality.dart  issue 605 refactor-only: new part (structural-equality engine) relocated from zfa_binding_fault.dart; public API unchanged
+lib/src/binding/zfa_binding_resolver/zfa_binding_resolver.dart  issue 605 refactor-only: attached the resolver doc comment to its class; no behavior change
+lib/src/migration/ui_v8_codemod/migration_nodes.dart  issue 605 annotate_overrides only (compile-time); no behavior change
+lib/src/registry/zfa_styled_node.dart  issue 605 removed default-redundant textScaler arg (default==value; node_style_test green); no behavior change
