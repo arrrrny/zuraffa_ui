@@ -23,8 +23,9 @@ void main() {
     testWidgets('renders single variant correctly', (
       WidgetTester tester,
     ) async {
-      final now = DateTime.now();
-      final initialMonth = DateTime(now.year, now.month);
+      // #536: pinned to a fixed date — no host wall clock, so the test
+      // cannot flake across month/year boundaries.
+      final initialMonth = DateTime(2026, 6);
       await tester.pumpWidget(
         createTestWidget(
           ShadCalendar(
@@ -33,9 +34,8 @@ void main() {
         ),
       );
 
-      // Check if the current month is displayed in the header
-      final monthYearText = DateFormat('MMMM y').format(initialMonth);
-      expect(find.text(monthYearText), findsOneWidget);
+      // Check the pinned month is displayed in the header
+      expect(find.text('June 2026'), findsOneWidget);
 
       // Check navigation buttons are present
       expect(find.byType(ShadIconButton), findsNWidgets(2));
