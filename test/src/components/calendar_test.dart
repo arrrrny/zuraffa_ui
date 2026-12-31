@@ -273,7 +273,10 @@ void main() {
         String dayText, {
         int maxTabs = 31,
       }) async {
-        final finder = find.text(dayText).first;
+        final finder = find.ancestor(
+          of: find.text(dayText).first,
+          matching: find.byType(ShadButton),
+        ).first;
 
         for (var i = 0; i < maxTabs; i++) {
           final semantics = tester.getSemantics(finder);
@@ -301,7 +304,10 @@ void main() {
 
       /// Check if a day is focused
       bool isFocused(WidgetTester tester, String dayText) {
-        final finder = find.text(dayText).first;
+        final finder = find.ancestor(
+          of: find.text(dayText).first,
+          matching: find.byType(ShadButton),
+        ).first;
         final semantics = tester.getSemantics(finder);
         return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
       }
