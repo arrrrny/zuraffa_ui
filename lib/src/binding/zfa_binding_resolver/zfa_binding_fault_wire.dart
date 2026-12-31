@@ -1,5 +1,9 @@
 part of '../zfa_binding_resolver.dart';
 
+// Layout-only re-split (review #603, out of #492's In scope list): this
+// typedef moved here from master's zfa_binding_fault.dart. The resolver core
+// (_sameValue, _validateFilterWire) is unchanged and already in master, so
+// this is functionally identical — no behavior change.
 /// Resolves an entity type name and JSON Pointer to a [ZorphyLens].
 ///
 /// Generated `resolvePath` switch-tables have this shape, so a host registers
