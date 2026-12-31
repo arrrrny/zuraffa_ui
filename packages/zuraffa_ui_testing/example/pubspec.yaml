@@ -3,9 +3,9 @@ description: Runnable offline verification example for zuraffa_ui_testing.
 publish_to: none
 resolution: workspace
 
-# Workspace member (root pubspec.yaml): resolves zuraffa_ui/zuraffa_ui_testing
-# from the workspace copies, not the hosted sidecar, so the path/hosted mix
-# that made resolution forbidden is gone.
+# Workspace member so it resolves zuraffa_ui/zuraffa_ui_testing against the
+# local working copies (not the hosted sidecar), removing the path/hosted mix
+# that made resolution forbidden (#562).
 resolution: workspace
 
 environment:
