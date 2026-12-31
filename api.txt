@@ -18125,6 +18125,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaDialogRoute (type alias<T> for ShadDialogRoute<T>)
   ZfaDialogTheme (type alias for ShadDialogTheme)
   ZfaDialogVariant (type alias for ShadDialogVariant)
+  ZfaFocusNodeOwnerMixin (type alias<W extends StatefulWidget> for ShadFocusNodeOwnerMixin<W>)
   ZfaFocusable (type alias for ShadFocusable)
   ZfaForm (type alias for ShadForm)
   ZfaFormBuilderCheckboxState (type alias for ShadFormBuilderCheckboxState)
