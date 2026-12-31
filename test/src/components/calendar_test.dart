@@ -273,7 +273,12 @@ void main() {
         String dayText, {
         int maxTabs = 31,
       }) async {
-        final finder = find.text(dayText).first;
+        final finder = find
+            .ancestor(
+              of: find.text(dayText).first,
+              matching: find.byType(ShadButton),
+            )
+            .first;
 
         for (var i = 0; i < maxTabs; i++) {
           final semantics = tester.getSemantics(finder);
@@ -301,7 +306,12 @@ void main() {
 
       /// Check if a day is focused
       bool isFocused(WidgetTester tester, String dayText) {
-        final finder = find.text(dayText).first;
+        final finder = find
+            .ancestor(
+              of: find.text(dayText).first,
+              matching: find.byType(ShadButton),
+            )
+            .first;
         final semantics = tester.getSemantics(finder);
         return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
       }
@@ -311,7 +321,10 @@ void main() {
           'THEN focus moves to the next day', (WidgetTester tester) async {
         await tester.pumpWidget(
           createTestWidget(
-            ShadCalendar(initialMonth: DateTime(2025, 9)),
+            ShadCalendar(
+              initialMonth: DateTime(2025, 9),
+              showOutsideDays: false,
+            ),
           ),
         );
 
@@ -329,7 +342,10 @@ void main() {
           'THEN focus moves to the previous day', (WidgetTester tester) async {
         await tester.pumpWidget(
           createTestWidget(
-            ShadCalendar(initialMonth: DateTime(2025, 9)),
+            ShadCalendar(
+              initialMonth: DateTime(2025, 9),
+              showOutsideDays: false,
+            ),
           ),
         );
 
@@ -351,7 +367,10 @@ void main() {
       ) async {
         await tester.pumpWidget(
           createTestWidget(
-            ShadCalendar(initialMonth: DateTime(2025, 9)),
+            ShadCalendar(
+              initialMonth: DateTime(2025, 9),
+              showOutsideDays: false,
+            ),
           ),
         );
 
@@ -374,6 +393,7 @@ void main() {
           createTestWidget(
             ShadCalendar(
               initialMonth: DateTime(2025, 9),
+              showOutsideDays: false,
             ),
           ),
         );
