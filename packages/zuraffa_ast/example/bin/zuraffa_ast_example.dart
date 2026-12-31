@@ -105,10 +105,7 @@ void _runReq18() {
                     compareAtPrice: 29.99,
                     currency: 'USD',
                   ),
-                  ZfaIconNode.fromTrusted(
-                    contractId: 'ast.icon',
-                    icon: 'star',
-                  ),
+                  ZfaIconNode.fromTrusted(contractId: 'ast.icon', icon: 'star'),
                 ],
               ),
               ZfaCardNode.fromTrusted(
@@ -441,13 +438,12 @@ void _runReq19() {
   );
   _check(
     parser.parse(const {
-          'screenId': 'bad.ver',
-          'title': 'Bad',
-          'schemaVersion': 99,
-          'initialLocalParams': <String, Object?>{},
-          'root': {'nodeType': 'zfa_text_node', 'contractId': 'a'},
-        })
-        is BoundaryErr<UiScreenDocument>,
+      'screenId': 'bad.ver',
+      'title': 'Bad',
+      'schemaVersion': 99,
+      'initialLocalParams': <String, Object?>{},
+      'root': {'nodeType': 'zfa_text_node', 'contractId': 'a'},
+    }) is BoundaryErr<UiScreenDocument>,
     'rejects schemaVersion > 8',
   );
 
@@ -465,13 +461,12 @@ void _runReq19() {
   }
   _check(
     parser.parse({
-          'screenId': 'deep',
-          'title': 'Deep',
-          'schemaVersion': UiScreenSchemaVersion.current,
-          'initialLocalParams': <String, Object?>{},
-          'root': deepNode,
-        })
-        is BoundaryErr<UiScreenDocument>,
+      'screenId': 'deep',
+      'title': 'Deep',
+      'schemaVersion': UiScreenSchemaVersion.current,
+      'initialLocalParams': <String, Object?>{},
+      'root': deepNode,
+    }) is BoundaryErr<UiScreenDocument>,
     'rejects depth > 32',
   );
 
@@ -493,30 +488,28 @@ void _runReq19() {
   );
   _check(
     parser.parse({
-          'screenId': 'wide',
-          'title': 'Wide',
-          'schemaVersion': UiScreenSchemaVersion.current,
-          'initialLocalParams': <String, Object?>{},
-          'root': {
-            'nodeType': 'zfa_column_node',
-            'contractId': 'root',
-            'children': groups,
-          },
-        })
-        is BoundaryErr<UiScreenDocument>,
+      'screenId': 'wide',
+      'title': 'Wide',
+      'schemaVersion': UiScreenSchemaVersion.current,
+      'initialLocalParams': <String, Object?>{},
+      'root': {
+        'nodeType': 'zfa_column_node',
+        'contractId': 'root',
+        'children': groups,
+      },
+    }) is BoundaryErr<UiScreenDocument>,
     'rejects nodes > 500',
   );
 
   // Rejects unknown nodeType outside strict mode.
   _check(
     parser.parse(const {
-          'screenId': 'unk',
-          'title': 'Unk',
-          'schemaVersion': 8,
-          'initialLocalParams': <String, Object?>{},
-          'root': {'nodeType': 'mystery_node', 'contractId': 'm'},
-        })
-        is BoundaryErr<UiScreenDocument>,
+      'screenId': 'unk',
+      'title': 'Unk',
+      'schemaVersion': 8,
+      'initialLocalParams': <String, Object?>{},
+      'root': {'nodeType': 'mystery_node', 'contractId': 'm'},
+    }) is BoundaryErr<UiScreenDocument>,
     'rejects unknown nodeType',
   );
 

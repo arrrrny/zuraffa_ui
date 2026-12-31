@@ -148,10 +148,7 @@ void registerReq01To08({void Function()? onPassed}) {
       SkinContractKit.contractIdOf(const ValueKey('zfa:zfa.input')),
       'zfa.input',
     );
-    expect(
-      SkinContractKit.contractIdOf(const ValueKey('zfa:')),
-      isNull,
-    );
+    expect(SkinContractKit.contractIdOf(const ValueKey('zfa:')), isNull);
     expect(SkinContractKit.certifiedIds, contains('zfa.app'));
     expect(
       tester.widget<ZuraffaApp>(find.byType(ZuraffaApp)).contractId,
@@ -247,9 +244,7 @@ void registerReq01To08({void Function()? onPassed}) {
     const directToaster = ZfaToaster(child: SizedBox.shrink());
     expect(directToaster.contractId, 'zfa.toaster');
     expect(tester.takeException(), isNull);
-    print(
-      'REQ-02: Certified Action, Input & Overlay Components',
-    );
+    print('REQ-02: Certified Action, Input & Overlay Components');
     onPassed?.call();
   });
 
@@ -376,28 +371,27 @@ void registerReq01To08({void Function()? onPassed}) {
     // Offline applyGoogleFontToTextTheme check (using pure local TextStyle builder).
     final themedText = applyGoogleFontToTextTheme(
       const mui.TextTheme(),
-      googleFontBuilder:
-          ({
-            textStyle,
-            color,
-            backgroundColor,
-            fontSize,
-            fontWeight,
-            fontStyle,
-            letterSpacing,
-            wordSpacing,
-            textBaseline,
-            height,
-            locale,
-            foreground,
-            background,
-            shadows,
-            fontFeatures,
-            decoration,
-            decorationColor,
-            decorationStyle,
-            decorationThickness,
-          }) => const TextStyle(fontFamily: 'LocalOfflineTestFont'),
+      googleFontBuilder: ({
+        textStyle,
+        color,
+        backgroundColor,
+        fontSize,
+        fontWeight,
+        fontStyle,
+        letterSpacing,
+        wordSpacing,
+        textBaseline,
+        height,
+        locale,
+        foreground,
+        background,
+        shadows,
+        fontFeatures,
+        decoration,
+        decorationColor,
+        decorationStyle,
+        decorationThickness,
+      }) => const TextStyle(fontFamily: 'LocalOfflineTestFont'),
     );
     expect(themedText.displayLarge?.fontFamily, 'LocalOfflineTestFont');
 
@@ -493,9 +487,8 @@ void registerReq01To08({void Function()? onPassed}) {
               child: ShadTable(
                 columnCount: 1,
                 rowCount: 0,
-                header: (_, _) => const ShadTableCell.header(
-                  child: Text('Col'),
-                ),
+                header: (_, _) =>
+                    const ShadTableCell.header(child: Text('Col')),
                 builder: (_, _) =>
                     const ShadTableCell(child: SizedBox.shrink()),
               ),
@@ -559,10 +552,7 @@ void registerReq01To08({void Function()? onPassed}) {
       await tester.pumpWidget(
         ProviderScope(
           providers: [themeModeProvider, directionalityProvider],
-          child: ShadApp(
-            theme: ShadThemeData(),
-            home: entry.value,
-          ),
+          child: ShadApp(theme: ShadThemeData(), home: entry.value),
         ),
       );
       await tester.pump();
@@ -704,28 +694,27 @@ void registerReq01To08({void Function()? onPassed}) {
     // GoogleFontTextStyle & omitFamilyAndPackage extension.
     final gfStyle = GoogleFontTextStyle(
       const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-      builder:
-          ({
-            textStyle,
-            color,
-            backgroundColor,
-            fontSize,
-            fontWeight,
-            fontStyle,
-            letterSpacing,
-            wordSpacing,
-            textBaseline,
-            height,
-            locale,
-            foreground,
-            background,
-            shadows,
-            fontFeatures,
-            decoration,
-            decorationColor,
-            decorationStyle,
-            decorationThickness,
-          }) => const TextStyle(fontFamily: 'OfflineStubFont'),
+      builder: ({
+        textStyle,
+        color,
+        backgroundColor,
+        fontSize,
+        fontWeight,
+        fontStyle,
+        letterSpacing,
+        wordSpacing,
+        textBaseline,
+        height,
+        locale,
+        foreground,
+        background,
+        shadows,
+        fontFeatures,
+        decoration,
+        decorationColor,
+        decorationStyle,
+        decorationThickness,
+      }) => const TextStyle(fontFamily: 'OfflineStubFont'),
     );
     expect(gfStyle.fontFamily, 'OfflineStubFont');
     expect(gfStyle.omitFamilyAndPackage.fontFamily, isNull);
@@ -779,10 +768,7 @@ void registerReq01To08({void Function()? onPassed}) {
       await tester.pumpWidget(
         ProviderScope(
           providers: [themeModeProvider, directionalityProvider],
-          child: ShadApp(
-            theme: ShadThemeData(),
-            home: page,
-          ),
+          child: ShadApp(theme: ShadThemeData(), home: page),
         ),
       );
       await tester.pump();

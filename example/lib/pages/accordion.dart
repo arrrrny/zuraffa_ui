@@ -12,8 +12,7 @@ final details = [
   ),
   (
     title: 'Is it styled?',
-    content:
-        "Yes. It comes with default styles that matches the other components' aesthetic.",
+    content: "Yes. It comes with default styles that matches the other components' aesthetic.",
   ),
   (
     title: 'Is it animated?',
@@ -35,16 +34,14 @@ class _AccordionPageState extends State<AccordionPage> {
 
   @override
   Widget build(BuildContext context) {
-    final children = details.map(
-      (detail) {
-        return ShadAccordionItem(
-          value: detail,
-          title: Text(detail.title),
-          underlineTitleOnHover: underlineTitle,
-          child: Text(detail.content),
-        );
-      },
-    );
+    final children = details.map((detail) {
+      return ShadAccordionItem(
+        value: detail,
+        title: Text(detail.title),
+        underlineTitleOnHover: underlineTitle,
+        child: Text(detail.content),
+      );
+    });
     return BaseScaffold(
       appBarTitle: 'Accordion',
       editable: [

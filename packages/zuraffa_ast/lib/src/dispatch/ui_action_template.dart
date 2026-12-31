@@ -158,9 +158,7 @@ class UiActionTemplate {
     final payload = _interpolateMap(raw, '', context, violations);
     if (violations.isNotEmpty) {
       return UiActionTemplateViolations(
-        List<FieldViolation>.unmodifiable(
-          violations,
-        ),
+        List<FieldViolation>.unmodifiable(violations),
       );
     }
     return UiActionTemplateOk(payload);
@@ -515,8 +513,7 @@ _Reference? _parseReference(
   violations.add(
     FieldViolation(
       path: path,
-      expected:
-          r'one of ${item.…}, ${ui:/…}, ${store:/…}, ${local:/…}, ${param.…}, ${sort.…}',
+      expected: r'one of ${item.…}, ${ui:/…}, ${store:/…}, ${local:/…}, ${param.…}, ${sort.…}',
       actual: 'unknown namespace "$namespace"',
       code: 'unknown_reference_namespace',
     ),
@@ -545,11 +542,7 @@ Object? _resolve(_Reference reference, UiActionContext context) {
   return _descend(root, dotPath.split('.'), unescape: false);
 }
 
-Object? _descend(
-  Object? root,
-  List<String> tokens, {
-  required bool unescape,
-}) {
+Object? _descend(Object? root, List<String> tokens, {required bool unescape}) {
   var current = root;
   for (final rawToken in tokens) {
     final token = unescape ? unescapePointerToken(rawToken) : rawToken;

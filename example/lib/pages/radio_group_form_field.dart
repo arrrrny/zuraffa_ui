@@ -84,10 +84,7 @@ class _RadioGroupFormFieldPageState extends State<RadioGroupFormFieldPage> {
                   initialValue: initialValue,
                   toValueTransformer: (value) => value?.name,
                   items: NotifyAbout.values.map(
-                    (e) => ShadRadio(
-                      value: e,
-                      label: Text(e.message),
-                    ),
+                    (e) => ShadRadio(value: e, label: Text(e.message)),
                   ),
                   label: const Text('Notify me about'),
                   validator: (v) {
@@ -120,9 +117,8 @@ class _RadioGroupFormFieldPageState extends State<RadioGroupFormFieldPage> {
                         Text('FormValue', style: theme.textTheme.p),
                         const SizedBox(height: 4),
                         SelectableText(
-                          const JsonEncoder.withIndent(
-                            '    ',
-                          ).convert(formValue),
+                          const JsonEncoder.withIndent('    ')
+                              .convert(formValue),
                           style: theme.textTheme.small,
                         ),
                       ],

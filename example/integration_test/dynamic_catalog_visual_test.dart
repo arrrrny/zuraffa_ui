@@ -105,11 +105,9 @@ List<Map<String, Object?>> _semanticsTree(SemanticsNode root) {
 
 /// The committed catalog, loaded from the example's bundled asset.
 Future<UiScreenDocument> _loadCatalog() async {
-  final wire =
-      jsonDecode(
-            await rootBundle.loadString('lib/dynamic_catalog_screen.json'),
-          )
-          as Map<String, Object?>;
+  final wire = jsonDecode(
+    await rootBundle.loadString('lib/dynamic_catalog_screen.json'),
+  ) as Map<String, Object?>;
   final decoded = UiScreenDocument.fromWire(wire);
   return switch (decoded) {
     BoundaryOk<UiScreenDocument>(:final value) => value,
@@ -158,9 +156,9 @@ void main() {
     final semanticsFile = File(
       '${artifactDirectory.path}/${_target}_semantics_initial.json',
     )..writeAsStringSync(const JsonEncoder.withIndent('  ').convert(semantics));
-    final contractIds = walkUiNodes(
-      catalog.root,
-    ).map((node) => node.contractId).toSet();
+    final contractIds = walkUiNodes(catalog.root)
+        .map((node) => node.contractId)
+        .toSet();
     for (final record in semantics) {
       expect(
         contractIds.contains(record['label']),
@@ -405,15 +403,14 @@ void main() {
     expect(issues, isEmpty);
 
     final artifact =
-        File(
-          '${artifactDirectory.path}/${_target}_semantics_after_patch.json',
-        )..writeAsStringSync(
-          const JsonEncoder.withIndent('  ').convert(
-            _semanticsTree(
-              tester.getSemantics(find.byType(LiveUiScreenRenderer)),
+        File('${artifactDirectory.path}/${_target}_semantics_after_patch.json')
+          ..writeAsStringSync(
+            const JsonEncoder.withIndent('  ').convert(
+              _semanticsTree(
+                tester.getSemantics(find.byType(LiveUiScreenRenderer)),
+              ),
             ),
-          ),
-        );
+          );
     _emit(<String, Object?>{
       'kind': 'live_patch_preservation',
       'target': _target,
@@ -445,14 +442,11 @@ void main() {
     final status = ZfaSignal<String>(owner, 'Draft dirty');
     domainState.register('/catalogStatus', status);
     final resolver =
-        ZfaBindingResolver(
-          owner: owner,
-          store: store,
-          domainState: domainState,
-        )..registerType(
-          UiScreenDocument.descriptor,
-          resolvePath: UiScreenDocument.resolvePath,
-        );
+        ZfaBindingResolver(owner: owner, store: store, domainState: domainState)
+          ..registerType(
+            UiScreenDocument.descriptor,
+            resolvePath: UiScreenDocument.resolvePath,
+          );
     final draft = DraftBinding(owner: owner, draft: const <String, Object?>{});
     final actions = catalogActionDispatcher(
       onIntent: (intent, _) {
@@ -479,20 +473,14 @@ void main() {
       ),
     );
     await _settle(tester);
-    expect(
-      _byContractId('catalog.products.error.text'),
-      findsOneWidget,
-    );
+    expect(_byContractId('catalog.products.error.text'), findsOneWidget);
 
     final retry = _byContractId('catalog.products.error.retry');
     expect(retry, findsOneWidget);
     await tester.ensureVisible(retry);
     await tester.tap(retry);
     await _settle(tester);
-    expect(
-      _byContractId('catalog.products.error.text'),
-      findsNothing,
-    );
+    expect(_byContractId('catalog.products.error.text'), findsNothing);
 
     _emit(<String, Object?>{
       'kind': 'error_recovery',

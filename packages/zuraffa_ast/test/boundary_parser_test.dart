@@ -87,10 +87,7 @@ void main() {
         });
 
         expect(result.isOk, isFalse);
-        expect(
-          _violations(result).map((v) => v.path),
-          contains('/root'),
-        );
+        expect(_violations(result).map((v) => v.path), contains('/root'));
       },
     );
 
@@ -121,9 +118,8 @@ void main() {
       );
 
       expect(result.isOk, isFalse);
-      final duplicate = _violations(result).singleWhere(
-        (v) => v.code == 'duplicate_contract_id',
-      );
+      final duplicate = _violations(result)
+          .singleWhere((v) => v.code == 'duplicate_contract_id');
       expect(duplicate.path, '/root/children[1]/contractId');
       expect(duplicate.expected, 'unique contractId');
       expect(duplicate.actual, contains('duplicate'));
@@ -141,9 +137,9 @@ void main() {
 
       expect(result.isOk, isFalse);
       expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'duplicate_contract_id').map((v) => v.path),
+        _violations(result)
+            .where((v) => v.code == 'duplicate_contract_id')
+            .map((v) => v.path),
         contains('/root/items[1]/contractId'),
       );
     });
@@ -152,9 +148,8 @@ void main() {
       final result = _parser.parse(_raw(root: _display('')));
 
       expect(result.isOk, isFalse);
-      final empty = _violations(result).singleWhere(
-        (v) => v.code == 'empty_contract_id',
-      );
+      final empty = _violations(result)
+          .singleWhere((v) => v.code == 'empty_contract_id');
       expect(empty.path, '/root/contractId');
     });
 
@@ -169,9 +164,8 @@ void main() {
       );
 
       expect(result.isOk, isFalse);
-      final binding = _violations(result).singleWhere(
-        (v) => v.code == 'invalid_binding_uri',
-      );
+      final binding = _violations(result)
+          .singleWhere((v) => v.code == 'invalid_binding_uri');
       expect(binding.path, '/root/visibleWhen');
     });
 
@@ -188,9 +182,9 @@ void main() {
 
       expect(result.isOk, isFalse);
       expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
+        _violations(result)
+            .where((v) => v.code == 'invalid_binding_uri')
+            .map((v) => v.path),
         contains('/root/enabledWhen'),
       );
     });
@@ -229,9 +223,8 @@ void main() {
         );
 
         expect(result.isOk, isFalse);
-        final unknown = _violations(result).singleWhere(
-          (v) => v.code == 'unknown_binding_scheme',
-        );
+        final unknown = _violations(result)
+            .singleWhere((v) => v.code == 'unknown_binding_scheme');
         expect(unknown.path, '/root/visibleWhen');
         expect(unknown.actual, contains('javascript'));
       },
@@ -254,9 +247,9 @@ void main() {
 
         expect(result.isOk, isFalse, reason: expression);
         expect(
-          _violations(
-            result,
-          ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
+          _violations(result)
+              .where((v) => v.code == 'invalid_binding_uri')
+              .map((v) => v.path),
           contains('/root/visibleWhen'),
           reason: expression,
         );
@@ -275,9 +268,9 @@ void main() {
 
       expect(result.isOk, isFalse);
       expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'unknown_binding_scheme').map((v) => v.path),
+        _violations(result)
+            .where((v) => v.code == 'unknown_binding_scheme')
+            .map((v) => v.path),
         contains('/root/bind'),
       );
     });
@@ -294,9 +287,9 @@ void main() {
 
       expect(result.isOk, isFalse);
       expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
+        _violations(result)
+            .where((v) => v.code == 'invalid_binding_uri')
+            .map((v) => v.path),
         contains('/root/compareAtBind'),
       );
     });
@@ -314,9 +307,9 @@ void main() {
 
       expect(result.isOk, isFalse);
       expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
+        _violations(result)
+            .where((v) => v.code == 'invalid_binding_uri')
+            .map((v) => v.path),
         contains('/root/bind'),
       );
     });
@@ -349,9 +342,8 @@ void main() {
       );
 
       expect(result.isOk, isFalse);
-      final span = _violations(result).singleWhere(
-        (v) => v.code == 'invalid_template_span',
-      );
+      final span = _violations(result)
+          .singleWhere((v) => v.code == 'invalid_template_span');
       expect(span.path, '/root/template');
     });
 
@@ -540,13 +532,10 @@ void main() {
       for (final version in <int>[1, 8]) {
         final result = _parser.parse(_wire(schemaVersion: version));
         expect(result.isOk, isTrue, reason: 'schemaVersion $version');
-        expect(
-          switch (result) {
-            BoundaryOk<UiScreenDocument>(:final value) => value.schemaVersion,
-            BoundaryErr<UiScreenDocument>() => -1,
-          },
-          version,
-        );
+        expect(switch (result) {
+          BoundaryOk<UiScreenDocument>(:final value) => value.schemaVersion,
+          BoundaryErr<UiScreenDocument>() => -1,
+        }, version);
       }
     });
 
@@ -637,9 +626,8 @@ void main() {
         ),
       );
       expect(result.isOk, isFalse);
-      final violation = _violations(result).singleWhere(
-        (v) => v.code == 'unknown_binding_scheme',
-      );
+      final violation = _violations(result)
+          .singleWhere((v) => v.code == 'unknown_binding_scheme');
       expect(violation.path, '/root/visibleWhen');
     });
 
@@ -654,9 +642,8 @@ void main() {
         ),
       );
       expect(result.isOk, isFalse);
-      final violation = _violations(result).singleWhere(
-        (v) => v.code == 'invalid_binding_uri',
-      );
+      final violation = _violations(result)
+          .singleWhere((v) => v.code == 'invalid_binding_uri');
       expect(violation.path, '/root/enabledWhen');
     });
 

@@ -64,9 +64,10 @@ void main() {
 
     test('covers exactly the UiNode variants the AST declares', () {
       final source = File('lib/src/ast/ui_node.zorphy.dart').readAsStringSync();
-      final astTags = RegExp(
-        "case '([a-z_]+_node)':",
-      ).allMatches(source).map((match) => match.group(1)!).toSet();
+      final astTags = RegExp("case '([a-z_]+_node)':")
+          .allMatches(source)
+          .map((match) => match.group(1)!)
+          .toSet();
       expect(astTags, isNotEmpty);
 
       final schema = uiScreenJsonSchema();
@@ -90,10 +91,7 @@ void main() {
       expect(tags.toSet(), hasLength(tags.length));
       for (final entry in oneOf) {
         final variant = _resolve(schema, (entry! as Map)[r'$ref']! as String);
-        expect(
-          (variant['properties']! as Map).keys,
-          contains('nodeType'),
-        );
+        expect((variant['properties']! as Map).keys, contains('nodeType'));
       }
     });
 
