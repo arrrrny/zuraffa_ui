@@ -46,7 +46,7 @@ BoxDecoration decorationOf(WidgetTester tester) {
 
 void main() {
   testWidgets(
-    'styled_node: a negative wire radius is clamped, not passed to BorderRadius.circular',
+    'styled_node: a negative wire radius is clamped',
     (tester) async {
       await pumpStyled(
         tester,
