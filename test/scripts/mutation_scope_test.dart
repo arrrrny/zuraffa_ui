@@ -13,10 +13,9 @@ void main() {
 
   List<String> fileEntries() {
     final content = scopeFile.readAsStringSync();
-    return RegExp(r'<file>(.+?)</file>')
-        .allMatches(content)
-        .map((m) => m.group(1)!.trim())
-        .toList();
+    return RegExp(
+      '<file>(.+?)</file>',
+    ).allMatches(content).map((m) => m.group(1)!.trim()).toList();
   }
 
   test('mutation-scope.xml exists and lists at least one file', () {
