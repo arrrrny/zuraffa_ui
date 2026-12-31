@@ -65,12 +65,21 @@ mixin ShadFocusNodeOwnerMixin<W extends StatefulWidget> on State<W> {
   /// [previousExternal] is the previous widget's external focus node (null when
   /// the previous widget had none, i.e. the state owned the node). Detaches
   /// from the old effective node, disposes the old internal node when it was
-  /// owned, creates a new internal node when the new one is external-less, and
-  /// attaches to the new effective node — so the listener always follows the
-  /// effective node and nothing leaks or double-disposes.
+  /// owned *and the widget handed off to an external node*, creates a new
+  /// internal node when the new one is external-less *after such a handover*,
+  /// and attaches to the new effective node — so the listener always follows
+  /// the effective node and nothing leaks or double-disposes. An
+  /// internal→internal rebuild (both null) reuses the live node: a rebuild is
+  /// not a handover, and disposing it here would drop focus on every parent
+  /// rebuild (#597).
   void syncFocusNodeOwner(FocusNode? previousExternal) {
     final oldNode = previousExternal ?? _ownedFocusNode;
     if (oldNode == externalFocusNode) return; // identity unchanged
+    if (previousExternal == null &&
+        externalFocusNode == null &&
+        _ownedFocusNode != null) {
+      return; // still internal and the same node — nothing to reconcile
+    }
     if (observesFocusChanges) oldNode?.removeListener(_onFocusChange);
     if (previousExternal == null && _ownedFocusNode != null) {
       _ownedFocusNode!.dispose();

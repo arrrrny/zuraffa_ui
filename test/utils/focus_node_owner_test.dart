@@ -171,4 +171,42 @@ void main() {
       reason: 'owned internal disposed on unmount',
     );
   });
+
+  // The gap the PR matrix never covers: null -> null (internal -> internal
+  // rebuild) must keep the live owned node. See review on #597.
+  Future<void> pumpHarness(WidgetTester tester) async {
+    // Non-const on purpose: a const instance would short-circuit the update, so
+    // didUpdateWidget must fire with a fresh instance. See #597.
+    // ignore: prefer_const_constructors
+    await tester.pumpWidget(_Harness());
+  }
+
+  testWidgets(
+    'internal -> internal rebuild keeps the same owned node (no dispose/replace)',
+    (tester) async {
+      await pumpHarness(tester); // internal
+      final first = tester
+          .state<_HarnessState>(find.byType(_Harness))
+          .internalSpy!;
+      expect(first.added, greaterThan(0)); // listener attached internally
+
+      await pumpHarness(tester); // rebuild, still internal
+      final second = tester
+          .state<_HarnessState>(find.byType(_Harness))
+          .internalSpy!;
+      expect(
+        identical(first, second),
+        isTrue,
+        reason:
+            'an internal->internal rebuild must not dispose/replace '
+            'the live node',
+      );
+      expect(first.disposed, isFalse, reason: 'the live node is not disposed');
+      expect(
+        second.added,
+        greaterThan(first.added - 1),
+        reason: 'no double-attach churn',
+      );
+    },
+  );
 }

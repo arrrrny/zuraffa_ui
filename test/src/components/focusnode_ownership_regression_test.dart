@@ -159,5 +159,40 @@ void main() {
       expect(external.disposed, isFalse);
       external.dispose();
     });
+
+    // The #597 finding: a parent rebuild that keeps the default internal
+    // focusNode (null) must not dispose/replace the live node — focus survives.
+    testWidgets('default internal focusNode survives a parent rebuild', (
+      tester,
+    ) async {
+      // Non-const on purpose: a const instance would short-circuit the rebuild,
+      // so didUpdateWidget must fire with a fresh instance. See #597.
+      Widget build() {
+        // Non-const on purpose: a const instance would short-circuit the
+        // rebuild, so didUpdateWidget must fire with a fresh instance. #597.
+        // ignore: prefer_const_constructors
+        return _host(KeyedSubtree(child: ShadTextarea(initialValue: 'x')));
+      }
+
+      await tester.pumpWidget(build());
+      await tester.tap(find.byType(ShadTextarea));
+      await tester.pump();
+      final primary = FocusManager.instance.primaryFocus!;
+      expect(primary.hasFocus, isTrue, reason: 'the textarea is focused');
+
+      await tester.pumpWidget(build()); // new instance, still internal (null)
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(
+        FocusManager.instance.primaryFocus,
+        same(primary),
+        reason: 'focus stays on the live internal node across a rebuild',
+      );
+      expect(
+        primary.hasFocus,
+        isTrue,
+        reason: 'the live internal node is not disposed and still focused',
+      );
+    });
   });
 }
