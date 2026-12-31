@@ -131,28 +131,52 @@ mixin _MigrationNodes on _MigrationSupport {
   }
 
   UiNode _tabs(Map<String, Object?> raw, String path, String id) {
-    report(
-      UiMigrationDiagnosticKind.approximatedNode,
-      path,
-      'v8 has no tabs node; the tab strip was dropped and every pane '
-          'content flattened',
-      'ZfaColumnNode children / ZfaScrollNode',
-    );
     if (raw['value'] != null) {
       dropped('$path/value', 'value', 'InteractiveUiNode.bind');
     }
     if (raw['action'] != null) {
       dropped('$path/action', 'action', 'UiActionDispatcher');
     }
+    // v7 tabs carries its labels on a parallel `tabs` array
+    // (`{value, label}`); the panes carry the matching `value`. A pane's own
+    // `label` wins when present.
+    final labelsByValue = <String, String>{};
+    for (final tab in _list(raw, 'tabs', path)) {
+      if (tab is! Map) continue;
+      final tabMap = _asMap(tab);
+      final value = tabMap['value'];
+      final label = tabMap['label'];
+      if (value is String && label is String) labelsByValue[value] = label;
+    }
+    final labels = <String>[];
+    final panels = <UiNode>[];
     final panes = _list(raw, 'panes', path);
-    final children = <UiNode>[];
     for (var i = 0; i < panes.length; i++) {
       final pane = panes[i];
       if (pane is! Map) continue;
       final paneMap = _asMap(pane);
-      children.addAll(nodes(paneMap['content'], '$path/panes[$i]/content'));
+      final content = nodes(paneMap['content'], '$path/panes[$i]/content');
+      final paneLabel = paneMap['label'];
+      final paneValue = paneMap['value'];
+      labels.add(
+        paneLabel is String
+            ? paneLabel
+            : (paneValue is String ? labelsByValue[paneValue] ?? '' : ''),
+      );
+      panels.add(
+        content.length == 1
+            ? content.single
+            : ZfaColumnNode.fromTrusted(
+                contractId: contractId(null, '$path/panes[$i]'),
+                children: content,
+              ),
+      );
     }
-    return ZfaColumnNode.fromTrusted(contractId: id, children: children);
+    return ZfaTabsNode.fromTrusted(
+      contractId: id,
+      labels: labels,
+      children: panels,
+    );
   }
 
   UiNode _overlay(
@@ -277,10 +301,26 @@ mixin _MigrationNodes on _MigrationSupport {
           indeterminate: _bool(raw, 'indeterminate', path),
         );
       case 'separator':
-        if (raw['orientation'] != null) {
-          dropped('$path/orientation', 'orientation', 'ZfaSlotNode');
+        final rawOrientation = raw['orientation'];
+        String? orientation;
+        if (rawOrientation != null) {
+          if (rawOrientation is String &&
+              (rawOrientation == 'horizontal' ||
+                  rawOrientation == 'vertical')) {
+            orientation = rawOrientation;
+          } else {
+            dropped(
+              '$path/orientation',
+              'orientation',
+              'ZfaDividerNode.orientation',
+            );
+          }
         }
-        return ZfaTextNode.fromTrusted(contractId: id, text: '');
+        return ZfaDividerNode.fromTrusted(
+          contractId: id,
+          orientation: orientation,
+          thickness: _double(raw, 'thickness', path),
+        );
       case 'text':
         if (raw['style'] != null) {
           dropped('$path/style', 'style', 'UiStyle (theme token)');
