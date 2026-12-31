@@ -18,6 +18,19 @@ class _ShadTextareaState extends State<ShadTextarea> {
   @override
   void didUpdateWidget(covariant ShadTextarea oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      // Keep the invariant `_focusNode != null <=> widget.focusNode == null`.
+      if (widget.focusNode == null) {
+        // External -> null: take over an internal node; the old external node
+        // is parent-owned and must not be disposed here.
+        _focusNode = FocusNode();
+      } else {
+        // null -> external (or external -> external): drop the state-owned
+        // internal node; the widget's own node is used from now on.
+        _focusNode?.dispose();
+        _focusNode = null;
+      }
+    }
     final clamped = _textareaHeight.clamp(widget.minHeight, widget.maxHeight);
     if (clamped != _textareaHeight) {
       setState(() => _textareaHeight = clamped);
