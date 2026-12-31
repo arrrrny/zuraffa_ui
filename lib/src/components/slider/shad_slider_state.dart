@@ -250,6 +250,9 @@ class _ShadSliderState extends State<ShadSlider> {
                       );
                       // Calculate the effective width available for the track
                       final effectiveTrackWidth = constraints.maxWidth;
+                      final trackColor = widget.enabled
+                          ? effectiveInactiveTrackColor
+                          : effectiveDisabledInactiveTrackColor;
                       return Stack(
                         clipBehavior: Clip.none,
                         children: [
@@ -321,9 +324,7 @@ class _ShadSliderState extends State<ShadSlider> {
                                     child: DecoratedBox(
                                       decoration: BoxDecoration(
                                         borderRadius: theme.radius,
-                                        color: widget.enabled
-                                            ? effectiveInactiveTrackColor
-                                            : effectiveDisabledInactiveTrackColor,
+                                        color: trackColor,
                                       ),
                                     ),
                                   ),

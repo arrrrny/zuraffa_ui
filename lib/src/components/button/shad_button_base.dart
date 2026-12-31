@@ -73,7 +73,7 @@ abstract class _ShadButtonBase extends StatefulWidget {
   /// {@template ShadButton.semanticLabel}
   /// Optional spoken label for the button's semantics node. When set, the
   /// button exposes this label on its tappable semantics node in addition to
-  /// any text in [child]. Used by components whose affordance is an icon
+  /// any text in its child. Used by components whose affordance is an icon
   /// without a text label (e.g. a dialog close button).
   /// {@endtemplate}
   final String? semanticLabel;

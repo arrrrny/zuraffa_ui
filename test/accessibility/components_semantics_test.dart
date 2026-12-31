@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'dart:ui' show Tristate;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
 /// Wraps a widget with the providers every component under test needs.
@@ -41,7 +41,7 @@ void main() {
           );
           final close = tester.getSemantics(find.bySemanticsLabel('Close'));
           expect(
-            close.getSemanticsData().hasFlag(SemanticsFlag.isButton),
+            close.getSemanticsData().flagsCollection.isButton,
             isTrue,
             reason: 'the close button must expose SemanticsFlag.isButton',
           );
@@ -76,9 +76,9 @@ void main() {
 
           await tester.pumpWidget(
             harness(
-              ShadSheet(
-                title: const Text('Sheet title'),
-                child: const Text('Sheet body'),
+              const ShadSheet(
+                title: Text('Sheet title'),
+                child: Text('Sheet body'),
               ),
             ),
           );
@@ -108,9 +108,9 @@ void main() {
             harness(
               ShadSelect<String>(
                 placeholder: const Text('Pick a fruit'),
-                options: [
-                  ShadOption(value: 'apple', child: const Text('apple')),
-                  ShadOption(value: 'banana', child: const Text('banana')),
+                options: const [
+                  ShadOption(value: 'apple', child: Text('apple')),
+                  ShadOption(value: 'banana', child: Text('banana')),
                 ],
                 selectedOptionBuilder: (context, value) => Text(value),
               ),
@@ -224,18 +224,18 @@ void main() {
 
           await tester.pumpWidget(
             harness(
-              ShadTabs<String>(
+              const ShadTabs<String>(
                 value: 'account',
                 tabs: [
                   ShadTab(
                     value: 'account',
-                    child: const Text('Account'),
-                    content: const Text('Account body'),
+                    content: Text('Account body'),
+                    child: Text('Account'),
                   ),
                   ShadTab(
                     value: 'password',
-                    child: const Text('Password'),
-                    content: const Text('Password body'),
+                    content: Text('Password body'),
+                    child: Text('Password'),
                   ),
                 ],
               ),
@@ -261,7 +261,7 @@ void main() {
             reason: 'the active tab needs a semantic label',
           );
           expect(
-            tabNodes.hasFlag(SemanticsFlag.isSelected),
+            tabNodes.flagsCollection.isSelected == Tristate.isTrue,
             isTrue,
             reason: 'the active tab must expose SemanticsFlag.isSelected',
           );
@@ -282,7 +282,7 @@ void main() {
 
           await tester.pumpWidget(
             harness(
-              ShadSlider(
+              const ShadSlider(
                 initialValue: 33,
                 max: 100,
               ),
