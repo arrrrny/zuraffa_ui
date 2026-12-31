@@ -606,7 +606,10 @@ void main() {
           label: 'Price',
           bind: 'ui:/editDraft/price',
           valueType: 'double',
-          onSubmittedIntent: <String, Object?>{'kind': 'test_intent', 'id': 'submit'},
+          onSubmittedIntent: <String, Object?>{
+            'kind': 'test_intent',
+            'id': 'submit',
+          },
         ),
         uiState: binder,
         actions: dispatcher,
@@ -638,7 +641,10 @@ void main() {
           label: 'Price',
           bind: 'ui:/editDraft/price',
           valueType: 'double',
-          onSubmittedIntent: <String, Object?>{'kind': 'test_intent', 'id': 'submit'},
+          onSubmittedIntent: <String, Object?>{
+            'kind': 'test_intent',
+            'id': 'submit',
+          },
         ),
         uiState: binder,
         actions: dispatcher,
