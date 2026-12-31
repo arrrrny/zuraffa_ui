@@ -44,7 +44,9 @@ final class _Token {
 
 enum _Accessor { length, isEmpty }
 
-const Set<String> _schemes = <String>{'store', 'ui', 'domain', 'local'};
+final Set<String> _schemes = UiScreenBoundaryParser.bindingSchemes
+    .where((scheme) => scheme != 'store-query')
+    .toSet();
 
 bool _isWhitespace(int char) =>
     char == 0x20 || char == 0x09 || char == 0x0A || char == 0x0D;
@@ -215,7 +217,14 @@ List<_Token> _tokenize(String source, UiExpressionLimits limits) {
       add(_Token.literal(_TokenKind.string, offset, buffer.toString()));
       continue;
     }
-    if (_isDigit(char)) {
+    if (_isDigit(char) ||
+        (char == 0x2D &&
+            index + 1 < source.length &&
+            _isDigit(source.codeUnitAt(index + 1)))) {
+      final start = index;
+      if (char == 0x2D) {
+        index++;
+      }
       var cursor = index;
       while (cursor < source.length && _isDigit(source.codeUnitAt(cursor))) {
         cursor++;
@@ -248,7 +257,7 @@ List<_Token> _tokenize(String source, UiExpressionLimits limits) {
           }
         }
       }
-      final text = source.substring(index, cursor);
+      final text = source.substring(start, cursor);
       index = cursor;
       Object number;
       try {
