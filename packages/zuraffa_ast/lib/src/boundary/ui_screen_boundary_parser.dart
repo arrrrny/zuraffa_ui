@@ -601,12 +601,7 @@ class UiScreenBoundaryParser {
             ),
           );
         } else {
-          _checkBindingValue(
-            span,
-            path,
-            violations,
-            isTemplateSpan: true,
-          );
+          _checkBindingValue(span, path, violations, isTemplateSpan: true);
         }
         cursor = match.end;
         continue;

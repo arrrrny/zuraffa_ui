@@ -332,9 +332,7 @@ void main() {
 
         final ok = _ok(
           template.resolve(
-            const UiActionContext(
-              localParams: {'itemId': 'p-3'},
-            ),
+            const UiActionContext(localParams: {'itemId': 'p-3'}),
           ),
         );
 
@@ -345,10 +343,7 @@ void main() {
     test(
       r'rejects an empty local pointer ${local:} with malformed_reference',
       () {
-        const template = UiActionTemplate({
-          'kind': 'open',
-          'id': r'${local:}',
-        });
+        const template = UiActionTemplate({'kind': 'open', 'id': r'${local:}'});
 
         final violations = _violations(
           template.resolve(const UiActionContext()),
