@@ -16,6 +16,7 @@ import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/binding/ui_expression_evaluator.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/binding/zfa_item_scope.dart';
+import 'package:zuraffa_ui/src/binding/zfa_set_state_guard.dart';
 import 'package:zuraffa_ui/src/binding/zfa_two_way_binding.dart';
 import 'package:zuraffa_ui/src/binding/zfa_ui_state_binder.dart';
 import 'package:zuraffa_ui/src/components/button.dart';

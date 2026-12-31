@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
+import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_actions.dart';
 import 'package:zuraffa_ui/src/devtools/zfa_xray_seam.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
@@ -66,6 +67,29 @@ UiScreenDocument _document() => UiScreenDocument.fromTrusted(
   initialLocalParams: <String, Object?>{
     'score': <String, Object?>{'total': '82 / 100'},
   },
+);
+
+UiScreenDocument _localAndStoreDocument() => UiScreenDocument.fromTrusted(
+  screenId: 'home',
+  title: 'Home',
+  schemaVersion: 1,
+  root: ZfaColumnNode.fromTrusted(
+    contractId: 'layout.page',
+    children: <UiNode>[
+      // The document-scoped local: binding. With a host resolver that has no
+      // localParams this must fall back to the document (issue #473).
+      const ZfaTextNode.fromTrusted(
+        contractId: 'greeting',
+        bind: 'local:/greeting',
+      ),
+      // The host resolver must keep owning the store: binding.
+      const ZfaTextNode.fromTrusted(
+        contractId: 'title',
+        bind: 'store:UiScreenDocument/home/title',
+      ),
+    ],
+  ),
+  initialLocalParams: <String, Object?>{'greeting': 'Hello from local'},
 );
 
 ZfaStore _store() => ZfaStore(
@@ -243,4 +267,93 @@ void main() {
     expect(liveMetric!['bounds'], isNotNull);
     expect(liveMetric['resolvedText'], '82 / 100');
   });
+
+  testWidgets(
+    'a host resolver without localParams does not seize local: bindings '
+    '(render and X-Ray capture)',
+    (tester) async {
+      // Issue #473: the host resolver owns store: but has no localParams, so
+      // local:/greeting must fall back to the document-scoped resolver while
+      // store:/title stays with the host. On the unfixed tree the host grabs
+      // every scheme, so local:/greeting resolves against a resolver with no
+      // localParams and the greeting never renders.
+      final host = ZfaBindingResolver(owner: Object(), store: store)
+        ..registerType(
+          UiScreenDocument.descriptor,
+          resolvePath: UiScreenDocument.resolvePath,
+        );
+      store.upsert(UiScreenDocument.descriptor, _localAndStoreDocument());
+
+      await tester.pumpWidget(
+        _harness(
+          UiScreenRenderer.live(
+            screenId: 'home',
+            controller: _TestController(),
+            store: store,
+            resolver: host,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // render: local: falls back to the document, store: stays host-owned.
+      expect(find.text('Hello from local'), findsOneWidget);
+      expect(find.text('Home'), findsOneWidget);
+
+      // X-Ray capture: both resolve through the dispatch in the capture.
+      final probe = ZfaXraySeam.activeProbe!;
+      final greeting = _nodeById(_captureJson(probe), 'greeting');
+      expect(greeting, isNotNull, reason: 'the local binding must be captured');
+      expect(greeting!['resolvedText'], 'Hello from local');
+      final title = _nodeById(_captureJson(probe), 'title');
+      expect(title, isNotNull, reason: 'the store binding must be captured');
+      expect(title!['resolvedText'], 'Home');
+    },
+  );
+
+  testWidgets(
+    'a host resolver WITH localParams owns local: and overrides the document '
+    '(negative control)',
+    (tester) async {
+      // The host resolver that passes its own localParams keeps priority:
+      // local:/greeting must render the host's value, not the document's.
+      final host =
+          ZfaBindingResolver(
+            owner: Object(),
+            store: store,
+            localParams: () => <String, Object?>{'greeting': 'Hello from host'},
+          )..registerType(
+            UiScreenDocument.descriptor,
+            resolvePath: UiScreenDocument.resolvePath,
+          );
+      store.upsert(UiScreenDocument.descriptor, _localAndStoreDocument());
+
+      await tester.pumpWidget(
+        _harness(
+          UiScreenRenderer.live(
+            screenId: 'home',
+            controller: _TestController(),
+            store: store,
+            resolver: host,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Hello from host'), findsOneWidget);
+      expect(find.text('Hello from local'), findsNothing);
+
+      // X-Ray capture: the host-with-localParams path must win in capture too.
+      // Without this, reverting live_ui_binding_resolver.dart's capture
+      // dispatch to the old `startsWith('local:')` workaround would still pass
+      // the suite — the regression test only covers the fallback direction.
+      final probe = ZfaXraySeam.activeProbe!;
+      final greeting = _nodeById(_captureJson(probe), 'greeting');
+      expect(greeting, isNotNull, reason: 'the local binding must be captured');
+      expect(greeting!['resolvedText'], 'Hello from host');
+      final title = _nodeById(_captureJson(probe), 'title');
+      expect(title, isNotNull, reason: 'the store binding must be captured');
+      expect(title!['resolvedText'], 'Home');
+    },
+  );
 }

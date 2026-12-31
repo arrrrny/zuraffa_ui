@@ -52,12 +52,12 @@ class _ShadTextareaState extends State<ShadTextarea> {
   ///
   /// Falls back to the theme's [Theme.of(context).textTheme.bodyMedium] style
   /// or a default
-  /// size of 14px and line height of 20/4 if not provided.
+  /// size of 14px and line height of 20/14 if not provided.
   ///
   /// Returns a clamped value between 1 and 100.
   int _calculateLineCount(TextStyle style) {
     final fontSize = style.fontSize ?? 14;
-    final heightFactor = style.height ?? 20 / 4;
+    final heightFactor = style.height ?? 20 / 14;
     final lineHeight = fontSize * heightFactor;
     return (_textareaHeight / lineHeight).floor().clamp(1, 100);
   }
