@@ -302,6 +302,8 @@ sealed class ZfaBindingUri {
   static String? _decodeQueryComponent(String text) {
     try {
       return Uri.decodeQueryComponent(text);
+      // Malformed input surfaces as ArgumentError/FormatException;
+      // these narrow catches map a parse failure to null, not a crash.
       // ignore: avoid_catching_errors
     } on ArgumentError {
       // Uri reports malformed percent-encoding as an ArgumentError; a bad
@@ -329,6 +331,9 @@ sealed class ZfaBindingUri {
   static String? _decode(String segment) {
     try {
       return Uri.decodeComponent(segment);
+      // Same as _decodeQueryComponent: Uri.decodeComponent reports malformed
+      // segments as ArgumentError; the narrow catch is deliberate parse-failure
+      // handling, not a swallowed crash, so the Error-subclass catch stands.
       // ignore: avoid_catching_errors
     } on ArgumentError {
       // Uri.decodeComponent reports malformed percent-encoding as an

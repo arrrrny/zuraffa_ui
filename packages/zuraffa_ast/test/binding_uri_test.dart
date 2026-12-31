@@ -101,6 +101,7 @@ void main() {
       // Exercises the retyped public fields; api.txt pins their types.
       // ignore: omit_local_variable_types
       final Map<String, Object?>? where = uri.where;
+      // Explicit types pin the public field types (api.txt); do not infer.
       // ignore: omit_local_variable_types
       final List<Map<String, Object?>> sorts = uri.sorts;
       expect(where, <String, Object?>{'field': '/title', 'op': 'eq'});
