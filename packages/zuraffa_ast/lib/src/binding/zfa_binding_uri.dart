@@ -454,10 +454,7 @@ final class ZfaUiBindingUri extends ZfaBindingUri {
 
 /// One slice of the host's domain state: `domain:/listIds`.
 final class ZfaDomainBindingUri extends ZfaBindingUri {
-  const ZfaDomainBindingUri({
-    required super.raw,
-    required this.jsonPointer,
-  });
+  const ZfaDomainBindingUri({required super.raw, required this.jsonPointer});
 
   /// The RFC 6901 pointer into the domain state.
   final String jsonPointer;
