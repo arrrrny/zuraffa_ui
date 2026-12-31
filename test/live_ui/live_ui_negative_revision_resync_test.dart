@@ -249,8 +249,8 @@ void main() {
           .length,
       issuesBefore10,
       reason:
-          'frame 10 is contiguous after the catch-up and '
-          'must not be a duplicate',
+          'frame 10 is contiguous after the catch-up and must not be a '
+          'duplicate',
     );
     expect(_storeDoc(store).root, isA<ZfaColumnNode>());
   });
