@@ -91,6 +91,42 @@ void main() {
       }
     });
 
+    test(
+      'rejects javascript:/data: schemes split by browser-stripped controls',
+      () {
+        // WHATWG URL strips ASCII tab/newline/CR before scheme parsing, so
+        // `java\nscript:` is parsed as `javascript:` by a browser. The marker
+        // used to match a contiguous literal and missed these; both gates must
+        // refuse them, and the fix must leave benign text and the `metadata:`
+        // word intact.
+        for (final payload in <String>[
+          'java\nscript:alert(1)',
+          'java\tscript:alert(1)',
+          'java\rscript:alert(1)',
+          'java\n\tscript:alert(1)',
+          'd\nata:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==',
+          'd\rata:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==',
+          'da\rta:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==',
+        ]) {
+          expect(
+            () => guard.audit(<String, Object?>{'text': payload}),
+            violatesWithViolation(),
+            reason: 'audit: $payload',
+          );
+          expect(
+            () => guard.text(payload, field: 'title'),
+            throwsA(isA<ProjectionViolation>()),
+            reason: 'text: $payload',
+          );
+        }
+        expect(
+          guard.text('metadata: version 2', field: 'title'),
+          'metadata: version 2',
+        );
+        expect(guard.text('plain text', field: 'title'), 'plain text');
+      },
+    );
+
     test('text does not treat the word "metadata:" as a data: scheme', () {
       // The scheme boundary must not fire on the substring inside "metadata:".
       expect(

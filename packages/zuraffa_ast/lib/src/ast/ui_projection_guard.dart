@@ -75,9 +75,11 @@ final class ProjectionGuard {
   // never be reassembled into a live tag. The element list covers the live
   // content vectors (`<img`, `<object>`, `<embed>`, `<style>`, `<form>`,
   // `<base>`, `<link>`, `<meta`); the schemes are matched at a word boundary
-  // so the substring inside a word such as "metadata:" is not a scheme.
+  // so the substring inside a word such as "metadata:" is not a scheme. The
+  // scheme literals also tolerate tab/newline/CR inside them: a browser strips
+  // those before scheme parsing, so `java\nscript:` is a `javascript:` URL.
   static const String _htmlMarkerSource =
-      r'<script|<iframe|<svg|<!doctype|<html|<img|<object|<embed|<style|<form|<base|<link|<meta|\b(?:javascript|data)\s*:|\bon(?:click|error|load|mouse\w+|focus|blur|submit|change|input|key\w+|touch\w+|drag\w*|drop|wheel|scroll|pointer\w+|animation\w*|transition\w*|toggle|play|pause|paste|copy|cut)\s*=';
+      r'<script|<iframe|<svg|<!doctype|<html|<img|<object|<embed|<style|<form|<base|<link|<meta|\b(?:j[\t\n\r]*a[\t\n\r]*v[\t\n\r]*a[\t\n\r]*s[\t\n\r]*c[\t\n\r]*r[\t\n\r]*i[\t\n\r]*p[\t\n\r]*t|d[\t\n\r]*a[\t\n\r]*t[\t\n\r]*a)\s*:|\bon(?:click|error|load|mouse\w+|focus|blur|submit|change|input|key\w+|touch\w+|drag\w*|drop|wheel|scroll|pointer\w+|animation\w*|transition\w*|toggle|play|pause|paste|copy|cut)\s*=';
   static final RegExp _rawHtmlMarker = RegExp(
     _htmlMarkerSource,
     caseSensitive: false,
