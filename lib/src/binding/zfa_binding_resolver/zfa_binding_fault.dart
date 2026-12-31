@@ -389,4 +389,3 @@ abstract interface class ZfaKeyDecoding {
   /// malformed key answers a boundary error instead of throwing.
   ZorphyBoundaryResult<Object> decodeKey(Object keyText);
 }
-

@@ -174,7 +174,7 @@ void main() {
     // onto an existing id is rejected up front (UiPatchImmutableField) before
     // it can duplicate — the duplicate never reaches the boundary parser.
     test(
-      'patch: contractId rename onto an existing id (would duplicate) is rejected',
+      'patch: contractId rename onto an existing id is rejected',
       () {
         final doc = document();
         expect(
