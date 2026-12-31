@@ -145,4 +145,28 @@ void main() {
       }
     }
   });
+
+  test('no node carries a v7 mustache template placeholder', () {
+    final mustache = RegExp(r'\{\{.*?\}\}');
+    final offenders = [
+      for (final node in nodes)
+        if (node['template'] case final String template
+            when mustache.hasMatch(template))
+          '"${node['contractId']}" carries template "$template"',
+    ];
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'mustache placeholders render literally; v8 uses the '
+          'dollar-brace grammar: $offenders',
+    );
+  });
+
+  test(r'catalog.products.item.name uses the v8 ${item.name} template', () {
+    final itemName = nodes.singleWhere(
+      (node) => node['contractId'] == 'catalog.products.item.name',
+    );
+    expect(itemName['template'], r'${item.name}');
+  });
 }

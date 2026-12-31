@@ -60,12 +60,21 @@ class ZfaThemeScope extends InheritedWidget {
   ///
   /// The padding is direction-aware by construction ([EdgeInsetsDirectional]),
   /// so no directionality is read here.
-  static ZfaResolvedStyle resolve(BuildContext context, UiStyle style) =>
-      style.resolve(
-        of(context),
-        breakpoint: breakpointOf(context),
-        textScaler: MediaQuery.textScalerOf(context),
-      );
+  ///
+  /// Pass [textScaler] to resolve against a specific scale instead of the
+  /// ambient [MediaQuery] one. Callers that pre-scale the resolved typography
+  /// and let the descendant [Text] widgets scale it again must pass
+  /// [TextScaler.noScaling] so the scale is applied exactly once; omitting it
+  /// keeps the two-argument contract resolving against the ambient scale.
+  static ZfaResolvedStyle resolve(
+    BuildContext context,
+    UiStyle style, {
+    TextScaler? textScaler,
+  }) => style.resolve(
+    of(context),
+    breakpoint: breakpointOf(context),
+    textScaler: textScaler ?? MediaQuery.textScalerOf(context),
+  );
 
   @override
   bool updateShouldNotify(ZfaThemeScope oldWidget) =>
