@@ -1,4 +1,5 @@
 import 'dart:ui' show Tristate;
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/zfa.dart';
@@ -349,7 +350,7 @@ void main() {
           final handle = tester.ensureSemantics();
 
           await tester.pumpWidget(
-            harness(ShadSlider(initialValue: 33, max: 100)),
+            harness(const ShadSlider(initialValue: 33, max: 100)),
           );
           await tester.pumpAndSettle();
 
@@ -357,7 +358,7 @@ void main() {
           // Semantics). The track is a separate labeled tappable surface
           // required by labeledTapTargetGuideline, but it is not a slider
           // node; the thumb is bare.
-          int sliderNodes = 0;
+          var sliderNodes = 0;
           void walk(SemanticsNode n) {
             final d = n.getSemanticsData();
             if (d.flagsCollection.isSlider && d.value == '33.0') {

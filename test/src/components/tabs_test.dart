@@ -347,24 +347,24 @@ void main() {
           createTestWidget(
             const SizedBox(
               width: 800,
-              child: const ShadTabs<String>(
+              child: ShadTabs<String>(
                 value: 'a',
-                tabs: const [
-                  const ShadTab(
+                tabs: [
+                  ShadTab(
                     value: 'a',
-                    content: const SizedBox.shrink(),
-                    child: const Text('A'),
+                    content: SizedBox.shrink(),
+                    child: Text('A'),
                   ),
-                  const ShadTab(
+                  ShadTab(
                     value: 'b',
-                    content: const SizedBox.shrink(),
+                    content: SizedBox.shrink(),
                     flex: 3,
-                    child: const Text('B'),
+                    child: Text('B'),
                   ),
-                  const ShadTab(
+                  ShadTab(
                     value: 'c',
-                    content: const SizedBox.shrink(),
-                    child: const Text('C'),
+                    content: SizedBox.shrink(),
+                    child: Text('C'),
                   ),
                 ],
               ),
