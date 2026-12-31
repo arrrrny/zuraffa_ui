@@ -76,6 +76,71 @@ class _Declaration {
   final String? typeParameters;
 }
 
+/// Types from `dart:core`/`dart:async` that need no import in the map and
+/// must not be mistaken for a Flutter framework type when deciding whether a
+/// typedef bound needs `package:flutter/widgets.dart`.
+const _dartBuiltinTypeNames = <String>{
+  'Object',
+  'dynamic',
+  'void',
+  'Null',
+  'bool',
+  'int',
+  'double',
+  'num',
+  'String',
+  'List',
+  'Map',
+  'Set',
+  'Iterable',
+  'Iterator',
+  'Future',
+  'Stream',
+  'Symbol',
+  'Type',
+  'Match',
+  'Duration',
+  'Uri',
+  'DateTime',
+  'BigInt',
+  'RegExp',
+  'Exception',
+  'Error',
+  'Function',
+  'Comparable',
+  'Runes',
+  'Pattern',
+};
+
+/// Whether any aliased declaration has a type-parameter bound that is neither
+/// a zuraffa_ui engine type nor a dart:core/async builtin — i.e. a Flutter
+/// framework type such as `StatefulWidget` on a generic mixin. The brand map
+/// must then import `package:flutter/widgets.dart` or the bound will not
+/// resolve in the generated file.
+bool _needsFlutterWidgetsImport(
+  Map<String, List<_Declaration>> declarationsByLibrary,
+  Set<String> engineTypeNames,
+) {
+  for (final declarations in declarationsByLibrary.values) {
+    for (final declaration in declarations) {
+      final parameters = declaration.typeParameters;
+      if (parameters == null) continue;
+      for (final part in _typeParameterParts(parameters)) {
+        final extendsIndex = part.indexOf(' extends ');
+        if (extendsIndex < 0) continue;
+        final bound = part.substring(extendsIndex + ' extends '.length).trim();
+        final match = RegExp(r'^([A-Za-z_$][A-Za-z0-9_$]*)').firstMatch(bound);
+        if (match == null) continue;
+        final typeName = match.group(1)!;
+        if (engineTypeNames.contains(typeName)) continue;
+        if (_dartBuiltinTypeNames.contains(typeName)) continue;
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 void main() {
   final barrel = File('lib/zfa.dart');
   if (!barrel.existsSync()) {
@@ -88,6 +153,10 @@ void main() {
   final declarationsByLibrary = <String, List<_Declaration>>{};
   final extensions = <String>[];
   final seen = <String, String>{};
+  // Every type name in the engine (not just the aliased Shad* ones), so a
+  // typedef bound that names a non-Shad zuraffa type is not mistaken for a
+  // Flutter type when deciding on the flutter/widgets import.
+  final engineTypeNames = <String>{};
 
   for (final entry in files.entries) {
     final file = entry.key;
@@ -97,6 +166,9 @@ void main() {
     for (final line in source.split('\n')) {
       final declaration = _parseDeclaration(line);
       if (declaration == null) continue;
+      if (declaration.kind == 'type' && !declaration.name.startsWith('_')) {
+        engineTypeNames.add(declaration.name);
+      }
       if (declaration.kind == 'extension') {
         // Dart cannot alias an extension name; only the Shad-named ones are
         // worth reporting (an unnamed `extension on X` parses as `on`).
@@ -199,10 +271,21 @@ void main() {
     ..writeln('// public API is unchanged.')
     ..writeln();
 
-  final imports = declarationsByLibrary.keys.toList()..sort();
+  final importUris = <String>[
+    for (final file in declarationsByLibrary.keys) 'package:zuraffa_ui/$file',
+  ];
+  if (_needsFlutterWidgetsImport(declarationsByLibrary, engineTypeNames)) {
+    // A typedef bound references a Flutter framework type (e.g.
+    // `StatefulWidget` on a generic mixin); the map must import it or the
+    // generated typedef will not resolve. Sorted with the other package:
+    // imports so directives_ordering stays clean (package:flutter <
+    // package:zuraffa_ui).
+    importUris.add('package:flutter/widgets.dart');
+  }
+  importUris.sort();
   final importBlock = StringBuffer();
-  for (final file in imports) {
-    importBlock.writeln("import 'package:zuraffa_ui/$file';");
+  for (final uri in importUris) {
+    importBlock.writeln("import '$uri';");
   }
   importBlock.writeln();
 
