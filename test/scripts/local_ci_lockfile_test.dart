@@ -214,6 +214,8 @@ $stepsYaml''',
       // present or resolution fails before the platform floor is reached.
       for (final member in const [
         'packages/zuraffa_ast',
+        'packages/zuraffa_ast/example',
+        'packages/zuraffa_ui_testing/example',
         'example',
         'playground',
       ]) {
