@@ -21,8 +21,8 @@ UiScreenLivePatchFrame makeFrame({
   revision: revision,
   protocolVersion: protocolVersion,
   patch: UiScreenDocumentPatch(
-    root: PatchValue.set(
-      const ZfaTextNode.fromTrusted(contractId: 'live.node', text: 'x'),
+    root: const PatchValue.set(
+      ZfaTextNode.fromTrusted(contractId: 'live.node', text: 'x'),
     ),
   ),
 );
