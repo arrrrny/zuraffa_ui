@@ -266,12 +266,10 @@ class _ShadSliderState extends State<ShadSlider>
                             }
                           : null,
                       onPanStart: widget.enabled
-                          ? (details) =>
-                                widget.onChangeStart?.call(_c.value)
+                          ? (details) => widget.onChangeStart?.call(_c.value)
                           : null,
                       onPanEnd: widget.enabled
-                          ? (details) =>
-                                widget.onChangeEnd?.call(_c.value)
+                          ? (details) => widget.onChangeEnd?.call(_c.value)
                           : null,
                       child: Stack(
                         children: [
