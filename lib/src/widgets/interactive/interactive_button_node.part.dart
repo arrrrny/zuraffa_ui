@@ -74,7 +74,7 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
       final inFlight = widget.context.actions?.inFlightIntentDigests;
       if (_sameDigests(inFlight, _lastInFlight)) return;
       _lastInFlight = inFlight?.toSet();
-      if (mounted) setState(() {});
+      zfaSafeSetState(this, () => setState(() {}));
     });
   }
 

@@ -129,7 +129,7 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
         _error = null;
         _violation = null;
       }
-      if (mounted) setState(() {});
+      zfaSafeSetState(this, () => setState(() {}));
     });
   }
 
