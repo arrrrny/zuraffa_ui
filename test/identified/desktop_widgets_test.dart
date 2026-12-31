@@ -90,6 +90,7 @@ void main() {
       await tester.pumpWidget(
         wrap(
           ZfaCommandPalette(
+            autofocus: true,
             commands: const [
               ZfaCommand(id: 'open', label: 'Open file'),
               ZfaCommand(id: 'save', label: 'Save file'),
@@ -126,6 +127,7 @@ void main() {
       await tester.pumpWidget(
         wrap(
           ZfaCommandPalette(
+            autofocus: true,
             commands: const [
               ZfaCommand(id: 'one', label: 'One'),
               ZfaCommand(id: 'two', label: 'Two'),
@@ -152,6 +154,7 @@ void main() {
       await tester.pumpWidget(
         wrap(
           const ZfaCommandPalette(
+            autofocus: true,
             commands: [ZfaCommand(id: 'one', label: 'One')],
             child: SizedBox(width: 200, height: 100),
           ),
@@ -216,6 +219,7 @@ void main() {
               nodes: nodes,
               onSelected: (id) => selected = id,
               onExpandedChanged: (ids) => expanded = ids,
+              autofocus: true,
             ),
           ),
         ),
@@ -262,6 +266,7 @@ void main() {
               ],
               expandedIds: const <Object>{'root'},
               onSelected: (id) => selected = id,
+              autofocus: true,
             ),
           ),
         ),
@@ -650,19 +655,24 @@ void main() {
       await tester.pump();
 
       DecoratedBox? highlighted;
-      for (final element in find
-          .ancestor(
-            of: find.text('Beta'),
-            matching: find.byType(DecoratedBox),
-          )
-          .evaluate()) {
+      for (final element
+          in find
+              .ancestor(
+                of: find.text('Beta'),
+                matching: find.byType(DecoratedBox),
+              )
+              .evaluate()) {
         final candidate = element.widget as DecoratedBox;
         final decoration = candidate.decoration;
         if (decoration is BoxDecoration && decoration.border != null) {
           highlighted = candidate;
         }
       }
-      expect(highlighted, isNotNull, reason: 'no drag highlight on the target tab');
+      expect(
+        highlighted,
+        isNotNull,
+        reason: 'no drag highlight on the target tab',
+      );
       final border = (highlighted!.decoration as BoxDecoration).border;
       expect(border, isA<BorderDirectional>());
       final directional = border! as BorderDirectional;
@@ -756,6 +766,7 @@ void main() {
       await tester.pumpWidget(
         wrap(
           ZfaCommandPalette(
+            autofocus: true,
             commands: const [ZfaCommand(id: 'one', label: 'One')],
             child: const SizedBox(width: 200, height: 100),
           ),
