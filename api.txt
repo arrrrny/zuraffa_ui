@@ -332,8 +332,8 @@ package:zuraffa_ui/ast.dart:
   encodeJsonPointer (function: String Function(String))
   isJsonSafe (function: bool Function(Object?, {int maxDepth = 64}))
   isValidJsonPointer (function: bool Function(String))
-  jsonValueEquals (function: bool Function(Object?, Object?, {int maxDepth = 64}))
-  jsonValueHash (function: int Function(Object?, {int maxDepth = 64}))
+  jsonValueEquals (function: bool Function(Object?, Object?, {int maxDepth = 64, int maxVisitedValues = 50000}))
+  jsonValueHash (function: int Function(Object?, {int maxDepth = 64, int maxVisitedValues = 50000}))
   normalizeJsonPointer (function: String Function(String))
   $AsyncBoundaryUiNode (class extends Object implements $UiNode, sealed):
     bind (getter: String)
@@ -1211,8 +1211,16 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<UiNode> Function({int count = 10}))
     maybeSingle (static method: UiNode? Function({int depth = 0, int seed = 0}))
     single (static method: UiNode Function({int depth = 0, int seed = 0}))
+  UiPatchBoundaryViolation (class extends Object implements Exception, final):
+    new (const constructor: UiPatchBoundaryViolation Function(List<FieldViolation>))
+    violations (getter: List<FieldViolation>)
+    toString (method: String Function())
   UiPatchFieldNotSettable (class extends Object implements Exception, final):
     new (const constructor: UiPatchFieldNotSettable Function(UiPatchOp))
+    op (getter: UiPatchOp)
+    toString (method: String Function())
+  UiPatchImmutableField (class extends Object implements Exception, final):
+    new (const constructor: UiPatchImmutableField Function(UiPatchOp))
     op (getter: UiPatchOp)
     toString (method: String Function())
   UiPatchOp (class extends Object, final, immutable):
@@ -1332,6 +1340,9 @@ package:zuraffa_ui/ast.dart:
     toWire (method: Map<String, Object?> Function())
   UiScreenPatchFrame (class extends Object, final):
     currentProtocolVersion (static const getter: int = 1)
+    maxPatchDepth (static const getter: int = 64)
+    maxPatchNodes (static const getter: int = 500)
+    maxPatchOps (static const getter: int = 10000)
     opsKey (static const getter: String = 'ops')
     protocolVersionKey (static const getter: String = 'protocolVersion')
     revisionKey (static const getter: String = 'revision')
@@ -17007,7 +17018,9 @@ package:zuraffa_ui/zfa.dart:
   UiMigrationResult (see above)
   UiNode (see above)
   UiNodeMockData (see above)
+  UiPatchBoundaryViolation (see above)
   UiPatchFieldNotSettable (see above)
+  UiPatchImmutableField (see above)
   UiPatchOp (see above)
   UiPatchTargetMissing (see above)
   UiRenderContext (see above)
@@ -18917,7 +18930,9 @@ package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.8):
 package:zuraffa_ast/src/ast/ui_contract_id.dart (^8.0.0-dev.72):
   ContractId (see above)
 package:zuraffa_ast/src/ast/ui_contract_patch_frame.dart (^8.0.0-dev.72):
+  UiPatchBoundaryViolation (see above)
   UiPatchFieldNotSettable (see above)
+  UiPatchImmutableField (see above)
   UiPatchOp (see above)
   UiPatchTargetMissing (see above)
   UiScreenPatchFrame (see above)
