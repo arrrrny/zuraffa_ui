@@ -161,7 +161,18 @@ void main() {
                   _document(
                     _asyncBoundary(
                       bind: 'local:/greeting',
-                      contentNode: _text('async.content', 'from local binding'),
+                      // The content template is BOUND to the resolved local:
+                      // value so this control observes WHICH resolver won. The
+                      // host resolver answers 'greeting' -> 'from host'; the
+                      // document fallback (empty local params) would render the
+                      // static text instead. A static content template cannot
+                      // tell the two apart, which is what made the previous
+                      // version vacuous.
+                      contentNode: const ZfaTextNode.fromTrusted(
+                        contractId: 'async.content',
+                        bind: 'local:/greeting',
+                        text: 'from local binding',
+                      ),
                     ),
                     const <String, Object?>{},
                   ),
@@ -175,13 +186,13 @@ void main() {
           ),
         );
 
-        // The host resolver carries its own localParams, so it owns the
-        // local: bind and the boundary resolves (does not stay loading). The
-        // content template is static, so this control asserts resolution on
-        // the host-priority path, matching how the sibling text-display test
-        // observes resolution.
-        expect(find.text('from local binding'), findsOneWidget);
+        // Host priority: the boundary and its bound content resolve through
+        // the host resolver, so the host's localParams value is what renders.
+        expect(find.text('from host'), findsOneWidget);
         expect(find.text('loading'), findsNothing);
+        // The static fallback must not appear — the binding resolved, it did
+        // not fall back to the unresolvable default.
+        expect(find.text('from local binding'), findsNothing);
       },
     );
   });
