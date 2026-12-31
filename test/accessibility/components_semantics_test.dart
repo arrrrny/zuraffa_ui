@@ -15,7 +15,6 @@ void main() {
         'and its tap target is >= 36 logical px',
         (WidgetTester tester) async {
           final handle = tester.ensureSemantics();
-          addTearDown(handle.dispose);
 
           await tester.pumpWidget(
             harness(
@@ -65,6 +64,7 @@ void main() {
             meetsGuideline(labeledTapTargetGuideline),
             reason: 'ShadDialog: labelled tap targets',
           );
+          handle.dispose();
         },
       );
 
@@ -73,7 +73,6 @@ void main() {
         'meets the labelled tap-target guideline',
         (WidgetTester tester) async {
           final handle = tester.ensureSemantics();
-          addTearDown(handle.dispose);
 
           await tester.pumpWidget(
             harness(
@@ -95,6 +94,7 @@ void main() {
             meetsGuideline(labeledTapTargetGuideline),
             reason: 'ShadSheet: labelled tap targets',
           );
+          handle.dispose();
         },
       );
 
@@ -103,7 +103,6 @@ void main() {
         'meets the labelled tap-target guideline',
         (WidgetTester tester) async {
           final handle = tester.ensureSemantics();
-          addTearDown(handle.dispose);
 
           await tester.pumpWidget(
             harness(
@@ -136,6 +135,7 @@ void main() {
             meetsGuideline(labeledTapTargetGuideline),
             reason: 'ShadSelect: labelled tap targets',
           );
+          handle.dispose();
         },
       );
 
@@ -144,7 +144,6 @@ void main() {
         'labelled tap-target guideline',
         (WidgetTester tester) async {
           final handle = tester.ensureSemantics();
-          addTearDown(handle.dispose);
 
           final controller = ShadContextMenuController();
           addTearDown(controller.dispose);
@@ -179,6 +178,7 @@ void main() {
             meetsGuideline(labeledTapTargetGuideline),
             reason: 'ShadContextMenu: labelled tap targets',
           );
+          handle.dispose();
         },
       );
 
@@ -187,7 +187,6 @@ void main() {
         'labelled tap-target guideline',
         (WidgetTester tester) async {
           final handle = tester.ensureSemantics();
-          addTearDown(handle.dispose);
 
           await tester.pumpWidget(
             harness(
@@ -214,6 +213,7 @@ void main() {
             meetsGuideline(labeledTapTargetGuideline),
             reason: 'ShadPopover: labelled tap targets',
           );
+          handle.dispose();
         },
       );
 
@@ -222,7 +222,6 @@ void main() {
         'meets the labelled tap-target guideline',
         (WidgetTester tester) async {
           final handle = tester.ensureSemantics();
-          addTearDown(handle.dispose);
 
           await tester.pumpWidget(
             harness(
@@ -264,6 +263,7 @@ void main() {
             meetsGuideline(labeledTapTargetGuideline),
             reason: 'ShadTabs: labelled tap targets',
           );
+          handle.dispose();
         },
       );
 
@@ -272,7 +272,6 @@ void main() {
         'tap-target guideline',
         (WidgetTester tester) async {
           final handle = tester.ensureSemantics();
-          addTearDown(handle.dispose);
 
           await tester.pumpWidget(
             harness(
@@ -295,6 +294,7 @@ void main() {
             meetsGuideline(labeledTapTargetGuideline),
             reason: 'ShadSlider: labelled tap targets',
           );
+          handle.dispose();
         },
       );
 
@@ -303,7 +303,6 @@ void main() {
         'tap-target guideline',
         (WidgetTester tester) async {
           final handle = tester.ensureSemantics();
-          addTearDown(handle.dispose);
 
           await tester.pumpWidget(
             harness(
@@ -333,6 +332,7 @@ void main() {
             meetsGuideline(labeledTapTargetGuideline),
             reason: 'ShadSwitch: labelled tap targets',
           );
+          handle.dispose();
         },
       );
     },

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:boxy/flex.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:zuraffa_ui/src/components/icon_button.dart';

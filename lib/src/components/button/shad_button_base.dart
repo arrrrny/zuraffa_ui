@@ -54,6 +54,7 @@ abstract class _ShadButtonBase extends StatefulWidget {
     this.expands,
     this.textStyle,
     this.canRequestFocus,
+    this.semanticLabel,
   });
 
   /// {@template ShadButton.leading}
@@ -68,6 +69,14 @@ abstract class _ShadButtonBase extends StatefulWidget {
   /// {@endtemplate}
   final Widget? trailing;
   final VoidCallback? onPressed;
+
+  /// {@template ShadButton.semanticLabel}
+  /// Optional spoken label for the button's semantics node. When set, the
+  /// button exposes this label on its tappable semantics node in addition to
+  /// any text in [child]. Used by components whose affordance is an icon
+  /// without a text label (e.g. a dialog close button).
+  /// {@endtemplate}
+  final String? semanticLabel;
 
   /// {@template ShadButton.size}
   /// The size of the button, one of [ShadButtonSize] options (regular, sm, lg).
