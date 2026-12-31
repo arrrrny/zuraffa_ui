@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
-import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 
@@ -37,7 +36,7 @@ ZfaStore _store() => ZfaStore(
 
 void main() {
   testWidgets(
-    'a throwing node builder is contained; the fallback carries the contract id',
+    'a throwing node builder is contained; fallback carries the contract id',
     (tester) async {
       final registry = ZfaWidgetRegistry.defaultRegistry()
         ..register<ZfaTextNode>(

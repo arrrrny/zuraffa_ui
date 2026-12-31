@@ -1,12 +1,11 @@
-// Regression for #513: a synchronous throw from a registered native slot builder
-// must be contained by a diagnostic fallback carrying the contract id, instead
-// of propagating out of ZfaSlotNode.build and crashing the whole screen.
+// Regression for #513: a synchronous throw from a registered native slot
+// builder must be contained by a diagnostic fallback carrying the contract
+// id, instead of propagating out of ZfaSlotNode.build and crashing the screen.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
-import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/registry/zfa_widget_registry.dart';
 import 'package:zuraffa_ui/src/widgets/async_slot/slot_node_builder.dart';
@@ -38,10 +37,13 @@ ZfaStore _store() => ZfaStore(
 
 void main() {
   testWidgets(
-    'a throwing slot builder is contained; the fallback carries the contract id',
+    'a throwing slot builder is contained; fallback carries the contract id',
     (tester) async {
       final registry = ZfaWidgetRegistry.defaultRegistry()
-        ..registerSlot('boom.slot', (context, node) => throw StateError('boom'));
+        ..registerSlot(
+          'boom.slot',
+          (context, node) => throw StateError('boom'),
+        );
       final context = UiRenderContext(
         controller: _TestController(),
         store: _store(),
