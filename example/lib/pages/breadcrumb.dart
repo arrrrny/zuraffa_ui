@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/zfa.dart';
+
 import '../common/base_scaffold.dart';
 
 class BreadcrumbPage extends StatelessWidget {
@@ -24,15 +25,9 @@ class BreadcrumbPage extends StatelessWidget {
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const ShadBreadcrumb(
-          children: [
-            Text('Home'),
-            Text('Library'),
-            Text('Data'),
-          ],
+          children: [Text('Home'), Text('Library'), Text('Data')],
         ),
-        const SizedBox(
-          height: 20,
-        ),
+        const SizedBox(height: 20),
         const Text(
           'Breadcrumb with Links',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -50,9 +45,7 @@ class BreadcrumbPage extends StatelessWidget {
             const Text('Breadcrumb'),
           ],
         ),
-        const SizedBox(
-          height: 20,
-        ),
+        const SizedBox(height: 20),
         const Text(
           'Breadcrumb with Ellipsis',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -90,9 +83,7 @@ class BreadcrumbPage extends StatelessWidget {
             const Text('Breadcrumb'),
           ],
         ),
-        const SizedBox(
-          height: 20,
-        ),
+        const SizedBox(height: 20),
         const Text(
           'Breadcrumb with Dropdown',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -123,9 +114,7 @@ class BreadcrumbPage extends StatelessWidget {
             Text('Breadcrumb'),
           ],
         ),
-        const SizedBox(
-          height: 20,
-        ),
+        const SizedBox(height: 20),
         const Text(
           'Long Breadcrumb',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),

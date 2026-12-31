@@ -18,11 +18,7 @@ class SelectFormFieldPage extends StatefulWidget {
 class _SelectFormFieldPageState extends State<SelectFormFieldPage> {
   bool enabled = true;
   var autovalidateMode = ShadAutovalidateMode.alwaysAfterFirstValidation;
-  final verifiedEmails = [
-    'm@example.com',
-    'm@google.com',
-    'm@support.com',
-  ];
+  final verifiedEmails = ['m@example.com', 'm@google.com', 'm@support.com'];
   String? initialValue;
   Map<Object, dynamic> formValue = {};
   final formKey = GlobalKey<ShadFormState>();
@@ -55,17 +51,16 @@ class _SelectFormFieldPageState extends State<SelectFormFieldPage> {
             },
           ),
           ShadSelect(
-            options: ['none', ...verifiedEmails].map(
-              (e) => ShadOption(value: e, child: Text(e.toString())),
-            ),
+            options: [
+              'none',
+              ...verifiedEmails,
+            ].map((e) => ShadOption(value: e, child: Text(e.toString()))),
             initialValue: initialValue,
             placeholder: const Text('Form Initial Value'),
             onChanged: (v) {
               formKey.currentState!.setFieldValue('email', v);
             },
-            selectedOptionBuilder: (context, value) => Text(
-              value.toString(),
-            ),
+            selectedOptionBuilder: (context, value) => Text(value.toString()),
           ),
           MyBoolProperty(
             label: 'Allow deselection',

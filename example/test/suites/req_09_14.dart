@@ -67,11 +67,8 @@ final class _FakeNavigation implements ZfaNavigationPort {
   final List<String> calls = <String>[];
 
   @override
-  ZfaRouteState get currentState => ZfaRouteState.fromTrusted(
-    location: '/',
-    path: '/',
-    matchedLocation: '/',
-  );
+  ZfaRouteState get currentState =>
+      ZfaRouteState.fromTrusted(location: '/', path: '/', matchedLocation: '/');
 
   @override
   List<ZfaRouteState> get windowStates => <ZfaRouteState>[currentState];
@@ -341,9 +338,8 @@ void registerReq09To14({void Function()? onPassed}) {
     // Verify all 7 UiActionOutcome concrete subclasses via exhaustive switch.
     final codecs = ZfaIntentCodecRegistry(
       decoders: <String, ZfaIntentDecoder>{
-        'ping': (payload) => BoundaryOk<ZorphyIntentBase>(
-          _FakeIntent('ping', payload),
-        ),
+        'ping': (payload) =>
+            BoundaryOk<ZorphyIntentBase>(_FakeIntent('ping', payload)),
       },
     );
     final okController = _FakeController();
@@ -1113,10 +1109,7 @@ void registerReq09To14({void Function()? onPassed}) {
     await tester.pumpWidget(
       const Directionality(
         textDirection: TextDirection.ltr,
-        child: ZfaContractMarker(
-          contractId: 'xray.btn',
-          child: Text('TapMe'),
-        ),
+        child: ZfaContractMarker(contractId: 'xray.btn', child: Text('TapMe')),
       ),
     );
     final rootEl = tester.element(find.byType(ZfaContractMarker));

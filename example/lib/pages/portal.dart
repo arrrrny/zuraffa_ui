@@ -46,9 +46,7 @@ class _ShadPortalPageState extends State<ShadPortalPage> {
   Widget build(BuildContext context) {
     final alignment = alignments[alignmentIndex];
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('ShadPortal with ShadAncorAuto'),
-      ),
+      appBar: AppBar(title: const Text('ShadPortal with ShadAncorAuto')),
       body: Stack(
         children: [
           Align(
