@@ -225,16 +225,19 @@ class _ZfaButtonNodeState extends State<ZfaButtonNode> {
       'secondary' => ShadButton.secondary(
         onPressed: onPressed,
         enabled: onPressed != null,
+        height: 0,
         child: child,
       ),
       'destructive' => ShadButton.destructive(
         onPressed: onPressed,
         enabled: onPressed != null,
+        height: 0,
         child: child,
       ),
       _ => ShadButton(
         onPressed: onPressed,
         enabled: onPressed != null,
+        height: 0,
         child: child,
       ),
     };

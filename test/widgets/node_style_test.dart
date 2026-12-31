@@ -3,6 +3,7 @@
 // A style used to reach only the display leaves that read it themselves; the
 // registry now wraps every rendered node in ZfaStyledNode. This test proves a
 // LAYOUT node's style lands: background, radius, spacing and foreground.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
@@ -241,6 +242,41 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+  });
+
+  group('ZfaStyledNode text scaling (issue 471)', () {
+    testWidgets('renders at baseFontSize * 2, not baseFontSize * 4', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(900, 800),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: ZfaThemeScope(
+              tokens: ZfaThemeTokens.fromThemeData(theme),
+              child: const ZfaStyledNode(
+                style: UiStyle.fromTrusted(
+                  typography: 'text.headline',
+                ),
+                child: Text('hi'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final baseFontSize = theme.textTheme.h1.fontSize!;
+      final paragraph =
+          find.text('hi').evaluate().single.renderObject! as RenderParagraph;
+      final effective = paragraph.textScaler.scale(
+        paragraph.text.style!.fontSize!,
+      );
+      expect(effective, baseFontSize * 2);
     });
   });
 }
