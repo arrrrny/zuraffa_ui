@@ -317,7 +317,7 @@ void main() {
       /// lives on the button, not the Text node, so focus assertions must query
       /// the button. (#599 — the helper used to read the Text node, whose
       /// semantics never report the button's focus.)
-      Finder _dayButtonFinder(String dayText) {
+      Finder dayButtonFinder(String dayText) {
         return find
             .ancestor(
               of: find.text(dayText).first,
@@ -332,7 +332,7 @@ void main() {
         String dayText, {
         int maxTabs = 31,
       }) async {
-        final finder = _dayButtonFinder(dayText);
+        final finder = dayButtonFinder(dayText);
 
         for (var i = 0; i < maxTabs; i++) {
           final semantics = tester.getSemantics(finder);
@@ -360,7 +360,7 @@ void main() {
 
       /// Check if a day is focused
       bool isFocused(WidgetTester tester, String dayText) {
-        final finder = _dayButtonFinder(dayText);
+        final finder = dayButtonFinder(dayText);
         final semantics = tester.getSemantics(finder);
         return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
       }
