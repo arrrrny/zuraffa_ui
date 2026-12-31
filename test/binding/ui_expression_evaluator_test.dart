@@ -394,6 +394,121 @@ void main() {
     });
   });
 
+  group('_equals cycles and depth bounds (issue #501)', () {
+    test(
+      'cyclic maps fail closed with limitExceeded instead of overflowing',
+      () {
+        final a = <String, Object?>{'self': null};
+        a['self'] = a;
+        final b = <String, Object?>{'self': null};
+        b['self'] = b;
+        final resolve = fromMap({'ui:/x': a, 'ui:/y': b});
+        final expression = compile('ui:/x == ui:/y', resolve: resolve);
+        expect(valueOf(expression), isFalse);
+        expect(
+          diagnosticOf(expression),
+          diagnosticOfFault(UiExpressionFault.limitExceeded),
+        );
+      },
+    );
+
+    test(
+      'cyclic lists fail closed with limitExceeded instead of overflowing',
+      () {
+        final a = <Object?>[null];
+        a[0] = a;
+        final b = <Object?>[null];
+        b[0] = b;
+        final resolve = fromMap({'ui:/x': a, 'ui:/y': b});
+        final expression = compile('ui:/x == ui:/y', resolve: resolve);
+        expect(valueOf(expression), isFalse);
+        expect(
+          diagnosticOf(expression),
+          diagnosticOfFault(UiExpressionFault.limitExceeded),
+        );
+      },
+    );
+
+    test(
+      'deeply nested values beyond the depth budget fail closed, no overflow',
+      () {
+        Object? buildDeep() {
+          var node = <Object?>['leaf'];
+          for (var i = 0; i < 20000; i++) {
+            node = <Object?>[node];
+          }
+          return node;
+        }
+
+        final resolve = fromMap({'ui:/x': buildDeep(), 'ui:/y': buildDeep()});
+        final expression = compile('ui:/x == ui:/y', resolve: resolve);
+        expect(valueOf(expression), isFalse);
+        expect(
+          diagnosticOf(expression),
+          diagnosticOfFault(UiExpressionFault.limitExceeded),
+        );
+      },
+    );
+
+    test('deep within budget still compares equal', () {
+      Object? buildDeep() {
+        var node = <Object?>['leaf'];
+        for (var i = 0; i < 20; i++) {
+          node = <Object?>[node];
+        }
+        return node;
+      }
+
+      final resolve = fromMap({'ui:/x': buildDeep(), 'ui:/y': buildDeep()});
+      expect(valueOf(compile('ui:/x == ui:/y', resolve: resolve)), isTrue);
+    });
+
+    test(
+      'acyclic shared substructures compare equal without a false cycle',
+      () {
+        final shared = <String, Object?>{'k': 1};
+        final sharedCopy = <String, Object?>{'k': 1};
+        final left = <String, Object?>{'x': shared, 'y': shared};
+        final right = <String, Object?>{'x': sharedCopy, 'y': shared};
+        final resolve = fromMap({'ui:/x': left, 'ui:/y': right});
+        expect(valueOf(compile('ui:/x == ui:/y', resolve: resolve)), isTrue);
+      },
+    );
+
+    test('large within budget still compares equal', () {
+      final left = List<Object?>.generate(500, (i) => <Object?>[i, 's$i']);
+      final right = List<Object?>.generate(500, (i) => <Object?>[i, 's$i']);
+      final resolve = fromMap({'ui:/x': left, 'ui:/y': right});
+      expect(valueOf(compile('ui:/x == ui:/y', resolve: resolve)), isTrue);
+    });
+
+    test('maps compare equal with different key order (key-based pairing)', () {
+      final left = <String, Object?>{'a': 1, 'b': 2, 'c': 3};
+      final right = <String, Object?>{'c': 3, 'a': 1, 'b': 2};
+      final resolve = fromMap({'ui:/x': left, 'ui:/y': right});
+      expect(valueOf(compile('ui:/x == ui:/y', resolve: resolve)), isTrue);
+    });
+
+    test('maps with a key missing on the right are not equal', () {
+      final left = <String, Object?>{'a': 1, 'b': 2};
+      final right = <String, Object?>{'a': 1, 'c': 2};
+      final resolve = fromMap({'ui:/x': left, 'ui:/y': right});
+      expect(valueOf(compile('ui:/x == ui:/y', resolve: resolve)), isFalse);
+    });
+
+    test('wide shallow values beyond the step budget fail closed', () {
+      final left = List<Object?>.generate(3000, (i) => i);
+      final right = List<Object?>.generate(3000, (i) => i);
+      final resolve = fromMap({'ui:/x': left, 'ui:/y': right});
+      final expression = compile('ui:/x == ui:/y', resolve: resolve);
+      expect(valueOf(expression), isFalse);
+      expect(
+        diagnosticOf(expression),
+        diagnosticOfFault(UiExpressionFault.limitExceeded),
+      );
+    });
+  });
+
   test('the evaluator uses no mirrors and no dynamic property maps', () {
     final source = File(
       'lib/src/binding/ui_expression_evaluator.dart',
