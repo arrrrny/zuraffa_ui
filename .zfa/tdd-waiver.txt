@@ -2,3 +2,10 @@
 lib/src/migration/ui_v8_codemod/migration_nodes.dart  lint fix f87ea114: added @override (annotation-only, no new behaviour); existing migrate_ui_v8_cli_test covers the migration. Test-after waiver.
 lib/src/registry/zfa_styled_node.dart  lint fix f87ea114: removed redundant textScaler arg equal to the default (behaviour-neutral); existing node_style_test covers styling. Test-after waiver.
 lib/src/utils/a11y_label.dart  pre-existing gap: behaviour commit a5f3ec52 (11:24, before this lane; NOT this commit's regression) changed a11y_label.dart without a paired test. Waived to unblock the merge gate; not a regression from this lane.
+lib/src/binding/zfa_binding_resolver.dart  issue 605 refactor-only: added 2 part directives; no behavior change
+lib/src/binding/zfa_binding_resolver/zfa_binding_fault.dart  issue 605 refactor-only: split 640-LOC file into part files; public API unchanged
+lib/src/binding/zfa_binding_resolver/zfa_binding_fault_engine.dart  issue 605 refactor-only: new part (bound-signal/adapter engine) relocated from zfa_binding_fault.dart; public API unchanged
+lib/src/binding/zfa_binding_resolver/zfa_binding_fault_equality.dart  issue 605 refactor-only: new part (structural-equality engine) relocated from zfa_binding_fault.dart; public API unchanged
+lib/src/binding/zfa_binding_resolver/zfa_binding_resolver.dart  issue 605 refactor-only: attached the resolver doc comment to its class; no behavior change
+lib/src/migration/ui_v8_codemod/migration_nodes.dart  issue 605 annotate_overrides only (compile-time); no behavior change
+lib/src/registry/zfa_styled_node.dart  issue 605 removed default-redundant textScaler arg (default==value; node_style_test green); no behavior change
