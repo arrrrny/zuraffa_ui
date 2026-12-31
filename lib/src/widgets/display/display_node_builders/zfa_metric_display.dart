@@ -333,7 +333,14 @@ ZfaResolvedStyle? _resolveStyle(BuildContext context, UiStyle? style) {
   if (style == null) return null;
   final scope = ZfaThemeScope.maybeOf(context);
   if (scope == null || MediaQuery.maybeOf(context) == null) return null;
-  return ZfaThemeScope.resolve(context, style);
+  // Resolve unscaled: the rendered [Text] applies the ambient [TextScaler]
+  // exactly once. Pre-scaling here and letting the widget scale again doubles
+  // the scale (issue 471).
+  return ZfaThemeScope.resolve(
+    context,
+    style,
+    textScaler: TextScaler.noScaling,
+  );
 }
 
 Color? _tokenColor(BuildContext context, String? token) {
