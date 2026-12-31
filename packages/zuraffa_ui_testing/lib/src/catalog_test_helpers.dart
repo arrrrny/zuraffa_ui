@@ -101,6 +101,7 @@ final class NoopZfaController
   NoopZfaController() : _state = ZfaSignal<Object>(Object(), Object());
 
   final ZfaSignal<Object> _state;
+  bool _disposed = false;
 
   @override
   ZfaSignal<Object> get state => _state;
@@ -112,5 +113,9 @@ final class NoopZfaController
   ) async => throw UnimplementedError();
 
   @override
-  void dispose() {}
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _state.dispose();
+  }
 }
