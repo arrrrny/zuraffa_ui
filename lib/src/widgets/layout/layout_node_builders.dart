@@ -292,12 +292,22 @@ Widget buildAccordionNode(UiRenderContext context, ZfaAccordionNode node) {
       ),
   ];
   final initialOpen = node.initialOpen ?? const <int>[];
+  // Key on (contractId, allowMultiple, initialOpen) so a live patch that
+  // changes initialOpen remounts the accordion with the new initial panels,
+  // while an unchanged rebuild keeps the same key and preserves user toggles.
+  final accordionKey = ValueKey<Object>((
+    node.contractId,
+    node.allowMultiple ?? false,
+    Object.hashAll(initialOpen),
+  ));
   final Widget accordion = node.allowMultiple ?? false
       ? ShadAccordion<int>.multiple(
+          key: accordionKey,
           initialValue: initialOpen,
           children: items,
         )
       : ShadAccordion<int>(
+          key: accordionKey,
           initialValue: initialOpen.isEmpty ? null : initialOpen.first,
           children: items,
         );
@@ -327,6 +337,7 @@ class _ZfaTabsLayout extends StatefulWidget {
 
 class _ZfaTabsLayoutState extends State<_ZfaTabsLayout> {
   late final ShadTabsController<int> _controller;
+  bool _fallbackScheduled = false;
 
   List<(int, UiNode)> get _panels => <(int, UiNode)>[
     for (var index = 0; index < widget.node.children.length; index++)
@@ -334,12 +345,45 @@ class _ZfaTabsLayoutState extends State<_ZfaTabsLayout> {
         (index, widget.node.children[index]),
   ];
 
+  /// Whether [panels] has no panel matching the current selection.
+  bool _selectionIsStale(List<(int, UiNode)> panels) =>
+      panels.isNotEmpty &&
+      !panels.any((panel) => panel.$1 == _controller.selected);
+
+  /// Schedules one guarded fallback that selects the first remaining visible
+  /// tab after the current frame. The controller is never mutated during
+  /// [build]: the fallback runs after frame completion through
+  /// [ShadTabsController.select], so listeners are notified and no
+  /// build-purity violation occurs. Re-reading [List]_panels at fire time
+  /// keeps the choice correct if visibility changed again meanwhile.
+  void _scheduleSelectionFallback() {
+    if (_fallbackScheduled) return;
+    final panels = _panels;
+    if (!_selectionIsStale(panels)) return;
+    _fallbackScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fallbackScheduled = false;
+      if (!mounted) return;
+      final fresh = _panels;
+      if (!_selectionIsStale(fresh)) return;
+      _controller.select(fresh.first.$1);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     _controller = ShadTabsController<int>(
       value: widget.node.initialIndex ?? 0,
     );
+  }
+
+  @override
+  void didUpdateWidget(covariant _ZfaTabsLayout oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Reconcile before build when the node updates and the selected panel is
+    // gone; the guarded post-frame applies it outside build().
+    _scheduleSelectionFallback();
   }
 
   @override
@@ -352,12 +396,10 @@ class _ZfaTabsLayoutState extends State<_ZfaTabsLayout> {
   Widget build(BuildContext context) {
     final labels = widget.node.labels;
     final panels = _panels;
-    if (panels.isNotEmpty &&
-        !panels.any((panel) => panel.$1 == _controller.selected)) {
-      // A hidden (or no longer present) panel must not stay selected, and the
-      // selection is read during this build: assign the field, never notify.
-      _controller.selected = panels.first.$1;
-    }
+    // Zero controller mutations here: a stale selection is fixed by the
+    // guarded post-frame scheduled above (and re-checked each build), so
+    // build() stays pure and listeners still learn about the change.
+    _scheduleSelectionFallback();
     return ShadTabs<int>(
       controller: _controller,
       tabs: <ShadTab<int>>[
