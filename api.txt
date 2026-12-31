@@ -17495,6 +17495,7 @@ package:zuraffa_ui/zfa.dart:
     conflictPolicy (getter: ZfaConflictPolicy)
     hasListeners (getter: bool, protected)
     hasPendingExternal (getter: bool)
+    lastReconciledValue (getter: V)
     pendingExternal (getter: V?)
     validationError (getter: String?)
     value (getter: TextEditingValue)
