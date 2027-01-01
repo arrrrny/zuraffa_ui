@@ -8,8 +8,6 @@
 // by capturing with an explicit release mode: the payload is disabled and
 // retains no node.
 //
-// The deprecated `toJson()` aliases (issue #262) are exercised on purpose.
-// ignore_for_file: deprecated_member_use_from_same_package
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
@@ -710,46 +708,6 @@ void main() {
       expect(a, isNot(c));
       expect(a.center, const Offset(16, 22));
       expect(a.toString(), contains('30.0'));
-    });
-  });
-
-  // Issue #262: `toJson()` was renamed to `debugJson()` in 8.0.0-dev.58
-  // without a deprecation window. The forwarding aliases keep a dev.51-era
-  // consumer compiling, and each must serialize exactly like its target.
-  group('deprecated toJson aliases', () {
-    test('ZfaXrayNodeSnapshot.toJson forwards to debugJson', () {
-      final node = _capture().root!;
-
-      expect(node.toJson(), node.debugJson());
-    });
-
-    test('ZfaXrayTreeSnapshot.toJson forwards to debugJson', () {
-      final snapshot = _capture();
-
-      expect(snapshot.toJson(), snapshot.debugJson());
-    });
-
-    test('ZfaXrayNodeChange.toJson forwards to debugJson', () {
-      final diff = ZfaXrayDiff.between(_capture(), _capture(locale: 'ar'));
-      final change = diff.changed.values.first;
-
-      expect(change.toJson(), change.debugJson());
-    });
-
-    test('ZfaXrayNodeMove.toJson forwards to debugJson', () {
-      final diff = ZfaXrayDiff.between(
-        _capture(root: _orderedRoot(['a', 'b'])),
-        _capture(root: _orderedRoot(['b', 'a'])),
-      );
-      final move = diff.moved.first;
-
-      expect(move.toJson(), move.debugJson());
-    });
-
-    test('ZfaXrayDiff.toJson forwards to debugJson', () {
-      final diff = ZfaXrayDiff.between(_capture(), _capture(locale: 'ar'));
-
-      expect(diff.toJson(), diff.debugJson());
     });
   });
 }

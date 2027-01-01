@@ -63,7 +63,17 @@ void main() {
     });
 
     test('covers exactly the UiNode variants the AST declares', () {
-      final source = File('lib/src/ast/ui_node.zorphy.dart').readAsStringSync();
+      final candidates = <String>[
+        'lib/src/ast/ui_node.zorphy.dart',
+        'packages/zuraffa_ast/lib/src/ast/ui_node.zorphy.dart',
+      ];
+      final path = candidates.firstWhere(
+        (candidate) => File(candidate).existsSync(),
+        orElse: () => throw StateError(
+          'Could not locate ui_node.zorphy.dart from ${Directory.current.path}',
+        ),
+      );
+      final source = File(path).readAsStringSync();
       final astTags = RegExp(
         "case '([a-z_]+_node)':",
       ).allMatches(source).map((match) => match.group(1)!).toSet();

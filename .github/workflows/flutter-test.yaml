@@ -76,6 +76,22 @@ jobs:
           cd packages/zuraffa_ast
           dart test -j 2
 
+      - name: Test example suites
+        # The root `flutter test` never descends into workspace members, so
+        # each example suite runs explicitly with the fleet concurrency cap
+        # (#485). packages/zuraffa_ast/example is not a workspace member and
+        # ships no test/ dir, so it is verified by running its entry point.
+        run: |
+          (cd example && flutter test --concurrency=2 -r github --fail-fast)
+          (cd packages/zuraffa_ast/example && dart pub get && dart run bin/zuraffa_ast_example.dart)
+          (cd packages/zuraffa_ui_testing/example && flutter test --concurrency=2)
+      - name: Test zuraffa_ui_testing member
+        # The root `flutter test` never descends into workspace members, so
+        # the testing package's own suite runs explicitly (#534).
+        run: |
+          cd packages/zuraffa_ui_testing
+          flutter test --concurrency=2
+
       - name: Downgrade dependencies
         run: |
           flutter pub downgrade

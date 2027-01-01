@@ -21,3 +21,4 @@ import 'package:zuraffa_ui/src/utils/lucide_icon.dart';
 import 'package:zuraffa_ui/src/utils/template_span.dart';
 part 'display_node_builders/zfa_text_display.dart';
 part 'display_node_builders/zfa_metric_display.dart';
+part 'display_node_builders/zfa_text_display_simplified.dart';
