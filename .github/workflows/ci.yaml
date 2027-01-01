@@ -66,6 +66,9 @@ jobs:
         # stays open until those suppressions are revisited; a permanently red
         # check would train everyone to ignore it and mask a real regression
         # later, so it stays advisory (continue-on-error).
+        # exit criteria (tracked; keep advisory until met, then flip to blocking):
+        #   - The ZFA014 lint-suppression sites are either resolved or each
+        #     carries a tracked issue with an owner.
         continue-on-error: true
         run: |
           # The activated executables live in the pub-cache bin.

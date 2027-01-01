@@ -1,8 +1,5 @@
 part of 'ui_screen_boundary_parser.dart';
 
-/// `scheme:` prefix of a binding URI; a plain expression has none.
-final RegExp _schemePrefix = RegExp(r'^([A-Za-z][A-Za-z0-9+.\-]*):');
-
 /// A binding-URI token outside string literals: a scheme, a colon, and a
 /// non-empty target that stops at expression delimiters. The negative
 /// lookbehind keeps an identifier prefix (`xui:/name`) or an object key
