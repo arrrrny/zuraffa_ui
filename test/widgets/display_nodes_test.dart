@@ -358,8 +358,8 @@ void main() {
         expect(find.textContaining('12.990,00'), findsOneWidget);
         expect(find.textContaining('14.990,00'), findsOneWidget);
         // The full amount stays readable to a screen reader across the wrap.
-        expect(find.bySemanticsLabel(RegExp(r'12\.990,00')), findsWidgets);
-        expect(find.bySemanticsLabel(RegExp(r'14\.990,00')), findsWidgets);
+        expect(find.bySemanticsLabel(RegExp(r'12\.990,00')), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp(r'14\.990,00')), findsOneWidget);
         semantics.dispose();
       },
     );

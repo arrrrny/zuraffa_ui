@@ -35,7 +35,7 @@ void main() {
       expect(find.text('anon route'), findsOneWidget);
       expect(
         find.textContaining('Zfa contract violation'),
-        findsWidgets,
+        findsOneWidget,
         reason:
             'an unnamed route push must surface the '
             'violation chrome by default',
@@ -93,10 +93,10 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.textContaining('Zfa contract violation'), findsWidgets);
+      expect(find.textContaining('Zfa contract violation'), findsOneWidget);
       expect(
         find.textContaining('Route pushed without contract identity'),
-        findsWidgets,
+        findsOneWidget,
       );
 
       bus.clear();
@@ -228,7 +228,7 @@ void main() {
 
       expect(
         find.textContaining('Zfa contract violation'),
-        findsWidgets,
+        findsOneWidget,
         reason: 'FR-004: chrome must survive the router construction path',
       );
     });
