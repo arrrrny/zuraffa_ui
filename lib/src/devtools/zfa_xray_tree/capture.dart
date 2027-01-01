@@ -162,7 +162,7 @@ final class ZfaXrayTreeSnapshot {
       locale: context.locale,
       textDirection: _directionName(context.textDirection),
       children: <ZfaXrayNodeSnapshot>[
-        for (final child in _childrenOf(node)) _captureNode(child, context),
+        for (final child in uiNodeChildren(node)) _captureNode(child, context),
       ],
     );
   }
@@ -234,38 +234,6 @@ String? _resolvedTextOf(UiNode node, ZfaXrayCaptureContext context) {
     return value is String ? value : '$value';
   } finally {
     bound.dispose();
-  }
-}
-
-Iterable<UiNode> _childrenOf(UiNode node) sync* {
-  switch (node) {
-    case final LayoutUiNode layout:
-      yield* layout.children;
-      if (layout is ZfaResponsiveScaffoldNode) {
-        for (final slot in <UiNode?>[
-          layout.appBar,
-          layout.body,
-          layout.bottomBar,
-          layout.drawer,
-          layout.rail,
-        ]) {
-          if (slot != null) yield slot;
-        }
-      }
-    case final CollectionUiNode collection:
-      yield* collection.items;
-      final template = collection.itemTemplate;
-      if (template != null) yield template;
-    case final AsyncBoundaryUiNode asyncBoundary:
-      for (final slot in <UiNode?>[
-        asyncBoundary.loadingNode,
-        asyncBoundary.errorNode,
-        asyncBoundary.contentNode,
-      ]) {
-        if (slot != null) yield slot;
-      }
-    case DisplayUiNode() || InteractiveUiNode() || SlotUiNode():
-      break;
   }
 }
 
