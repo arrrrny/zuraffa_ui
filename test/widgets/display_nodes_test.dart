@@ -14,6 +14,7 @@ import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ui/src/binding/zfa_binding_resolver.dart';
 import 'package:zuraffa_ui/src/components/badge.dart';
 import 'package:zuraffa_ui/src/components/progress.dart';
+import 'package:zuraffa_ui/src/registry/ui_render_context.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/widgets/display/display_node_builders.dart';
@@ -144,6 +145,8 @@ void main() {
     UiNode root, {
     bool withResolver = true,
     ZfaBindingResolver? bindingResolver,
+    ImageUrlPolicy? imageUrlPolicy,
+    bool allowHttpImages = false,
   }) async {
     await tester.pumpWidget(
       ShadTheme(
@@ -163,6 +166,8 @@ void main() {
               controller: _TestController(),
               store: store,
               resolver: withResolver ? (bindingResolver ?? resolver) : null,
+              imageUrlPolicy: imageUrlPolicy,
+              allowHttpImages: allowHttpImages,
             ),
           ),
         ),
@@ -861,6 +866,142 @@ void main() {
       expect(find.text(r'$0.00'), findsNothing);
     });
   });
+
+  group('image urls are scheme-validated (default policy)', () {
+    testWidgets('a file: scheme renders the unavailable placeholder and no '
+        'Image', (tester) async {
+      await pump(
+        tester,
+        _display(displayType: 'image', src: 'file:///etc/passwd'),
+      );
+      _expectUnavailablePlaceholder(tester);
+    });
+
+    testWidgets('a javascript: scheme renders the unavailable placeholder and '
+        'no Image', (tester) async {
+      await pump(
+        tester,
+        _display(displayType: 'image', src: 'javascript:alert(1)'),
+      );
+      _expectUnavailablePlaceholder(tester);
+    });
+
+    testWidgets('an empty-host https URI renders the unavailable placeholder '
+        'and no Image', (tester) async {
+      await pump(
+        tester,
+        _display(displayType: 'image', src: 'https:///nohost.png'),
+      );
+      _expectUnavailablePlaceholder(tester);
+    });
+
+    testWidgets('a scheme-less src renders the unavailable placeholder and no '
+        'Image', (tester) async {
+      await pump(
+        tester,
+        _display(displayType: 'image', src: 'not-a-url.png'),
+      );
+      _expectUnavailablePlaceholder(tester);
+    });
+
+    testWidgets('an http src is rejected by the default policy', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _display(
+          displayType: 'image',
+          src: 'http://example.invalid/a.png',
+        ),
+      );
+      _expectUnavailablePlaceholder(tester);
+    });
+
+    testWidgets('a bound image with an invalid value renders the placeholder '
+        'and no Image', (tester) async {
+      // The document's title is the plain string 'Hello' — not a URL — and the
+      // image binds to it, so the bound value is the invalid one.
+      await pump(
+        tester,
+        _display(
+          displayType: 'image',
+          bind: 'store:UiScreenDocument/home/title',
+        ),
+      );
+      _expectUnavailablePlaceholder(tester);
+    });
+
+    testWidgets('a host policy can allow an http image', (tester) async {
+      await pump(
+        tester,
+        _display(displayType: 'image', src: 'http://example.invalid/a.png'),
+        imageUrlPolicy: (src) => Uri.tryParse(src)?.scheme == 'http',
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ZfaImageDisplay),
+          matching: find.byType(Image),
+        ),
+        findsOneWidget,
+        reason: 'the host policy allows the http URL',
+      );
+    });
+
+    testWidgets('a host policy can deny an https image', (tester) async {
+      await pump(
+        tester,
+        _display(displayType: 'image', src: 'https://example.invalid/a.png'),
+        imageUrlPolicy: (src) => false,
+      );
+      _expectUnavailablePlaceholder(tester);
+    });
+
+    testWidgets('allowHttpImages opts http into the default policy', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        _display(displayType: 'image', src: 'http://example.invalid/a.png'),
+        allowHttpImages: true,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ZfaImageDisplay),
+          matching: find.byType(Image),
+        ),
+        findsOneWidget,
+        reason: 'the default policy with allowHttpImages fetches http',
+      );
+    });
+  });
+}
+
+/// Asserts the unavailable placeholder is rendered and no network [Image] is
+/// built, checked after a single frame. On the unfixed tree the network Image
+/// is still mounted (its load error is async), so asserting its absence here
+/// is what discriminates; waiting for the error would let errorBuilder swap
+/// the Image out and mask the bug.
+void _expectUnavailablePlaceholder(WidgetTester tester) {
+  expect(
+    find.descendant(
+      of: find.byType(ZfaImageDisplay),
+      matching: find.byType(Image),
+    ),
+    findsNothing,
+    reason: 'an invalid URL must not construct Image.network',
+  );
+  expect(
+    find.descendant(
+      of: find.byType(ZfaImageDisplay),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label == 'image unavailable',
+      ),
+    ),
+    findsOneWidget,
+    reason: 'the unavailable placeholder must be rendered',
+  );
 }
 
 class _BuildCounter extends StatefulWidget {
