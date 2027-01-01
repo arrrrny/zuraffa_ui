@@ -39,12 +39,16 @@ class ZfaStyledNode extends StatelessWidget {
         ? style
         : style.forBreakpoint(ZfaBreakpoint.fromWidth(media.size.width));
     final tokens = ZfaThemeScope.maybeOf(context);
+    // Resolve unscaled: the descendant [Text] widgets apply the ambient
+    // [TextScaler] exactly once, so pre-scaling here would double the scale
+    // (issue 471). [textScaler] defaults to TextScaler.noScaling.
     final resolved = tokens == null
         ? ZfaResolvedStyle.fromLayout(effective)
         : effective.resolve(
             tokens,
-            // Default unscaled resolution: the descendant [Text] widgets apply
-            // the ambient [TextScaler] exactly once (issue 471).
+            // Resolve unscaled: the descendant [Text] widgets apply the
+            // ambient [TextScaler] exactly once. Pre-scaling here and letting
+            // the widgets scale again doubles the scale (issue 471).
           );
     return _decorate(resolved, child);
   }
@@ -90,7 +94,7 @@ class ZfaStyledNode extends StatelessWidget {
     }
     final background = resolved.background;
     final border = resolved.border;
-    final radius = resolved.radius;
+    final radius = _nonNegative(resolved.radius);
     if (background != null || border != null || radius != null) {
       result = DecoratedBox(
         decoration: BoxDecoration(

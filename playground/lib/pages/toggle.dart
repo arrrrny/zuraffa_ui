@@ -35,10 +35,7 @@ class _TogglePageState extends State<TogglePage> {
             size: ShadButtonSize.sm,
             selectedBackgroundColor: Colors.transparent,
             selectedHoverBackgroundColor: Colors.transparent,
-            leading: BookmarkIcon(
-              filled: value,
-              color: value ? blue500 : null,
-            ),
+            leading: BookmarkIcon(filled: value, color: value ? blue500 : null),
             child: const Text('Bookmark'),
           ),
           PlaygroundToggleStyle.outline => ShadToggle.outline(
