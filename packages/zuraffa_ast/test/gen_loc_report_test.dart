@@ -25,6 +25,23 @@ Directory fixtureLib(Map<String, String> files) {
 /// tool's line count both agree on [count].
 String lines(int count) => List.generate(count, (i) => 'line $i\n').join();
 
+/// Runs the CLI entrypoint (`tool/gen_loc_report.dart`'s `main`) as a
+/// subprocess and returns its exit code. The `codegen-tracking` CI job
+/// depends on this exit contract (`exit(checkCeilings(...))`), so it is
+/// asserted end-to-end here as well as through the library functions.
+/// `dart test` runs with the package root as CWD, so the tool path is
+/// relative to it.
+Future<int> runCli(Directory libDir, List<String> ceilings) async {
+  final result = await Process.run('dart', [
+    'tool/gen_loc_report.dart',
+    '--lib',
+    libDir.path,
+    '--check',
+    ...ceilings,
+  ]);
+  return result.exitCode;
+}
+
 void main() {
   group('gen_loc_report', () {
     test('classifies generated vs production and computes the metric', () {
@@ -82,5 +99,61 @@ void main() {
         1, // largest share 0.5 > 0.4
       );
     });
+  });
+
+  group('CLI entrypoint exit contract', () {
+    test('exits 0 under ceilings and 1 over each limb', () async {
+      final lib = fixtureLib(<String, String>{
+        'a.zorphy.dart': lines(100),
+        'b.zorphy.dart': lines(100),
+        'x.dart': lines(100),
+      });
+      addTearDown(() => Directory(lib.path).parent.deleteSync(recursive: true));
+      // gen 200 / prod 100 = ratio 2.0; largest share 100/200 = 0.5
+      expect(
+        await runCli(lib, [
+          '--ratio-ceiling',
+          '3',
+          '--largest-share-ceiling',
+          '0.9',
+        ]),
+        0, // within both ceilings
+      );
+      expect(
+        await runCli(
+          lib,
+          ['--ratio-ceiling', '1.5', '--largest-share-ceiling', '0.9'],
+        ),
+        1, // ratio 2.0 > 1.5
+      );
+      expect(
+        await runCli(
+          lib,
+          ['--ratio-ceiling', '3', '--largest-share-ceiling', '0.4'],
+        ),
+        1, // largest share 0.5 > 0.4
+      );
+    });
+
+    test('fails closed on an empty tree (no .dart files)', () async {
+      final lib = fixtureLib(<String, String>{});
+      addTearDown(() => Directory(lib.path).parent.deleteSync(recursive: true));
+      expect(
+        await runCli(
+          lib,
+          ['--ratio-ceiling', '12', '--largest-share-ceiling', '0.96'],
+        ),
+        1, // empty input must not pass the guard
+      );
+    });
+  });
+
+  test('checkCeilings fails closed on an empty metrics tree', () {
+    const empty = CodegenMetrics(
+      genLoc: 0,
+      prodLoc: 0,
+      largestGeneratedFileLoc: 0,
+    );
+    expect(checkCeilings(empty), 1);
   });
 }

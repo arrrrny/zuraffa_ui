@@ -93,12 +93,19 @@ String formatReport(CodegenMetrics m, String libDir) {
       '  largest share of gen : ${_pct(m.largestShareOfGen)}\n';
 }
 
-/// 0 when within ceilings, 1 when any is exceeded (prints the violations).
+/// 0 when within ceilings, 1 when any is exceeded or the tree holds no
+/// `.dart` files at all (fails closed on empty input).
 int checkCeilings(
   CodegenMetrics m, {
   double ratioCeiling = double.infinity,
   double largestShareCeiling = double.infinity,
 }) {
+  if (m.genLoc == 0 && m.prodLoc == 0) {
+    stderr.writeln(
+      'codegen: no .dart files found (empty tree), failing closed',
+    );
+    return 1;
+  }
   final violations = <String>[];
   if (m.ratio > ratioCeiling) {
     violations.add(
