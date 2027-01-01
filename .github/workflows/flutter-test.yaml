@@ -76,6 +76,13 @@ jobs:
           cd packages/zuraffa_ast
           dart test -j 2
 
+      - name: Test zuraffa_ui_testing member
+        # The root `flutter test` never descends into workspace members, so
+        # the testing package's own suite runs explicitly (#534).
+        run: |
+          cd packages/zuraffa_ui_testing
+          flutter test --concurrency=2
+
       - name: Downgrade dependencies
         run: |
           flutter pub downgrade
