@@ -4,3 +4,4 @@ void addPasteFilesListener(PasteFilesCallback callback) {}
 void removePasteFilesListener(PasteFilesCallback callback) {}
 void addPasteFilesErrorListener(PasteFilesErrorCallback callback) {}
 void removePasteFilesErrorListener(PasteFilesErrorCallback callback) {}
+void setMaxPasteFileSize(int bytes) {}
