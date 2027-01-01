@@ -65,13 +65,14 @@ dependencies:
   # The pure-Dart half of the v8 AST (#194) — a workspace member here, its own
   # publishable archive at release time.
   zuraffa_ast: ^8.0.0-dev.72
-  # Capped to the 8.0.0-dev.72 line to match zuraffa_flutter (the facade), so
-  # a fresh resolve cannot pick zuraffa_core 8.0.0-dev.73 — published while
-  # zuraffa_flutter 8.0.0-dev.73 is still unreleased; that core/flutter
-  # mismatch fails analyze. The facade is re-emitted from this core line
-  # (arrrrny/zuraffa#2507, arrrrny/zuraffa_codegen#1179). Lift the cap when
-  # zuraffa_flutter 8.0.0-dev.73 ships and the pair moves to 73/73 together.
-  zuraffa_core: '>=8.0.0-dev.72 <8.0.0-dev.73'
+  # Follows the 8.0.0-dev.72 line; the facade re-emits this core line
+  # (arrrrny/zuraffa#2507, arrrrny/zuraffa_codegen#1179). The constraint is
+  # uncapped (`^8.0.0-dev.72`) so a fresh resolve picks the current dev line
+  # (8.0.0-dev.75 today) — do NOT cap to dev.72: zuraffa_core dev.72 hides
+  # `Field`, which breaks root tests that use it, and dev.75 core + dev.72
+  # flutter resolves green (as master). Align the pair to 73/73 when
+  # zuraffa_flutter 8.0.0-dev.73 ships.
+  zuraffa_core: ^8.0.0-dev.72
   # The Layer-3 Flutter runtime facade (ZfaScope, ZuraffaAppRunner, …). The
   # UI stack composes with it instead of parallel-wiring a second app/runtime
   # mechanism: ZuraffaApp scopes the runtime container and the navigation port

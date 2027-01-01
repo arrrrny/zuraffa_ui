@@ -106,13 +106,6 @@ final class ZfaXrayTreeSnapshot {
     'root': root?.debugJson(),
   };
 
-  /// Deprecated alias for [debugJson], the dev.51 name of this serializer.
-  ///
-  /// Kept as a forwarding alias so a consumer written against 8.0.0-dev.51
-  /// keeps compiling (issue #262); it will be removed in a later major.
-  @Deprecated('Use debugJson() instead')
-  Map<String, Object?> toJson() => debugJson();
-
   static Iterable<ZfaXrayNodeSnapshot> _walk(ZfaXrayNodeSnapshot? node) sync* {
     if (node == null) return;
     yield node;

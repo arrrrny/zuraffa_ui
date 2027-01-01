@@ -60,6 +60,8 @@ class UiScreenRenderer extends StatefulWidget {
     this.uiState,
     this.actions,
     this.navigation,
+    this.imageUrlPolicy,
+    this.allowHttpImages = false,
   }) : assert(
          (document == null) != (boundaryError == null),
          'exactly one of document or boundaryError must be provided',
@@ -83,6 +85,8 @@ class UiScreenRenderer extends StatefulWidget {
     ZfaUiStateBinder? uiState,
     UiActionDispatcher? actions,
     ZfaNavigationPort? navigation,
+    ImageUrlPolicy? imageUrlPolicy,
+    bool allowHttpImages = false,
     Key? key,
   }) {
     return UiScreenRenderer._(
@@ -95,6 +99,8 @@ class UiScreenRenderer extends StatefulWidget {
       uiState: uiState,
       actions: actions,
       navigation: navigation,
+      imageUrlPolicy: imageUrlPolicy,
+      allowHttpImages: allowHttpImages,
     );
   }
 
@@ -113,6 +119,8 @@ class UiScreenRenderer extends StatefulWidget {
     ZfaUiStateBinder? uiState,
     UiActionDispatcher? actions,
     ZfaNavigationPort? navigation,
+    ImageUrlPolicy? imageUrlPolicy,
+    bool allowHttpImages = false,
     UiScreenBoundaryParser parser = const UiScreenBoundaryParser(),
     Key? key,
   }) {
@@ -127,6 +135,8 @@ class UiScreenRenderer extends StatefulWidget {
           uiState: uiState,
           actions: actions,
           navigation: navigation,
+          imageUrlPolicy: imageUrlPolicy,
+          allowHttpImages: allowHttpImages,
           key: key,
         ),
       final BoundaryErr<UiScreenDocument> error => UiScreenRenderer._(
@@ -139,6 +149,8 @@ class UiScreenRenderer extends StatefulWidget {
         uiState: uiState,
         actions: actions,
         navigation: navigation,
+        imageUrlPolicy: imageUrlPolicy,
+        allowHttpImages: allowHttpImages,
       ),
     };
   }
@@ -163,6 +175,8 @@ class UiScreenRenderer extends StatefulWidget {
     ZfaUiStateBinder? uiState,
     UiActionDispatcher? actions,
     ZfaNavigationPort? navigation,
+    ImageUrlPolicy? imageUrlPolicy,
+    bool allowHttpImages = false,
     ValueChanged<UiScreenLiveIssue>? onIssue,
     Key? key,
   }) {
@@ -178,6 +192,8 @@ class UiScreenRenderer extends StatefulWidget {
       uiState: uiState,
       actions: actions,
       navigation: navigation,
+      imageUrlPolicy: imageUrlPolicy,
+      allowHttpImages: allowHttpImages,
       onIssue: onIssue,
     );
   }
@@ -210,6 +226,14 @@ class UiScreenRenderer extends StatefulWidget {
   /// The host's navigation capability, when the screen is rendered under a
   /// router; a preview or an isolated test leaves it null.
   final ZfaNavigationPort? navigation;
+
+  /// The host's image URL policy, when it supplied one; see
+  /// [UiRenderContext.imageUrlPolicy]. Null uses the default (`https:` only,
+  /// plus [allowHttpImages] `http`).
+  final ImageUrlPolicy? imageUrlPolicy;
+
+  /// Whether the default image policy also accepts plain `http:` URLs.
+  final bool allowHttpImages;
 
   @override
   State<UiScreenRenderer> createState() => _UiScreenRendererState();
@@ -304,7 +328,9 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
         cached.actions == widget.actions &&
         cached.navigation == navigation &&
         cached.runtime == runtime &&
-        cached.document == document) {
+        cached.document == document &&
+        cached.imageUrlPolicy == widget.imageUrlPolicy &&
+        cached.allowHttpImages == widget.allowHttpImages) {
       return cached;
     }
     final previous = _context;
@@ -318,6 +344,8 @@ class _UiScreenRendererState extends State<UiScreenRenderer> {
       navigation: navigation,
       runtime: runtime,
       document: document,
+      imageUrlPolicy: widget.imageUrlPolicy,
+      allowHttpImages: widget.allowHttpImages,
     );
     _context = next;
     if (previous != null) {

@@ -283,13 +283,6 @@ final class ZfaXrayNodeSnapshot {
     ...fields,
     'children': <Object?>[for (final child in children) child.debugJson()],
   };
-
-  /// Deprecated alias for [debugJson], the dev.51 name of this serializer.
-  ///
-  /// Kept as a forwarding alias so a consumer written against 8.0.0-dev.51
-  /// keeps compiling (issue #262); it will be removed in a later major.
-  @Deprecated('Use debugJson() instead')
-  Map<String, Object?> toJson() => debugJson();
 }
 
 /// A captured node's place in the tree: its parent's occurrence key (`null`

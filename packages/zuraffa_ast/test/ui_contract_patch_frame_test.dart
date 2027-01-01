@@ -13,10 +13,7 @@ UiScreenDocument document() => UiScreenDocument.fromTrusted(
   root: ZfaColumnNode.fromTrusted(
     contractId: 'layout.column',
     children: [
-      const ZfaTextNode.fromTrusted(
-        contractId: 'display.text',
-        text: 'hello',
-      ),
+      const ZfaTextNode.fromTrusted(contractId: 'display.text', text: 'hello'),
     ],
   ),
   initialLocalParams: const <String, Object?>{},
@@ -41,92 +38,78 @@ Map<String, Object?> rawTextNode(
 
 void main() {
   group('UiScreenPatchFrame limits (issue #500)', () {
-    test(
-      'patch: contractId rewrite is rejected, document intact',
-      () {
-        final doc = document();
-        final frame = UiScreenPatchFrame(
-          revision: 1,
-          ops: [
-            const UiPatchOp.set(
-              contractId: 'display.text',
-              field: 'contractId',
-              value: 'hijacked',
-            ),
-          ],
-        );
-        expect(() => frame.apply(doc), throwsA(isA<Exception>()));
-        final text = (doc.root as ZfaColumnNode).children.single as ZfaTextNode;
-        expect(text.contractId, 'display.text');
-      },
-    );
+    test('patch: contractId rewrite is rejected, document intact', () {
+      final doc = document();
+      final frame = UiScreenPatchFrame(
+        revision: 1,
+        ops: [
+          const UiPatchOp.set(
+            contractId: 'display.text',
+            field: 'contractId',
+            value: 'hijacked',
+          ),
+        ],
+      );
+      expect(() => frame.apply(doc), throwsA(isA<Exception>()));
+      final text = (doc.root as ZfaColumnNode).children.single as ZfaTextNode;
+      expect(text.contractId, 'display.text');
+    });
 
-    test(
-      'patch: nodeType rewrite is rejected, document intact',
-      () {
-        final doc = document();
-        final frame = UiScreenPatchFrame(
-          revision: 1,
-          ops: [
-            const UiPatchOp.set(
-              contractId: 'display.text',
-              field: 'nodeType',
-              value: 'zfa_badge_node',
-            ),
-          ],
-        );
-        expect(() => frame.apply(doc), throwsA(isA<Exception>()));
-        final text = (doc.root as ZfaColumnNode).children.single as ZfaTextNode;
-        expect(text.contractId, 'display.text');
-        expect(text, isA<ZfaTextNode>());
-      },
-    );
+    test('patch: nodeType rewrite is rejected, document intact', () {
+      final doc = document();
+      final frame = UiScreenPatchFrame(
+        revision: 1,
+        ops: [
+          const UiPatchOp.set(
+            contractId: 'display.text',
+            field: 'nodeType',
+            value: 'zfa_badge_node',
+          ),
+        ],
+      );
+      expect(() => frame.apply(doc), throwsA(isA<Exception>()));
+      final text = (doc.root as ZfaColumnNode).children.single as ZfaTextNode;
+      expect(text.contractId, 'display.text');
+      expect(text, isA<ZfaTextNode>());
+    });
 
-    test(
-      'patch: duplicate contractIds rejected (boundary)',
-      () {
-        final doc = document();
-        final frame = UiScreenPatchFrame(
-          revision: 1,
-          ops: [
-            UiPatchOp.set(
-              contractId: 'layout.column',
-              field: 'children',
-              value: [
-                rawTextNode('dup', 'a', null),
-                rawTextNode('dup', 'b', null),
-              ],
-            ),
-          ],
-        );
-        expect(() => frame.apply(doc), throwsA(isA<Exception>()));
-        final column = doc.root;
-        expect((column as ZfaColumnNode).children, hasLength(1));
-      },
-    );
+    test('patch: duplicate contractIds rejected (boundary)', () {
+      final doc = document();
+      final frame = UiScreenPatchFrame(
+        revision: 1,
+        ops: [
+          UiPatchOp.set(
+            contractId: 'layout.column',
+            field: 'children',
+            value: [
+              rawTextNode('dup', 'a', null),
+              rawTextNode('dup', 'b', null),
+            ],
+          ),
+        ],
+      );
+      expect(() => frame.apply(doc), throwsA(isA<Exception>()));
+      final column = doc.root;
+      expect((column as ZfaColumnNode).children, hasLength(1));
+    });
 
-    test(
-      'patch: nested unknown field not misclassified',
-      () {
-        final doc = document();
-        // The target's `children` is a valid field; the value embeds a nested
-        // text node with an unknown `children` key. The old trailing-segment
-        // match reported that nested key as the target's unknown field.
-        final frame = UiScreenPatchFrame(
-          revision: 1,
-          ops: [
-            UiPatchOp.set(
-              contractId: 'layout.column',
-              field: 'children',
-              value: [
-                rawTextNode('display.text', 'x', 'children'),
-              ],
-            ),
-          ],
-        );
-        expect(() => frame.apply(doc), throwsA(isA<ArgumentError>()));
-      },
-    );
+    test('patch: nested unknown field not misclassified', () {
+      final doc = document();
+      // The target's `children` is a valid field; the value embeds a nested
+      // text node with an unknown `children` key. The old trailing-segment
+      // match reported that nested key as the target's unknown field.
+      final frame = UiScreenPatchFrame(
+        revision: 1,
+        ops: [
+          UiPatchOp.set(
+            contractId: 'layout.column',
+            field: 'children',
+            value: [rawTextNode('display.text', 'x', 'children')],
+          ),
+        ],
+      );
+      expect(() => frame.apply(doc), throwsA(isA<ArgumentError>()));
+    });
 
     test(
       'patch: a frame with an oversized op list is rejected by fromWire',
@@ -140,13 +123,11 @@ void main() {
               'value': 'v',
             },
         ];
-        final decoded = UiScreenPatchFrame.fromWire(
-          <String, Object?>{
-            'protocolVersion': 1,
-            'revision': 1,
-            'ops': ops,
-          },
-        );
+        final decoded = UiScreenPatchFrame.fromWire(<String, Object?>{
+          'protocolVersion': 1,
+          'revision': 1,
+          'ops': ops,
+        });
         expect(decoded, isA<WireErr<UiScreenPatchFrame>>());
       },
     );
@@ -174,8 +155,7 @@ void main() {
     // onto an existing id is rejected up front (UiPatchImmutableField) before
     // it can duplicate — the duplicate never reaches the boundary parser.
     test(
-      'patch: contractId rename onto an existing id (would duplicate) '
-      'is rejected',
+      'patch: contractId rename onto an existing id is rejected (duplicate)',
       () {
         final doc = document();
         expect(
