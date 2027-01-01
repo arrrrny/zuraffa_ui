@@ -30,7 +30,12 @@ Widget buildDisplayNode(UiRenderContext context, DisplayUiNode node) {
   return switch (node) {
     ZfaTextNode() => ZfaTextDisplay(node: node, resolverFor: resolverFor),
     ZfaBadgeNode() => ZfaBadgeDisplay(node: node, resolverFor: resolverFor),
-    ZfaImageNode() => ZfaImageDisplay(node: node, resolverFor: resolverFor),
+    ZfaImageNode() => ZfaImageDisplay(
+      node: node,
+      resolverFor: resolverFor,
+      imageUrlPolicy: context.imageUrlPolicy,
+      allowHttpImages: context.allowHttpImages,
+    ),
     ZfaPriceTagNode() => ZfaPriceTagDisplay(
       node: node,
       resolverFor: resolverFor,
@@ -133,10 +138,24 @@ class ZfaBadgeDisplay extends StatelessWidget {
   }
 }
 
-/// An image renderer with a bounded placeholder on a load failure.
+/// An image renderer with a bounded placeholder on a load failure and on a
+/// URL the effective image policy rejects.
+///
+/// The URL is validated before it is fetched: the default policy accepts an
+/// absolute `https:` URI with a non-empty host (plus `http:` when the host
+/// allows it), and a host-supplied [imageUrlPolicy] replaces that default. A
+/// rejected URL renders the unavailable placeholder without constructing an
+/// `Image.network`, so an untrusted document cannot drive a fetch with an
+/// arbitrary scheme or target (issue #519).
 class ZfaImageDisplay extends StatelessWidget {
   /// Creates an image renderer for [node].
-  const ZfaImageDisplay({super.key, required this.node, this.resolverFor});
+  const ZfaImageDisplay({
+    super.key,
+    required this.node,
+    this.resolverFor,
+    this.imageUrlPolicy,
+    this.allowHttpImages = false,
+  });
 
   /// The node being rendered.
   final ZfaImageNode node;
@@ -146,39 +165,71 @@ class ZfaImageDisplay extends StatelessWidget {
   /// none (see [UiRenderContext.bindingResolverFor]).
   final ZfaBindingResolver? Function(String reference)? resolverFor;
 
+  /// The host's image URL policy, when it supplied one; it replaces the
+  /// default (`https` only, plus [allowHttpImages] `http`) for every image.
+  final ImageUrlPolicy? imageUrlPolicy;
+
+  /// Whether the default policy also accepts plain `http:` URLs.
+  final bool allowHttpImages;
+
   @override
   Widget build(BuildContext context) {
     final src = node.src;
-    final fallback = src == null ? const SizedBox.shrink() : _image(src);
+    final fallback = src == null
+        ? const SizedBox.shrink()
+        : _image(context, src);
     return _bound(
       binding: node.bind,
       resolverFor: resolverFor,
       fallback: fallback,
-      builder: (value) => value is String ? _image(value) : fallback,
+      builder: (value) => value is String ? _image(context, value) : fallback,
     );
   }
 
-  Widget _image(String src) {
+  /// Whether [src] may be fetched under the effective policy: a host-supplied
+  /// [imageUrlPolicy] when present, else the default scheme/host check.
+  bool _allowed(String src) {
+    final policy = imageUrlPolicy;
+    if (policy != null) return policy(src);
+    final uri = Uri.tryParse(src);
+    return uri != null &&
+        uri.hasScheme &&
+        (uri.scheme == 'https' || (allowHttpImages && uri.scheme == 'http')) &&
+        uri.host.isNotEmpty;
+  }
+
+  Widget _image(BuildContext context, String src) {
     final size = node.size;
     final width = node.width ?? size;
     final height = node.height ?? size;
+    final placeholder = _unavailablePlaceholder(context, width, height);
+    if (!_allowed(src)) return placeholder;
     return Image.network(
       src,
       width: width,
       height: height,
       fit: _boxFit(node.fit),
       semanticLabel: node.alt,
-      errorBuilder: (context, error, stackTrace) {
-        final color = ShadTheme.maybeOf(context)?.colorScheme.muted;
-        return Semantics(
-          label: node.alt ?? 'image unavailable',
-          child: SizedBox(
-            width: width ?? 100,
-            height: height ?? 100,
-            child: color == null ? null : ColoredBox(color: color),
-          ),
-        );
-      },
+      errorBuilder: (context, error, stackTrace) => placeholder,
+    );
+  }
+
+  /// The placeholder shown when the URL is invalid or the load fails: the
+  /// muted box the previous `errorBuilder` built, reused for both so an
+  /// invalid URL and a failed load render identically.
+  Widget _unavailablePlaceholder(
+    BuildContext context,
+    double? width,
+    double? height,
+  ) {
+    final color = ShadTheme.maybeOf(context)?.colorScheme.muted;
+    return Semantics(
+      label: node.alt ?? 'image unavailable',
+      child: SizedBox(
+        width: width ?? 100,
+        height: height ?? 100,
+        child: color == null ? null : ColoredBox(color: color),
+      ),
     );
   }
 }
@@ -424,136 +475,3 @@ class ZfaProgressDisplay extends StatelessWidget {
     );
   }
 }
-
-/// A rule renderer over the engine's [ShadSeparator].
-///
-/// The engine's separator is `double.infinity` on its long axis, which cannot
-/// lay out under an unbounded parent (a horizontal rule inside a row). Rather
-/// than throwing on a legal-but-odd document, an unbounded rule degrades to a
-/// fixed-length one.
-class ZfaDividerDisplay extends StatelessWidget {
-  /// Creates a divider renderer for [node].
-  const ZfaDividerDisplay({super.key, required this.node});
-
-  /// The node being rendered.
-  final ZfaDividerNode node;
-
-  /// The length an unbounded rule falls back to, in logical pixels.
-  static const double _fallbackLength = 24;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final vertical = node.orientation == 'vertical';
-      final thickness = _nonNegative(node.thickness, fallback: 1);
-      final bounded = vertical
-          ? constraints.hasBoundedHeight
-          : constraints.hasBoundedWidth;
-      if (!bounded) {
-        return vertical
-            ? SizedBox(width: thickness, height: _fallbackLength)
-            : SizedBox(width: _fallbackLength, height: thickness);
-      }
-      return vertical
-          ? ShadSeparator.vertical(thickness: thickness)
-          : ShadSeparator.horizontal(thickness: thickness);
-    },
-  );
-}
-
-/// An empty-space renderer: a fixed box on both axes.
-///
-/// A null size collapses to zero, which is exactly what a spacer with a
-/// `flex` style factor wants: the [Flexible] around it fills the space and
-/// the box itself contributes nothing.
-class ZfaSpacerDisplay extends StatelessWidget {
-  /// Creates a spacer renderer for [node].
-  const ZfaSpacerDisplay({super.key, required this.node});
-
-  /// The node being rendered.
-  final ZfaSpacerNode node;
-
-  @override
-  Widget build(BuildContext context) {
-    final size = node.size;
-    final safeSize = size == null ? null : _nonNegative(size);
-    return SizedBox(width: safeSize, height: safeSize);
-  }
-}
-
-/// An avatar renderer over the engine's [ShadAvatar].
-class ZfaAvatarDisplay extends StatelessWidget {
-  /// Creates an avatar renderer for [node].
-  const ZfaAvatarDisplay({super.key, required this.node, this.resolverFor});
-
-  /// The node being rendered.
-  final ZfaAvatarNode node;
-
-  /// Selects the resolver for one reference: the host's resolver for every
-  /// scheme, the document-scoped fallback for `local:` when the host supplied
-  /// none (see [UiRenderContext.bindingResolverFor]).
-  final ZfaBindingResolver? Function(String reference)? resolverFor;
-
-  @override
-  Widget build(BuildContext context) {
-    final size = node.size;
-    final safeSize = size == null ? null : _nonNegative(size);
-    Widget avatar(Object? src) => ShadAvatar(
-      src,
-      size: safeSize == null ? null : Size.square(safeSize),
-      placeholder: Text(node.fallback ?? ''),
-    );
-    return _bound(
-      binding: node.bind,
-      resolverFor: resolverFor,
-      fallback: avatar(node.src),
-      builder: (value) => avatar(value ?? node.src),
-    );
-  }
-}
-
-/// An alert renderer over the engine's [ShadAlert].
-class ZfaAlertDisplay extends StatelessWidget {
-  /// Creates an alert renderer for [node].
-  const ZfaAlertDisplay({super.key, required this.node, this.resolverFor});
-
-  /// The node being rendered.
-  final ZfaAlertNode node;
-
-  /// Selects the resolver for one reference: the host's resolver for every
-  /// scheme, the document-scoped fallback for `local:` when the host supplied
-  /// none (see [UiRenderContext.bindingResolverFor]).
-  final ZfaBindingResolver? Function(String reference)? resolverFor;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget alert({String? title, String? text}) {
-      final icon = Icon(resolveLucideIcon(node.icon ?? 'info'), size: 18);
-      final titleWidget = title == null ? null : Text(title);
-      final textWidget = text == null ? null : Text(text);
-      return node.variant == 'destructive'
-          ? ShadAlert.destructive(
-              icon: icon,
-              title: titleWidget,
-              description: textWidget,
-            )
-          : ShadAlert(
-              icon: icon,
-              title: titleWidget,
-              description: textWidget,
-            );
-    }
-
-    return _bound(
-      binding: node.bind,
-      resolverFor: resolverFor,
-      fallback: alert(title: node.title, text: node.text),
-      builder: (value) => alert(
-        title: node.title,
-        text: value == null ? node.text : '$value',
-      ),
-    );
-  }
-}
-
-/// A numeric KPI renderer: a caption, a value, a delta and its trend.

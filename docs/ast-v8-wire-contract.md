@@ -122,7 +122,7 @@ margin resolves through the same `ZfaThemeTokens` as spacing.
 {
   "screenId": "home",
   "title": "Home",
-  "schemaVersion": 1,
+  "schemaVersion": 8,
   "root": { "nodeType": "zfa_column_node", "contractId": "layout.page", "children": [] },
   "initialLocalParams": { "theme": "dark" }
 }
@@ -138,8 +138,9 @@ It is independent of the zorphy descriptor's `schemaVersion`, which versions
 the codec envelope.
 
 The v8 AST is still unreleased, so its tag vocabulary may change without a
-version bump: the layout branch's tags moved from the single `layout_ui_node`
-to the seven variant tags above before any v8 payload shipped.
+version bump: the branch tags moved from the single `layout_ui_node` to the
+concrete variant tags above — ten layout, twelve display and four remaining,
+26 tags in all — before any v8 payload shipped.
 
 Since ZUI-020 the document schema is versioned and negotiated
 (`UiScreenSchemaVersion`, `docs/migration-v8.md`): `schemaVersion` is the
@@ -226,8 +227,8 @@ vocabulary declares.
 
 ## Generator provenance
 
-- zorphy / zorphy_annotation `^3.8.0` (resolved `3.8.1`), `zuraffa_core`
-  `^8.0.0-dev.37`, Dart SDK `3.13.x`.
+- zorphy / zorphy_annotation `^3.11.8`, `zuraffa_core` `^8.0.0-dev.72`,
+  Dart SDK `>=3.11.0 <4.0.0`.
   The committed generated code is regenerated with `dart run build_runner
   build` after every zorphy bump, never hand-edited.
 - Declarations were produced with `dart run zorphy:zorphy_cli create` where the

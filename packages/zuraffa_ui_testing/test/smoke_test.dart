@@ -9,6 +9,10 @@
 // This smoke test loads the harness barrel and exercises the pure receipt
 // logic so the member has a passing suite. Deterministic and pump-free: the
 // receipt is a plain data object, not a widget.
+//
+// Lands via PR #622 (CI run 53086350274, job 164389796485); mirrors the
+// fix 630 smoke test (commit 2e284f76), which resolved the same gate
+// failure for the same member on another branch.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
