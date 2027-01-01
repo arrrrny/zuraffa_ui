@@ -1,6 +1,6 @@
 name: zuraffa_ui
 description: Zuraffa UI - identified Zfa components and ZuraffaApp. The skin lane certified vocabulary, repackaged end to end from the shadcn_ui Flutter port.
-version: 8.0.0-dev.72
+version: 8.0.0-dev.73
 repository: https://github.com/arrrrny/zuraffa_ui
 homepage: https://zuraffa.com
 issue_tracker: https://github.com/arrrrny/zuraffa_ui/issues
@@ -61,14 +61,14 @@ dependencies:
   # committed generated code under lib/src/ast is regenerated with
   # `dart run build_runner build` after every bump, never hand-edited. Keep
   # `zorphy` (dev_dependencies) in lockstep with this constraint.
-  zorphy_annotation: ^3.11.8
+  zorphy_annotation: ^3.11.9
   # The pure-Dart half of the v8 AST (#194) — a workspace member here, its own
   # publishable archive at release time.
-  zuraffa_ast: ^8.0.0-dev.72
-  # Pinned to the 8.0.0-dev.70 train line; the facade is re-emitted from this
+  zuraffa_ast: ^8.0.0-dev.73
+  # Pinned to the 8.0.0-dev.73 train line; the facade is re-emitted from this
   # core line (arrrrny/zuraffa#2507, arrrrny/zuraffa_codegen#1179), so a fresh
   # resolve cannot pick a core the facade cannot compile against.
-  zuraffa_core: ^8.0.0-dev.72
+  zuraffa_core: ^8.0.0-dev.73
   # The Layer-3 Flutter runtime facade (ZfaScope, ZuraffaAppRunner, …). The
   # UI stack composes with it instead of parallel-wiring a second app/runtime
   # mechanism: ZuraffaApp scopes the runtime container and the navigation port
@@ -92,7 +92,7 @@ dev_dependencies:
   theme_extensions_builder: ^7.5.2
   very_good_analysis: ^11.0.0
   yaml: ^3.1.4
-  zorphy: ^3.11.8
+  zorphy: ^3.11.9
   zuraffa_ci: 1.5.14
   zuraffa_mutation_gate: ^0.20.2
   zuraffa_mutation_test: ^2.0.11

@@ -1,3 +1,7 @@
+## 8.0.0-dev.73 - 2027-01-01
+
+Release 8.0.0-dev.73: zuraffa_core ^8.0.0-dev.73, zorphy/zorphy_annotation ^3.11.9 (3.11.9 contains the #1396/#1424 dart-format fix), and zuraffa_ui / zuraffa_ast / zuraffa_ui_testing bump with the root to 8.0.0-dev.73. zuraffa_flutter stays on its published 8.0.0-dev.72 line (dev.73 not yet published; the existing range already permits it).
+
 ## 8.0.0-dev.72 - 2026-12-30
 
 Release 8.0.0-dev.72: core/codegen 8.0.0-dev.72, zorphy 3.11.8, zuraffa_ci 1.5.13, mutation_test 2.0.11, mutation_gate 0.20.2

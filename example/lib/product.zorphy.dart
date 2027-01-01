@@ -143,7 +143,10 @@ final class Product
     );
   }
 
-  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+  Map<String, Object?> toWire({
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding Product',
@@ -199,7 +202,12 @@ final class Product
 }
 
 abstract interface class ProductCopyWith {
-  Product call({String? sku, String? name, double? price, bool? inStock});
+  Product call({
+    String? sku,
+    String? name,
+    double? price,
+    bool? inStock,
+  });
 }
 
 final class _ProductCopyWith implements ProductCopyWith {
@@ -208,7 +216,12 @@ final class _ProductCopyWith implements ProductCopyWith {
   final Product _value;
 
   @override
-  Product call({Object? sku, Object? name, Object? price, Object? inStock}) {
+  Product call({
+    Object? sku,
+    Object? name,
+    Object? price,
+    Object? inStock,
+  }) {
     _value;
     return Product.fromTrusted(
       sku: sku == null ? _value.sku : sku as String,
@@ -388,7 +401,10 @@ final class ProductPatch implements ZorphyPatch<Product> {
     };
   }
 
-  static ProductPatch diff(Product previous, Product next) {
+  static ProductPatch diff(
+    Product previous,
+    Product next,
+  ) {
     if (identical(previous, next)) return ProductPatch();
     final patch_sku = previous.sku != next.sku
         ? PatchValue<String>.set(next.sku)
@@ -502,7 +518,10 @@ final class ProductPatch implements ZorphyPatch<Product> {
 class ProductMockData {
   ProductMockData._();
 
-  static Product single({int seed = 0, int depth = 0}) {
+  static Product single({
+    int seed = 0,
+    int depth = 0,
+  }) {
     return Product.fromTrusted(
       sku: 'sku-${seed}',
       name: 'name-${seed}',
@@ -511,7 +530,10 @@ class ProductMockData {
     );
   }
 
-  static Product? maybeSingle({int seed = 0, int depth = 0}) {
+  static Product? maybeSingle({
+    int seed = 0,
+    int depth = 0,
+  }) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -564,7 +586,11 @@ String _boundaryDescribe(Object? value) {
   return '${value.runtimeType} ("$clipped")';
 }
 
-T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
+T? _boundaryAs<T>(
+  Object? value,
+  String path,
+  List<FieldViolation> violations,
+) {
   if (value is T) {
     return value;
   }
@@ -614,8 +640,10 @@ final class ProductLenses {
 
   static String _getSku(Product root) => root.sku;
 
-  static Product _setSku(Product root, String value) =>
-      root.copyWith(sku: value);
+  static Product _setSku(
+    Product root,
+    String value,
+  ) => root.copyWith(sku: value);
 
   ZorphyLens<Product, String> get name => const ZorphyLens<Product, String>(
     path: Product.namePointer,
@@ -625,8 +653,10 @@ final class ProductLenses {
 
   static String _getName(Product root) => root.name;
 
-  static Product _setName(Product root, String value) =>
-      root.copyWith(name: value);
+  static Product _setName(
+    Product root,
+    String value,
+  ) => root.copyWith(name: value);
 
   ZorphyLens<Product, double> get price => const ZorphyLens<Product, double>(
     path: Product.pricePointer,
@@ -636,8 +666,10 @@ final class ProductLenses {
 
   static double _getPrice(Product root) => root.price;
 
-  static Product _setPrice(Product root, double value) =>
-      root.copyWith(price: value);
+  static Product _setPrice(
+    Product root,
+    double value,
+  ) => root.copyWith(price: value);
 
   ZorphyLens<Product, bool> get inStock => const ZorphyLens<Product, bool>(
     path: Product.inStockPointer,
@@ -647,8 +679,10 @@ final class ProductLenses {
 
   static bool _getInStock(Product root) => root.inStock;
 
-  static Product _setInStock(Product root, bool value) =>
-      root.copyWith(inStock: value);
+  static Product _setInStock(
+    Product root,
+    bool value,
+  ) => root.copyWith(inStock: value);
 }
 
 /// Typed field descriptors over [Product] — one
@@ -692,32 +726,42 @@ abstract final class ProductFields {
     set: _setInStock,
   );
 
-  static final List<ZorphyField<Product, Object?>> all = List.unmodifiable([
-    sku.asObject,
-    name.asObject,
-    price.asObject,
-    inStock.asObject,
-  ]);
+  static final List<ZorphyField<Product, Object?>> all = List.unmodifiable(
+    [
+      sku.asObject,
+      name.asObject,
+      price.asObject,
+      inStock.asObject,
+    ],
+  );
 
   static String _getSku(Product root) => root.sku;
 
-  static Product _setSku(Product root, String value) =>
-      root.copyWith(sku: value);
+  static Product _setSku(
+    Product root,
+    String value,
+  ) => root.copyWith(sku: value);
 
   static String _getName(Product root) => root.name;
 
-  static Product _setName(Product root, String value) =>
-      root.copyWith(name: value);
+  static Product _setName(
+    Product root,
+    String value,
+  ) => root.copyWith(name: value);
 
   static double _getPrice(Product root) => root.price;
 
-  static Product _setPrice(Product root, double value) =>
-      root.copyWith(price: value);
+  static Product _setPrice(
+    Product root,
+    double value,
+  ) => root.copyWith(price: value);
 
   static bool _getInStock(Product root) => root.inStock;
 
-  static Product _setInStock(Product root, bool value) =>
-      root.copyWith(inStock: value);
+  static Product _setInStock(
+    Product root,
+    bool value,
+  ) => root.copyWith(inStock: value);
 }
 
 /// The reflection-free descriptor for [Product] (issue #251).
@@ -773,7 +817,10 @@ final class _ProductDescriptor
     return _keySegment('sku', entity.sku);
   }
 
-  static String _keySegment(String field, Object? value) {
+  static String _keySegment(
+    String field,
+    Object? value,
+  ) {
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
@@ -786,7 +833,10 @@ final class _ProductDescriptor
     return _keySegment('sku', key);
   }
 
-  Object? keyComponent(Product entity, String field) {
+  Object? keyComponent(
+    Product entity,
+    String field,
+  ) {
     switch (field) {
       case 'sku':
         return entity.sku;
@@ -845,11 +895,17 @@ final class _ProductDescriptor
     return const <ZorphyIndex<Product>>[];
   }
 
-  ZorphyPatch<Product> diff(Product previous, Product next) {
+  ZorphyPatch<Product> diff(
+    Product previous,
+    Product next,
+  ) {
     return ProductPatch.diff(previous, next);
   }
 
-  Product applyPatch(Product entity, ZorphyPatch<Product> patch) {
+  Product applyPatch(
+    Product entity,
+    ZorphyPatch<Product> patch,
+  ) {
     return patch.apply(entity);
   }
 
@@ -903,7 +959,10 @@ final class _ProductDescriptor
     return null;
   }
 
-  Set<String> conflictingPaths(ZorphyPatch<Product> a, ZorphyPatch<Product> b) {
+  Set<String> conflictingPaths(
+    ZorphyPatch<Product> a,
+    ZorphyPatch<Product> b,
+  ) {
     final mine = a.toWire().keys.toSet();
     final theirs = b.toWire().keys.toSet();
     return <String>{for (final key in mine.intersection(theirs)) '/$key'};
