@@ -267,13 +267,21 @@ void main() {
       expect(find.text('October 2023'), findsOneWidget);
     });
     group('Keyboard navigation', () {
+      /// Finder for the day BUTTON rendering [dayText] — the focusable
+      /// element. The Text it displays is a non-focusable descendant, so the
+      /// helpers must target the button, not the Text.
+      Finder dayButtonFinder(String dayText) => find.ancestor(
+        of: find.text(dayText).first,
+        matching: find.byType(ShadButton),
+      );
+
       /// Press Tab until the target day button is focused
       Future<void> focusDay(
         WidgetTester tester,
         String dayText, {
         int maxTabs = 31,
       }) async {
-        final finder = find.text(dayText).first;
+        final finder = dayButtonFinder(dayText);
 
         for (var i = 0; i < maxTabs; i++) {
           final semantics = tester.getSemantics(finder);
@@ -301,7 +309,7 @@ void main() {
 
       /// Check if a day is focused
       bool isFocused(WidgetTester tester, String dayText) {
-        final finder = find.text(dayText).first;
+        final finder = dayButtonFinder(dayText);
         final semantics = tester.getSemantics(finder);
         return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
       }
