@@ -20,6 +20,13 @@ environment:
 workspace:
   - packages/zuraffa_ast
   - packages/zuraffa_ui_testing
+  # The zuraffa_ui_testing example is a workspace member so it resolves
+  # zuraffa_ui/zuraffa_ui_testing to the local working copies (its verification
+  # must test the checkout, not pub.dev). Declaring them as hosted constraints
+  # — not path deps — keeps the whole workspace on one resolution: a path
+  # dep here alongside zuraffa_ui_testing's hosted zuraffa_ui made pub forbid
+  # zuraffa_ui_testing from path (version-solving failure that broke every CI
+  # job's `flutter pub get`).
   - packages/zuraffa_ui_testing/example
   - example
   - playground

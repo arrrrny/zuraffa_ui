@@ -70,6 +70,24 @@ final class UiScreenLivePatchFrame implements ZorphyPatch<UiScreenDocument> {
         'be ints',
       );
     }
+    // #480: reject a negative revision and a protocolVersion outside the
+    // 1..currentProtocolVersion range this frame validates against, matching
+    // UiScreenPatchFrame.fromWire's own guards, so the ordering metadata a
+    // receiver relies on can never be corrupt.
+    if (rawRevision < 0) {
+      throw FormatException(
+        'corrupt UiScreenLivePatchFrame: revision must not be negative '
+        '(got $rawRevision)',
+      );
+    }
+    if (rawProtocol < 1 ||
+        rawProtocol > UiScreenLivePatchFrame.currentProtocolVersion) {
+      throw FormatException(
+        'corrupt UiScreenLivePatchFrame: unsupported protocolVersion '
+        '$rawProtocol '
+        '(expected 1..${UiScreenLivePatchFrame.currentProtocolVersion})',
+      );
+    }
     return UiScreenLivePatchFrame(
       revision: rawRevision,
       protocolVersion: rawProtocol,

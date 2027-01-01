@@ -53,7 +53,7 @@ class ZfaAsyncBoundaryNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolver = renderContext.resolver;
+    final resolver = renderContext.bindingResolverFor(node.bind);
     if (resolver == null) {
       // No resolver: the templates are static, so render the loading
       // template as the only honest state (nothing will ever resolve).

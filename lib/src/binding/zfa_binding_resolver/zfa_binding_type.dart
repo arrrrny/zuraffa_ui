@@ -1,127 +1,68 @@
 part of '../zfa_binding_resolver.dart';
 
-String _describeViolation(FieldViolation violation) =>
-    '${violation.path} (expected ${violation.expected}, '
-    'got ${violation.actual})';
-
-/// A value pair for the [ _sameValue ] open-set: identity on both slots, so
-/// re-entering the SAME two object instances is a cycle, while two distinct
-/// but equal instances are not.
-@immutable
-class _ValuePair {
-  const _ValuePair(this.a, this.b);
-
-  final Object? a;
-  final Object? b;
-
-  @override
-  bool operator ==(Object other) =>
-      other is _ValuePair && identical(a, other.a) && identical(b, other.b);
-
-  @override
-  int get hashCode => Object.hash(identityHashCode(a), identityHashCode(b));
-}
-
-/// One entry on the [ _sameValue ] work stack: a pair to compare, or the
-/// closing marker that drops a container's pair from the open set once its
-/// children have been processed.
-class _ValueItem {
-  _ValueItem(this.a, this.b, this.closing);
-
-  final Object? a;
-  final Object? b;
-
-  /// True when this item closes the container pair (a, b) rather than being
-  /// one more pair to compare.
-  final bool closing;
-}
-
-/// Structural equality for bound values: two diagnostics with the same fault
-/// are the same value, and two lists/maps are the same value when their
-/// elements/entries are, so a recompute that changes nothing does not notify.
+/// The typed operations a registered entity type offers to the resolver.
 ///
-/// The list/map case matters: `ZfaStore.watchQuery` mints a fresh
-/// `List.unmodifiable` on every recompute, so two equal query results are
-/// never `==` and identity comparison would notify on every mutation of the
-/// type. `Map`s now compare by content too, so an equal Map copy no longer
-/// notifies.
-///
-/// The walk is iterative over an explicit stack, so a deeply nested value
-/// cannot overflow the stack, and an open-set keyed by value identity
-/// terminates cycles (a re-entered pair is a cycle and the structures agree
-/// there). Scalars and diagnostics keep their previous comparison.
-bool _sameValue(Object? a, Object? b) {
-  if (identical(a, b)) return true;
-  if (a is ZfaBindingDiagnostic && b is ZfaBindingDiagnostic) {
-    return a.fault == b.fault &&
-        a.binding == b.binding &&
-        a.message == b.message;
-  }
-  final open = <_ValuePair>{};
-  final stack = <_ValueItem>[_ValueItem(a, b, false)];
-  while (stack.isNotEmpty) {
-    final item = stack.last;
-    if (item.closing) {
-      open.remove(_ValuePair(item.a, item.b));
-      stack.removeLast();
-      continue;
-    }
-    final x = item.a;
-    final y = item.b;
-    if (identical(x, y)) {
-      stack.removeLast();
-      continue;
-    }
-    if (x is ZfaBindingDiagnostic && y is ZfaBindingDiagnostic) {
-      if (x.fault == y.fault &&
-          x.binding == y.binding &&
-          x.message == y.message) {
-        stack.removeLast();
-        continue;
-      }
-      return false;
-    }
-    if (x is List && y is List) {
-      if (x.length != y.length) return false;
-      _pushContainer(stack, open, x, y, [
-        for (var i = 0; i < x.length; i++) _ValueItem(x[i], y[i], false),
-      ]);
-    } else if (x is Map && y is Map) {
-      if (x.length != y.length) return false;
-      if (x.keys.any((k) => !y.containsKey(k))) return false;
-      _pushContainer(stack, open, x, y, [
-        for (final k in x.keys) _ValueItem(x[k], y[k], false),
-      ]);
-    } else if (x is List || x is Map || y is List || y is Map) {
-      return false; // a container against a non-container, or List vs Map
-    } else {
-      if (x != y) return false;
-      stack.removeLast();
-      continue;
-    }
-  }
-  return true;
+/// Every method is virtual and keeps `T` on both sides of its signature, so
+/// storing an adapter as [ZfaBindingType] over the base entity is sound:
+/// Dart's covariant check runs at the call, where the argument really is a
+/// `T`, instead of on an erased closure field where it would fail.
+abstract interface class ZfaBindingType<T extends ZorphyEntityBase<Object?>> {
+  /// The registered entity type name.
+  String get typeName;
+
+  /// Opens the reactive document for [key].
+  ZfaDocument<T> document(ZfaStore store, Object key);
+
+  /// Whether [jsonPointer] addresses a field of this entity.
+  bool canResolve(String jsonPointer);
+
+  /// Whether [entity] is an instance of this adapter's registered `T`.
+  ///
+  /// The resolver holds adapters erased over the entity base, so a value that
+  /// came from the untyped preview overlay must be checked here before it is
+  /// handed to a `T`-typed operation.
+  bool accepts(ZorphyEntityBase<Object?> entity);
+
+  /// Reads the field at [jsonPointer] out of [entity].
+  Object? select(T entity, String jsonPointer);
+
+  /// The ordered identity of [entity], read through the descriptor.
+  Object principalKeyOf(T entity);
+
+  /// A canonical, stable digest of [entity]'s identity.
+  ///
+  /// Unlike [principalKeyOf] on a composite identity (a fresh map on every
+  /// call), the digest compares by value across emissions, so it is the
+  /// identity a widget key or a document cache can use.
+  String keyDigestOf(T entity);
+
+  /// The wire form of [entity], the row map a collection template scopes as
+  /// `${item.*}`.
+  Map<String, Object?> toWire(T entity);
+
+  /// Watches the query described by wire maps.
+  ZfaWatch<List<T>> watchQuery(
+    ZfaStore store,
+    Map<String, Object?>? where,
+    List<Map<String, Object?>> sorts,
+  );
 }
 
-/// Pushes a container pair [x]/[y] and its pre-built [children] onto [stack],
-/// marking the pair open and, on a re-entry (cycle), dropping it as equal.
-/// The closing marker removes the pair from [open] once all children run.
-void _pushContainer(
-  List<_ValueItem> stack,
-  Set<_ValuePair> open,
-  Object? x,
-  Object? y,
-  List<_ValueItem> children,
-) {
-  final key = _ValuePair(x, y);
-  if (!open.add(key)) {
-    // A re-entered container is a cycle; treat it as equal and drop it.
-    stack.removeLast();
-    return;
-  }
-  stack.removeLast();
-  stack.add(_ValueItem(x, y, true)); // close marker, below the children
-  children.reversed.forEach(stack.add);
+/// Optional capability of a [ZfaBindingType]: decode a URI's principal-key
+/// segment into the typed key its entity is stored under.
+///
+/// It is a separate interface so adding it never breaks an external
+/// implementer of [ZfaBindingType]; a type without it keeps the historical
+/// behaviour and is addressed by the parsed key value as-is.
+abstract interface class ZfaKeyDecoding {
+  /// Decodes a URI's principal-key segment into the typed key the entity is
+  /// stored under, through the entity descriptor.
+  ///
+  /// The segment is already JSON-typed by [ZfaBindingUri.parse]; a scalar is
+  /// wrapped under the descriptor's key field and a composite components map
+  /// is passed through, so `zfaDecodePrincipalKey` validates the shape and a
+  /// malformed key answers a boundary error instead of throwing.
+  ZorphyBoundaryResult<Object> decodeKey(Object keyText);
 }
 
 /// Forwards [ZfaBindingType.toWire] to the generated codec of the entity
@@ -364,3 +305,11 @@ final class _ZfaBindingType<T extends ZorphyEntityBase<Object?>>
     );
   }
 }
+
+/// Turns binding URIs into [ZfaBoundSignal]s over a [ZfaStore] and the host's
+/// domain state.
+///
+/// Nothing here reflects: entity types are registered explicitly with
+/// [registerType], and field access comes from generated descriptors or
+/// generated `resolvePath` switch-tables. The resolver owns the reactive
+/// island of every binding it mints through [owner].

@@ -162,10 +162,7 @@ class _SelectPageState extends State<SelectPage> {
               ),
             ),
             ...fruits.entries.map(
-              (e) => ShadOption(
-                value: e.key,
-                child: Text(e.value),
-              ),
+              (e) => ShadOption(value: e.key, child: Text(e.value)),
             ),
           ],
           selectedOptionBuilder: (context, value) => Text(value.capitalize()),
@@ -197,10 +194,7 @@ class _SelectPageState extends State<SelectPage> {
                   ),
                 ),
                 ...zone.value.entries.map(
-                  (e) => ShadOption(
-                    value: e.key,
-                    child: Text(e.value),
-                  ),
+                  (e) => ShadOption(value: e.key, child: Text(e.value)),
                 ),
               ],
             ),
@@ -229,19 +223,17 @@ class _SelectPageState extends State<SelectPage> {
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Text('No framework found'),
               ),
-            ...frameworks.entries.map(
-              (framework) {
-                // this offstage is used to avoid the focus loss when the search results appear again
-                // because it keeps the widget in the tree.
-                return Offstage(
-                  offstage: !filteredFrameworks.containsKey(framework.key),
-                  child: ShadOption(
-                    value: framework.key,
-                    child: Text(framework.value),
-                  ),
-                );
-              },
-            ),
+            ...frameworks.entries.map((framework) {
+              // this offstage is used to avoid the focus loss when the search results appear again
+              // because it keeps the widget in the tree.
+              return Offstage(
+                offstage: !filteredFrameworks.containsKey(framework.key),
+                child: ShadOption(
+                  value: framework.key,
+                  child: Text(framework.value),
+                ),
+              );
+            }),
           ],
           selectedOptionBuilder: (context, value) => Text(frameworks[value]!),
           onChanged: print,
@@ -266,10 +258,7 @@ class _SelectPageState extends State<SelectPage> {
               ),
             ),
             ...fruits.entries.map(
-              (e) => ShadOption(
-                value: e.key,
-                child: Text(e.value),
-              ),
+              (e) => ShadOption(value: e.key, child: Text(e.value)),
             ),
           ],
           selectedOptionsBuilder: (context, values) =>

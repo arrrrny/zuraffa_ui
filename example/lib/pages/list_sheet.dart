@@ -160,9 +160,7 @@ class _ListSheetContentState extends State<_ListSheetContent> {
                   remaining--;
                   // Items
                   if (remaining < section.products.length) {
-                    return _ProductCard(
-                      product: section.products[remaining],
-                    );
+                    return _ProductCard(product: section.products[remaining]);
                   }
                   remaining -= section.products.length;
                 }
@@ -178,10 +176,7 @@ class _ListSheetContentState extends State<_ListSheetContent> {
 
 /// The pinned title bar at the top of the sheet — updates dynamically.
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({
-    required this.title,
-    required this.titleStyle,
-  });
+  const _SectionTitle({required this.title, required this.titleStyle});
 
   final String title;
   final TextStyle titleStyle;
@@ -193,9 +188,7 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
       decoration: BoxDecoration(
         color: theme.colorScheme.background,
-        border: Border(
-          bottom: BorderSide(color: theme.colorScheme.border),
-        ),
+        border: Border(bottom: BorderSide(color: theme.colorScheme.border)),
       ),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
@@ -266,18 +259,13 @@ class _ProductCard extends StatelessWidget {
               children: [
                 Text(product.name, style: theme.textTheme.small),
                 const SizedBox(height: 2),
-                Text(
-                  product.category,
-                  style: theme.textTheme.muted,
-                ),
+                Text(product.category, style: theme.textTheme.muted),
               ],
             ),
           ),
           Text(
             product.price,
-            style: theme.textTheme.small.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: theme.textTheme.small.copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ),

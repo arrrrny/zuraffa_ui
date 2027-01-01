@@ -36,6 +36,7 @@
 // file), so no single file exceeds the 600-LOC ceiling and the
 // public API is unchanged.
 
+import 'package:flutter/widgets.dart';
 import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/components/accordion.dart';
 import 'package:zuraffa_ui/src/components/alert.dart';
@@ -154,6 +155,7 @@ import 'package:zuraffa_ui/src/utils/animate.dart';
 import 'package:zuraffa_ui/src/utils/animation_builder.dart';
 import 'package:zuraffa_ui/src/utils/border.dart';
 import 'package:zuraffa_ui/src/utils/clipboard/clipboard_service.dart';
+import 'package:zuraffa_ui/src/utils/focus_node_owner.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 import 'package:zuraffa_ui/src/utils/mouse_area.dart';
 import 'package:zuraffa_ui/src/utils/mouse_cursor_provider.dart';
@@ -195,6 +197,10 @@ typedef ZfaMouseAreaSurface = ShadMouseAreaSurface;
 typedef ZfaHoverStrategies = ShadHoverStrategies;
 typedef ZfaHoverStrategy = ShadHoverStrategy;
 typedef ZfaGestureDetector = ShadGestureDetector;
+
+// src/utils/focus_node_owner.dart
+typedef ZfaFocusNodeOwnerMixin<W extends StatefulWidget> =
+    ShadFocusNodeOwnerMixin<W>;
 
 // src/utils/clipboard/clipboard_service.dart
 typedef ZfaClipboardItem = ShadClipboardItem;
