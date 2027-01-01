@@ -338,7 +338,6 @@ class _ShadButtonState extends State<ShadButton> {
               child: Semantics(
                 container: true,
                 button: true,
-                label: widget.semanticLabel,
                 focusable: enabled,
                 enabled: enabled,
                 child: Opacity(
@@ -353,7 +352,17 @@ class _ShadButtonState extends State<ShadButton> {
                       builder: (context, focused, child) => ShadDecorator(
                         decoration: updatedDecoration,
                         focused: focused,
-                        child: child,
+                        // The label must live on the tappable node itself: a
+                        // container-only label leaves the gesture detector's
+                        // tap node unlabeled and fails the labeled tap-target
+                        // guideline (#628). Unlabeled buttons are untouched.
+                        child: widget.semanticLabel == null
+                            ? child
+                            : Semantics(
+                                label: widget.semanticLabel,
+                                button: true,
+                                child: child,
+                              ),
                       ),
                       child: ShadGestureDetector(
                         behavior: HitTestBehavior.opaque,
