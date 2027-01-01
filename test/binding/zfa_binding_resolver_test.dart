@@ -853,7 +853,8 @@ void main() {
       return json;
     }
 
-    test('deeply nested not filter wire is rejected, not a stack overflow', () {
+    test('a deeply nested not filter wire is rejected, not a stack '
+        'overflow', () {
       // 30000 nested "not": the unfixed recursive _validateFilterWire overflows
       // the Dart stack (~20k frames; jsonDecode tolerates 30000, so the crash
       // is the validator's recursion, not the decoder). The fixed iterative
@@ -915,12 +916,11 @@ void main() {
         final newDeep = buildDeep(300000, 'new');
         // Unfixed: the recursive _sameValue overflows the stack on this
         // different value and the binding stays stale (or the effect
-        // errors). Fixed:
-        // the iterative compare sees the change and the binding takes the new
-        // value. The notify counter is deliberately not asserted for a deep
-        // value — its notification is delivered late/async in this signal
-        // runtime — so the value identity is the reliable observable of "no
-        // overflow, no stale".
+        // errors). Fixed: the iterative compare sees the change and the
+        // binding takes the new value. The notify counter is deliberately
+        // not asserted for a deep value — its notification is delivered
+        // late/async in this signal runtime — so the value identity is
+        // the reliable observable of "no overflow, no stale".
         expect(() => slice.value = newDeep, returnsNormally);
         expect(
           identical(bound.value, newDeep),
