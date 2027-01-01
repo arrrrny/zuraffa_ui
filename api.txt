@@ -18340,10 +18340,6 @@ package:zuraffa_ui/zfa.dart:
   ZfaVioletColorScheme (type alias for ShadVioletColorScheme)
   ZfaYellowColorScheme (type alias for ShadYellowColorScheme)
   ZfaZincColorScheme (type alias for ShadZincColorScheme)
-package:zuraffa_ui/src/binding/zfa_binding_resolver.dart:
-  ZfaBindingType (see above)
-  ZfaBoundSignal (see above)
-  ZfaDomainState (see above)
 package:zuraffa_ui/src/components/button.dart:
   _ShadButtonBase (non-public)
 package:zuraffa_ui/src/components/calendar.dart:
