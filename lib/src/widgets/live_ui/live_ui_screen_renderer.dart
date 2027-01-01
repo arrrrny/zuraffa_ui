@@ -117,6 +117,8 @@ class LiveUiScreenRenderer extends StatefulWidget {
     this.uiState,
     this.actions,
     this.navigation,
+    this.imageUrlPolicy,
+    this.allowHttpImages = false,
     this.onIssue,
   });
 
@@ -163,6 +165,14 @@ class LiveUiScreenRenderer extends StatefulWidget {
   /// The host's navigation capability, when the screen is rendered under a
   /// router; a preview or an isolated test leaves it null.
   final ZfaNavigationPort? navigation;
+
+  /// The host's image URL policy, when it supplied one; see
+  /// [UiRenderContext.imageUrlPolicy]. Null uses the default (`https:` only,
+  /// plus [allowHttpImages] `http`).
+  final ImageUrlPolicy? imageUrlPolicy;
+
+  /// Whether the default image policy also accepts plain `http:` URLs.
+  final bool allowHttpImages;
 
   /// Reports every rejected frame; a rejection never changes the screen.
   final ValueChanged<UiScreenLiveIssue>? onIssue;
@@ -279,7 +289,9 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
         cached.actions == widget.actions &&
         cached.navigation == navigation &&
         cached.runtime == runtime &&
-        cached.document == document) {
+        cached.document == document &&
+        cached.imageUrlPolicy == widget.imageUrlPolicy &&
+        cached.allowHttpImages == widget.allowHttpImages) {
       return cached;
     }
     final previous = _context;
@@ -293,6 +305,8 @@ class _LiveUiScreenRendererState extends State<LiveUiScreenRenderer> {
       navigation: navigation,
       runtime: runtime,
       document: document,
+      imageUrlPolicy: widget.imageUrlPolicy,
+      allowHttpImages: widget.allowHttpImages,
     );
     _context = next;
     if (previous != null) {
