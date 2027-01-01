@@ -390,10 +390,6 @@ class UiScreenBoundaryParser {
   void _pushChildren(UiNode node, String path, List<_NodeFrame> stack) {
     if (node is ZfaResponsiveScaffoldNode) {
       final children = node.children;
-      final ordered = uiNodeChildren(node).toList();
-      for (var i = children.length - 1; i >= 0; i--) {
-        stack.add(_NodeFrame(children[i], '$path/children[$i]'));
-      }
       final slotNames = <String, UiNode?>{
         'appBar': node.appBar,
         'body': node.body,
@@ -401,19 +397,24 @@ class UiScreenBoundaryParser {
         'drawer': node.drawer,
         'rail': node.rail,
       };
-      // The tail of [ordered] is the deduplicated slot list in slot order;
-      // push it reversed so the slots visit in slot order, after the
-      // children (matching the original traversal order).
-      for (final slot in ordered.skip(children.length).toList().reversed) {
-        final name = slotNames.entries
-            .firstWhere(
-              (e) => e.value != null && e.value == slot,
-              orElse: () => throw StateError(
-                'unmapped scaffold slot: ${slot.contractId}',
-              ),
-            )
-            .key;
-        stack.add(_NodeFrame(slot, '$path/$name'));
+      // Slots are boundary-tree entries in their own right: a slot that
+      // merely equals a child still carries its own contract id and must be
+      // validated like any other node, so dedupe by identity only — `==`
+      // would drop a slot that repeats a child's contract id and hide the
+      // duplicate (issue #621). Children and slots are pushed reversed so
+      // both visit in order, children first.
+      final slotEntries = <MapEntry<String, UiNode>>[
+        for (final entry in slotNames.entries)
+          if (entry.value != null &&
+              !children.any((c) => identical(c, entry.value!)))
+            MapEntry<String, UiNode>(entry.key, entry.value!),
+      ];
+      for (var i = children.length - 1; i >= 0; i--) {
+        stack.add(_NodeFrame(children[i], '$path/children[$i]'));
+      }
+      for (var i = slotEntries.length - 1; i >= 0; i--) {
+        final entry = slotEntries[i];
+        stack.add(_NodeFrame(entry.value, '$path/${entry.key}'));
       }
     } else if (node is LayoutUiNode) {
       final ordered = uiNodeChildren(node).toList();
