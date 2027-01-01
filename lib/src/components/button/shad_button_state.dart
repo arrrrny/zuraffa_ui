@@ -350,7 +350,6 @@ class _ShadButtonState extends State<ShadButton> {
                       child: Semantics(
                         button: true,
                         label: widget.semanticLabel,
-                        focusable: enabled,
                         enabled: enabled,
                         child: child,
                       ),
