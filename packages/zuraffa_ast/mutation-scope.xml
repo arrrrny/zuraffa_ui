@@ -51,6 +51,7 @@
     <file>packages/zuraffa_ast/lib/src/ast/ui_intent_template.dart</file>
     <file>packages/zuraffa_ast/lib/src/ast/ui_localization.dart</file>
     <file>packages/zuraffa_ast/lib/src/ast/ui_node.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_node_traversal.dart</file>
     <file>packages/zuraffa_ast/lib/src/ast/ui_projection_guard.dart</file>
     <file>packages/zuraffa_ast/lib/src/ast/ui_screen_document.dart</file>
     <file>packages/zuraffa_ast/lib/src/ast/ui_screen_live_patch_frame.dart</file>
@@ -59,6 +60,7 @@
     <file>packages/zuraffa_ast/lib/src/ast/zfa_breakpoint.dart</file>
     <file>packages/zuraffa_ast/lib/src/binding/zfa_binding_uri.dart</file>
     <file>packages/zuraffa_ast/lib/src/boundary/ui_screen_boundary_parser.dart</file>
+    <file>packages/zuraffa_ast/lib/src/boundary/ui_screen_boundary_parser_private.dart</file>
     <file>packages/zuraffa_ast/lib/src/dispatch/ui_action_template.dart</file>
     <file>packages/zuraffa_ast/lib/src/migration/ui_schema_version.dart</file>
     <file>packages/zuraffa_ast/lib/src/schema/ui_screen_json_schema.dart</file>

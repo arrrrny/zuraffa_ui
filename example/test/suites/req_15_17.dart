@@ -146,13 +146,19 @@ void registerReq15To17({void Function()? onPassed}) {
     final exports = RegExp(
       r"export '([^']+)'",
     ).allMatches(contents).map((m) => m.group(1)!).toList();
-    expect(exports, hasLength(15));
+    expect(exports, hasLength(17));
     expect(contents, isNot(contains('ui_theme_tokens.dart')));
     expect(contents, isNot(contains('package:flutter')));
 
     // Verify no file exported by lib/ast.dart imports flutter.
+    // `package:zuraffa_ast/...` exports resolve into the workspace member;
+    // relative `src/...` exports resolve under lib/.
     for (final rel in exports) {
-      final target = File('../lib/$rel');
+      final target = rel.startsWith('package:zuraffa_ast/')
+          ? File(
+              '../packages/zuraffa_ast/lib/${rel.substring('package:zuraffa_ast/'.length)}',
+            )
+          : File('../lib/$rel');
       expect(target.existsSync(), isTrue, reason: 'missing $rel');
       final text = target.readAsStringSync();
       expect(text, isNot(contains('package:flutter')));
