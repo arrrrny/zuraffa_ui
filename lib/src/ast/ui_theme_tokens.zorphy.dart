@@ -7,13 +7,19 @@ final class _ZorphyCopyWithSentinel {
 }
 
 const Object _sentinel = _ZorphyCopyWithSentinel();
-bool _zorphyCopyWithIdentical(Object? a, Object? b) {
+bool _zorphyCopyWithIdentical(
+  Object? a,
+  Object? b,
+) {
   return identical(a, b);
 }
 
 final class UiColorToken
     implements ZorphyValueBase, ZorphyBoundedWireEncodable {
-  const UiColorToken.fromTrusted({required this.name, this.alpha});
+  const UiColorToken.fromTrusted({
+    required this.name,
+    this.alpha,
+  });
 
   final String name;
 
@@ -124,7 +130,10 @@ final class UiColorToken
     );
   }
 
-  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+  Map<String, Object?> toWire({
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding UiColorToken',
@@ -173,7 +182,10 @@ final class UiColorToken
 }
 
 abstract interface class UiColorTokenCopyWith {
-  UiColorToken call({String? name, Object? alpha = _sentinel});
+  UiColorToken call({
+    String? name,
+    Object? alpha = _sentinel,
+  });
 }
 
 final class _UiColorTokenCopyWith implements UiColorTokenCopyWith {
@@ -182,7 +194,10 @@ final class _UiColorTokenCopyWith implements UiColorTokenCopyWith {
   final UiColorToken _value;
 
   @override
-  UiColorToken call({Object? name, Object? alpha = _sentinel}) {
+  UiColorToken call({
+    Object? name,
+    Object? alpha = _sentinel,
+  }) {
     _value;
     return UiColorToken.fromTrusted(
       name: name == null ? _value.name : name as String,
@@ -196,14 +211,20 @@ final class _UiColorTokenCopyWith implements UiColorTokenCopyWith {
 class UiColorTokenMockData {
   UiColorTokenMockData._();
 
-  static UiColorToken single({int seed = 0, int depth = 0}) {
+  static UiColorToken single({
+    int seed = 0,
+    int depth = 0,
+  }) {
     return UiColorToken.fromTrusted(
       name: 'name-${seed}',
       alpha: seed % 97 + 918,
     );
   }
 
-  static UiColorToken? maybeSingle({int seed = 0, int depth = 0}) {
+  static UiColorToken? maybeSingle({
+    int seed = 0,
+    int depth = 0,
+  }) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -318,7 +339,10 @@ final class UiTypographyToken
     );
   }
 
-  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+  Map<String, Object?> toWire({
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding UiTypographyToken',
@@ -378,11 +402,17 @@ final class _UiTypographyTokenCopyWith implements UiTypographyTokenCopyWith {
 class UiTypographyTokenMockData {
   UiTypographyTokenMockData._();
 
-  static UiTypographyToken single({int seed = 0, int depth = 0}) {
+  static UiTypographyToken single({
+    int seed = 0,
+    int depth = 0,
+  }) {
     return UiTypographyToken.fromTrusted(name: 'name-${seed}');
   }
 
-  static UiTypographyToken? maybeSingle({int seed = 0, int depth = 0}) {
+  static UiTypographyToken? maybeSingle({
+    int seed = 0,
+    int depth = 0,
+  }) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -564,7 +594,10 @@ final class UiSpacing implements ZorphyValueBase, ZorphyBoundedWireEncodable {
     );
   }
 
-  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+  Map<String, Object?> toWire({
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding UiSpacing',
@@ -691,7 +724,10 @@ final class _UiSpacingCopyWith implements UiSpacingCopyWith {
 class UiSpacingMockData {
   UiSpacingMockData._();
 
-  static UiSpacing single({int seed = 0, int depth = 0}) {
+  static UiSpacing single({
+    int seed = 0,
+    int depth = 0,
+  }) {
     return UiSpacing.fromTrusted(
       xs: (seed % 97 + 835).toDouble() + 0.5,
       sm: (seed % 97 + 674).toDouble() + 0.5,
@@ -702,7 +738,10 @@ class UiSpacingMockData {
     );
   }
 
-  static UiSpacing? maybeSingle({int seed = 0, int depth = 0}) {
+  static UiSpacing? maybeSingle({
+    int seed = 0,
+    int depth = 0,
+  }) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -724,7 +763,11 @@ String _boundaryDescribe(Object? value) {
   return '${value.runtimeType} ("$clipped")';
 }
 
-T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
+T? _boundaryAs<T>(
+  Object? value,
+  String path,
+  List<FieldViolation> violations,
+) {
   if (value is T) {
     return value;
   }
@@ -775,8 +818,10 @@ final class UiColorTokenLenses {
 
   static String _getName(UiColorToken root) => root.name;
 
-  static UiColorToken _setName(UiColorToken root, String value) =>
-      root.copyWith(name: value);
+  static UiColorToken _setName(
+    UiColorToken root,
+    String value,
+  ) => root.copyWith(name: value);
 
   ZorphyLens<UiColorToken, int?> get alpha =>
       const ZorphyLens<UiColorToken, int?>(
@@ -787,8 +832,10 @@ final class UiColorTokenLenses {
 
   static int? _getAlpha(UiColorToken root) => root.alpha;
 
-  static UiColorToken _setAlpha(UiColorToken root, int? value) =>
-      root.copyWith(alpha: value);
+  static UiColorToken _setAlpha(
+    UiColorToken root,
+    int? value,
+  ) => root.copyWith(alpha: value);
 }
 
 /// Typed lenses over [UiTypographyToken] — one per writable field.
@@ -807,8 +854,10 @@ final class UiTypographyTokenLenses {
 
   static String _getName(UiTypographyToken root) => root.name;
 
-  static UiTypographyToken _setName(UiTypographyToken root, String value) =>
-      root.copyWith(name: value);
+  static UiTypographyToken _setName(
+    UiTypographyToken root,
+    String value,
+  ) => root.copyWith(name: value);
 }
 
 /// Typed lenses over [UiSpacing] — one per writable field.
@@ -826,8 +875,10 @@ final class UiSpacingLenses {
 
   static double? _getXs(UiSpacing root) => root.xs;
 
-  static UiSpacing _setXs(UiSpacing root, double? value) =>
-      root.copyWith(xs: value);
+  static UiSpacing _setXs(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(xs: value);
 
   ZorphyLens<UiSpacing, double?> get sm => const ZorphyLens<UiSpacing, double?>(
     path: UiSpacing.smPointer,
@@ -837,8 +888,10 @@ final class UiSpacingLenses {
 
   static double? _getSm(UiSpacing root) => root.sm;
 
-  static UiSpacing _setSm(UiSpacing root, double? value) =>
-      root.copyWith(sm: value);
+  static UiSpacing _setSm(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(sm: value);
 
   ZorphyLens<UiSpacing, double?> get md => const ZorphyLens<UiSpacing, double?>(
     path: UiSpacing.mdPointer,
@@ -848,8 +901,10 @@ final class UiSpacingLenses {
 
   static double? _getMd(UiSpacing root) => root.md;
 
-  static UiSpacing _setMd(UiSpacing root, double? value) =>
-      root.copyWith(md: value);
+  static UiSpacing _setMd(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(md: value);
 
   ZorphyLens<UiSpacing, double?> get lg => const ZorphyLens<UiSpacing, double?>(
     path: UiSpacing.lgPointer,
@@ -859,8 +914,10 @@ final class UiSpacingLenses {
 
   static double? _getLg(UiSpacing root) => root.lg;
 
-  static UiSpacing _setLg(UiSpacing root, double? value) =>
-      root.copyWith(lg: value);
+  static UiSpacing _setLg(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(lg: value);
 
   ZorphyLens<UiSpacing, double?> get xl => const ZorphyLens<UiSpacing, double?>(
     path: UiSpacing.xlPointer,
@@ -870,8 +927,10 @@ final class UiSpacingLenses {
 
   static double? _getXl(UiSpacing root) => root.xl;
 
-  static UiSpacing _setXl(UiSpacing root, double? value) =>
-      root.copyWith(xl: value);
+  static UiSpacing _setXl(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(xl: value);
 
   ZorphyLens<UiSpacing, double?> get xxl =>
       const ZorphyLens<UiSpacing, double?>(
@@ -882,8 +941,10 @@ final class UiSpacingLenses {
 
   static double? _getXxl(UiSpacing root) => root.xxl;
 
-  static UiSpacing _setXxl(UiSpacing root, double? value) =>
-      root.copyWith(xxl: value);
+  static UiSpacing _setXxl(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(xxl: value);
 }
 
 /// Typed field descriptors over [UiColorToken] — one
@@ -913,18 +974,25 @@ abstract final class UiColorTokenFields {
       );
 
   static final List<ZorphyField<UiColorToken, Object?>> all = List.unmodifiable(
-    [name.asObject, alpha.asObject],
+    [
+      name.asObject,
+      alpha.asObject,
+    ],
   );
 
   static String _getName(UiColorToken root) => root.name;
 
-  static UiColorToken _setName(UiColorToken root, String value) =>
-      root.copyWith(name: value);
+  static UiColorToken _setName(
+    UiColorToken root,
+    String value,
+  ) => root.copyWith(name: value);
 
   static int? _getAlpha(UiColorToken root) => root.alpha;
 
-  static UiColorToken _setAlpha(UiColorToken root, int? value) =>
-      root.copyWith(alpha: value);
+  static UiColorToken _setAlpha(
+    UiColorToken root,
+    int? value,
+  ) => root.copyWith(alpha: value);
 }
 
 /// Typed field descriptors over [UiTypographyToken] — one
@@ -945,12 +1013,18 @@ abstract final class UiTypographyTokenFields {
       );
 
   static final List<ZorphyField<UiTypographyToken, Object?>> all =
-      List.unmodifiable([name.asObject]);
+      List.unmodifiable(
+        [
+          name.asObject,
+        ],
+      );
 
   static String _getName(UiTypographyToken root) => root.name;
 
-  static UiTypographyToken _setName(UiTypographyToken root, String value) =>
-      root.copyWith(name: value);
+  static UiTypographyToken _setName(
+    UiTypographyToken root,
+    String value,
+  ) => root.copyWith(name: value);
 }
 
 /// Typed field descriptors over [UiSpacing] — one
@@ -1015,44 +1089,58 @@ abstract final class UiSpacingFields {
         set: _setXxl,
       );
 
-  static final List<ZorphyField<UiSpacing, Object?>> all = List.unmodifiable([
-    xs.asObject,
-    sm.asObject,
-    md.asObject,
-    lg.asObject,
-    xl.asObject,
-    xxl.asObject,
-  ]);
+  static final List<ZorphyField<UiSpacing, Object?>> all = List.unmodifiable(
+    [
+      xs.asObject,
+      sm.asObject,
+      md.asObject,
+      lg.asObject,
+      xl.asObject,
+      xxl.asObject,
+    ],
+  );
 
   static double? _getXs(UiSpacing root) => root.xs;
 
-  static UiSpacing _setXs(UiSpacing root, double? value) =>
-      root.copyWith(xs: value);
+  static UiSpacing _setXs(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(xs: value);
 
   static double? _getSm(UiSpacing root) => root.sm;
 
-  static UiSpacing _setSm(UiSpacing root, double? value) =>
-      root.copyWith(sm: value);
+  static UiSpacing _setSm(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(sm: value);
 
   static double? _getMd(UiSpacing root) => root.md;
 
-  static UiSpacing _setMd(UiSpacing root, double? value) =>
-      root.copyWith(md: value);
+  static UiSpacing _setMd(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(md: value);
 
   static double? _getLg(UiSpacing root) => root.lg;
 
-  static UiSpacing _setLg(UiSpacing root, double? value) =>
-      root.copyWith(lg: value);
+  static UiSpacing _setLg(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(lg: value);
 
   static double? _getXl(UiSpacing root) => root.xl;
 
-  static UiSpacing _setXl(UiSpacing root, double? value) =>
-      root.copyWith(xl: value);
+  static UiSpacing _setXl(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(xl: value);
 
   static double? _getXxl(UiSpacing root) => root.xxl;
 
-  static UiSpacing _setXxl(UiSpacing root, double? value) =>
-      root.copyWith(xxl: value);
+  static UiSpacing _setXxl(
+    UiSpacing root,
+    double? value,
+  ) => root.copyWith(xxl: value);
 }
 
 /// The reflection-free value descriptor for [UiColorToken] (arrrrny/zorphy#1167).
