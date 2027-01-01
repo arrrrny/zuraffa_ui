@@ -267,13 +267,23 @@ void main() {
       expect(find.text('October 2023'), findsOneWidget);
     });
     group('Keyboard navigation', () {
+      /// The day button for [dayText]. After #527 the button's label
+      /// Semantics merges onto the tappable, so focus lives on the button
+      /// node rather than the Text child; assert against the button.
+      Finder dayButtonFinder(String dayText) => find
+          .ancestor(
+            of: find.text(dayText).first,
+            matching: find.byType(ShadButton),
+          )
+          .first;
+
       /// Press Tab until the target day button is focused
       Future<void> focusDay(
         WidgetTester tester,
         String dayText, {
         int maxTabs = 31,
       }) async {
-        final finder = find.text(dayText).first;
+        final finder = dayButtonFinder(dayText);
 
         for (var i = 0; i < maxTabs; i++) {
           final semantics = tester.getSemantics(finder);
@@ -301,8 +311,7 @@ void main() {
 
       /// Check if a day is focused
       bool isFocused(WidgetTester tester, String dayText) {
-        final finder = find.text(dayText).first;
-        final semantics = tester.getSemantics(finder);
+        final semantics = tester.getSemantics(dayButtonFinder(dayText));
         return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
       }
 
