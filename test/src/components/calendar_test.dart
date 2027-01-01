@@ -273,11 +273,20 @@ void main() {
         String dayText, {
         int maxTabs = 31,
       }) async {
-        final finder = find.text(dayText).first;
+        // Focus lands on the enclosing ShadButton (the focusable day
+        // button), not on the Text node inside it, so assert on the
+        // button's semantics rather than the text node's.
+        Future<bool> dayButtonFocused() async {
+          final finder = find.ancestor(
+            of: find.text(dayText).first,
+            matching: find.byType(ShadButton),
+          );
+          final semantics = tester.getSemantics(finder);
+          return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
+        }
 
         for (var i = 0; i < maxTabs; i++) {
-          final semantics = tester.getSemantics(finder);
-          if (semantics.flagsCollection.isFocused.toBoolOrNull() ?? false) {
+          if (await dayButtonFocused()) {
             return;
           }
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -285,9 +294,8 @@ void main() {
         }
 
         // Final check
-        final finalSemantics = tester.getSemantics(finder);
         expect(
-          finalSemantics.flagsCollection.isFocused,
+          await dayButtonFocused(),
           isTrue,
           reason: 'Could not focus day $dayText after $maxTabs tabs',
         );
@@ -299,9 +307,13 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      /// Check if a day is focused
+      /// Check if a day is focused (focus lands on the day's ShadButton,
+      /// not on the Text node inside it)
       bool isFocused(WidgetTester tester, String dayText) {
-        final finder = find.text(dayText).first;
+        final finder = find.ancestor(
+          of: find.text(dayText).first,
+          matching: find.byType(ShadButton),
+        );
         final semantics = tester.getSemantics(finder);
         return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
       }
