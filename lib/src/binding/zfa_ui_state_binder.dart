@@ -118,6 +118,10 @@ final class ZfaUiStateBinder {
   /// Registers [lens] for [pointer] over [state], coercing text through
   /// [coercion].
   ///
+  /// When [patch] is given, writes install their new root through it (the
+  /// host's `ZfaController.patchUiState` seam) instead of assigning
+  /// [state].value directly; omitting it keeps the direct assignment.
+  ///
   /// Replaces any previous registration for the same pointer. Throws an
   /// [ArgumentError] when [pointer] is not a `ui:<jsonPointer>` binding.
   void register<S, V>({
@@ -125,6 +129,7 @@ final class ZfaUiStateBinder {
     required ZfaSignal<S> state,
     required ZorphyLens<S, V> lens,
     required ZfaInputCoercion<V> coercion,
+    void Function(S next)? patch,
   }) {
     final parsed = ZfaUiPointer.tryParse(pointer);
     if (parsed == null) {
@@ -134,12 +139,20 @@ final class ZfaUiStateBinder {
         'not a ui:<jsonPointer> binding',
       );
     }
-    final binding = ZfaTwoWayBinding<S, V>.direct(
-      pointer: parsed,
-      lens: lens,
-      state: state,
-      coercion: coercion,
-    );
+    final binding = patch == null
+        ? ZfaTwoWayBinding<S, V>.direct(
+            pointer: parsed,
+            lens: lens,
+            state: state,
+            coercion: coercion,
+          )
+        : ZfaTwoWayBinding<S, V>(
+            pointer: parsed,
+            lens: lens,
+            state: state,
+            coercion: coercion,
+            patch: patch,
+          );
     _bindings[parsed.pointer] = ZfaUiStateBinding._(
       pointer: parsed.pointer,
       read: () => binding.value,
