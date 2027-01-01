@@ -273,15 +273,16 @@ void main() {
         String dayText, {
         int maxTabs = 31,
       }) async {
-        // The day's focusable is the ShadButton whose label is the day text; the
-        // Text child is not itself the focused semantics node, so assert focus
-        // on the day button (matching the "day button is focused" intent).
+        // The day's focusable is the ShadButton whose label is the day
+        // text; the Text child is not itself the focused semantics node,
+        // so assert focus on the day button (matching the "day button is
+        // focused" intent).
         final finder = find
             .byWidgetPredicate(
               (w) =>
                   w is ShadButton &&
                   w.child is Text &&
-                  (w.child as Text).data == dayText,
+                  (w.child! as Text).data == dayText,
             )
             .first;
 
@@ -311,15 +312,16 @@ void main() {
 
       /// Check if a day is focused
       bool isFocused(WidgetTester tester, String dayText) {
-        // The day's focusable is the ShadButton whose label is the day text; the
-        // Text child is not itself the focused semantics node, so assert focus
-        // on the day button (matching the "day button is focused" intent).
+        // The day's focusable is the ShadButton whose label is the day
+        // text; the Text child is not itself the focused semantics node,
+        // so assert focus on the day button (matching the "day button is
+        // focused" intent).
         final finder = find
             .byWidgetPredicate(
               (w) =>
                   w is ShadButton &&
                   w.child is Text &&
-                  (w.child as Text).data == dayText,
+                  (w.child! as Text).data == dayText,
             )
             .first;
         final semantics = tester.getSemantics(finder);
