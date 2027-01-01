@@ -406,7 +406,7 @@ class UiScreenBoundaryParser {
       final slotEntries = <MapEntry<String, UiNode>>[
         for (final entry in slotNames.entries)
           if (entry.value != null &&
-              !children.any((c) => identical(c, entry.value!)))
+              !children.any((c) => identical(c, entry.value)))
             MapEntry<String, UiNode>(entry.key, entry.value!),
       ];
       for (var i = children.length - 1; i >= 0; i--) {
