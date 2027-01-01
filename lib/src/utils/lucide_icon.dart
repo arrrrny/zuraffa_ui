@@ -75,4 +75,5 @@ Map<String, IconData> _buildLucideMap() => {
   'play': LucideIcons.play,
   'pause': LucideIcons.pause,
   'loaderCircle': LucideIcons.loaderCircle,
+  'shoppingCart': LucideIcons.shoppingCart,
 };

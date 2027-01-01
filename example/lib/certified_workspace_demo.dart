@@ -9,10 +9,7 @@ import 'package:zuraffa_ui/zuraffa_ui.dart';
 /// [ZfaContextMenuSurface], [ZfaContextMenuEntry], [ZfaCommandPalette],
 /// and [ZfaCommand].
 class CertifiedWorkspaceDemo extends StatefulWidget {
-  const CertifiedWorkspaceDemo({
-    super.key,
-    this.onCommandExecuted,
-  });
+  const CertifiedWorkspaceDemo({super.key, this.onCommandExecuted});
 
   final ValueChanged<String>? onCommandExecuted;
 
