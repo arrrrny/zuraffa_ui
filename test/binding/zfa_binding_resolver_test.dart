@@ -858,6 +858,7 @@ void main() {
       // is the validator's recursion, not the decoder). The fixed iterative
       // walk rejects it at maxDepth with a FormatException that _bindStoreQuery
       // maps to an invalidQuery diagnostic.
+
       final where = Uri.encodeQueryComponent(deepNotWhereJson(30000));
       final bound = resolver.bind('store-query:UiScreenDocument?where=$where');
       expect(
@@ -906,6 +907,7 @@ void main() {
         // looks identical to correct suppression. A DIFFERENT deep value is the
         // real symptom — the unfixed recursive _sameValue overflows and leaves
         // the binding stale.
+
         final oldDeep = buildDeep(300000, 'old');
         final slice = ZfaSignal<Object?>(owner, oldDeep);
         domainState.register('/deep', slice);
@@ -920,6 +922,7 @@ void main() {
         // in this signal runtime — so the value identity is the reliable
         // observable of "no
         // overflow, no stale".
+
         expect(() => slice.value = newDeep, returnsNormally);
         expect(
           identical(bound.value, newDeep),
