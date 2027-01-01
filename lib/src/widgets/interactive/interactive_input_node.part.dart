@@ -125,7 +125,13 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
         // forces a rebuild (issue #514).
         if (twoWay.lastReconciledValue == next) return;
         _lastValue = next;
-        twoWay.applyExternal(revision: ++_externalRevision);
+        final update = twoWay.applyExternal(revision: ++_externalRevision);
+        // A deferred patch surfaces as a conflict affordance and an unrelated
+        // patch can clear one; both need a parent rebuild to show or hide it.
+        if (update == ZfaExternalUpdate.deferred ||
+            update == ZfaExternalUpdate.unrelated) {
+          zfaSafeSetState(this, () => setState(() {}));
+        }
       } else {
         if (next == _lastValue) return;
         _lastValue = next;
@@ -260,6 +266,9 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
       helper = widget.node.helperText;
       helperIsError = false;
     }
+    // A remote patch held back while the field holds uncommitted text is a
+    // conflict the user can resolve; with none, the tree is exactly as before.
+    final pendingExternal = _twoWay?.hasPendingExternal ?? false;
     return Semantics(
       label: label,
       textField: true,
@@ -288,6 +297,30 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
                 ),
               ),
             ),
+            if (pendingExternal)
+              Semantics(
+                label: 'Remote update waiting for this field',
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        'Remote update waiting',
+                        style: theme.textTheme.small.copyWith(
+                          color: theme.colorScheme.mutedForeground,
+                        ),
+                      ),
+                    ),
+                    ShadButton(
+                      onPressed: () {
+                        _twoWay?.acceptExternal();
+                        setState(() => _error = null);
+                      },
+                      height: 0,
+                      child: const Text('Use remote value'),
+                    ),
+                  ],
+                ),
+              ),
             if (helper != null)
               Text(
                 helper,
