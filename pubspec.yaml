@@ -65,10 +65,13 @@ dependencies:
   # The pure-Dart half of the v8 AST (#194) — a workspace member here, its own
   # publishable archive at release time.
   zuraffa_ast: ^8.0.0-dev.72
-  # Pinned to the 8.0.0-dev.70 train line; the facade is re-emitted from this
+  # Pinned to the 8.0.0-dev.75 train line; the facade is re-emitted from this
   # core line (arrrrny/zuraffa#2507, arrrrny/zuraffa_codegen#1179), so a fresh
   # resolve cannot pick a core the facade cannot compile against.
-  zuraffa_core: ^8.0.0-dev.72
+  # Minimum .75: #881 re-exported zorphy_annotation's `Field` unqualified;
+  # .72 and earlier hide it (#2618), which breaks
+  # test/binding/zfa_binding_resolver_test.dart under `flutter pub downgrade`.
+  zuraffa_core: ^8.0.0-dev.75
   # The Layer-3 Flutter runtime facade (ZfaScope, ZuraffaAppRunner, …). The
   # UI stack composes with it instead of parallel-wiring a second app/runtime
   # mechanism: ZuraffaApp scopes the runtime container and the navigation port
