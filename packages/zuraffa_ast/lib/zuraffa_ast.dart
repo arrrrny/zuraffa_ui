@@ -21,6 +21,7 @@ export 'src/ast/ui_contract_patch_frame.dart';
 export 'src/ast/ui_intent_template.dart';
 export 'src/ast/ui_localization.dart';
 export 'src/ast/ui_node.dart';
+export 'src/ast/ui_node_traversal.dart';
 export 'src/ast/ui_projection_guard.dart';
 export 'src/ast/ui_screen_document.dart';
 export 'src/ast/ui_screen_live_patch_frame.dart';

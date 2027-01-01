@@ -402,6 +402,7 @@ class ShadToggle extends StatelessWidget {
 
     return MergeSemantics(
       child: Semantics(
+        enabled: enabled,
         toggled: mutuallyExclusive ? null : value,
         checked: mutuallyExclusive ? value : null,
         inMutuallyExclusiveGroup: mutuallyExclusive ? true : null,

@@ -18,3 +18,6 @@ part 'calendar/shad_calendar_base.dart';
 part 'calendar/shad_calendar.dart';
 part 'calendar/shad_calendar_state_helpers.dart';
 part 'calendar/shad_calendar_state.dart';
+part 'calendar/shad_calendar_day_widgets.dart';
+part 'calendar/shad_calendar_build.dart';
+part 'calendar/shad_calendar_month_grid.dart';

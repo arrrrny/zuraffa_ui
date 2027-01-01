@@ -49,6 +49,12 @@
 ///   `UiScreenDocumentPatch` with the live-protocol revision.
 library;
 
+// The canonical traversal helper and the machine-readable JSON-schema
+// vocabularies live in `package:zuraffa_ast` (#494) and are re-exported here
+// so `package:zuraffa_ui/ast.dart` matches `package:zuraffa_ast/zuraffa_ast.dart`.
+export 'package:zuraffa_ast/src/ast/ui_node_traversal.dart';
+export 'package:zuraffa_ast/src/schema/ui_screen_json_schema.dart';
+
 // AST
 export 'src/ast/ui_contract_id.dart';
 export 'src/ast/ui_contract_patch_frame.dart';

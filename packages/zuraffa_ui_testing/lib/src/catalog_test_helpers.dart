@@ -9,57 +9,38 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
+import 'package:zuraffa_ui/ast.dart' as ui_ast;
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 
-/// Every node of [node]'s subtree, slots and templates included.
-Iterable<UiNode> walkUiNodes(UiNode node) sync* {
-  yield node;
-  if (node is LayoutUiNode) {
-    for (final child in node.children) {
-      yield* walkUiNodes(child);
-    }
-    if (node is ZfaResponsiveScaffoldNode) {
-      for (final slot in <UiNode?>[
-        node.appBar,
-        node.body,
-        node.bottomBar,
-        node.drawer,
-        node.rail,
-      ]) {
-        if (slot != null && !node.children.contains(slot)) {
-          yield* walkUiNodes(slot);
-        }
-      }
-    }
-  } else if (node is AsyncBoundaryUiNode) {
-    for (final template in <UiNode?>[
-      node.loadingNode,
-      node.errorNode,
-      node.contentNode,
-    ]) {
-      if (template != null) yield* walkUiNodes(template);
-    }
-  } else if (node is CollectionUiNode) {
-    for (final item in node.items) {
-      yield* walkUiNodes(item);
-    }
-    final template = node.itemTemplate;
-    if (template != null) yield* walkUiNodes(template);
-  }
-}
+/// The canonical traversal from `package:zuraffa_ast` (re-exported by
+/// `package:zuraffa_ui/ast.dart`, #494); this forwarder keeps the historical
+/// import path for existing callers while the logic lives in one place.
+Iterable<UiNode> walkUiNodes(UiNode node) => ui_ast.walkUiNodes(node);
 
 /// The same document as [catalog] with the text node [contractId] replaced.
+///
+/// Fails closed: an empty [contractId], or one that does not name a node in
+/// [catalog], throws a [StateError] instead of silently returning the document
+/// unchanged, so a typo'd or absent contract id can never pass as a no-op.
 UiScreenDocument catalogWithText(
   UiScreenDocument catalog,
   String contractId,
   String text,
 ) {
+  if (contractId.isEmpty) {
+    throw StateError('catalogWithText: contractId must not be empty');
+  }
   final wire = jsonDecode(jsonEncode(catalog.toWire())) as Map<String, Object?>;
+  var matched = false;
   void walk(Object? node) {
     if (node is Map<String, Object?>) {
-      if (node['contractId'] == contractId) node['text'] = text;
+      if (node['contractId'] == contractId) {
+        node['text'] = text;
+        matched = true;
+      }
       node.values.forEach(walk);
     } else if (node is List<Object?>) {
       node.forEach(walk);
@@ -67,6 +48,11 @@ UiScreenDocument catalogWithText(
   }
 
   walk(wire);
+  if (!matched) {
+    throw StateError(
+      'catalogWithText: contractId "$contractId" not found in catalog',
+    );
+  }
   final decoded = UiScreenDocument.fromWire(wire);
   return switch (decoded) {
     BoundaryOk<UiScreenDocument>(:final value) => value,

@@ -25,6 +25,7 @@
 ///    closed to `false` (hidden / disabled).
 library;
 
+import 'package:zuraffa_ast/zuraffa_ast.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
 part 'ui_expression_compiler.part.dart';
