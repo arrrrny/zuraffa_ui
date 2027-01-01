@@ -23,8 +23,9 @@ void main() {
     testWidgets('renders single variant correctly', (
       WidgetTester tester,
     ) async {
-      final now = DateTime.now();
-      final initialMonth = DateTime(now.year, now.month);
+      // #536: pinned to a fixed date — no host wall clock, so the test
+      // cannot flake across month/year boundaries.
+      final initialMonth = DateTime(2026, 6);
       await tester.pumpWidget(
         createTestWidget(
           ShadCalendar(
@@ -33,9 +34,8 @@ void main() {
         ),
       );
 
-      // Check if the current month is displayed in the header
-      final monthYearText = DateFormat('MMMM y').format(initialMonth);
-      expect(find.text(monthYearText), findsOneWidget);
+      // Check the pinned month is displayed in the header
+      expect(find.text('June 2026'), findsOneWidget);
 
       // Check navigation buttons are present
       expect(find.byType(ShadIconButton), findsNWidgets(2));
@@ -78,6 +78,50 @@ void main() {
         ),
       );
       expect(weekdayTexts.length, 7); // 7 weekdays
+    });
+
+    // #536: deterministic leap-year boundary — February 2024 has 29 days,
+    // so days 1-29 render and 30/31 do not.
+    testWidgets('renders 29 days for leap-year February 2024', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        createTestWidget(
+          ShadCalendar(
+            initialMonth: DateTime(2024, 2),
+            showOutsideDays: false,
+          ),
+        ),
+      );
+
+      expect(find.text('February 2024'), findsOneWidget);
+      for (var day = 1; day <= 29; day++) {
+        expect(find.text('$day'), findsOneWidget, reason: 'day $day');
+      }
+      // A 29-day month must not render a 30th or 31st.
+      expect(find.text('30'), findsNothing);
+      expect(find.text('31'), findsNothing);
+    });
+
+    // #536 adversarial edge: the same month in a non-leap year has 28 days —
+    // proves the 29 above is the leap year, not a fixed grid size.
+    testWidgets('renders 28 days for non-leap February 2023', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        createTestWidget(
+          ShadCalendar(
+            initialMonth: DateTime(2023, 2),
+            showOutsideDays: false,
+          ),
+        ),
+      );
+
+      expect(find.text('February 2023'), findsOneWidget);
+      for (var day = 1; day <= 28; day++) {
+        expect(find.text('$day'), findsOneWidget, reason: 'day $day');
+      }
+      expect(find.text('29'), findsNothing);
     });
 
     testWidgets('renders multiple variant correctly', (
@@ -267,36 +311,19 @@ void main() {
       expect(find.text('October 2023'), findsOneWidget);
     });
     group('Keyboard navigation', () {
-      /// True when the day button for [dayText] currently holds keyboard focus.
-      /// Detects focus via the focused button (FocusManager) rather than the
-      /// text node's semantics flag: the a5f3ec52 button semantics restructure
-      /// moved that flag off the text node, while real focus still lands on the
-      /// day button and arrow keys move it between days.
-      bool isDayFocused(WidgetTester tester, String dayText) {
-        final f = FocusManager.instance.primaryFocus;
-        if (f == null) return false;
-        final el = f.context;
-        if (el is! Element) return false;
-        Element? focusedBtn;
-        el.visitAncestorElements((e) {
-          if (e.widget is ShadButton) {
-            focusedBtn = e;
-            return false;
-          }
-          return true;
-        });
-        if (focusedBtn == null) return false;
-        if (find.text(dayText).evaluate().isEmpty) return false;
-        final textEl = tester.element(find.text(dayText).first);
-        Element? dayBtn;
-        textEl.visitAncestorElements((e) {
-          if (e.widget is ShadButton) {
-            dayBtn = e;
-            return false;
-          }
-          return true;
-        });
-        return dayBtn != null && dayBtn == focusedBtn;
+      /// The focusable day button for a day label.
+      ///
+      /// The label is a plain [Text] rendered *inside* the [ShadButton]; focus
+      /// lives on the button, not the Text node, so focus assertions must query
+      /// the button. (#599 — the helper used to read the Text node, whose
+      /// semantics never report the button's focus.)
+      Finder dayButtonFinder(String dayText) {
+        return find
+            .ancestor(
+              of: find.text(dayText).first,
+              matching: find.byType(ShadButton),
+            )
+            .first;
       }
 
       /// Press Tab until the target day button is focused
@@ -305,8 +332,11 @@ void main() {
         String dayText, {
         int maxTabs = 31,
       }) async {
+        final finder = dayButtonFinder(dayText);
+
         for (var i = 0; i < maxTabs; i++) {
-          if (isDayFocused(tester, dayText)) {
+          final semantics = tester.getSemantics(finder);
+          if (semantics.flagsCollection.isFocused.toBoolOrNull() ?? false) {
             return;
           }
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -314,8 +344,9 @@ void main() {
         }
 
         // Final check
+        final finalSemantics = tester.getSemantics(finder);
         expect(
-          isDayFocused(tester, dayText),
+          finalSemantics.flagsCollection.isFocused,
           isTrue,
           reason: 'Could not focus day $dayText after $maxTabs tabs',
         );
@@ -327,11 +358,12 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      /// Check if a day is focused — see isDayFocused for why semantics are
-      /// not used; the button semantics restructure moved the flag off the
-      /// text node.
-      bool isFocused(WidgetTester tester, String dayText) =>
-          isDayFocused(tester, dayText);
+      /// Check if a day is focused
+      bool isFocused(WidgetTester tester, String dayText) {
+        final finder = dayButtonFinder(dayText);
+        final semantics = tester.getSemantics(finder);
+        return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
+      }
 
       testWidgets('GIVEN a day button is focused '
           'AND right arrow key is pressed '
