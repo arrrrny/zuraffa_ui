@@ -188,10 +188,7 @@ final class UiMigrationDiagnostic
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding UiMigrationDiagnostic',
@@ -297,10 +294,7 @@ final class _UiMigrationDiagnosticCopyWith
 class UiMigrationDiagnosticMockData {
   UiMigrationDiagnosticMockData._();
 
-  static UiMigrationDiagnostic single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static UiMigrationDiagnostic single({int seed = 0, int depth = 0}) {
     return UiMigrationDiagnostic.fromTrusted(
       document: 'document-${seed}',
       jsonPointer: 'jsonpointer-${seed}',
@@ -311,10 +305,7 @@ class UiMigrationDiagnosticMockData {
     );
   }
 
-  static UiMigrationDiagnostic? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static UiMigrationDiagnostic? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -339,11 +330,7 @@ String _boundaryDescribe(Object? value) {
   return '${value.runtimeType} ("$clipped")';
 }
 
-T? _boundaryAs<T>(
-  Object? value,
-  String path,
-  List<FieldViolation> violations,
-) {
+T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
   if (value is T) {
     return value;
   }
@@ -490,15 +477,13 @@ abstract final class UiMigrationDiagnosticFields {
   );
 
   static final List<ZorphyField<UiMigrationDiagnostic, Object?>> all =
-      List.unmodifiable(
-        [
-          document.asObject,
-          jsonPointer.asObject,
-          reason.asObject,
-          targetApi.asObject,
-          kind.asObject,
-        ],
-      );
+      List.unmodifiable([
+        document.asObject,
+        jsonPointer.asObject,
+        reason.asObject,
+        targetApi.asObject,
+        kind.asObject,
+      ]);
 
   static String _getDocument(UiMigrationDiagnostic root) => root.document;
 

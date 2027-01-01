@@ -7,10 +7,7 @@ final class _ZorphyCopyWithSentinel {
 }
 
 const Object _sentinel = _ZorphyCopyWithSentinel();
-bool _zorphyCopyWithIdentical(
-  Object? a,
-  Object? b,
-) {
+bool _zorphyCopyWithIdentical(Object? a, Object? b) {
   return identical(a, b);
 }
 
@@ -548,10 +545,7 @@ sealed class UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable {
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     final value = this;
     if (value is ZfaColumnNode)
       return value.toWire(depth: depth, maxDepth: maxDepth);
@@ -2077,10 +2071,7 @@ sealed class LayoutUiNode extends UiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     final value = this;
     if (value is ZfaColumnNode)
       return value.toWire(depth: depth, maxDepth: maxDepth);
@@ -2834,10 +2825,7 @@ final class ZfaColumnNode extends LayoutUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaColumnNode',
@@ -3296,10 +3284,7 @@ final class ZfaRowNode extends LayoutUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaRowNode',
@@ -3752,10 +3737,7 @@ final class ZfaStackNode extends LayoutUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaStackNode',
@@ -4247,10 +4229,7 @@ final class ZfaGridNode extends LayoutUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaGridNode',
@@ -4753,10 +4732,7 @@ final class ZfaCardNode extends LayoutUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaCardNode',
@@ -5243,10 +5219,7 @@ final class ZfaWrapNode extends LayoutUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaWrapNode',
@@ -5742,10 +5715,7 @@ final class ZfaTabsNode extends LayoutUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaTabsNode',
@@ -6247,10 +6217,7 @@ final class ZfaAccordionNode extends LayoutUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaAccordionNode',
@@ -6698,10 +6665,7 @@ final class ZfaScrollNode extends LayoutUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaScrollNode',
@@ -7256,10 +7220,7 @@ final class ZfaResponsiveScaffoldNode extends LayoutUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaResponsiveScaffoldNode',
@@ -7731,10 +7692,7 @@ sealed class DisplayUiNode extends UiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     final value = this;
     if (value is ZfaTextNode)
       return value.toWire(depth: depth, maxDepth: maxDepth);
@@ -8473,10 +8431,7 @@ final class ZfaTextNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaTextNode',
@@ -8847,10 +8802,7 @@ final class ZfaBadgeNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaBadgeNode',
@@ -9243,10 +9195,7 @@ final class ZfaImageNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaImageNode',
@@ -9679,10 +9628,7 @@ final class ZfaPriceTagNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaPriceTagNode',
@@ -10089,10 +10035,7 @@ final class ZfaIconNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaIconNode',
@@ -10487,10 +10430,7 @@ final class ZfaProgressNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaProgressNode',
@@ -10845,10 +10785,7 @@ final class ZfaDividerNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaDividerNode',
@@ -11166,10 +11103,7 @@ final class ZfaSpacerNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaSpacerNode',
@@ -11510,10 +11444,7 @@ final class ZfaAvatarNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaAvatarNode',
@@ -11892,10 +11823,7 @@ final class ZfaAlertNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaAlertNode',
@@ -12288,10 +12216,7 @@ final class ZfaMetricNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaMetricNode',
@@ -12670,10 +12595,7 @@ final class ZfaRatingNode extends DisplayUiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding ZfaRatingNode',
@@ -13292,10 +13214,7 @@ final class InteractiveUiNode extends UiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding InteractiveUiNode',
@@ -13992,10 +13911,7 @@ final class CollectionUiNode extends UiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding CollectionUiNode',
@@ -14416,10 +14332,7 @@ final class SlotUiNode extends UiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding SlotUiNode',
@@ -14850,10 +14763,7 @@ final class AsyncBoundaryUiNode extends UiNode
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding AsyncBoundaryUiNode',
@@ -15021,10 +14931,7 @@ final class _AsyncBoundaryUiNodeCopyWith
 class UiNodeMockData {
   UiNodeMockData._();
 
-  static UiNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static UiNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'UiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15061,10 +14968,7 @@ class UiNodeMockData {
     };
   }
 
-  static UiNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static UiNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15080,10 +14984,7 @@ class UiNodeMockData {
 class LayoutUiNodeMockData {
   LayoutUiNodeMockData._();
 
-  static LayoutUiNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static LayoutUiNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'LayoutUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15104,10 +15005,7 @@ class LayoutUiNodeMockData {
     };
   }
 
-  static LayoutUiNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static LayoutUiNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15123,10 +15021,7 @@ class LayoutUiNodeMockData {
 class ZfaColumnNodeMockData {
   ZfaColumnNodeMockData._();
 
-  static ZfaColumnNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaColumnNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaColumnNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15145,10 +15040,7 @@ class ZfaColumnNodeMockData {
     );
   }
 
-  static ZfaColumnNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaColumnNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15164,10 +15056,7 @@ class ZfaColumnNodeMockData {
 class ZfaRowNodeMockData {
   ZfaRowNodeMockData._();
 
-  static ZfaRowNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaRowNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaRowNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15186,10 +15075,7 @@ class ZfaRowNodeMockData {
     );
   }
 
-  static ZfaRowNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaRowNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15205,10 +15091,7 @@ class ZfaRowNodeMockData {
 class ZfaStackNodeMockData {
   ZfaStackNodeMockData._();
 
-  static ZfaStackNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaStackNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaStackNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15227,10 +15110,7 @@ class ZfaStackNodeMockData {
     );
   }
 
-  static ZfaStackNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaStackNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15246,10 +15126,7 @@ class ZfaStackNodeMockData {
 class ZfaGridNodeMockData {
   ZfaGridNodeMockData._();
 
-  static ZfaGridNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaGridNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaGridNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15270,10 +15147,7 @@ class ZfaGridNodeMockData {
     );
   }
 
-  static ZfaGridNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaGridNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15289,10 +15163,7 @@ class ZfaGridNodeMockData {
 class ZfaCardNodeMockData {
   ZfaCardNodeMockData._();
 
-  static ZfaCardNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaCardNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaCardNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15311,10 +15182,7 @@ class ZfaCardNodeMockData {
     );
   }
 
-  static ZfaCardNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaCardNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15330,10 +15198,7 @@ class ZfaCardNodeMockData {
 class ZfaWrapNodeMockData {
   ZfaWrapNodeMockData._();
 
-  static ZfaWrapNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaWrapNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaWrapNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15354,10 +15219,7 @@ class ZfaWrapNodeMockData {
     );
   }
 
-  static ZfaWrapNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaWrapNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15373,10 +15235,7 @@ class ZfaWrapNodeMockData {
 class ZfaTabsNodeMockData {
   ZfaTabsNodeMockData._();
 
-  static ZfaTabsNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaTabsNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaTabsNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15395,10 +15254,7 @@ class ZfaTabsNodeMockData {
     );
   }
 
-  static ZfaTabsNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaTabsNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15414,10 +15270,7 @@ class ZfaTabsNodeMockData {
 class ZfaAccordionNodeMockData {
   ZfaAccordionNodeMockData._();
 
-  static ZfaAccordionNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaAccordionNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaAccordionNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15437,10 +15290,7 @@ class ZfaAccordionNodeMockData {
     );
   }
 
-  static ZfaAccordionNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaAccordionNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15459,10 +15309,7 @@ class ZfaAccordionNodeMockData {
 class ZfaScrollNodeMockData {
   ZfaScrollNodeMockData._();
 
-  static ZfaScrollNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaScrollNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaScrollNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15480,10 +15327,7 @@ class ZfaScrollNodeMockData {
     );
   }
 
-  static ZfaScrollNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaScrollNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15499,10 +15343,7 @@ class ZfaScrollNodeMockData {
 class ZfaResponsiveScaffoldNodeMockData {
   ZfaResponsiveScaffoldNodeMockData._();
 
-  static ZfaResponsiveScaffoldNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaResponsiveScaffoldNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaResponsiveScaffoldNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15524,10 +15365,7 @@ class ZfaResponsiveScaffoldNodeMockData {
     );
   }
 
-  static ZfaResponsiveScaffoldNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaResponsiveScaffoldNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15546,10 +15384,7 @@ class ZfaResponsiveScaffoldNodeMockData {
 class DisplayUiNodeMockData {
   DisplayUiNodeMockData._();
 
-  static DisplayUiNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static DisplayUiNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'DisplayUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15572,10 +15407,7 @@ class DisplayUiNodeMockData {
     };
   }
 
-  static DisplayUiNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static DisplayUiNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15591,10 +15423,7 @@ class DisplayUiNodeMockData {
 class ZfaTextNodeMockData {
   ZfaTextNodeMockData._();
 
-  static ZfaTextNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaTextNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaTextNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15613,10 +15442,7 @@ class ZfaTextNodeMockData {
     );
   }
 
-  static ZfaTextNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaTextNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15632,10 +15458,7 @@ class ZfaTextNodeMockData {
 class ZfaBadgeNodeMockData {
   ZfaBadgeNodeMockData._();
 
-  static ZfaBadgeNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaBadgeNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaBadgeNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15651,10 +15474,7 @@ class ZfaBadgeNodeMockData {
     );
   }
 
-  static ZfaBadgeNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaBadgeNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15670,10 +15490,7 @@ class ZfaBadgeNodeMockData {
 class ZfaImageNodeMockData {
   ZfaImageNodeMockData._();
 
-  static ZfaImageNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaImageNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaImageNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15693,10 +15510,7 @@ class ZfaImageNodeMockData {
     );
   }
 
-  static ZfaImageNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaImageNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15712,10 +15526,7 @@ class ZfaImageNodeMockData {
 class ZfaPriceTagNodeMockData {
   ZfaPriceTagNodeMockData._();
 
-  static ZfaPriceTagNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaPriceTagNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaPriceTagNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15733,10 +15544,7 @@ class ZfaPriceTagNodeMockData {
     );
   }
 
-  static ZfaPriceTagNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaPriceTagNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15755,10 +15563,7 @@ class ZfaPriceTagNodeMockData {
 class ZfaIconNodeMockData {
   ZfaIconNodeMockData._();
 
-  static ZfaIconNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaIconNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaIconNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15777,10 +15582,7 @@ class ZfaIconNodeMockData {
     );
   }
 
-  static ZfaIconNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaIconNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15796,10 +15598,7 @@ class ZfaIconNodeMockData {
 class ZfaProgressNodeMockData {
   ZfaProgressNodeMockData._();
 
-  static ZfaProgressNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaProgressNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaProgressNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15816,10 +15615,7 @@ class ZfaProgressNodeMockData {
     );
   }
 
-  static ZfaProgressNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaProgressNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15838,10 +15634,7 @@ class ZfaProgressNodeMockData {
 class ZfaDividerNodeMockData {
   ZfaDividerNodeMockData._();
 
-  static ZfaDividerNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaDividerNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaDividerNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15857,10 +15650,7 @@ class ZfaDividerNodeMockData {
     );
   }
 
-  static ZfaDividerNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaDividerNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15876,10 +15666,7 @@ class ZfaDividerNodeMockData {
 class ZfaSpacerNodeMockData {
   ZfaSpacerNodeMockData._();
 
-  static ZfaSpacerNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaSpacerNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaSpacerNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15894,10 +15681,7 @@ class ZfaSpacerNodeMockData {
     );
   }
 
-  static ZfaSpacerNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaSpacerNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15913,10 +15697,7 @@ class ZfaSpacerNodeMockData {
 class ZfaAvatarNodeMockData {
   ZfaAvatarNodeMockData._();
 
-  static ZfaAvatarNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaAvatarNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaAvatarNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15933,10 +15714,7 @@ class ZfaAvatarNodeMockData {
     );
   }
 
-  static ZfaAvatarNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaAvatarNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15952,10 +15730,7 @@ class ZfaAvatarNodeMockData {
 class ZfaAlertNodeMockData {
   ZfaAlertNodeMockData._();
 
-  static ZfaAlertNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaAlertNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaAlertNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -15973,10 +15748,7 @@ class ZfaAlertNodeMockData {
     );
   }
 
-  static ZfaAlertNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaAlertNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -15992,10 +15764,7 @@ class ZfaAlertNodeMockData {
 class ZfaMetricNodeMockData {
   ZfaMetricNodeMockData._();
 
-  static ZfaMetricNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaMetricNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaMetricNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -16013,10 +15782,7 @@ class ZfaMetricNodeMockData {
     );
   }
 
-  static ZfaMetricNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaMetricNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -16032,10 +15798,7 @@ class ZfaMetricNodeMockData {
 class ZfaRatingNodeMockData {
   ZfaRatingNodeMockData._();
 
-  static ZfaRatingNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaRatingNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'ZfaRatingNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -16052,10 +15815,7 @@ class ZfaRatingNodeMockData {
     );
   }
 
-  static ZfaRatingNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static ZfaRatingNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -16071,10 +15831,7 @@ class ZfaRatingNodeMockData {
 class InteractiveUiNodeMockData {
   InteractiveUiNodeMockData._();
 
-  static InteractiveUiNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static InteractiveUiNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'InteractiveUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -16102,10 +15859,7 @@ class InteractiveUiNodeMockData {
     );
   }
 
-  static InteractiveUiNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static InteractiveUiNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -16124,10 +15878,7 @@ class InteractiveUiNodeMockData {
 class CollectionUiNodeMockData {
   CollectionUiNodeMockData._();
 
-  static CollectionUiNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static CollectionUiNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'CollectionUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -16148,10 +15899,7 @@ class CollectionUiNodeMockData {
     );
   }
 
-  static CollectionUiNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static CollectionUiNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -16170,10 +15918,7 @@ class CollectionUiNodeMockData {
 class SlotUiNodeMockData {
   SlotUiNodeMockData._();
 
-  static SlotUiNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static SlotUiNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'SlotUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -16188,10 +15933,7 @@ class SlotUiNodeMockData {
     );
   }
 
-  static SlotUiNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static SlotUiNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -16207,10 +15949,7 @@ class SlotUiNodeMockData {
 class AsyncBoundaryUiNodeMockData {
   AsyncBoundaryUiNodeMockData._();
 
-  static AsyncBoundaryUiNode single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static AsyncBoundaryUiNode single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'AsyncBoundaryUiNodeMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -16228,10 +15967,7 @@ class AsyncBoundaryUiNodeMockData {
     );
   }
 
-  static AsyncBoundaryUiNode? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static AsyncBoundaryUiNode? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -16272,11 +16008,7 @@ List<FieldViolation> _boundaryPrefix(
       .toList();
 }
 
-T? _boundaryAs<T>(
-  Object? value,
-  String path,
-  List<FieldViolation> violations,
-) {
+T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
   if (value is T) {
     return value;
   }
@@ -16396,10 +16128,8 @@ final class ZfaColumnNodeLenses {
 
   static List<UiNode> _getChildren(ZfaColumnNode root) => root.children;
 
-  static ZfaColumnNode _setChildren(
-    ZfaColumnNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaColumnNode _setChildren(ZfaColumnNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   ZorphyLens<ZfaColumnNode, double?> get gap =>
       const ZorphyLens<ZfaColumnNode, double?>(
@@ -16410,10 +16140,8 @@ final class ZfaColumnNodeLenses {
 
   static double? _getGap(ZfaColumnNode root) => root.gap;
 
-  static ZfaColumnNode _setGap(
-    ZfaColumnNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaColumnNode _setGap(ZfaColumnNode root, double? value) =>
+      root.copyWith(gap: value);
 
   ZorphyLens<ZfaColumnNode, int?> get flex =>
       const ZorphyLens<ZfaColumnNode, int?>(
@@ -16424,10 +16152,8 @@ final class ZfaColumnNodeLenses {
 
   static int? _getFlex(ZfaColumnNode root) => root.flex;
 
-  static ZfaColumnNode _setFlex(
-    ZfaColumnNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaColumnNode _setFlex(ZfaColumnNode root, int? value) =>
+      root.copyWith(flex: value);
 
   ZorphyLens<ZfaColumnNode, double?> get padding =>
       const ZorphyLens<ZfaColumnNode, double?>(
@@ -16438,10 +16164,8 @@ final class ZfaColumnNodeLenses {
 
   static double? _getPadding(ZfaColumnNode root) => root.padding;
 
-  static ZfaColumnNode _setPadding(
-    ZfaColumnNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaColumnNode _setPadding(ZfaColumnNode root, double? value) =>
+      root.copyWith(padding: value);
 
   ZorphyLens<ZfaColumnNode, String> get contractId =>
       const ZorphyLens<ZfaColumnNode, String>(
@@ -16452,10 +16176,8 @@ final class ZfaColumnNodeLenses {
 
   static String _getContractId(ZfaColumnNode root) => root.contractId;
 
-  static ZfaColumnNode _setContractId(
-    ZfaColumnNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaColumnNode _setContractId(ZfaColumnNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaColumnNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaColumnNode, String?>(
@@ -16466,10 +16188,8 @@ final class ZfaColumnNodeLenses {
 
   static String? _getVisibleWhen(ZfaColumnNode root) => root.visibleWhen;
 
-  static ZfaColumnNode _setVisibleWhen(
-    ZfaColumnNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaColumnNode _setVisibleWhen(ZfaColumnNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaColumnNode, UiStyle?> get style =>
       const ZorphyLens<ZfaColumnNode, UiStyle?>(
@@ -16480,10 +16200,8 @@ final class ZfaColumnNodeLenses {
 
   static UiStyle? _getStyle(ZfaColumnNode root) => root.style;
 
-  static ZfaColumnNode _setStyle(
-    ZfaColumnNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaColumnNode _setStyle(ZfaColumnNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaRowNode] — one per writable field.
@@ -16503,10 +16221,8 @@ final class ZfaRowNodeLenses {
   static String? _getMainAxisAlignment(ZfaRowNode root) =>
       root.mainAxisAlignment;
 
-  static ZfaRowNode _setMainAxisAlignment(
-    ZfaRowNode root,
-    String? value,
-  ) => root.copyWith(mainAxisAlignment: value);
+  static ZfaRowNode _setMainAxisAlignment(ZfaRowNode root, String? value) =>
+      root.copyWith(mainAxisAlignment: value);
 
   ZorphyLens<ZfaRowNode, String?> get crossAxisAlignment =>
       const ZorphyLens<ZfaRowNode, String?>(
@@ -16518,10 +16234,8 @@ final class ZfaRowNodeLenses {
   static String? _getCrossAxisAlignment(ZfaRowNode root) =>
       root.crossAxisAlignment;
 
-  static ZfaRowNode _setCrossAxisAlignment(
-    ZfaRowNode root,
-    String? value,
-  ) => root.copyWith(crossAxisAlignment: value);
+  static ZfaRowNode _setCrossAxisAlignment(ZfaRowNode root, String? value) =>
+      root.copyWith(crossAxisAlignment: value);
 
   ZorphyLens<ZfaRowNode, List<UiNode>> get children =>
       const ZorphyLens<ZfaRowNode, List<UiNode>>(
@@ -16532,10 +16246,8 @@ final class ZfaRowNodeLenses {
 
   static List<UiNode> _getChildren(ZfaRowNode root) => root.children;
 
-  static ZfaRowNode _setChildren(
-    ZfaRowNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaRowNode _setChildren(ZfaRowNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   ZorphyLens<ZfaRowNode, double?> get gap =>
       const ZorphyLens<ZfaRowNode, double?>(
@@ -16546,10 +16258,8 @@ final class ZfaRowNodeLenses {
 
   static double? _getGap(ZfaRowNode root) => root.gap;
 
-  static ZfaRowNode _setGap(
-    ZfaRowNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaRowNode _setGap(ZfaRowNode root, double? value) =>
+      root.copyWith(gap: value);
 
   ZorphyLens<ZfaRowNode, int?> get flex => const ZorphyLens<ZfaRowNode, int?>(
     path: ZfaRowNode.flexPointer,
@@ -16559,10 +16269,8 @@ final class ZfaRowNodeLenses {
 
   static int? _getFlex(ZfaRowNode root) => root.flex;
 
-  static ZfaRowNode _setFlex(
-    ZfaRowNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaRowNode _setFlex(ZfaRowNode root, int? value) =>
+      root.copyWith(flex: value);
 
   ZorphyLens<ZfaRowNode, double?> get padding =>
       const ZorphyLens<ZfaRowNode, double?>(
@@ -16573,10 +16281,8 @@ final class ZfaRowNodeLenses {
 
   static double? _getPadding(ZfaRowNode root) => root.padding;
 
-  static ZfaRowNode _setPadding(
-    ZfaRowNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaRowNode _setPadding(ZfaRowNode root, double? value) =>
+      root.copyWith(padding: value);
 
   ZorphyLens<ZfaRowNode, String> get contractId =>
       const ZorphyLens<ZfaRowNode, String>(
@@ -16587,10 +16293,8 @@ final class ZfaRowNodeLenses {
 
   static String _getContractId(ZfaRowNode root) => root.contractId;
 
-  static ZfaRowNode _setContractId(
-    ZfaRowNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaRowNode _setContractId(ZfaRowNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaRowNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaRowNode, String?>(
@@ -16601,10 +16305,8 @@ final class ZfaRowNodeLenses {
 
   static String? _getVisibleWhen(ZfaRowNode root) => root.visibleWhen;
 
-  static ZfaRowNode _setVisibleWhen(
-    ZfaRowNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaRowNode _setVisibleWhen(ZfaRowNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaRowNode, UiStyle?> get style =>
       const ZorphyLens<ZfaRowNode, UiStyle?>(
@@ -16615,10 +16317,8 @@ final class ZfaRowNodeLenses {
 
   static UiStyle? _getStyle(ZfaRowNode root) => root.style;
 
-  static ZfaRowNode _setStyle(
-    ZfaRowNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaRowNode _setStyle(ZfaRowNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaStackNode] — one per writable field.
@@ -16637,10 +16337,8 @@ final class ZfaStackNodeLenses {
 
   static String? _getAlignment(ZfaStackNode root) => root.alignment;
 
-  static ZfaStackNode _setAlignment(
-    ZfaStackNode root,
-    String? value,
-  ) => root.copyWith(alignment: value);
+  static ZfaStackNode _setAlignment(ZfaStackNode root, String? value) =>
+      root.copyWith(alignment: value);
 
   ZorphyLens<ZfaStackNode, String?> get fit =>
       const ZorphyLens<ZfaStackNode, String?>(
@@ -16651,10 +16349,8 @@ final class ZfaStackNodeLenses {
 
   static String? _getFit(ZfaStackNode root) => root.fit;
 
-  static ZfaStackNode _setFit(
-    ZfaStackNode root,
-    String? value,
-  ) => root.copyWith(fit: value);
+  static ZfaStackNode _setFit(ZfaStackNode root, String? value) =>
+      root.copyWith(fit: value);
 
   ZorphyLens<ZfaStackNode, List<UiNode>> get children =>
       const ZorphyLens<ZfaStackNode, List<UiNode>>(
@@ -16665,10 +16361,8 @@ final class ZfaStackNodeLenses {
 
   static List<UiNode> _getChildren(ZfaStackNode root) => root.children;
 
-  static ZfaStackNode _setChildren(
-    ZfaStackNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaStackNode _setChildren(ZfaStackNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   ZorphyLens<ZfaStackNode, double?> get gap =>
       const ZorphyLens<ZfaStackNode, double?>(
@@ -16679,10 +16373,8 @@ final class ZfaStackNodeLenses {
 
   static double? _getGap(ZfaStackNode root) => root.gap;
 
-  static ZfaStackNode _setGap(
-    ZfaStackNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaStackNode _setGap(ZfaStackNode root, double? value) =>
+      root.copyWith(gap: value);
 
   ZorphyLens<ZfaStackNode, int?> get flex =>
       const ZorphyLens<ZfaStackNode, int?>(
@@ -16693,10 +16385,8 @@ final class ZfaStackNodeLenses {
 
   static int? _getFlex(ZfaStackNode root) => root.flex;
 
-  static ZfaStackNode _setFlex(
-    ZfaStackNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaStackNode _setFlex(ZfaStackNode root, int? value) =>
+      root.copyWith(flex: value);
 
   ZorphyLens<ZfaStackNode, double?> get padding =>
       const ZorphyLens<ZfaStackNode, double?>(
@@ -16707,10 +16397,8 @@ final class ZfaStackNodeLenses {
 
   static double? _getPadding(ZfaStackNode root) => root.padding;
 
-  static ZfaStackNode _setPadding(
-    ZfaStackNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaStackNode _setPadding(ZfaStackNode root, double? value) =>
+      root.copyWith(padding: value);
 
   ZorphyLens<ZfaStackNode, String> get contractId =>
       const ZorphyLens<ZfaStackNode, String>(
@@ -16721,10 +16409,8 @@ final class ZfaStackNodeLenses {
 
   static String _getContractId(ZfaStackNode root) => root.contractId;
 
-  static ZfaStackNode _setContractId(
-    ZfaStackNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaStackNode _setContractId(ZfaStackNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaStackNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaStackNode, String?>(
@@ -16735,10 +16421,8 @@ final class ZfaStackNodeLenses {
 
   static String? _getVisibleWhen(ZfaStackNode root) => root.visibleWhen;
 
-  static ZfaStackNode _setVisibleWhen(
-    ZfaStackNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaStackNode _setVisibleWhen(ZfaStackNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaStackNode, UiStyle?> get style =>
       const ZorphyLens<ZfaStackNode, UiStyle?>(
@@ -16749,10 +16433,8 @@ final class ZfaStackNodeLenses {
 
   static UiStyle? _getStyle(ZfaStackNode root) => root.style;
 
-  static ZfaStackNode _setStyle(
-    ZfaStackNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaStackNode _setStyle(ZfaStackNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaGridNode] — one per writable field.
@@ -16771,10 +16453,8 @@ final class ZfaGridNodeLenses {
 
   static int? _getCrossAxisCount(ZfaGridNode root) => root.crossAxisCount;
 
-  static ZfaGridNode _setCrossAxisCount(
-    ZfaGridNode root,
-    int? value,
-  ) => root.copyWith(crossAxisCount: value);
+  static ZfaGridNode _setCrossAxisCount(ZfaGridNode root, int? value) =>
+      root.copyWith(crossAxisCount: value);
 
   ZorphyLens<ZfaGridNode, double?> get mainAxisSpacing =>
       const ZorphyLens<ZfaGridNode, double?>(
@@ -16785,10 +16465,8 @@ final class ZfaGridNodeLenses {
 
   static double? _getMainAxisSpacing(ZfaGridNode root) => root.mainAxisSpacing;
 
-  static ZfaGridNode _setMainAxisSpacing(
-    ZfaGridNode root,
-    double? value,
-  ) => root.copyWith(mainAxisSpacing: value);
+  static ZfaGridNode _setMainAxisSpacing(ZfaGridNode root, double? value) =>
+      root.copyWith(mainAxisSpacing: value);
 
   ZorphyLens<ZfaGridNode, double?> get crossAxisSpacing =>
       const ZorphyLens<ZfaGridNode, double?>(
@@ -16800,10 +16478,8 @@ final class ZfaGridNodeLenses {
   static double? _getCrossAxisSpacing(ZfaGridNode root) =>
       root.crossAxisSpacing;
 
-  static ZfaGridNode _setCrossAxisSpacing(
-    ZfaGridNode root,
-    double? value,
-  ) => root.copyWith(crossAxisSpacing: value);
+  static ZfaGridNode _setCrossAxisSpacing(ZfaGridNode root, double? value) =>
+      root.copyWith(crossAxisSpacing: value);
 
   ZorphyLens<ZfaGridNode, double?> get childAspectRatio =>
       const ZorphyLens<ZfaGridNode, double?>(
@@ -16815,10 +16491,8 @@ final class ZfaGridNodeLenses {
   static double? _getChildAspectRatio(ZfaGridNode root) =>
       root.childAspectRatio;
 
-  static ZfaGridNode _setChildAspectRatio(
-    ZfaGridNode root,
-    double? value,
-  ) => root.copyWith(childAspectRatio: value);
+  static ZfaGridNode _setChildAspectRatio(ZfaGridNode root, double? value) =>
+      root.copyWith(childAspectRatio: value);
 
   ZorphyLens<ZfaGridNode, List<UiNode>> get children =>
       const ZorphyLens<ZfaGridNode, List<UiNode>>(
@@ -16829,10 +16503,8 @@ final class ZfaGridNodeLenses {
 
   static List<UiNode> _getChildren(ZfaGridNode root) => root.children;
 
-  static ZfaGridNode _setChildren(
-    ZfaGridNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaGridNode _setChildren(ZfaGridNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   ZorphyLens<ZfaGridNode, double?> get gap =>
       const ZorphyLens<ZfaGridNode, double?>(
@@ -16843,10 +16515,8 @@ final class ZfaGridNodeLenses {
 
   static double? _getGap(ZfaGridNode root) => root.gap;
 
-  static ZfaGridNode _setGap(
-    ZfaGridNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaGridNode _setGap(ZfaGridNode root, double? value) =>
+      root.copyWith(gap: value);
 
   ZorphyLens<ZfaGridNode, int?> get flex => const ZorphyLens<ZfaGridNode, int?>(
     path: ZfaGridNode.flexPointer,
@@ -16856,10 +16526,8 @@ final class ZfaGridNodeLenses {
 
   static int? _getFlex(ZfaGridNode root) => root.flex;
 
-  static ZfaGridNode _setFlex(
-    ZfaGridNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaGridNode _setFlex(ZfaGridNode root, int? value) =>
+      root.copyWith(flex: value);
 
   ZorphyLens<ZfaGridNode, double?> get padding =>
       const ZorphyLens<ZfaGridNode, double?>(
@@ -16870,10 +16538,8 @@ final class ZfaGridNodeLenses {
 
   static double? _getPadding(ZfaGridNode root) => root.padding;
 
-  static ZfaGridNode _setPadding(
-    ZfaGridNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaGridNode _setPadding(ZfaGridNode root, double? value) =>
+      root.copyWith(padding: value);
 
   ZorphyLens<ZfaGridNode, String> get contractId =>
       const ZorphyLens<ZfaGridNode, String>(
@@ -16884,10 +16550,8 @@ final class ZfaGridNodeLenses {
 
   static String _getContractId(ZfaGridNode root) => root.contractId;
 
-  static ZfaGridNode _setContractId(
-    ZfaGridNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaGridNode _setContractId(ZfaGridNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaGridNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaGridNode, String?>(
@@ -16898,10 +16562,8 @@ final class ZfaGridNodeLenses {
 
   static String? _getVisibleWhen(ZfaGridNode root) => root.visibleWhen;
 
-  static ZfaGridNode _setVisibleWhen(
-    ZfaGridNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaGridNode _setVisibleWhen(ZfaGridNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaGridNode, UiStyle?> get style =>
       const ZorphyLens<ZfaGridNode, UiStyle?>(
@@ -16912,10 +16574,8 @@ final class ZfaGridNodeLenses {
 
   static UiStyle? _getStyle(ZfaGridNode root) => root.style;
 
-  static ZfaGridNode _setStyle(
-    ZfaGridNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaGridNode _setStyle(ZfaGridNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaCardNode] — one per writable field.
@@ -16934,10 +16594,8 @@ final class ZfaCardNodeLenses {
 
   static double? _getElevation(ZfaCardNode root) => root.elevation;
 
-  static ZfaCardNode _setElevation(
-    ZfaCardNode root,
-    double? value,
-  ) => root.copyWith(elevation: value);
+  static ZfaCardNode _setElevation(ZfaCardNode root, double? value) =>
+      root.copyWith(elevation: value);
 
   ZorphyLens<ZfaCardNode, Map<String, Object?>?> get onTapIntent =>
       const ZorphyLens<ZfaCardNode, Map<String, Object?>?>(
@@ -16963,10 +16621,8 @@ final class ZfaCardNodeLenses {
 
   static List<UiNode> _getChildren(ZfaCardNode root) => root.children;
 
-  static ZfaCardNode _setChildren(
-    ZfaCardNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaCardNode _setChildren(ZfaCardNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   ZorphyLens<ZfaCardNode, double?> get gap =>
       const ZorphyLens<ZfaCardNode, double?>(
@@ -16977,10 +16633,8 @@ final class ZfaCardNodeLenses {
 
   static double? _getGap(ZfaCardNode root) => root.gap;
 
-  static ZfaCardNode _setGap(
-    ZfaCardNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaCardNode _setGap(ZfaCardNode root, double? value) =>
+      root.copyWith(gap: value);
 
   ZorphyLens<ZfaCardNode, int?> get flex => const ZorphyLens<ZfaCardNode, int?>(
     path: ZfaCardNode.flexPointer,
@@ -16990,10 +16644,8 @@ final class ZfaCardNodeLenses {
 
   static int? _getFlex(ZfaCardNode root) => root.flex;
 
-  static ZfaCardNode _setFlex(
-    ZfaCardNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaCardNode _setFlex(ZfaCardNode root, int? value) =>
+      root.copyWith(flex: value);
 
   ZorphyLens<ZfaCardNode, double?> get padding =>
       const ZorphyLens<ZfaCardNode, double?>(
@@ -17004,10 +16656,8 @@ final class ZfaCardNodeLenses {
 
   static double? _getPadding(ZfaCardNode root) => root.padding;
 
-  static ZfaCardNode _setPadding(
-    ZfaCardNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaCardNode _setPadding(ZfaCardNode root, double? value) =>
+      root.copyWith(padding: value);
 
   ZorphyLens<ZfaCardNode, String> get contractId =>
       const ZorphyLens<ZfaCardNode, String>(
@@ -17018,10 +16668,8 @@ final class ZfaCardNodeLenses {
 
   static String _getContractId(ZfaCardNode root) => root.contractId;
 
-  static ZfaCardNode _setContractId(
-    ZfaCardNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaCardNode _setContractId(ZfaCardNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaCardNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaCardNode, String?>(
@@ -17032,10 +16680,8 @@ final class ZfaCardNodeLenses {
 
   static String? _getVisibleWhen(ZfaCardNode root) => root.visibleWhen;
 
-  static ZfaCardNode _setVisibleWhen(
-    ZfaCardNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaCardNode _setVisibleWhen(ZfaCardNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaCardNode, UiStyle?> get style =>
       const ZorphyLens<ZfaCardNode, UiStyle?>(
@@ -17046,10 +16692,8 @@ final class ZfaCardNodeLenses {
 
   static UiStyle? _getStyle(ZfaCardNode root) => root.style;
 
-  static ZfaCardNode _setStyle(
-    ZfaCardNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaCardNode _setStyle(ZfaCardNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaWrapNode] — one per writable field.
@@ -17068,10 +16712,8 @@ final class ZfaWrapNodeLenses {
 
   static String? _getAlignment(ZfaWrapNode root) => root.alignment;
 
-  static ZfaWrapNode _setAlignment(
-    ZfaWrapNode root,
-    String? value,
-  ) => root.copyWith(alignment: value);
+  static ZfaWrapNode _setAlignment(ZfaWrapNode root, String? value) =>
+      root.copyWith(alignment: value);
 
   ZorphyLens<ZfaWrapNode, String?> get crossAxisAlignment =>
       const ZorphyLens<ZfaWrapNode, String?>(
@@ -17083,10 +16725,8 @@ final class ZfaWrapNodeLenses {
   static String? _getCrossAxisAlignment(ZfaWrapNode root) =>
       root.crossAxisAlignment;
 
-  static ZfaWrapNode _setCrossAxisAlignment(
-    ZfaWrapNode root,
-    String? value,
-  ) => root.copyWith(crossAxisAlignment: value);
+  static ZfaWrapNode _setCrossAxisAlignment(ZfaWrapNode root, String? value) =>
+      root.copyWith(crossAxisAlignment: value);
 
   ZorphyLens<ZfaWrapNode, double?> get spacing =>
       const ZorphyLens<ZfaWrapNode, double?>(
@@ -17097,10 +16737,8 @@ final class ZfaWrapNodeLenses {
 
   static double? _getSpacing(ZfaWrapNode root) => root.spacing;
 
-  static ZfaWrapNode _setSpacing(
-    ZfaWrapNode root,
-    double? value,
-  ) => root.copyWith(spacing: value);
+  static ZfaWrapNode _setSpacing(ZfaWrapNode root, double? value) =>
+      root.copyWith(spacing: value);
 
   ZorphyLens<ZfaWrapNode, double?> get runSpacing =>
       const ZorphyLens<ZfaWrapNode, double?>(
@@ -17111,10 +16749,8 @@ final class ZfaWrapNodeLenses {
 
   static double? _getRunSpacing(ZfaWrapNode root) => root.runSpacing;
 
-  static ZfaWrapNode _setRunSpacing(
-    ZfaWrapNode root,
-    double? value,
-  ) => root.copyWith(runSpacing: value);
+  static ZfaWrapNode _setRunSpacing(ZfaWrapNode root, double? value) =>
+      root.copyWith(runSpacing: value);
 
   ZorphyLens<ZfaWrapNode, List<UiNode>> get children =>
       const ZorphyLens<ZfaWrapNode, List<UiNode>>(
@@ -17125,10 +16761,8 @@ final class ZfaWrapNodeLenses {
 
   static List<UiNode> _getChildren(ZfaWrapNode root) => root.children;
 
-  static ZfaWrapNode _setChildren(
-    ZfaWrapNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaWrapNode _setChildren(ZfaWrapNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   ZorphyLens<ZfaWrapNode, double?> get gap =>
       const ZorphyLens<ZfaWrapNode, double?>(
@@ -17139,10 +16773,8 @@ final class ZfaWrapNodeLenses {
 
   static double? _getGap(ZfaWrapNode root) => root.gap;
 
-  static ZfaWrapNode _setGap(
-    ZfaWrapNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaWrapNode _setGap(ZfaWrapNode root, double? value) =>
+      root.copyWith(gap: value);
 
   ZorphyLens<ZfaWrapNode, int?> get flex => const ZorphyLens<ZfaWrapNode, int?>(
     path: ZfaWrapNode.flexPointer,
@@ -17152,10 +16784,8 @@ final class ZfaWrapNodeLenses {
 
   static int? _getFlex(ZfaWrapNode root) => root.flex;
 
-  static ZfaWrapNode _setFlex(
-    ZfaWrapNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaWrapNode _setFlex(ZfaWrapNode root, int? value) =>
+      root.copyWith(flex: value);
 
   ZorphyLens<ZfaWrapNode, double?> get padding =>
       const ZorphyLens<ZfaWrapNode, double?>(
@@ -17166,10 +16796,8 @@ final class ZfaWrapNodeLenses {
 
   static double? _getPadding(ZfaWrapNode root) => root.padding;
 
-  static ZfaWrapNode _setPadding(
-    ZfaWrapNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaWrapNode _setPadding(ZfaWrapNode root, double? value) =>
+      root.copyWith(padding: value);
 
   ZorphyLens<ZfaWrapNode, String> get contractId =>
       const ZorphyLens<ZfaWrapNode, String>(
@@ -17180,10 +16808,8 @@ final class ZfaWrapNodeLenses {
 
   static String _getContractId(ZfaWrapNode root) => root.contractId;
 
-  static ZfaWrapNode _setContractId(
-    ZfaWrapNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaWrapNode _setContractId(ZfaWrapNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaWrapNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaWrapNode, String?>(
@@ -17194,10 +16820,8 @@ final class ZfaWrapNodeLenses {
 
   static String? _getVisibleWhen(ZfaWrapNode root) => root.visibleWhen;
 
-  static ZfaWrapNode _setVisibleWhen(
-    ZfaWrapNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaWrapNode _setVisibleWhen(ZfaWrapNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaWrapNode, UiStyle?> get style =>
       const ZorphyLens<ZfaWrapNode, UiStyle?>(
@@ -17208,10 +16832,8 @@ final class ZfaWrapNodeLenses {
 
   static UiStyle? _getStyle(ZfaWrapNode root) => root.style;
 
-  static ZfaWrapNode _setStyle(
-    ZfaWrapNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaWrapNode _setStyle(ZfaWrapNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaTabsNode] — one per writable field.
@@ -17230,10 +16852,8 @@ final class ZfaTabsNodeLenses {
 
   static List<String>? _getLabels(ZfaTabsNode root) => root.labels;
 
-  static ZfaTabsNode _setLabels(
-    ZfaTabsNode root,
-    List<String>? value,
-  ) => root.copyWith(labels: value);
+  static ZfaTabsNode _setLabels(ZfaTabsNode root, List<String>? value) =>
+      root.copyWith(labels: value);
 
   ZorphyLens<ZfaTabsNode, int?> get initialIndex =>
       const ZorphyLens<ZfaTabsNode, int?>(
@@ -17244,10 +16864,8 @@ final class ZfaTabsNodeLenses {
 
   static int? _getInitialIndex(ZfaTabsNode root) => root.initialIndex;
 
-  static ZfaTabsNode _setInitialIndex(
-    ZfaTabsNode root,
-    int? value,
-  ) => root.copyWith(initialIndex: value);
+  static ZfaTabsNode _setInitialIndex(ZfaTabsNode root, int? value) =>
+      root.copyWith(initialIndex: value);
 
   ZorphyLens<ZfaTabsNode, List<UiNode>> get children =>
       const ZorphyLens<ZfaTabsNode, List<UiNode>>(
@@ -17258,10 +16876,8 @@ final class ZfaTabsNodeLenses {
 
   static List<UiNode> _getChildren(ZfaTabsNode root) => root.children;
 
-  static ZfaTabsNode _setChildren(
-    ZfaTabsNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaTabsNode _setChildren(ZfaTabsNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   ZorphyLens<ZfaTabsNode, double?> get gap =>
       const ZorphyLens<ZfaTabsNode, double?>(
@@ -17272,10 +16888,8 @@ final class ZfaTabsNodeLenses {
 
   static double? _getGap(ZfaTabsNode root) => root.gap;
 
-  static ZfaTabsNode _setGap(
-    ZfaTabsNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaTabsNode _setGap(ZfaTabsNode root, double? value) =>
+      root.copyWith(gap: value);
 
   ZorphyLens<ZfaTabsNode, int?> get flex => const ZorphyLens<ZfaTabsNode, int?>(
     path: ZfaTabsNode.flexPointer,
@@ -17285,10 +16899,8 @@ final class ZfaTabsNodeLenses {
 
   static int? _getFlex(ZfaTabsNode root) => root.flex;
 
-  static ZfaTabsNode _setFlex(
-    ZfaTabsNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaTabsNode _setFlex(ZfaTabsNode root, int? value) =>
+      root.copyWith(flex: value);
 
   ZorphyLens<ZfaTabsNode, double?> get padding =>
       const ZorphyLens<ZfaTabsNode, double?>(
@@ -17299,10 +16911,8 @@ final class ZfaTabsNodeLenses {
 
   static double? _getPadding(ZfaTabsNode root) => root.padding;
 
-  static ZfaTabsNode _setPadding(
-    ZfaTabsNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaTabsNode _setPadding(ZfaTabsNode root, double? value) =>
+      root.copyWith(padding: value);
 
   ZorphyLens<ZfaTabsNode, String> get contractId =>
       const ZorphyLens<ZfaTabsNode, String>(
@@ -17313,10 +16923,8 @@ final class ZfaTabsNodeLenses {
 
   static String _getContractId(ZfaTabsNode root) => root.contractId;
 
-  static ZfaTabsNode _setContractId(
-    ZfaTabsNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaTabsNode _setContractId(ZfaTabsNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaTabsNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaTabsNode, String?>(
@@ -17327,10 +16935,8 @@ final class ZfaTabsNodeLenses {
 
   static String? _getVisibleWhen(ZfaTabsNode root) => root.visibleWhen;
 
-  static ZfaTabsNode _setVisibleWhen(
-    ZfaTabsNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaTabsNode _setVisibleWhen(ZfaTabsNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaTabsNode, UiStyle?> get style =>
       const ZorphyLens<ZfaTabsNode, UiStyle?>(
@@ -17341,10 +16947,8 @@ final class ZfaTabsNodeLenses {
 
   static UiStyle? _getStyle(ZfaTabsNode root) => root.style;
 
-  static ZfaTabsNode _setStyle(
-    ZfaTabsNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaTabsNode _setStyle(ZfaTabsNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaAccordionNode] — one per writable field.
@@ -17419,10 +17023,8 @@ final class ZfaAccordionNodeLenses {
 
   static double? _getGap(ZfaAccordionNode root) => root.gap;
 
-  static ZfaAccordionNode _setGap(
-    ZfaAccordionNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaAccordionNode _setGap(ZfaAccordionNode root, double? value) =>
+      root.copyWith(gap: value);
 
   ZorphyLens<ZfaAccordionNode, int?> get flex =>
       const ZorphyLens<ZfaAccordionNode, int?>(
@@ -17433,10 +17035,8 @@ final class ZfaAccordionNodeLenses {
 
   static int? _getFlex(ZfaAccordionNode root) => root.flex;
 
-  static ZfaAccordionNode _setFlex(
-    ZfaAccordionNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaAccordionNode _setFlex(ZfaAccordionNode root, int? value) =>
+      root.copyWith(flex: value);
 
   ZorphyLens<ZfaAccordionNode, double?> get padding =>
       const ZorphyLens<ZfaAccordionNode, double?>(
@@ -17447,10 +17047,8 @@ final class ZfaAccordionNodeLenses {
 
   static double? _getPadding(ZfaAccordionNode root) => root.padding;
 
-  static ZfaAccordionNode _setPadding(
-    ZfaAccordionNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaAccordionNode _setPadding(ZfaAccordionNode root, double? value) =>
+      root.copyWith(padding: value);
 
   ZorphyLens<ZfaAccordionNode, String> get contractId =>
       const ZorphyLens<ZfaAccordionNode, String>(
@@ -17461,10 +17059,8 @@ final class ZfaAccordionNodeLenses {
 
   static String _getContractId(ZfaAccordionNode root) => root.contractId;
 
-  static ZfaAccordionNode _setContractId(
-    ZfaAccordionNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaAccordionNode _setContractId(ZfaAccordionNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaAccordionNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaAccordionNode, String?>(
@@ -17489,10 +17085,8 @@ final class ZfaAccordionNodeLenses {
 
   static UiStyle? _getStyle(ZfaAccordionNode root) => root.style;
 
-  static ZfaAccordionNode _setStyle(
-    ZfaAccordionNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaAccordionNode _setStyle(ZfaAccordionNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaScrollNode] — one per writable field.
@@ -17511,10 +17105,8 @@ final class ZfaScrollNodeLenses {
 
   static String? _getAxis(ZfaScrollNode root) => root.axis;
 
-  static ZfaScrollNode _setAxis(
-    ZfaScrollNode root,
-    String? value,
-  ) => root.copyWith(axis: value);
+  static ZfaScrollNode _setAxis(ZfaScrollNode root, String? value) =>
+      root.copyWith(axis: value);
 
   ZorphyLens<ZfaScrollNode, List<UiNode>> get children =>
       const ZorphyLens<ZfaScrollNode, List<UiNode>>(
@@ -17525,10 +17117,8 @@ final class ZfaScrollNodeLenses {
 
   static List<UiNode> _getChildren(ZfaScrollNode root) => root.children;
 
-  static ZfaScrollNode _setChildren(
-    ZfaScrollNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaScrollNode _setChildren(ZfaScrollNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   ZorphyLens<ZfaScrollNode, double?> get gap =>
       const ZorphyLens<ZfaScrollNode, double?>(
@@ -17539,10 +17129,8 @@ final class ZfaScrollNodeLenses {
 
   static double? _getGap(ZfaScrollNode root) => root.gap;
 
-  static ZfaScrollNode _setGap(
-    ZfaScrollNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaScrollNode _setGap(ZfaScrollNode root, double? value) =>
+      root.copyWith(gap: value);
 
   ZorphyLens<ZfaScrollNode, int?> get flex =>
       const ZorphyLens<ZfaScrollNode, int?>(
@@ -17553,10 +17141,8 @@ final class ZfaScrollNodeLenses {
 
   static int? _getFlex(ZfaScrollNode root) => root.flex;
 
-  static ZfaScrollNode _setFlex(
-    ZfaScrollNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaScrollNode _setFlex(ZfaScrollNode root, int? value) =>
+      root.copyWith(flex: value);
 
   ZorphyLens<ZfaScrollNode, double?> get padding =>
       const ZorphyLens<ZfaScrollNode, double?>(
@@ -17567,10 +17153,8 @@ final class ZfaScrollNodeLenses {
 
   static double? _getPadding(ZfaScrollNode root) => root.padding;
 
-  static ZfaScrollNode _setPadding(
-    ZfaScrollNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaScrollNode _setPadding(ZfaScrollNode root, double? value) =>
+      root.copyWith(padding: value);
 
   ZorphyLens<ZfaScrollNode, String> get contractId =>
       const ZorphyLens<ZfaScrollNode, String>(
@@ -17581,10 +17165,8 @@ final class ZfaScrollNodeLenses {
 
   static String _getContractId(ZfaScrollNode root) => root.contractId;
 
-  static ZfaScrollNode _setContractId(
-    ZfaScrollNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaScrollNode _setContractId(ZfaScrollNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaScrollNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaScrollNode, String?>(
@@ -17595,10 +17177,8 @@ final class ZfaScrollNodeLenses {
 
   static String? _getVisibleWhen(ZfaScrollNode root) => root.visibleWhen;
 
-  static ZfaScrollNode _setVisibleWhen(
-    ZfaScrollNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaScrollNode _setVisibleWhen(ZfaScrollNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaScrollNode, UiStyle?> get style =>
       const ZorphyLens<ZfaScrollNode, UiStyle?>(
@@ -17609,10 +17189,8 @@ final class ZfaScrollNodeLenses {
 
   static UiStyle? _getStyle(ZfaScrollNode root) => root.style;
 
-  static ZfaScrollNode _setStyle(
-    ZfaScrollNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaScrollNode _setStyle(ZfaScrollNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaResponsiveScaffoldNode] — one per writable field.
@@ -17811,10 +17389,8 @@ final class ZfaTextNodeLenses {
 
   static String? _getText(ZfaTextNode root) => root.text;
 
-  static ZfaTextNode _setText(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(text: value);
+  static ZfaTextNode _setText(ZfaTextNode root, String? value) =>
+      root.copyWith(text: value);
 
   ZorphyLens<ZfaTextNode, String?> get template =>
       const ZorphyLens<ZfaTextNode, String?>(
@@ -17825,10 +17401,8 @@ final class ZfaTextNodeLenses {
 
   static String? _getTemplate(ZfaTextNode root) => root.template;
 
-  static ZfaTextNode _setTemplate(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(template: value);
+  static ZfaTextNode _setTemplate(ZfaTextNode root, String? value) =>
+      root.copyWith(template: value);
 
   ZorphyLens<ZfaTextNode, int?> get maxLines =>
       const ZorphyLens<ZfaTextNode, int?>(
@@ -17839,10 +17413,8 @@ final class ZfaTextNodeLenses {
 
   static int? _getMaxLines(ZfaTextNode root) => root.maxLines;
 
-  static ZfaTextNode _setMaxLines(
-    ZfaTextNode root,
-    int? value,
-  ) => root.copyWith(maxLines: value);
+  static ZfaTextNode _setMaxLines(ZfaTextNode root, int? value) =>
+      root.copyWith(maxLines: value);
 
   ZorphyLens<ZfaTextNode, String?> get overflow =>
       const ZorphyLens<ZfaTextNode, String?>(
@@ -17853,10 +17425,8 @@ final class ZfaTextNodeLenses {
 
   static String? _getOverflow(ZfaTextNode root) => root.overflow;
 
-  static ZfaTextNode _setOverflow(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(overflow: value);
+  static ZfaTextNode _setOverflow(ZfaTextNode root, String? value) =>
+      root.copyWith(overflow: value);
 
   ZorphyLens<ZfaTextNode, String?> get textAlign =>
       const ZorphyLens<ZfaTextNode, String?>(
@@ -17867,10 +17437,8 @@ final class ZfaTextNodeLenses {
 
   static String? _getTextAlign(ZfaTextNode root) => root.textAlign;
 
-  static ZfaTextNode _setTextAlign(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(textAlign: value);
+  static ZfaTextNode _setTextAlign(ZfaTextNode root, String? value) =>
+      root.copyWith(textAlign: value);
 
   ZorphyLens<ZfaTextNode, String?> get bind =>
       const ZorphyLens<ZfaTextNode, String?>(
@@ -17881,10 +17449,8 @@ final class ZfaTextNodeLenses {
 
   static String? _getBind(ZfaTextNode root) => root.bind;
 
-  static ZfaTextNode _setBind(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaTextNode _setBind(ZfaTextNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaTextNode, String> get contractId =>
       const ZorphyLens<ZfaTextNode, String>(
@@ -17895,10 +17461,8 @@ final class ZfaTextNodeLenses {
 
   static String _getContractId(ZfaTextNode root) => root.contractId;
 
-  static ZfaTextNode _setContractId(
-    ZfaTextNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaTextNode _setContractId(ZfaTextNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaTextNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaTextNode, String?>(
@@ -17909,10 +17473,8 @@ final class ZfaTextNodeLenses {
 
   static String? _getVisibleWhen(ZfaTextNode root) => root.visibleWhen;
 
-  static ZfaTextNode _setVisibleWhen(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaTextNode _setVisibleWhen(ZfaTextNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaTextNode, UiStyle?> get style =>
       const ZorphyLens<ZfaTextNode, UiStyle?>(
@@ -17923,10 +17485,8 @@ final class ZfaTextNodeLenses {
 
   static UiStyle? _getStyle(ZfaTextNode root) => root.style;
 
-  static ZfaTextNode _setStyle(
-    ZfaTextNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaTextNode _setStyle(ZfaTextNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaBadgeNode] — one per writable field.
@@ -17945,10 +17505,8 @@ final class ZfaBadgeNodeLenses {
 
   static String? _getText(ZfaBadgeNode root) => root.text;
 
-  static ZfaBadgeNode _setText(
-    ZfaBadgeNode root,
-    String? value,
-  ) => root.copyWith(text: value);
+  static ZfaBadgeNode _setText(ZfaBadgeNode root, String? value) =>
+      root.copyWith(text: value);
 
   ZorphyLens<ZfaBadgeNode, String?> get variant =>
       const ZorphyLens<ZfaBadgeNode, String?>(
@@ -17959,10 +17517,8 @@ final class ZfaBadgeNodeLenses {
 
   static String? _getVariant(ZfaBadgeNode root) => root.variant;
 
-  static ZfaBadgeNode _setVariant(
-    ZfaBadgeNode root,
-    String? value,
-  ) => root.copyWith(variant: value);
+  static ZfaBadgeNode _setVariant(ZfaBadgeNode root, String? value) =>
+      root.copyWith(variant: value);
 
   ZorphyLens<ZfaBadgeNode, String?> get bind =>
       const ZorphyLens<ZfaBadgeNode, String?>(
@@ -17973,10 +17529,8 @@ final class ZfaBadgeNodeLenses {
 
   static String? _getBind(ZfaBadgeNode root) => root.bind;
 
-  static ZfaBadgeNode _setBind(
-    ZfaBadgeNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaBadgeNode _setBind(ZfaBadgeNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaBadgeNode, String> get contractId =>
       const ZorphyLens<ZfaBadgeNode, String>(
@@ -17987,10 +17541,8 @@ final class ZfaBadgeNodeLenses {
 
   static String _getContractId(ZfaBadgeNode root) => root.contractId;
 
-  static ZfaBadgeNode _setContractId(
-    ZfaBadgeNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaBadgeNode _setContractId(ZfaBadgeNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaBadgeNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaBadgeNode, String?>(
@@ -18001,10 +17553,8 @@ final class ZfaBadgeNodeLenses {
 
   static String? _getVisibleWhen(ZfaBadgeNode root) => root.visibleWhen;
 
-  static ZfaBadgeNode _setVisibleWhen(
-    ZfaBadgeNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaBadgeNode _setVisibleWhen(ZfaBadgeNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaBadgeNode, UiStyle?> get style =>
       const ZorphyLens<ZfaBadgeNode, UiStyle?>(
@@ -18015,10 +17565,8 @@ final class ZfaBadgeNodeLenses {
 
   static UiStyle? _getStyle(ZfaBadgeNode root) => root.style;
 
-  static ZfaBadgeNode _setStyle(
-    ZfaBadgeNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaBadgeNode _setStyle(ZfaBadgeNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaImageNode] — one per writable field.
@@ -18037,10 +17585,8 @@ final class ZfaImageNodeLenses {
 
   static String? _getSrc(ZfaImageNode root) => root.src;
 
-  static ZfaImageNode _setSrc(
-    ZfaImageNode root,
-    String? value,
-  ) => root.copyWith(src: value);
+  static ZfaImageNode _setSrc(ZfaImageNode root, String? value) =>
+      root.copyWith(src: value);
 
   ZorphyLens<ZfaImageNode, String?> get alt =>
       const ZorphyLens<ZfaImageNode, String?>(
@@ -18051,10 +17597,8 @@ final class ZfaImageNodeLenses {
 
   static String? _getAlt(ZfaImageNode root) => root.alt;
 
-  static ZfaImageNode _setAlt(
-    ZfaImageNode root,
-    String? value,
-  ) => root.copyWith(alt: value);
+  static ZfaImageNode _setAlt(ZfaImageNode root, String? value) =>
+      root.copyWith(alt: value);
 
   ZorphyLens<ZfaImageNode, String?> get fit =>
       const ZorphyLens<ZfaImageNode, String?>(
@@ -18065,10 +17609,8 @@ final class ZfaImageNodeLenses {
 
   static String? _getFit(ZfaImageNode root) => root.fit;
 
-  static ZfaImageNode _setFit(
-    ZfaImageNode root,
-    String? value,
-  ) => root.copyWith(fit: value);
+  static ZfaImageNode _setFit(ZfaImageNode root, String? value) =>
+      root.copyWith(fit: value);
 
   ZorphyLens<ZfaImageNode, double?> get width =>
       const ZorphyLens<ZfaImageNode, double?>(
@@ -18079,10 +17621,8 @@ final class ZfaImageNodeLenses {
 
   static double? _getWidth(ZfaImageNode root) => root.width;
 
-  static ZfaImageNode _setWidth(
-    ZfaImageNode root,
-    double? value,
-  ) => root.copyWith(width: value);
+  static ZfaImageNode _setWidth(ZfaImageNode root, double? value) =>
+      root.copyWith(width: value);
 
   ZorphyLens<ZfaImageNode, double?> get height =>
       const ZorphyLens<ZfaImageNode, double?>(
@@ -18093,10 +17633,8 @@ final class ZfaImageNodeLenses {
 
   static double? _getHeight(ZfaImageNode root) => root.height;
 
-  static ZfaImageNode _setHeight(
-    ZfaImageNode root,
-    double? value,
-  ) => root.copyWith(height: value);
+  static ZfaImageNode _setHeight(ZfaImageNode root, double? value) =>
+      root.copyWith(height: value);
 
   ZorphyLens<ZfaImageNode, double?> get size =>
       const ZorphyLens<ZfaImageNode, double?>(
@@ -18107,10 +17645,8 @@ final class ZfaImageNodeLenses {
 
   static double? _getSize(ZfaImageNode root) => root.size;
 
-  static ZfaImageNode _setSize(
-    ZfaImageNode root,
-    double? value,
-  ) => root.copyWith(size: value);
+  static ZfaImageNode _setSize(ZfaImageNode root, double? value) =>
+      root.copyWith(size: value);
 
   ZorphyLens<ZfaImageNode, String?> get bind =>
       const ZorphyLens<ZfaImageNode, String?>(
@@ -18121,10 +17657,8 @@ final class ZfaImageNodeLenses {
 
   static String? _getBind(ZfaImageNode root) => root.bind;
 
-  static ZfaImageNode _setBind(
-    ZfaImageNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaImageNode _setBind(ZfaImageNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaImageNode, String> get contractId =>
       const ZorphyLens<ZfaImageNode, String>(
@@ -18135,10 +17669,8 @@ final class ZfaImageNodeLenses {
 
   static String _getContractId(ZfaImageNode root) => root.contractId;
 
-  static ZfaImageNode _setContractId(
-    ZfaImageNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaImageNode _setContractId(ZfaImageNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaImageNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaImageNode, String?>(
@@ -18149,10 +17681,8 @@ final class ZfaImageNodeLenses {
 
   static String? _getVisibleWhen(ZfaImageNode root) => root.visibleWhen;
 
-  static ZfaImageNode _setVisibleWhen(
-    ZfaImageNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaImageNode _setVisibleWhen(ZfaImageNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaImageNode, UiStyle?> get style =>
       const ZorphyLens<ZfaImageNode, UiStyle?>(
@@ -18163,10 +17693,8 @@ final class ZfaImageNodeLenses {
 
   static UiStyle? _getStyle(ZfaImageNode root) => root.style;
 
-  static ZfaImageNode _setStyle(
-    ZfaImageNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaImageNode _setStyle(ZfaImageNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaPriceTagNode] — one per writable field.
@@ -18185,10 +17713,8 @@ final class ZfaPriceTagNodeLenses {
 
   static double? _getPrice(ZfaPriceTagNode root) => root.price;
 
-  static ZfaPriceTagNode _setPrice(
-    ZfaPriceTagNode root,
-    double? value,
-  ) => root.copyWith(price: value);
+  static ZfaPriceTagNode _setPrice(ZfaPriceTagNode root, double? value) =>
+      root.copyWith(price: value);
 
   ZorphyLens<ZfaPriceTagNode, double?> get compareAtPrice =>
       const ZorphyLens<ZfaPriceTagNode, double?>(
@@ -18214,10 +17740,8 @@ final class ZfaPriceTagNodeLenses {
 
   static String? _getCurrency(ZfaPriceTagNode root) => root.currency;
 
-  static ZfaPriceTagNode _setCurrency(
-    ZfaPriceTagNode root,
-    String? value,
-  ) => root.copyWith(currency: value);
+  static ZfaPriceTagNode _setCurrency(ZfaPriceTagNode root, String? value) =>
+      root.copyWith(currency: value);
 
   ZorphyLens<ZfaPriceTagNode, String?> get compareAtBind =>
       const ZorphyLens<ZfaPriceTagNode, String?>(
@@ -18242,10 +17766,8 @@ final class ZfaPriceTagNodeLenses {
 
   static String? _getBind(ZfaPriceTagNode root) => root.bind;
 
-  static ZfaPriceTagNode _setBind(
-    ZfaPriceTagNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaPriceTagNode _setBind(ZfaPriceTagNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaPriceTagNode, String> get contractId =>
       const ZorphyLens<ZfaPriceTagNode, String>(
@@ -18256,10 +17778,8 @@ final class ZfaPriceTagNodeLenses {
 
   static String _getContractId(ZfaPriceTagNode root) => root.contractId;
 
-  static ZfaPriceTagNode _setContractId(
-    ZfaPriceTagNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaPriceTagNode _setContractId(ZfaPriceTagNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaPriceTagNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaPriceTagNode, String?>(
@@ -18270,10 +17790,8 @@ final class ZfaPriceTagNodeLenses {
 
   static String? _getVisibleWhen(ZfaPriceTagNode root) => root.visibleWhen;
 
-  static ZfaPriceTagNode _setVisibleWhen(
-    ZfaPriceTagNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaPriceTagNode _setVisibleWhen(ZfaPriceTagNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaPriceTagNode, UiStyle?> get style =>
       const ZorphyLens<ZfaPriceTagNode, UiStyle?>(
@@ -18284,10 +17802,8 @@ final class ZfaPriceTagNodeLenses {
 
   static UiStyle? _getStyle(ZfaPriceTagNode root) => root.style;
 
-  static ZfaPriceTagNode _setStyle(
-    ZfaPriceTagNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaPriceTagNode _setStyle(ZfaPriceTagNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaIconNode] — one per writable field.
@@ -18306,10 +17822,8 @@ final class ZfaIconNodeLenses {
 
   static String? _getIcon(ZfaIconNode root) => root.icon;
 
-  static ZfaIconNode _setIcon(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(icon: value);
+  static ZfaIconNode _setIcon(ZfaIconNode root, String? value) =>
+      root.copyWith(icon: value);
 
   ZorphyLens<ZfaIconNode, String?> get text =>
       const ZorphyLens<ZfaIconNode, String?>(
@@ -18320,10 +17834,8 @@ final class ZfaIconNodeLenses {
 
   static String? _getText(ZfaIconNode root) => root.text;
 
-  static ZfaIconNode _setText(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(text: value);
+  static ZfaIconNode _setText(ZfaIconNode root, String? value) =>
+      root.copyWith(text: value);
 
   ZorphyLens<ZfaIconNode, String?> get variant =>
       const ZorphyLens<ZfaIconNode, String?>(
@@ -18334,10 +17846,8 @@ final class ZfaIconNodeLenses {
 
   static String? _getVariant(ZfaIconNode root) => root.variant;
 
-  static ZfaIconNode _setVariant(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(variant: value);
+  static ZfaIconNode _setVariant(ZfaIconNode root, String? value) =>
+      root.copyWith(variant: value);
 
   ZorphyLens<ZfaIconNode, double?> get size =>
       const ZorphyLens<ZfaIconNode, double?>(
@@ -18348,10 +17858,8 @@ final class ZfaIconNodeLenses {
 
   static double? _getSize(ZfaIconNode root) => root.size;
 
-  static ZfaIconNode _setSize(
-    ZfaIconNode root,
-    double? value,
-  ) => root.copyWith(size: value);
+  static ZfaIconNode _setSize(ZfaIconNode root, double? value) =>
+      root.copyWith(size: value);
 
   ZorphyLens<ZfaIconNode, String?> get alt =>
       const ZorphyLens<ZfaIconNode, String?>(
@@ -18362,10 +17870,8 @@ final class ZfaIconNodeLenses {
 
   static String? _getAlt(ZfaIconNode root) => root.alt;
 
-  static ZfaIconNode _setAlt(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(alt: value);
+  static ZfaIconNode _setAlt(ZfaIconNode root, String? value) =>
+      root.copyWith(alt: value);
 
   ZorphyLens<ZfaIconNode, String?> get bind =>
       const ZorphyLens<ZfaIconNode, String?>(
@@ -18376,10 +17882,8 @@ final class ZfaIconNodeLenses {
 
   static String? _getBind(ZfaIconNode root) => root.bind;
 
-  static ZfaIconNode _setBind(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaIconNode _setBind(ZfaIconNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaIconNode, String> get contractId =>
       const ZorphyLens<ZfaIconNode, String>(
@@ -18390,10 +17894,8 @@ final class ZfaIconNodeLenses {
 
   static String _getContractId(ZfaIconNode root) => root.contractId;
 
-  static ZfaIconNode _setContractId(
-    ZfaIconNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaIconNode _setContractId(ZfaIconNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaIconNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaIconNode, String?>(
@@ -18404,10 +17906,8 @@ final class ZfaIconNodeLenses {
 
   static String? _getVisibleWhen(ZfaIconNode root) => root.visibleWhen;
 
-  static ZfaIconNode _setVisibleWhen(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaIconNode _setVisibleWhen(ZfaIconNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaIconNode, UiStyle?> get style =>
       const ZorphyLens<ZfaIconNode, UiStyle?>(
@@ -18418,10 +17918,8 @@ final class ZfaIconNodeLenses {
 
   static UiStyle? _getStyle(ZfaIconNode root) => root.style;
 
-  static ZfaIconNode _setStyle(
-    ZfaIconNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaIconNode _setStyle(ZfaIconNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaProgressNode] — one per writable field.
@@ -18440,10 +17938,8 @@ final class ZfaProgressNodeLenses {
 
   static double? _getValue(ZfaProgressNode root) => root.value;
 
-  static ZfaProgressNode _setValue(
-    ZfaProgressNode root,
-    double? value,
-  ) => root.copyWith(value: value);
+  static ZfaProgressNode _setValue(ZfaProgressNode root, double? value) =>
+      root.copyWith(value: value);
 
   ZorphyLens<ZfaProgressNode, bool?> get indeterminate =>
       const ZorphyLens<ZfaProgressNode, bool?>(
@@ -18454,10 +17950,8 @@ final class ZfaProgressNodeLenses {
 
   static bool? _getIndeterminate(ZfaProgressNode root) => root.indeterminate;
 
-  static ZfaProgressNode _setIndeterminate(
-    ZfaProgressNode root,
-    bool? value,
-  ) => root.copyWith(indeterminate: value);
+  static ZfaProgressNode _setIndeterminate(ZfaProgressNode root, bool? value) =>
+      root.copyWith(indeterminate: value);
 
   ZorphyLens<ZfaProgressNode, String?> get alt =>
       const ZorphyLens<ZfaProgressNode, String?>(
@@ -18468,10 +17962,8 @@ final class ZfaProgressNodeLenses {
 
   static String? _getAlt(ZfaProgressNode root) => root.alt;
 
-  static ZfaProgressNode _setAlt(
-    ZfaProgressNode root,
-    String? value,
-  ) => root.copyWith(alt: value);
+  static ZfaProgressNode _setAlt(ZfaProgressNode root, String? value) =>
+      root.copyWith(alt: value);
 
   ZorphyLens<ZfaProgressNode, String?> get bind =>
       const ZorphyLens<ZfaProgressNode, String?>(
@@ -18482,10 +17974,8 @@ final class ZfaProgressNodeLenses {
 
   static String? _getBind(ZfaProgressNode root) => root.bind;
 
-  static ZfaProgressNode _setBind(
-    ZfaProgressNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaProgressNode _setBind(ZfaProgressNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaProgressNode, String> get contractId =>
       const ZorphyLens<ZfaProgressNode, String>(
@@ -18496,10 +17986,8 @@ final class ZfaProgressNodeLenses {
 
   static String _getContractId(ZfaProgressNode root) => root.contractId;
 
-  static ZfaProgressNode _setContractId(
-    ZfaProgressNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaProgressNode _setContractId(ZfaProgressNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaProgressNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaProgressNode, String?>(
@@ -18510,10 +17998,8 @@ final class ZfaProgressNodeLenses {
 
   static String? _getVisibleWhen(ZfaProgressNode root) => root.visibleWhen;
 
-  static ZfaProgressNode _setVisibleWhen(
-    ZfaProgressNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaProgressNode _setVisibleWhen(ZfaProgressNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaProgressNode, UiStyle?> get style =>
       const ZorphyLens<ZfaProgressNode, UiStyle?>(
@@ -18524,10 +18010,8 @@ final class ZfaProgressNodeLenses {
 
   static UiStyle? _getStyle(ZfaProgressNode root) => root.style;
 
-  static ZfaProgressNode _setStyle(
-    ZfaProgressNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaProgressNode _setStyle(ZfaProgressNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaDividerNode] — one per writable field.
@@ -18546,10 +18030,8 @@ final class ZfaDividerNodeLenses {
 
   static String? _getOrientation(ZfaDividerNode root) => root.orientation;
 
-  static ZfaDividerNode _setOrientation(
-    ZfaDividerNode root,
-    String? value,
-  ) => root.copyWith(orientation: value);
+  static ZfaDividerNode _setOrientation(ZfaDividerNode root, String? value) =>
+      root.copyWith(orientation: value);
 
   ZorphyLens<ZfaDividerNode, double?> get thickness =>
       const ZorphyLens<ZfaDividerNode, double?>(
@@ -18560,10 +18042,8 @@ final class ZfaDividerNodeLenses {
 
   static double? _getThickness(ZfaDividerNode root) => root.thickness;
 
-  static ZfaDividerNode _setThickness(
-    ZfaDividerNode root,
-    double? value,
-  ) => root.copyWith(thickness: value);
+  static ZfaDividerNode _setThickness(ZfaDividerNode root, double? value) =>
+      root.copyWith(thickness: value);
 
   ZorphyLens<ZfaDividerNode, String?> get bind =>
       const ZorphyLens<ZfaDividerNode, String?>(
@@ -18574,10 +18054,8 @@ final class ZfaDividerNodeLenses {
 
   static String? _getBind(ZfaDividerNode root) => root.bind;
 
-  static ZfaDividerNode _setBind(
-    ZfaDividerNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaDividerNode _setBind(ZfaDividerNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaDividerNode, String> get contractId =>
       const ZorphyLens<ZfaDividerNode, String>(
@@ -18588,10 +18066,8 @@ final class ZfaDividerNodeLenses {
 
   static String _getContractId(ZfaDividerNode root) => root.contractId;
 
-  static ZfaDividerNode _setContractId(
-    ZfaDividerNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaDividerNode _setContractId(ZfaDividerNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaDividerNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaDividerNode, String?>(
@@ -18602,10 +18078,8 @@ final class ZfaDividerNodeLenses {
 
   static String? _getVisibleWhen(ZfaDividerNode root) => root.visibleWhen;
 
-  static ZfaDividerNode _setVisibleWhen(
-    ZfaDividerNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaDividerNode _setVisibleWhen(ZfaDividerNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaDividerNode, UiStyle?> get style =>
       const ZorphyLens<ZfaDividerNode, UiStyle?>(
@@ -18616,10 +18090,8 @@ final class ZfaDividerNodeLenses {
 
   static UiStyle? _getStyle(ZfaDividerNode root) => root.style;
 
-  static ZfaDividerNode _setStyle(
-    ZfaDividerNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaDividerNode _setStyle(ZfaDividerNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaSpacerNode] — one per writable field.
@@ -18638,10 +18110,8 @@ final class ZfaSpacerNodeLenses {
 
   static double? _getSize(ZfaSpacerNode root) => root.size;
 
-  static ZfaSpacerNode _setSize(
-    ZfaSpacerNode root,
-    double? value,
-  ) => root.copyWith(size: value);
+  static ZfaSpacerNode _setSize(ZfaSpacerNode root, double? value) =>
+      root.copyWith(size: value);
 
   ZorphyLens<ZfaSpacerNode, String?> get bind =>
       const ZorphyLens<ZfaSpacerNode, String?>(
@@ -18652,10 +18122,8 @@ final class ZfaSpacerNodeLenses {
 
   static String? _getBind(ZfaSpacerNode root) => root.bind;
 
-  static ZfaSpacerNode _setBind(
-    ZfaSpacerNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaSpacerNode _setBind(ZfaSpacerNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaSpacerNode, String> get contractId =>
       const ZorphyLens<ZfaSpacerNode, String>(
@@ -18666,10 +18134,8 @@ final class ZfaSpacerNodeLenses {
 
   static String _getContractId(ZfaSpacerNode root) => root.contractId;
 
-  static ZfaSpacerNode _setContractId(
-    ZfaSpacerNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaSpacerNode _setContractId(ZfaSpacerNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaSpacerNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaSpacerNode, String?>(
@@ -18680,10 +18146,8 @@ final class ZfaSpacerNodeLenses {
 
   static String? _getVisibleWhen(ZfaSpacerNode root) => root.visibleWhen;
 
-  static ZfaSpacerNode _setVisibleWhen(
-    ZfaSpacerNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaSpacerNode _setVisibleWhen(ZfaSpacerNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaSpacerNode, UiStyle?> get style =>
       const ZorphyLens<ZfaSpacerNode, UiStyle?>(
@@ -18694,10 +18158,8 @@ final class ZfaSpacerNodeLenses {
 
   static UiStyle? _getStyle(ZfaSpacerNode root) => root.style;
 
-  static ZfaSpacerNode _setStyle(
-    ZfaSpacerNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaSpacerNode _setStyle(ZfaSpacerNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaAvatarNode] — one per writable field.
@@ -18716,10 +18178,8 @@ final class ZfaAvatarNodeLenses {
 
   static String? _getSrc(ZfaAvatarNode root) => root.src;
 
-  static ZfaAvatarNode _setSrc(
-    ZfaAvatarNode root,
-    String? value,
-  ) => root.copyWith(src: value);
+  static ZfaAvatarNode _setSrc(ZfaAvatarNode root, String? value) =>
+      root.copyWith(src: value);
 
   ZorphyLens<ZfaAvatarNode, String?> get fallback =>
       const ZorphyLens<ZfaAvatarNode, String?>(
@@ -18730,10 +18190,8 @@ final class ZfaAvatarNodeLenses {
 
   static String? _getFallback(ZfaAvatarNode root) => root.fallback;
 
-  static ZfaAvatarNode _setFallback(
-    ZfaAvatarNode root,
-    String? value,
-  ) => root.copyWith(fallback: value);
+  static ZfaAvatarNode _setFallback(ZfaAvatarNode root, String? value) =>
+      root.copyWith(fallback: value);
 
   ZorphyLens<ZfaAvatarNode, double?> get size =>
       const ZorphyLens<ZfaAvatarNode, double?>(
@@ -18744,10 +18202,8 @@ final class ZfaAvatarNodeLenses {
 
   static double? _getSize(ZfaAvatarNode root) => root.size;
 
-  static ZfaAvatarNode _setSize(
-    ZfaAvatarNode root,
-    double? value,
-  ) => root.copyWith(size: value);
+  static ZfaAvatarNode _setSize(ZfaAvatarNode root, double? value) =>
+      root.copyWith(size: value);
 
   ZorphyLens<ZfaAvatarNode, String?> get bind =>
       const ZorphyLens<ZfaAvatarNode, String?>(
@@ -18758,10 +18214,8 @@ final class ZfaAvatarNodeLenses {
 
   static String? _getBind(ZfaAvatarNode root) => root.bind;
 
-  static ZfaAvatarNode _setBind(
-    ZfaAvatarNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaAvatarNode _setBind(ZfaAvatarNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaAvatarNode, String> get contractId =>
       const ZorphyLens<ZfaAvatarNode, String>(
@@ -18772,10 +18226,8 @@ final class ZfaAvatarNodeLenses {
 
   static String _getContractId(ZfaAvatarNode root) => root.contractId;
 
-  static ZfaAvatarNode _setContractId(
-    ZfaAvatarNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaAvatarNode _setContractId(ZfaAvatarNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaAvatarNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaAvatarNode, String?>(
@@ -18786,10 +18238,8 @@ final class ZfaAvatarNodeLenses {
 
   static String? _getVisibleWhen(ZfaAvatarNode root) => root.visibleWhen;
 
-  static ZfaAvatarNode _setVisibleWhen(
-    ZfaAvatarNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaAvatarNode _setVisibleWhen(ZfaAvatarNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaAvatarNode, UiStyle?> get style =>
       const ZorphyLens<ZfaAvatarNode, UiStyle?>(
@@ -18800,10 +18250,8 @@ final class ZfaAvatarNodeLenses {
 
   static UiStyle? _getStyle(ZfaAvatarNode root) => root.style;
 
-  static ZfaAvatarNode _setStyle(
-    ZfaAvatarNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaAvatarNode _setStyle(ZfaAvatarNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaAlertNode] — one per writable field.
@@ -18822,10 +18270,8 @@ final class ZfaAlertNodeLenses {
 
   static String? _getTitle(ZfaAlertNode root) => root.title;
 
-  static ZfaAlertNode _setTitle(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(title: value);
+  static ZfaAlertNode _setTitle(ZfaAlertNode root, String? value) =>
+      root.copyWith(title: value);
 
   ZorphyLens<ZfaAlertNode, String?> get text =>
       const ZorphyLens<ZfaAlertNode, String?>(
@@ -18836,10 +18282,8 @@ final class ZfaAlertNodeLenses {
 
   static String? _getText(ZfaAlertNode root) => root.text;
 
-  static ZfaAlertNode _setText(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(text: value);
+  static ZfaAlertNode _setText(ZfaAlertNode root, String? value) =>
+      root.copyWith(text: value);
 
   ZorphyLens<ZfaAlertNode, String?> get variant =>
       const ZorphyLens<ZfaAlertNode, String?>(
@@ -18850,10 +18294,8 @@ final class ZfaAlertNodeLenses {
 
   static String? _getVariant(ZfaAlertNode root) => root.variant;
 
-  static ZfaAlertNode _setVariant(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(variant: value);
+  static ZfaAlertNode _setVariant(ZfaAlertNode root, String? value) =>
+      root.copyWith(variant: value);
 
   ZorphyLens<ZfaAlertNode, String?> get icon =>
       const ZorphyLens<ZfaAlertNode, String?>(
@@ -18864,10 +18306,8 @@ final class ZfaAlertNodeLenses {
 
   static String? _getIcon(ZfaAlertNode root) => root.icon;
 
-  static ZfaAlertNode _setIcon(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(icon: value);
+  static ZfaAlertNode _setIcon(ZfaAlertNode root, String? value) =>
+      root.copyWith(icon: value);
 
   ZorphyLens<ZfaAlertNode, String?> get bind =>
       const ZorphyLens<ZfaAlertNode, String?>(
@@ -18878,10 +18318,8 @@ final class ZfaAlertNodeLenses {
 
   static String? _getBind(ZfaAlertNode root) => root.bind;
 
-  static ZfaAlertNode _setBind(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaAlertNode _setBind(ZfaAlertNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaAlertNode, String> get contractId =>
       const ZorphyLens<ZfaAlertNode, String>(
@@ -18892,10 +18330,8 @@ final class ZfaAlertNodeLenses {
 
   static String _getContractId(ZfaAlertNode root) => root.contractId;
 
-  static ZfaAlertNode _setContractId(
-    ZfaAlertNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaAlertNode _setContractId(ZfaAlertNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaAlertNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaAlertNode, String?>(
@@ -18906,10 +18342,8 @@ final class ZfaAlertNodeLenses {
 
   static String? _getVisibleWhen(ZfaAlertNode root) => root.visibleWhen;
 
-  static ZfaAlertNode _setVisibleWhen(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaAlertNode _setVisibleWhen(ZfaAlertNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaAlertNode, UiStyle?> get style =>
       const ZorphyLens<ZfaAlertNode, UiStyle?>(
@@ -18920,10 +18354,8 @@ final class ZfaAlertNodeLenses {
 
   static UiStyle? _getStyle(ZfaAlertNode root) => root.style;
 
-  static ZfaAlertNode _setStyle(
-    ZfaAlertNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaAlertNode _setStyle(ZfaAlertNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaMetricNode] — one per writable field.
@@ -18942,10 +18374,8 @@ final class ZfaMetricNodeLenses {
 
   static String? _getLabel(ZfaMetricNode root) => root.label;
 
-  static ZfaMetricNode _setLabel(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(label: value);
+  static ZfaMetricNode _setLabel(ZfaMetricNode root, String? value) =>
+      root.copyWith(label: value);
 
   ZorphyLens<ZfaMetricNode, String?> get value =>
       const ZorphyLens<ZfaMetricNode, String?>(
@@ -18956,10 +18386,8 @@ final class ZfaMetricNodeLenses {
 
   static String? _getValue(ZfaMetricNode root) => root.value;
 
-  static ZfaMetricNode _setValue(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(value: value);
+  static ZfaMetricNode _setValue(ZfaMetricNode root, String? value) =>
+      root.copyWith(value: value);
 
   ZorphyLens<ZfaMetricNode, String?> get delta =>
       const ZorphyLens<ZfaMetricNode, String?>(
@@ -18970,10 +18398,8 @@ final class ZfaMetricNodeLenses {
 
   static String? _getDelta(ZfaMetricNode root) => root.delta;
 
-  static ZfaMetricNode _setDelta(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(delta: value);
+  static ZfaMetricNode _setDelta(ZfaMetricNode root, String? value) =>
+      root.copyWith(delta: value);
 
   ZorphyLens<ZfaMetricNode, String?> get trend =>
       const ZorphyLens<ZfaMetricNode, String?>(
@@ -18984,10 +18410,8 @@ final class ZfaMetricNodeLenses {
 
   static String? _getTrend(ZfaMetricNode root) => root.trend;
 
-  static ZfaMetricNode _setTrend(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(trend: value);
+  static ZfaMetricNode _setTrend(ZfaMetricNode root, String? value) =>
+      root.copyWith(trend: value);
 
   ZorphyLens<ZfaMetricNode, String?> get bind =>
       const ZorphyLens<ZfaMetricNode, String?>(
@@ -18998,10 +18422,8 @@ final class ZfaMetricNodeLenses {
 
   static String? _getBind(ZfaMetricNode root) => root.bind;
 
-  static ZfaMetricNode _setBind(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaMetricNode _setBind(ZfaMetricNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaMetricNode, String> get contractId =>
       const ZorphyLens<ZfaMetricNode, String>(
@@ -19012,10 +18434,8 @@ final class ZfaMetricNodeLenses {
 
   static String _getContractId(ZfaMetricNode root) => root.contractId;
 
-  static ZfaMetricNode _setContractId(
-    ZfaMetricNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaMetricNode _setContractId(ZfaMetricNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaMetricNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaMetricNode, String?>(
@@ -19026,10 +18446,8 @@ final class ZfaMetricNodeLenses {
 
   static String? _getVisibleWhen(ZfaMetricNode root) => root.visibleWhen;
 
-  static ZfaMetricNode _setVisibleWhen(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaMetricNode _setVisibleWhen(ZfaMetricNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaMetricNode, UiStyle?> get style =>
       const ZorphyLens<ZfaMetricNode, UiStyle?>(
@@ -19040,10 +18458,8 @@ final class ZfaMetricNodeLenses {
 
   static UiStyle? _getStyle(ZfaMetricNode root) => root.style;
 
-  static ZfaMetricNode _setStyle(
-    ZfaMetricNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaMetricNode _setStyle(ZfaMetricNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [ZfaRatingNode] — one per writable field.
@@ -19062,10 +18478,8 @@ final class ZfaRatingNodeLenses {
 
   static double? _getScore(ZfaRatingNode root) => root.score;
 
-  static ZfaRatingNode _setScore(
-    ZfaRatingNode root,
-    double? value,
-  ) => root.copyWith(score: value);
+  static ZfaRatingNode _setScore(ZfaRatingNode root, double? value) =>
+      root.copyWith(score: value);
 
   ZorphyLens<ZfaRatingNode, double?> get maxScore =>
       const ZorphyLens<ZfaRatingNode, double?>(
@@ -19076,10 +18490,8 @@ final class ZfaRatingNodeLenses {
 
   static double? _getMaxScore(ZfaRatingNode root) => root.maxScore;
 
-  static ZfaRatingNode _setMaxScore(
-    ZfaRatingNode root,
-    double? value,
-  ) => root.copyWith(maxScore: value);
+  static ZfaRatingNode _setMaxScore(ZfaRatingNode root, double? value) =>
+      root.copyWith(maxScore: value);
 
   ZorphyLens<ZfaRatingNode, int?> get count =>
       const ZorphyLens<ZfaRatingNode, int?>(
@@ -19090,10 +18502,8 @@ final class ZfaRatingNodeLenses {
 
   static int? _getCount(ZfaRatingNode root) => root.count;
 
-  static ZfaRatingNode _setCount(
-    ZfaRatingNode root,
-    int? value,
-  ) => root.copyWith(count: value);
+  static ZfaRatingNode _setCount(ZfaRatingNode root, int? value) =>
+      root.copyWith(count: value);
 
   ZorphyLens<ZfaRatingNode, String?> get bind =>
       const ZorphyLens<ZfaRatingNode, String?>(
@@ -19104,10 +18514,8 @@ final class ZfaRatingNodeLenses {
 
   static String? _getBind(ZfaRatingNode root) => root.bind;
 
-  static ZfaRatingNode _setBind(
-    ZfaRatingNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaRatingNode _setBind(ZfaRatingNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<ZfaRatingNode, String> get contractId =>
       const ZorphyLens<ZfaRatingNode, String>(
@@ -19118,10 +18526,8 @@ final class ZfaRatingNodeLenses {
 
   static String _getContractId(ZfaRatingNode root) => root.contractId;
 
-  static ZfaRatingNode _setContractId(
-    ZfaRatingNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaRatingNode _setContractId(ZfaRatingNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<ZfaRatingNode, String?> get visibleWhen =>
       const ZorphyLens<ZfaRatingNode, String?>(
@@ -19132,10 +18538,8 @@ final class ZfaRatingNodeLenses {
 
   static String? _getVisibleWhen(ZfaRatingNode root) => root.visibleWhen;
 
-  static ZfaRatingNode _setVisibleWhen(
-    ZfaRatingNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaRatingNode _setVisibleWhen(ZfaRatingNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<ZfaRatingNode, UiStyle?> get style =>
       const ZorphyLens<ZfaRatingNode, UiStyle?>(
@@ -19146,10 +18550,8 @@ final class ZfaRatingNodeLenses {
 
   static UiStyle? _getStyle(ZfaRatingNode root) => root.style;
 
-  static ZfaRatingNode _setStyle(
-    ZfaRatingNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaRatingNode _setStyle(ZfaRatingNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [InteractiveUiNode] — one per writable field.
@@ -19168,10 +18570,8 @@ final class InteractiveUiNodeLenses {
 
   static bool _getEnabled(InteractiveUiNode root) => root.enabled;
 
-  static InteractiveUiNode _setEnabled(
-    InteractiveUiNode root,
-    bool value,
-  ) => root.copyWith(enabled: value);
+  static InteractiveUiNode _setEnabled(InteractiveUiNode root, bool value) =>
+      root.copyWith(enabled: value);
 
   ZorphyLens<InteractiveUiNode, String?> get enabledWhen =>
       const ZorphyLens<InteractiveUiNode, String?>(
@@ -19211,10 +18611,8 @@ final class InteractiveUiNodeLenses {
 
   static String? _getLabel(InteractiveUiNode root) => root.label;
 
-  static InteractiveUiNode _setLabel(
-    InteractiveUiNode root,
-    String? value,
-  ) => root.copyWith(label: value);
+  static InteractiveUiNode _setLabel(InteractiveUiNode root, String? value) =>
+      root.copyWith(label: value);
 
   ZorphyLens<InteractiveUiNode, String?> get bind =>
       const ZorphyLens<InteractiveUiNode, String?>(
@@ -19225,10 +18623,8 @@ final class InteractiveUiNodeLenses {
 
   static String? _getBind(InteractiveUiNode root) => root.bind;
 
-  static InteractiveUiNode _setBind(
-    InteractiveUiNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static InteractiveUiNode _setBind(InteractiveUiNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<InteractiveUiNode, String?> get valueType =>
       const ZorphyLens<InteractiveUiNode, String?>(
@@ -19253,10 +18649,8 @@ final class InteractiveUiNodeLenses {
 
   static String? _getVariant(InteractiveUiNode root) => root.variant;
 
-  static InteractiveUiNode _setVariant(
-    InteractiveUiNode root,
-    String? value,
-  ) => root.copyWith(variant: value);
+  static InteractiveUiNode _setVariant(InteractiveUiNode root, String? value) =>
+      root.copyWith(variant: value);
 
   ZorphyLens<InteractiveUiNode, String?> get placeholder =>
       const ZorphyLens<InteractiveUiNode, String?>(
@@ -19309,10 +18703,8 @@ final class InteractiveUiNodeLenses {
 
   static double? _getMin(InteractiveUiNode root) => root.min;
 
-  static InteractiveUiNode _setMin(
-    InteractiveUiNode root,
-    double? value,
-  ) => root.copyWith(min: value);
+  static InteractiveUiNode _setMin(InteractiveUiNode root, double? value) =>
+      root.copyWith(min: value);
 
   ZorphyLens<InteractiveUiNode, double?> get max =>
       const ZorphyLens<InteractiveUiNode, double?>(
@@ -19323,10 +18715,8 @@ final class InteractiveUiNodeLenses {
 
   static double? _getMax(InteractiveUiNode root) => root.max;
 
-  static InteractiveUiNode _setMax(
-    InteractiveUiNode root,
-    double? value,
-  ) => root.copyWith(max: value);
+  static InteractiveUiNode _setMax(InteractiveUiNode root, double? value) =>
+      root.copyWith(max: value);
 
   ZorphyLens<InteractiveUiNode, double?> get step =>
       const ZorphyLens<InteractiveUiNode, double?>(
@@ -19337,10 +18727,8 @@ final class InteractiveUiNodeLenses {
 
   static double? _getStep(InteractiveUiNode root) => root.step;
 
-  static InteractiveUiNode _setStep(
-    InteractiveUiNode root,
-    double? value,
-  ) => root.copyWith(step: value);
+  static InteractiveUiNode _setStep(InteractiveUiNode root, double? value) =>
+      root.copyWith(step: value);
 
   ZorphyLens<InteractiveUiNode, Map<String, Object?>?> get onTapIntent =>
       const ZorphyLens<InteractiveUiNode, Map<String, Object?>?>(
@@ -19409,10 +18797,8 @@ final class InteractiveUiNodeLenses {
 
   static UiStyle? _getStyle(InteractiveUiNode root) => root.style;
 
-  static InteractiveUiNode _setStyle(
-    InteractiveUiNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static InteractiveUiNode _setStyle(InteractiveUiNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [CollectionUiNode] — one per writable field.
@@ -19460,10 +18846,8 @@ final class CollectionUiNodeLenses {
 
   static String? _getBind(CollectionUiNode root) => root.bind;
 
-  static CollectionUiNode _setBind(
-    CollectionUiNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static CollectionUiNode _setBind(CollectionUiNode root, String? value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<CollectionUiNode, String?> get entityType =>
       const ZorphyLens<CollectionUiNode, String?>(
@@ -19546,10 +18930,8 @@ final class CollectionUiNodeLenses {
 
   static String _getContractId(CollectionUiNode root) => root.contractId;
 
-  static CollectionUiNode _setContractId(
-    CollectionUiNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static CollectionUiNode _setContractId(CollectionUiNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<CollectionUiNode, String?> get visibleWhen =>
       const ZorphyLens<CollectionUiNode, String?>(
@@ -19574,10 +18956,8 @@ final class CollectionUiNodeLenses {
 
   static UiStyle? _getStyle(CollectionUiNode root) => root.style;
 
-  static CollectionUiNode _setStyle(
-    CollectionUiNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static CollectionUiNode _setStyle(CollectionUiNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [SlotUiNode] — one per writable field.
@@ -19596,10 +18976,8 @@ final class SlotUiNodeLenses {
 
   static String _getSlotName(SlotUiNode root) => root.slotName;
 
-  static SlotUiNode _setSlotName(
-    SlotUiNode root,
-    String value,
-  ) => root.copyWith(slotName: value);
+  static SlotUiNode _setSlotName(SlotUiNode root, String value) =>
+      root.copyWith(slotName: value);
 
   ZorphyLens<SlotUiNode, Map<String, Object?>?> get slotParams =>
       const ZorphyLens<SlotUiNode, Map<String, Object?>?>(
@@ -19625,10 +19003,8 @@ final class SlotUiNodeLenses {
 
   static String _getContractId(SlotUiNode root) => root.contractId;
 
-  static SlotUiNode _setContractId(
-    SlotUiNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static SlotUiNode _setContractId(SlotUiNode root, String value) =>
+      root.copyWith(contractId: value);
 
   ZorphyLens<SlotUiNode, String?> get visibleWhen =>
       const ZorphyLens<SlotUiNode, String?>(
@@ -19639,10 +19015,8 @@ final class SlotUiNodeLenses {
 
   static String? _getVisibleWhen(SlotUiNode root) => root.visibleWhen;
 
-  static SlotUiNode _setVisibleWhen(
-    SlotUiNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static SlotUiNode _setVisibleWhen(SlotUiNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   ZorphyLens<SlotUiNode, UiStyle?> get style =>
       const ZorphyLens<SlotUiNode, UiStyle?>(
@@ -19653,10 +19027,8 @@ final class SlotUiNodeLenses {
 
   static UiStyle? _getStyle(SlotUiNode root) => root.style;
 
-  static SlotUiNode _setStyle(
-    SlotUiNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static SlotUiNode _setStyle(SlotUiNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed lenses over [AsyncBoundaryUiNode] — one per writable field.
@@ -19675,10 +19047,8 @@ final class AsyncBoundaryUiNodeLenses {
 
   static String _getBind(AsyncBoundaryUiNode root) => root.bind;
 
-  static AsyncBoundaryUiNode _setBind(
-    AsyncBoundaryUiNode root,
-    String value,
-  ) => root.copyWith(bind: value);
+  static AsyncBoundaryUiNode _setBind(AsyncBoundaryUiNode root, String value) =>
+      root.copyWith(bind: value);
 
   ZorphyLens<AsyncBoundaryUiNode, UiNode?> get loadingNode =>
       const ZorphyLens<AsyncBoundaryUiNode, UiNode?>(
@@ -19870,19 +19240,17 @@ abstract final class ZfaColumnNodeFields {
       );
 
   static final List<ZorphyField<ZfaColumnNode, Object?>> all =
-      List.unmodifiable(
-        [
-          mainAxisAlignment.asObject,
-          crossAxisAlignment.asObject,
-          children.asObject,
-          gap.asObject,
-          flex.asObject,
-          padding.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        mainAxisAlignment.asObject,
+        crossAxisAlignment.asObject,
+        children.asObject,
+        gap.asObject,
+        flex.asObject,
+        padding.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static String? _getMainAxisAlignment(ZfaColumnNode root) =>
       root.mainAxisAlignment;
@@ -19902,52 +19270,38 @@ abstract final class ZfaColumnNodeFields {
 
   static List<UiNode> _getChildren(ZfaColumnNode root) => root.children;
 
-  static ZfaColumnNode _setChildren(
-    ZfaColumnNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaColumnNode _setChildren(ZfaColumnNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   static double? _getGap(ZfaColumnNode root) => root.gap;
 
-  static ZfaColumnNode _setGap(
-    ZfaColumnNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaColumnNode _setGap(ZfaColumnNode root, double? value) =>
+      root.copyWith(gap: value);
 
   static int? _getFlex(ZfaColumnNode root) => root.flex;
 
-  static ZfaColumnNode _setFlex(
-    ZfaColumnNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaColumnNode _setFlex(ZfaColumnNode root, int? value) =>
+      root.copyWith(flex: value);
 
   static double? _getPadding(ZfaColumnNode root) => root.padding;
 
-  static ZfaColumnNode _setPadding(
-    ZfaColumnNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaColumnNode _setPadding(ZfaColumnNode root, double? value) =>
+      root.copyWith(padding: value);
 
   static String _getContractId(ZfaColumnNode root) => root.contractId;
 
-  static ZfaColumnNode _setContractId(
-    ZfaColumnNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaColumnNode _setContractId(ZfaColumnNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaColumnNode root) => root.visibleWhen;
 
-  static ZfaColumnNode _setVisibleWhen(
-    ZfaColumnNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaColumnNode _setVisibleWhen(ZfaColumnNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaColumnNode root) => root.style;
 
-  static ZfaColumnNode _setStyle(
-    ZfaColumnNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaColumnNode _setStyle(ZfaColumnNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaRowNode] — one
@@ -20039,84 +19393,64 @@ abstract final class ZfaRowNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaRowNode, Object?>> all = List.unmodifiable(
-    [
-      mainAxisAlignment.asObject,
-      crossAxisAlignment.asObject,
-      children.asObject,
-      gap.asObject,
-      flex.asObject,
-      padding.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<ZfaRowNode, Object?>> all = List.unmodifiable([
+    mainAxisAlignment.asObject,
+    crossAxisAlignment.asObject,
+    children.asObject,
+    gap.asObject,
+    flex.asObject,
+    padding.asObject,
+    contractId.asObject,
+    visibleWhen.asObject,
+    style.asObject,
+  ]);
 
   static String? _getMainAxisAlignment(ZfaRowNode root) =>
       root.mainAxisAlignment;
 
-  static ZfaRowNode _setMainAxisAlignment(
-    ZfaRowNode root,
-    String? value,
-  ) => root.copyWith(mainAxisAlignment: value);
+  static ZfaRowNode _setMainAxisAlignment(ZfaRowNode root, String? value) =>
+      root.copyWith(mainAxisAlignment: value);
 
   static String? _getCrossAxisAlignment(ZfaRowNode root) =>
       root.crossAxisAlignment;
 
-  static ZfaRowNode _setCrossAxisAlignment(
-    ZfaRowNode root,
-    String? value,
-  ) => root.copyWith(crossAxisAlignment: value);
+  static ZfaRowNode _setCrossAxisAlignment(ZfaRowNode root, String? value) =>
+      root.copyWith(crossAxisAlignment: value);
 
   static List<UiNode> _getChildren(ZfaRowNode root) => root.children;
 
-  static ZfaRowNode _setChildren(
-    ZfaRowNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaRowNode _setChildren(ZfaRowNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   static double? _getGap(ZfaRowNode root) => root.gap;
 
-  static ZfaRowNode _setGap(
-    ZfaRowNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaRowNode _setGap(ZfaRowNode root, double? value) =>
+      root.copyWith(gap: value);
 
   static int? _getFlex(ZfaRowNode root) => root.flex;
 
-  static ZfaRowNode _setFlex(
-    ZfaRowNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaRowNode _setFlex(ZfaRowNode root, int? value) =>
+      root.copyWith(flex: value);
 
   static double? _getPadding(ZfaRowNode root) => root.padding;
 
-  static ZfaRowNode _setPadding(
-    ZfaRowNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaRowNode _setPadding(ZfaRowNode root, double? value) =>
+      root.copyWith(padding: value);
 
   static String _getContractId(ZfaRowNode root) => root.contractId;
 
-  static ZfaRowNode _setContractId(
-    ZfaRowNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaRowNode _setContractId(ZfaRowNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaRowNode root) => root.visibleWhen;
 
-  static ZfaRowNode _setVisibleWhen(
-    ZfaRowNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaRowNode _setVisibleWhen(ZfaRowNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaRowNode root) => root.style;
 
-  static ZfaRowNode _setStyle(
-    ZfaRowNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaRowNode _setStyle(ZfaRowNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaStackNode] — one
@@ -20224,66 +19558,48 @@ abstract final class ZfaStackNodeFields {
 
   static String? _getAlignment(ZfaStackNode root) => root.alignment;
 
-  static ZfaStackNode _setAlignment(
-    ZfaStackNode root,
-    String? value,
-  ) => root.copyWith(alignment: value);
+  static ZfaStackNode _setAlignment(ZfaStackNode root, String? value) =>
+      root.copyWith(alignment: value);
 
   static String? _getFit(ZfaStackNode root) => root.fit;
 
-  static ZfaStackNode _setFit(
-    ZfaStackNode root,
-    String? value,
-  ) => root.copyWith(fit: value);
+  static ZfaStackNode _setFit(ZfaStackNode root, String? value) =>
+      root.copyWith(fit: value);
 
   static List<UiNode> _getChildren(ZfaStackNode root) => root.children;
 
-  static ZfaStackNode _setChildren(
-    ZfaStackNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaStackNode _setChildren(ZfaStackNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   static double? _getGap(ZfaStackNode root) => root.gap;
 
-  static ZfaStackNode _setGap(
-    ZfaStackNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaStackNode _setGap(ZfaStackNode root, double? value) =>
+      root.copyWith(gap: value);
 
   static int? _getFlex(ZfaStackNode root) => root.flex;
 
-  static ZfaStackNode _setFlex(
-    ZfaStackNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaStackNode _setFlex(ZfaStackNode root, int? value) =>
+      root.copyWith(flex: value);
 
   static double? _getPadding(ZfaStackNode root) => root.padding;
 
-  static ZfaStackNode _setPadding(
-    ZfaStackNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaStackNode _setPadding(ZfaStackNode root, double? value) =>
+      root.copyWith(padding: value);
 
   static String _getContractId(ZfaStackNode root) => root.contractId;
 
-  static ZfaStackNode _setContractId(
-    ZfaStackNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaStackNode _setContractId(ZfaStackNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaStackNode root) => root.visibleWhen;
 
-  static ZfaStackNode _setVisibleWhen(
-    ZfaStackNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaStackNode _setVisibleWhen(ZfaStackNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaStackNode root) => root.style;
 
-  static ZfaStackNode _setStyle(
-    ZfaStackNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaStackNode _setStyle(ZfaStackNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaGridNode] — one
@@ -20393,100 +19709,76 @@ abstract final class ZfaGridNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaGridNode, Object?>> all = List.unmodifiable(
-    [
-      crossAxisCount.asObject,
-      mainAxisSpacing.asObject,
-      crossAxisSpacing.asObject,
-      childAspectRatio.asObject,
-      children.asObject,
-      gap.asObject,
-      flex.asObject,
-      padding.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<ZfaGridNode, Object?>> all = List.unmodifiable([
+    crossAxisCount.asObject,
+    mainAxisSpacing.asObject,
+    crossAxisSpacing.asObject,
+    childAspectRatio.asObject,
+    children.asObject,
+    gap.asObject,
+    flex.asObject,
+    padding.asObject,
+    contractId.asObject,
+    visibleWhen.asObject,
+    style.asObject,
+  ]);
 
   static int? _getCrossAxisCount(ZfaGridNode root) => root.crossAxisCount;
 
-  static ZfaGridNode _setCrossAxisCount(
-    ZfaGridNode root,
-    int? value,
-  ) => root.copyWith(crossAxisCount: value);
+  static ZfaGridNode _setCrossAxisCount(ZfaGridNode root, int? value) =>
+      root.copyWith(crossAxisCount: value);
 
   static double? _getMainAxisSpacing(ZfaGridNode root) => root.mainAxisSpacing;
 
-  static ZfaGridNode _setMainAxisSpacing(
-    ZfaGridNode root,
-    double? value,
-  ) => root.copyWith(mainAxisSpacing: value);
+  static ZfaGridNode _setMainAxisSpacing(ZfaGridNode root, double? value) =>
+      root.copyWith(mainAxisSpacing: value);
 
   static double? _getCrossAxisSpacing(ZfaGridNode root) =>
       root.crossAxisSpacing;
 
-  static ZfaGridNode _setCrossAxisSpacing(
-    ZfaGridNode root,
-    double? value,
-  ) => root.copyWith(crossAxisSpacing: value);
+  static ZfaGridNode _setCrossAxisSpacing(ZfaGridNode root, double? value) =>
+      root.copyWith(crossAxisSpacing: value);
 
   static double? _getChildAspectRatio(ZfaGridNode root) =>
       root.childAspectRatio;
 
-  static ZfaGridNode _setChildAspectRatio(
-    ZfaGridNode root,
-    double? value,
-  ) => root.copyWith(childAspectRatio: value);
+  static ZfaGridNode _setChildAspectRatio(ZfaGridNode root, double? value) =>
+      root.copyWith(childAspectRatio: value);
 
   static List<UiNode> _getChildren(ZfaGridNode root) => root.children;
 
-  static ZfaGridNode _setChildren(
-    ZfaGridNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaGridNode _setChildren(ZfaGridNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   static double? _getGap(ZfaGridNode root) => root.gap;
 
-  static ZfaGridNode _setGap(
-    ZfaGridNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaGridNode _setGap(ZfaGridNode root, double? value) =>
+      root.copyWith(gap: value);
 
   static int? _getFlex(ZfaGridNode root) => root.flex;
 
-  static ZfaGridNode _setFlex(
-    ZfaGridNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaGridNode _setFlex(ZfaGridNode root, int? value) =>
+      root.copyWith(flex: value);
 
   static double? _getPadding(ZfaGridNode root) => root.padding;
 
-  static ZfaGridNode _setPadding(
-    ZfaGridNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaGridNode _setPadding(ZfaGridNode root, double? value) =>
+      root.copyWith(padding: value);
 
   static String _getContractId(ZfaGridNode root) => root.contractId;
 
-  static ZfaGridNode _setContractId(
-    ZfaGridNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaGridNode _setContractId(ZfaGridNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaGridNode root) => root.visibleWhen;
 
-  static ZfaGridNode _setVisibleWhen(
-    ZfaGridNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaGridNode _setVisibleWhen(ZfaGridNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaGridNode root) => root.style;
 
-  static ZfaGridNode _setStyle(
-    ZfaGridNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaGridNode _setStyle(ZfaGridNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaCardNode] — one
@@ -20578,26 +19870,22 @@ abstract final class ZfaCardNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaCardNode, Object?>> all = List.unmodifiable(
-    [
-      elevation.asObject,
-      onTapIntent.asObject,
-      children.asObject,
-      gap.asObject,
-      flex.asObject,
-      padding.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<ZfaCardNode, Object?>> all = List.unmodifiable([
+    elevation.asObject,
+    onTapIntent.asObject,
+    children.asObject,
+    gap.asObject,
+    flex.asObject,
+    padding.asObject,
+    contractId.asObject,
+    visibleWhen.asObject,
+    style.asObject,
+  ]);
 
   static double? _getElevation(ZfaCardNode root) => root.elevation;
 
-  static ZfaCardNode _setElevation(
-    ZfaCardNode root,
-    double? value,
-  ) => root.copyWith(elevation: value);
+  static ZfaCardNode _setElevation(ZfaCardNode root, double? value) =>
+      root.copyWith(elevation: value);
 
   static Map<String, Object?>? _getOnTapIntent(ZfaCardNode root) =>
       root.onTapIntent;
@@ -20609,52 +19897,38 @@ abstract final class ZfaCardNodeFields {
 
   static List<UiNode> _getChildren(ZfaCardNode root) => root.children;
 
-  static ZfaCardNode _setChildren(
-    ZfaCardNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaCardNode _setChildren(ZfaCardNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   static double? _getGap(ZfaCardNode root) => root.gap;
 
-  static ZfaCardNode _setGap(
-    ZfaCardNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaCardNode _setGap(ZfaCardNode root, double? value) =>
+      root.copyWith(gap: value);
 
   static int? _getFlex(ZfaCardNode root) => root.flex;
 
-  static ZfaCardNode _setFlex(
-    ZfaCardNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaCardNode _setFlex(ZfaCardNode root, int? value) =>
+      root.copyWith(flex: value);
 
   static double? _getPadding(ZfaCardNode root) => root.padding;
 
-  static ZfaCardNode _setPadding(
-    ZfaCardNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaCardNode _setPadding(ZfaCardNode root, double? value) =>
+      root.copyWith(padding: value);
 
   static String _getContractId(ZfaCardNode root) => root.contractId;
 
-  static ZfaCardNode _setContractId(
-    ZfaCardNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaCardNode _setContractId(ZfaCardNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaCardNode root) => root.visibleWhen;
 
-  static ZfaCardNode _setVisibleWhen(
-    ZfaCardNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaCardNode _setVisibleWhen(ZfaCardNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaCardNode root) => root.style;
 
-  static ZfaCardNode _setStyle(
-    ZfaCardNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaCardNode _setStyle(ZfaCardNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaWrapNode] — one
@@ -20764,99 +20038,75 @@ abstract final class ZfaWrapNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaWrapNode, Object?>> all = List.unmodifiable(
-    [
-      alignment.asObject,
-      crossAxisAlignment.asObject,
-      spacing.asObject,
-      runSpacing.asObject,
-      children.asObject,
-      gap.asObject,
-      flex.asObject,
-      padding.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<ZfaWrapNode, Object?>> all = List.unmodifiable([
+    alignment.asObject,
+    crossAxisAlignment.asObject,
+    spacing.asObject,
+    runSpacing.asObject,
+    children.asObject,
+    gap.asObject,
+    flex.asObject,
+    padding.asObject,
+    contractId.asObject,
+    visibleWhen.asObject,
+    style.asObject,
+  ]);
 
   static String? _getAlignment(ZfaWrapNode root) => root.alignment;
 
-  static ZfaWrapNode _setAlignment(
-    ZfaWrapNode root,
-    String? value,
-  ) => root.copyWith(alignment: value);
+  static ZfaWrapNode _setAlignment(ZfaWrapNode root, String? value) =>
+      root.copyWith(alignment: value);
 
   static String? _getCrossAxisAlignment(ZfaWrapNode root) =>
       root.crossAxisAlignment;
 
-  static ZfaWrapNode _setCrossAxisAlignment(
-    ZfaWrapNode root,
-    String? value,
-  ) => root.copyWith(crossAxisAlignment: value);
+  static ZfaWrapNode _setCrossAxisAlignment(ZfaWrapNode root, String? value) =>
+      root.copyWith(crossAxisAlignment: value);
 
   static double? _getSpacing(ZfaWrapNode root) => root.spacing;
 
-  static ZfaWrapNode _setSpacing(
-    ZfaWrapNode root,
-    double? value,
-  ) => root.copyWith(spacing: value);
+  static ZfaWrapNode _setSpacing(ZfaWrapNode root, double? value) =>
+      root.copyWith(spacing: value);
 
   static double? _getRunSpacing(ZfaWrapNode root) => root.runSpacing;
 
-  static ZfaWrapNode _setRunSpacing(
-    ZfaWrapNode root,
-    double? value,
-  ) => root.copyWith(runSpacing: value);
+  static ZfaWrapNode _setRunSpacing(ZfaWrapNode root, double? value) =>
+      root.copyWith(runSpacing: value);
 
   static List<UiNode> _getChildren(ZfaWrapNode root) => root.children;
 
-  static ZfaWrapNode _setChildren(
-    ZfaWrapNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaWrapNode _setChildren(ZfaWrapNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   static double? _getGap(ZfaWrapNode root) => root.gap;
 
-  static ZfaWrapNode _setGap(
-    ZfaWrapNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaWrapNode _setGap(ZfaWrapNode root, double? value) =>
+      root.copyWith(gap: value);
 
   static int? _getFlex(ZfaWrapNode root) => root.flex;
 
-  static ZfaWrapNode _setFlex(
-    ZfaWrapNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaWrapNode _setFlex(ZfaWrapNode root, int? value) =>
+      root.copyWith(flex: value);
 
   static double? _getPadding(ZfaWrapNode root) => root.padding;
 
-  static ZfaWrapNode _setPadding(
-    ZfaWrapNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaWrapNode _setPadding(ZfaWrapNode root, double? value) =>
+      root.copyWith(padding: value);
 
   static String _getContractId(ZfaWrapNode root) => root.contractId;
 
-  static ZfaWrapNode _setContractId(
-    ZfaWrapNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaWrapNode _setContractId(ZfaWrapNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaWrapNode root) => root.visibleWhen;
 
-  static ZfaWrapNode _setVisibleWhen(
-    ZfaWrapNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaWrapNode _setVisibleWhen(ZfaWrapNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaWrapNode root) => root.style;
 
-  static ZfaWrapNode _setStyle(
-    ZfaWrapNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaWrapNode _setStyle(ZfaWrapNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaTabsNode] — one
@@ -20948,82 +20198,62 @@ abstract final class ZfaTabsNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaTabsNode, Object?>> all = List.unmodifiable(
-    [
-      labels.asObject,
-      initialIndex.asObject,
-      children.asObject,
-      gap.asObject,
-      flex.asObject,
-      padding.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<ZfaTabsNode, Object?>> all = List.unmodifiable([
+    labels.asObject,
+    initialIndex.asObject,
+    children.asObject,
+    gap.asObject,
+    flex.asObject,
+    padding.asObject,
+    contractId.asObject,
+    visibleWhen.asObject,
+    style.asObject,
+  ]);
 
   static List<String>? _getLabels(ZfaTabsNode root) => root.labels;
 
-  static ZfaTabsNode _setLabels(
-    ZfaTabsNode root,
-    List<String>? value,
-  ) => root.copyWith(labels: value);
+  static ZfaTabsNode _setLabels(ZfaTabsNode root, List<String>? value) =>
+      root.copyWith(labels: value);
 
   static int? _getInitialIndex(ZfaTabsNode root) => root.initialIndex;
 
-  static ZfaTabsNode _setInitialIndex(
-    ZfaTabsNode root,
-    int? value,
-  ) => root.copyWith(initialIndex: value);
+  static ZfaTabsNode _setInitialIndex(ZfaTabsNode root, int? value) =>
+      root.copyWith(initialIndex: value);
 
   static List<UiNode> _getChildren(ZfaTabsNode root) => root.children;
 
-  static ZfaTabsNode _setChildren(
-    ZfaTabsNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaTabsNode _setChildren(ZfaTabsNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   static double? _getGap(ZfaTabsNode root) => root.gap;
 
-  static ZfaTabsNode _setGap(
-    ZfaTabsNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaTabsNode _setGap(ZfaTabsNode root, double? value) =>
+      root.copyWith(gap: value);
 
   static int? _getFlex(ZfaTabsNode root) => root.flex;
 
-  static ZfaTabsNode _setFlex(
-    ZfaTabsNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaTabsNode _setFlex(ZfaTabsNode root, int? value) =>
+      root.copyWith(flex: value);
 
   static double? _getPadding(ZfaTabsNode root) => root.padding;
 
-  static ZfaTabsNode _setPadding(
-    ZfaTabsNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaTabsNode _setPadding(ZfaTabsNode root, double? value) =>
+      root.copyWith(padding: value);
 
   static String _getContractId(ZfaTabsNode root) => root.contractId;
 
-  static ZfaTabsNode _setContractId(
-    ZfaTabsNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaTabsNode _setContractId(ZfaTabsNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaTabsNode root) => root.visibleWhen;
 
-  static ZfaTabsNode _setVisibleWhen(
-    ZfaTabsNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaTabsNode _setVisibleWhen(ZfaTabsNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaTabsNode root) => root.style;
 
-  static ZfaTabsNode _setStyle(
-    ZfaTabsNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaTabsNode _setStyle(ZfaTabsNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaAccordionNode] — one
@@ -21125,20 +20355,18 @@ abstract final class ZfaAccordionNodeFields {
       );
 
   static final List<ZorphyField<ZfaAccordionNode, Object?>> all =
-      List.unmodifiable(
-        [
-          labels.asObject,
-          allowMultiple.asObject,
-          initialOpen.asObject,
-          children.asObject,
-          gap.asObject,
-          flex.asObject,
-          padding.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        labels.asObject,
+        allowMultiple.asObject,
+        initialOpen.asObject,
+        children.asObject,
+        gap.asObject,
+        flex.asObject,
+        padding.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static List<String>? _getLabels(ZfaAccordionNode root) => root.labels;
 
@@ -21170,31 +20398,23 @@ abstract final class ZfaAccordionNodeFields {
 
   static double? _getGap(ZfaAccordionNode root) => root.gap;
 
-  static ZfaAccordionNode _setGap(
-    ZfaAccordionNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaAccordionNode _setGap(ZfaAccordionNode root, double? value) =>
+      root.copyWith(gap: value);
 
   static int? _getFlex(ZfaAccordionNode root) => root.flex;
 
-  static ZfaAccordionNode _setFlex(
-    ZfaAccordionNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaAccordionNode _setFlex(ZfaAccordionNode root, int? value) =>
+      root.copyWith(flex: value);
 
   static double? _getPadding(ZfaAccordionNode root) => root.padding;
 
-  static ZfaAccordionNode _setPadding(
-    ZfaAccordionNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaAccordionNode _setPadding(ZfaAccordionNode root, double? value) =>
+      root.copyWith(padding: value);
 
   static String _getContractId(ZfaAccordionNode root) => root.contractId;
 
-  static ZfaAccordionNode _setContractId(
-    ZfaAccordionNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaAccordionNode _setContractId(ZfaAccordionNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaAccordionNode root) => root.visibleWhen;
 
@@ -21205,10 +20425,8 @@ abstract final class ZfaAccordionNodeFields {
 
   static UiStyle? _getStyle(ZfaAccordionNode root) => root.style;
 
-  static ZfaAccordionNode _setStyle(
-    ZfaAccordionNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaAccordionNode _setStyle(ZfaAccordionNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaScrollNode] — one
@@ -21292,74 +20510,56 @@ abstract final class ZfaScrollNodeFields {
       );
 
   static final List<ZorphyField<ZfaScrollNode, Object?>> all =
-      List.unmodifiable(
-        [
-          axis.asObject,
-          children.asObject,
-          gap.asObject,
-          flex.asObject,
-          padding.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        axis.asObject,
+        children.asObject,
+        gap.asObject,
+        flex.asObject,
+        padding.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static String? _getAxis(ZfaScrollNode root) => root.axis;
 
-  static ZfaScrollNode _setAxis(
-    ZfaScrollNode root,
-    String? value,
-  ) => root.copyWith(axis: value);
+  static ZfaScrollNode _setAxis(ZfaScrollNode root, String? value) =>
+      root.copyWith(axis: value);
 
   static List<UiNode> _getChildren(ZfaScrollNode root) => root.children;
 
-  static ZfaScrollNode _setChildren(
-    ZfaScrollNode root,
-    List<UiNode> value,
-  ) => root.copyWith(children: value);
+  static ZfaScrollNode _setChildren(ZfaScrollNode root, List<UiNode> value) =>
+      root.copyWith(children: value);
 
   static double? _getGap(ZfaScrollNode root) => root.gap;
 
-  static ZfaScrollNode _setGap(
-    ZfaScrollNode root,
-    double? value,
-  ) => root.copyWith(gap: value);
+  static ZfaScrollNode _setGap(ZfaScrollNode root, double? value) =>
+      root.copyWith(gap: value);
 
   static int? _getFlex(ZfaScrollNode root) => root.flex;
 
-  static ZfaScrollNode _setFlex(
-    ZfaScrollNode root,
-    int? value,
-  ) => root.copyWith(flex: value);
+  static ZfaScrollNode _setFlex(ZfaScrollNode root, int? value) =>
+      root.copyWith(flex: value);
 
   static double? _getPadding(ZfaScrollNode root) => root.padding;
 
-  static ZfaScrollNode _setPadding(
-    ZfaScrollNode root,
-    double? value,
-  ) => root.copyWith(padding: value);
+  static ZfaScrollNode _setPadding(ZfaScrollNode root, double? value) =>
+      root.copyWith(padding: value);
 
   static String _getContractId(ZfaScrollNode root) => root.contractId;
 
-  static ZfaScrollNode _setContractId(
-    ZfaScrollNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaScrollNode _setContractId(ZfaScrollNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaScrollNode root) => root.visibleWhen;
 
-  static ZfaScrollNode _setVisibleWhen(
-    ZfaScrollNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaScrollNode _setVisibleWhen(ZfaScrollNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaScrollNode root) => root.style;
 
-  static ZfaScrollNode _setStyle(
-    ZfaScrollNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaScrollNode _setStyle(ZfaScrollNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaResponsiveScaffoldNode] — one
@@ -21479,22 +20679,20 @@ abstract final class ZfaResponsiveScaffoldNodeFields {
       );
 
   static final List<ZorphyField<ZfaResponsiveScaffoldNode, Object?>> all =
-      List.unmodifiable(
-        [
-          appBar.asObject,
-          body.asObject,
-          bottomBar.asObject,
-          drawer.asObject,
-          rail.asObject,
-          children.asObject,
-          gap.asObject,
-          flex.asObject,
-          padding.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        appBar.asObject,
+        body.asObject,
+        bottomBar.asObject,
+        drawer.asObject,
+        rail.asObject,
+        children.asObject,
+        gap.asObject,
+        flex.asObject,
+        padding.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static UiNode? _getAppBar(ZfaResponsiveScaffoldNode root) => root.appBar;
 
@@ -21674,82 +20872,62 @@ abstract final class ZfaTextNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaTextNode, Object?>> all = List.unmodifiable(
-    [
-      text.asObject,
-      template.asObject,
-      maxLines.asObject,
-      overflow.asObject,
-      textAlign.asObject,
-      bind.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<ZfaTextNode, Object?>> all = List.unmodifiable([
+    text.asObject,
+    template.asObject,
+    maxLines.asObject,
+    overflow.asObject,
+    textAlign.asObject,
+    bind.asObject,
+    contractId.asObject,
+    visibleWhen.asObject,
+    style.asObject,
+  ]);
 
   static String? _getText(ZfaTextNode root) => root.text;
 
-  static ZfaTextNode _setText(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(text: value);
+  static ZfaTextNode _setText(ZfaTextNode root, String? value) =>
+      root.copyWith(text: value);
 
   static String? _getTemplate(ZfaTextNode root) => root.template;
 
-  static ZfaTextNode _setTemplate(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(template: value);
+  static ZfaTextNode _setTemplate(ZfaTextNode root, String? value) =>
+      root.copyWith(template: value);
 
   static int? _getMaxLines(ZfaTextNode root) => root.maxLines;
 
-  static ZfaTextNode _setMaxLines(
-    ZfaTextNode root,
-    int? value,
-  ) => root.copyWith(maxLines: value);
+  static ZfaTextNode _setMaxLines(ZfaTextNode root, int? value) =>
+      root.copyWith(maxLines: value);
 
   static String? _getOverflow(ZfaTextNode root) => root.overflow;
 
-  static ZfaTextNode _setOverflow(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(overflow: value);
+  static ZfaTextNode _setOverflow(ZfaTextNode root, String? value) =>
+      root.copyWith(overflow: value);
 
   static String? _getTextAlign(ZfaTextNode root) => root.textAlign;
 
-  static ZfaTextNode _setTextAlign(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(textAlign: value);
+  static ZfaTextNode _setTextAlign(ZfaTextNode root, String? value) =>
+      root.copyWith(textAlign: value);
 
   static String? _getBind(ZfaTextNode root) => root.bind;
 
-  static ZfaTextNode _setBind(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaTextNode _setBind(ZfaTextNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaTextNode root) => root.contractId;
 
-  static ZfaTextNode _setContractId(
-    ZfaTextNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaTextNode _setContractId(ZfaTextNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaTextNode root) => root.visibleWhen;
 
-  static ZfaTextNode _setVisibleWhen(
-    ZfaTextNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaTextNode _setVisibleWhen(ZfaTextNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaTextNode root) => root.style;
 
-  static ZfaTextNode _setStyle(
-    ZfaTextNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaTextNode _setStyle(ZfaTextNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaBadgeNode] — one
@@ -21827,45 +21005,33 @@ abstract final class ZfaBadgeNodeFields {
 
   static String? _getText(ZfaBadgeNode root) => root.text;
 
-  static ZfaBadgeNode _setText(
-    ZfaBadgeNode root,
-    String? value,
-  ) => root.copyWith(text: value);
+  static ZfaBadgeNode _setText(ZfaBadgeNode root, String? value) =>
+      root.copyWith(text: value);
 
   static String? _getVariant(ZfaBadgeNode root) => root.variant;
 
-  static ZfaBadgeNode _setVariant(
-    ZfaBadgeNode root,
-    String? value,
-  ) => root.copyWith(variant: value);
+  static ZfaBadgeNode _setVariant(ZfaBadgeNode root, String? value) =>
+      root.copyWith(variant: value);
 
   static String? _getBind(ZfaBadgeNode root) => root.bind;
 
-  static ZfaBadgeNode _setBind(
-    ZfaBadgeNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaBadgeNode _setBind(ZfaBadgeNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaBadgeNode root) => root.contractId;
 
-  static ZfaBadgeNode _setContractId(
-    ZfaBadgeNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaBadgeNode _setContractId(ZfaBadgeNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaBadgeNode root) => root.visibleWhen;
 
-  static ZfaBadgeNode _setVisibleWhen(
-    ZfaBadgeNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaBadgeNode _setVisibleWhen(ZfaBadgeNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaBadgeNode root) => root.style;
 
-  static ZfaBadgeNode _setStyle(
-    ZfaBadgeNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaBadgeNode _setStyle(ZfaBadgeNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaImageNode] — one
@@ -21983,73 +21149,53 @@ abstract final class ZfaImageNodeFields {
 
   static String? _getSrc(ZfaImageNode root) => root.src;
 
-  static ZfaImageNode _setSrc(
-    ZfaImageNode root,
-    String? value,
-  ) => root.copyWith(src: value);
+  static ZfaImageNode _setSrc(ZfaImageNode root, String? value) =>
+      root.copyWith(src: value);
 
   static String? _getAlt(ZfaImageNode root) => root.alt;
 
-  static ZfaImageNode _setAlt(
-    ZfaImageNode root,
-    String? value,
-  ) => root.copyWith(alt: value);
+  static ZfaImageNode _setAlt(ZfaImageNode root, String? value) =>
+      root.copyWith(alt: value);
 
   static String? _getFit(ZfaImageNode root) => root.fit;
 
-  static ZfaImageNode _setFit(
-    ZfaImageNode root,
-    String? value,
-  ) => root.copyWith(fit: value);
+  static ZfaImageNode _setFit(ZfaImageNode root, String? value) =>
+      root.copyWith(fit: value);
 
   static double? _getWidth(ZfaImageNode root) => root.width;
 
-  static ZfaImageNode _setWidth(
-    ZfaImageNode root,
-    double? value,
-  ) => root.copyWith(width: value);
+  static ZfaImageNode _setWidth(ZfaImageNode root, double? value) =>
+      root.copyWith(width: value);
 
   static double? _getHeight(ZfaImageNode root) => root.height;
 
-  static ZfaImageNode _setHeight(
-    ZfaImageNode root,
-    double? value,
-  ) => root.copyWith(height: value);
+  static ZfaImageNode _setHeight(ZfaImageNode root, double? value) =>
+      root.copyWith(height: value);
 
   static double? _getSize(ZfaImageNode root) => root.size;
 
-  static ZfaImageNode _setSize(
-    ZfaImageNode root,
-    double? value,
-  ) => root.copyWith(size: value);
+  static ZfaImageNode _setSize(ZfaImageNode root, double? value) =>
+      root.copyWith(size: value);
 
   static String? _getBind(ZfaImageNode root) => root.bind;
 
-  static ZfaImageNode _setBind(
-    ZfaImageNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaImageNode _setBind(ZfaImageNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaImageNode root) => root.contractId;
 
-  static ZfaImageNode _setContractId(
-    ZfaImageNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaImageNode _setContractId(ZfaImageNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaImageNode root) => root.visibleWhen;
 
-  static ZfaImageNode _setVisibleWhen(
-    ZfaImageNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaImageNode _setVisibleWhen(ZfaImageNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaImageNode root) => root.style;
 
-  static ZfaImageNode _setStyle(
-    ZfaImageNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaImageNode _setStyle(ZfaImageNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaPriceTagNode] — one
@@ -22133,25 +21279,21 @@ abstract final class ZfaPriceTagNodeFields {
       );
 
   static final List<ZorphyField<ZfaPriceTagNode, Object?>> all =
-      List.unmodifiable(
-        [
-          price.asObject,
-          compareAtPrice.asObject,
-          currency.asObject,
-          compareAtBind.asObject,
-          bind.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        price.asObject,
+        compareAtPrice.asObject,
+        currency.asObject,
+        compareAtBind.asObject,
+        bind.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static double? _getPrice(ZfaPriceTagNode root) => root.price;
 
-  static ZfaPriceTagNode _setPrice(
-    ZfaPriceTagNode root,
-    double? value,
-  ) => root.copyWith(price: value);
+  static ZfaPriceTagNode _setPrice(ZfaPriceTagNode root, double? value) =>
+      root.copyWith(price: value);
 
   static double? _getCompareAtPrice(ZfaPriceTagNode root) =>
       root.compareAtPrice;
@@ -22163,10 +21305,8 @@ abstract final class ZfaPriceTagNodeFields {
 
   static String? _getCurrency(ZfaPriceTagNode root) => root.currency;
 
-  static ZfaPriceTagNode _setCurrency(
-    ZfaPriceTagNode root,
-    String? value,
-  ) => root.copyWith(currency: value);
+  static ZfaPriceTagNode _setCurrency(ZfaPriceTagNode root, String? value) =>
+      root.copyWith(currency: value);
 
   static String? _getCompareAtBind(ZfaPriceTagNode root) => root.compareAtBind;
 
@@ -22177,31 +21317,23 @@ abstract final class ZfaPriceTagNodeFields {
 
   static String? _getBind(ZfaPriceTagNode root) => root.bind;
 
-  static ZfaPriceTagNode _setBind(
-    ZfaPriceTagNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaPriceTagNode _setBind(ZfaPriceTagNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaPriceTagNode root) => root.contractId;
 
-  static ZfaPriceTagNode _setContractId(
-    ZfaPriceTagNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaPriceTagNode _setContractId(ZfaPriceTagNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaPriceTagNode root) => root.visibleWhen;
 
-  static ZfaPriceTagNode _setVisibleWhen(
-    ZfaPriceTagNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaPriceTagNode _setVisibleWhen(ZfaPriceTagNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaPriceTagNode root) => root.style;
 
-  static ZfaPriceTagNode _setStyle(
-    ZfaPriceTagNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaPriceTagNode _setStyle(ZfaPriceTagNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaIconNode] — one
@@ -22293,82 +21425,62 @@ abstract final class ZfaIconNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<ZfaIconNode, Object?>> all = List.unmodifiable(
-    [
-      icon.asObject,
-      text.asObject,
-      variant.asObject,
-      size.asObject,
-      alt.asObject,
-      bind.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<ZfaIconNode, Object?>> all = List.unmodifiable([
+    icon.asObject,
+    text.asObject,
+    variant.asObject,
+    size.asObject,
+    alt.asObject,
+    bind.asObject,
+    contractId.asObject,
+    visibleWhen.asObject,
+    style.asObject,
+  ]);
 
   static String? _getIcon(ZfaIconNode root) => root.icon;
 
-  static ZfaIconNode _setIcon(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(icon: value);
+  static ZfaIconNode _setIcon(ZfaIconNode root, String? value) =>
+      root.copyWith(icon: value);
 
   static String? _getText(ZfaIconNode root) => root.text;
 
-  static ZfaIconNode _setText(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(text: value);
+  static ZfaIconNode _setText(ZfaIconNode root, String? value) =>
+      root.copyWith(text: value);
 
   static String? _getVariant(ZfaIconNode root) => root.variant;
 
-  static ZfaIconNode _setVariant(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(variant: value);
+  static ZfaIconNode _setVariant(ZfaIconNode root, String? value) =>
+      root.copyWith(variant: value);
 
   static double? _getSize(ZfaIconNode root) => root.size;
 
-  static ZfaIconNode _setSize(
-    ZfaIconNode root,
-    double? value,
-  ) => root.copyWith(size: value);
+  static ZfaIconNode _setSize(ZfaIconNode root, double? value) =>
+      root.copyWith(size: value);
 
   static String? _getAlt(ZfaIconNode root) => root.alt;
 
-  static ZfaIconNode _setAlt(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(alt: value);
+  static ZfaIconNode _setAlt(ZfaIconNode root, String? value) =>
+      root.copyWith(alt: value);
 
   static String? _getBind(ZfaIconNode root) => root.bind;
 
-  static ZfaIconNode _setBind(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaIconNode _setBind(ZfaIconNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaIconNode root) => root.contractId;
 
-  static ZfaIconNode _setContractId(
-    ZfaIconNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaIconNode _setContractId(ZfaIconNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaIconNode root) => root.visibleWhen;
 
-  static ZfaIconNode _setVisibleWhen(
-    ZfaIconNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaIconNode _setVisibleWhen(ZfaIconNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaIconNode root) => root.style;
 
-  static ZfaIconNode _setStyle(
-    ZfaIconNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaIconNode _setStyle(ZfaIconNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaProgressNode] — one
@@ -22443,66 +21555,50 @@ abstract final class ZfaProgressNodeFields {
       );
 
   static final List<ZorphyField<ZfaProgressNode, Object?>> all =
-      List.unmodifiable(
-        [
-          value.asObject,
-          indeterminate.asObject,
-          alt.asObject,
-          bind.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        value.asObject,
+        indeterminate.asObject,
+        alt.asObject,
+        bind.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static double? _getValue(ZfaProgressNode root) => root.value;
 
-  static ZfaProgressNode _setValue(
-    ZfaProgressNode root,
-    double? value,
-  ) => root.copyWith(value: value);
+  static ZfaProgressNode _setValue(ZfaProgressNode root, double? value) =>
+      root.copyWith(value: value);
 
   static bool? _getIndeterminate(ZfaProgressNode root) => root.indeterminate;
 
-  static ZfaProgressNode _setIndeterminate(
-    ZfaProgressNode root,
-    bool? value,
-  ) => root.copyWith(indeterminate: value);
+  static ZfaProgressNode _setIndeterminate(ZfaProgressNode root, bool? value) =>
+      root.copyWith(indeterminate: value);
 
   static String? _getAlt(ZfaProgressNode root) => root.alt;
 
-  static ZfaProgressNode _setAlt(
-    ZfaProgressNode root,
-    String? value,
-  ) => root.copyWith(alt: value);
+  static ZfaProgressNode _setAlt(ZfaProgressNode root, String? value) =>
+      root.copyWith(alt: value);
 
   static String? _getBind(ZfaProgressNode root) => root.bind;
 
-  static ZfaProgressNode _setBind(
-    ZfaProgressNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaProgressNode _setBind(ZfaProgressNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaProgressNode root) => root.contractId;
 
-  static ZfaProgressNode _setContractId(
-    ZfaProgressNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaProgressNode _setContractId(ZfaProgressNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaProgressNode root) => root.visibleWhen;
 
-  static ZfaProgressNode _setVisibleWhen(
-    ZfaProgressNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaProgressNode _setVisibleWhen(ZfaProgressNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaProgressNode root) => root.style;
 
-  static ZfaProgressNode _setStyle(
-    ZfaProgressNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaProgressNode _setStyle(ZfaProgressNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaDividerNode] — one
@@ -22568,58 +21664,44 @@ abstract final class ZfaDividerNodeFields {
       );
 
   static final List<ZorphyField<ZfaDividerNode, Object?>> all =
-      List.unmodifiable(
-        [
-          orientation.asObject,
-          thickness.asObject,
-          bind.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        orientation.asObject,
+        thickness.asObject,
+        bind.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static String? _getOrientation(ZfaDividerNode root) => root.orientation;
 
-  static ZfaDividerNode _setOrientation(
-    ZfaDividerNode root,
-    String? value,
-  ) => root.copyWith(orientation: value);
+  static ZfaDividerNode _setOrientation(ZfaDividerNode root, String? value) =>
+      root.copyWith(orientation: value);
 
   static double? _getThickness(ZfaDividerNode root) => root.thickness;
 
-  static ZfaDividerNode _setThickness(
-    ZfaDividerNode root,
-    double? value,
-  ) => root.copyWith(thickness: value);
+  static ZfaDividerNode _setThickness(ZfaDividerNode root, double? value) =>
+      root.copyWith(thickness: value);
 
   static String? _getBind(ZfaDividerNode root) => root.bind;
 
-  static ZfaDividerNode _setBind(
-    ZfaDividerNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaDividerNode _setBind(ZfaDividerNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaDividerNode root) => root.contractId;
 
-  static ZfaDividerNode _setContractId(
-    ZfaDividerNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaDividerNode _setContractId(ZfaDividerNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaDividerNode root) => root.visibleWhen;
 
-  static ZfaDividerNode _setVisibleWhen(
-    ZfaDividerNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaDividerNode _setVisibleWhen(ZfaDividerNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaDividerNode root) => root.style;
 
-  static ZfaDividerNode _setStyle(
-    ZfaDividerNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaDividerNode _setStyle(ZfaDividerNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaSpacerNode] — one
@@ -22676,50 +21758,38 @@ abstract final class ZfaSpacerNodeFields {
       );
 
   static final List<ZorphyField<ZfaSpacerNode, Object?>> all =
-      List.unmodifiable(
-        [
-          size.asObject,
-          bind.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        size.asObject,
+        bind.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static double? _getSize(ZfaSpacerNode root) => root.size;
 
-  static ZfaSpacerNode _setSize(
-    ZfaSpacerNode root,
-    double? value,
-  ) => root.copyWith(size: value);
+  static ZfaSpacerNode _setSize(ZfaSpacerNode root, double? value) =>
+      root.copyWith(size: value);
 
   static String? _getBind(ZfaSpacerNode root) => root.bind;
 
-  static ZfaSpacerNode _setBind(
-    ZfaSpacerNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaSpacerNode _setBind(ZfaSpacerNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaSpacerNode root) => root.contractId;
 
-  static ZfaSpacerNode _setContractId(
-    ZfaSpacerNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaSpacerNode _setContractId(ZfaSpacerNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaSpacerNode root) => root.visibleWhen;
 
-  static ZfaSpacerNode _setVisibleWhen(
-    ZfaSpacerNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaSpacerNode _setVisibleWhen(ZfaSpacerNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaSpacerNode root) => root.style;
 
-  static ZfaSpacerNode _setStyle(
-    ZfaSpacerNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaSpacerNode _setStyle(ZfaSpacerNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaAvatarNode] — one
@@ -22794,66 +21864,50 @@ abstract final class ZfaAvatarNodeFields {
       );
 
   static final List<ZorphyField<ZfaAvatarNode, Object?>> all =
-      List.unmodifiable(
-        [
-          src.asObject,
-          fallback.asObject,
-          size.asObject,
-          bind.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        src.asObject,
+        fallback.asObject,
+        size.asObject,
+        bind.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static String? _getSrc(ZfaAvatarNode root) => root.src;
 
-  static ZfaAvatarNode _setSrc(
-    ZfaAvatarNode root,
-    String? value,
-  ) => root.copyWith(src: value);
+  static ZfaAvatarNode _setSrc(ZfaAvatarNode root, String? value) =>
+      root.copyWith(src: value);
 
   static String? _getFallback(ZfaAvatarNode root) => root.fallback;
 
-  static ZfaAvatarNode _setFallback(
-    ZfaAvatarNode root,
-    String? value,
-  ) => root.copyWith(fallback: value);
+  static ZfaAvatarNode _setFallback(ZfaAvatarNode root, String? value) =>
+      root.copyWith(fallback: value);
 
   static double? _getSize(ZfaAvatarNode root) => root.size;
 
-  static ZfaAvatarNode _setSize(
-    ZfaAvatarNode root,
-    double? value,
-  ) => root.copyWith(size: value);
+  static ZfaAvatarNode _setSize(ZfaAvatarNode root, double? value) =>
+      root.copyWith(size: value);
 
   static String? _getBind(ZfaAvatarNode root) => root.bind;
 
-  static ZfaAvatarNode _setBind(
-    ZfaAvatarNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaAvatarNode _setBind(ZfaAvatarNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaAvatarNode root) => root.contractId;
 
-  static ZfaAvatarNode _setContractId(
-    ZfaAvatarNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaAvatarNode _setContractId(ZfaAvatarNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaAvatarNode root) => root.visibleWhen;
 
-  static ZfaAvatarNode _setVisibleWhen(
-    ZfaAvatarNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaAvatarNode _setVisibleWhen(ZfaAvatarNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaAvatarNode root) => root.style;
 
-  static ZfaAvatarNode _setStyle(
-    ZfaAvatarNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaAvatarNode _setStyle(ZfaAvatarNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaAlertNode] — one
@@ -22951,59 +22005,43 @@ abstract final class ZfaAlertNodeFields {
 
   static String? _getTitle(ZfaAlertNode root) => root.title;
 
-  static ZfaAlertNode _setTitle(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(title: value);
+  static ZfaAlertNode _setTitle(ZfaAlertNode root, String? value) =>
+      root.copyWith(title: value);
 
   static String? _getText(ZfaAlertNode root) => root.text;
 
-  static ZfaAlertNode _setText(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(text: value);
+  static ZfaAlertNode _setText(ZfaAlertNode root, String? value) =>
+      root.copyWith(text: value);
 
   static String? _getVariant(ZfaAlertNode root) => root.variant;
 
-  static ZfaAlertNode _setVariant(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(variant: value);
+  static ZfaAlertNode _setVariant(ZfaAlertNode root, String? value) =>
+      root.copyWith(variant: value);
 
   static String? _getIcon(ZfaAlertNode root) => root.icon;
 
-  static ZfaAlertNode _setIcon(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(icon: value);
+  static ZfaAlertNode _setIcon(ZfaAlertNode root, String? value) =>
+      root.copyWith(icon: value);
 
   static String? _getBind(ZfaAlertNode root) => root.bind;
 
-  static ZfaAlertNode _setBind(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaAlertNode _setBind(ZfaAlertNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaAlertNode root) => root.contractId;
 
-  static ZfaAlertNode _setContractId(
-    ZfaAlertNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaAlertNode _setContractId(ZfaAlertNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaAlertNode root) => root.visibleWhen;
 
-  static ZfaAlertNode _setVisibleWhen(
-    ZfaAlertNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaAlertNode _setVisibleWhen(ZfaAlertNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaAlertNode root) => root.style;
 
-  static ZfaAlertNode _setStyle(
-    ZfaAlertNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaAlertNode _setStyle(ZfaAlertNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaMetricNode] — one
@@ -23087,74 +22125,56 @@ abstract final class ZfaMetricNodeFields {
       );
 
   static final List<ZorphyField<ZfaMetricNode, Object?>> all =
-      List.unmodifiable(
-        [
-          label.asObject,
-          value.asObject,
-          delta.asObject,
-          trend.asObject,
-          bind.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        label.asObject,
+        value.asObject,
+        delta.asObject,
+        trend.asObject,
+        bind.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static String? _getLabel(ZfaMetricNode root) => root.label;
 
-  static ZfaMetricNode _setLabel(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(label: value);
+  static ZfaMetricNode _setLabel(ZfaMetricNode root, String? value) =>
+      root.copyWith(label: value);
 
   static String? _getValue(ZfaMetricNode root) => root.value;
 
-  static ZfaMetricNode _setValue(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(value: value);
+  static ZfaMetricNode _setValue(ZfaMetricNode root, String? value) =>
+      root.copyWith(value: value);
 
   static String? _getDelta(ZfaMetricNode root) => root.delta;
 
-  static ZfaMetricNode _setDelta(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(delta: value);
+  static ZfaMetricNode _setDelta(ZfaMetricNode root, String? value) =>
+      root.copyWith(delta: value);
 
   static String? _getTrend(ZfaMetricNode root) => root.trend;
 
-  static ZfaMetricNode _setTrend(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(trend: value);
+  static ZfaMetricNode _setTrend(ZfaMetricNode root, String? value) =>
+      root.copyWith(trend: value);
 
   static String? _getBind(ZfaMetricNode root) => root.bind;
 
-  static ZfaMetricNode _setBind(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaMetricNode _setBind(ZfaMetricNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaMetricNode root) => root.contractId;
 
-  static ZfaMetricNode _setContractId(
-    ZfaMetricNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaMetricNode _setContractId(ZfaMetricNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaMetricNode root) => root.visibleWhen;
 
-  static ZfaMetricNode _setVisibleWhen(
-    ZfaMetricNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaMetricNode _setVisibleWhen(ZfaMetricNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaMetricNode root) => root.style;
 
-  static ZfaMetricNode _setStyle(
-    ZfaMetricNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaMetricNode _setStyle(ZfaMetricNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [ZfaRatingNode] — one
@@ -23229,66 +22249,50 @@ abstract final class ZfaRatingNodeFields {
       );
 
   static final List<ZorphyField<ZfaRatingNode, Object?>> all =
-      List.unmodifiable(
-        [
-          score.asObject,
-          maxScore.asObject,
-          count.asObject,
-          bind.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        score.asObject,
+        maxScore.asObject,
+        count.asObject,
+        bind.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static double? _getScore(ZfaRatingNode root) => root.score;
 
-  static ZfaRatingNode _setScore(
-    ZfaRatingNode root,
-    double? value,
-  ) => root.copyWith(score: value);
+  static ZfaRatingNode _setScore(ZfaRatingNode root, double? value) =>
+      root.copyWith(score: value);
 
   static double? _getMaxScore(ZfaRatingNode root) => root.maxScore;
 
-  static ZfaRatingNode _setMaxScore(
-    ZfaRatingNode root,
-    double? value,
-  ) => root.copyWith(maxScore: value);
+  static ZfaRatingNode _setMaxScore(ZfaRatingNode root, double? value) =>
+      root.copyWith(maxScore: value);
 
   static int? _getCount(ZfaRatingNode root) => root.count;
 
-  static ZfaRatingNode _setCount(
-    ZfaRatingNode root,
-    int? value,
-  ) => root.copyWith(count: value);
+  static ZfaRatingNode _setCount(ZfaRatingNode root, int? value) =>
+      root.copyWith(count: value);
 
   static String? _getBind(ZfaRatingNode root) => root.bind;
 
-  static ZfaRatingNode _setBind(
-    ZfaRatingNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static ZfaRatingNode _setBind(ZfaRatingNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String _getContractId(ZfaRatingNode root) => root.contractId;
 
-  static ZfaRatingNode _setContractId(
-    ZfaRatingNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static ZfaRatingNode _setContractId(ZfaRatingNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(ZfaRatingNode root) => root.visibleWhen;
 
-  static ZfaRatingNode _setVisibleWhen(
-    ZfaRatingNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static ZfaRatingNode _setVisibleWhen(ZfaRatingNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(ZfaRatingNode root) => root.style;
 
-  static ZfaRatingNode _setStyle(
-    ZfaRatingNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static ZfaRatingNode _setStyle(ZfaRatingNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [InteractiveUiNode] — one
@@ -23462,35 +22466,31 @@ abstract final class InteractiveUiNodeFields {
       );
 
   static final List<ZorphyField<InteractiveUiNode, Object?>> all =
-      List.unmodifiable(
-        [
-          enabled.asObject,
-          enabledWhen.asObject,
-          interactiveType.asObject,
-          label.asObject,
-          bind.asObject,
-          valueType.asObject,
-          variant.asObject,
-          placeholder.asObject,
-          helperText.asObject,
-          options.asObject,
-          min.asObject,
-          max.asObject,
-          step.asObject,
-          onTapIntent.asObject,
-          onSubmittedIntent.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        enabled.asObject,
+        enabledWhen.asObject,
+        interactiveType.asObject,
+        label.asObject,
+        bind.asObject,
+        valueType.asObject,
+        variant.asObject,
+        placeholder.asObject,
+        helperText.asObject,
+        options.asObject,
+        min.asObject,
+        max.asObject,
+        step.asObject,
+        onTapIntent.asObject,
+        onSubmittedIntent.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static bool _getEnabled(InteractiveUiNode root) => root.enabled;
 
-  static InteractiveUiNode _setEnabled(
-    InteractiveUiNode root,
-    bool value,
-  ) => root.copyWith(enabled: value);
+  static InteractiveUiNode _setEnabled(InteractiveUiNode root, bool value) =>
+      root.copyWith(enabled: value);
 
   static String? _getEnabledWhen(InteractiveUiNode root) => root.enabledWhen;
 
@@ -23509,17 +22509,13 @@ abstract final class InteractiveUiNodeFields {
 
   static String? _getLabel(InteractiveUiNode root) => root.label;
 
-  static InteractiveUiNode _setLabel(
-    InteractiveUiNode root,
-    String? value,
-  ) => root.copyWith(label: value);
+  static InteractiveUiNode _setLabel(InteractiveUiNode root, String? value) =>
+      root.copyWith(label: value);
 
   static String? _getBind(InteractiveUiNode root) => root.bind;
 
-  static InteractiveUiNode _setBind(
-    InteractiveUiNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static InteractiveUiNode _setBind(InteractiveUiNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String? _getValueType(InteractiveUiNode root) => root.valueType;
 
@@ -23530,10 +22526,8 @@ abstract final class InteractiveUiNodeFields {
 
   static String? _getVariant(InteractiveUiNode root) => root.variant;
 
-  static InteractiveUiNode _setVariant(
-    InteractiveUiNode root,
-    String? value,
-  ) => root.copyWith(variant: value);
+  static InteractiveUiNode _setVariant(InteractiveUiNode root, String? value) =>
+      root.copyWith(variant: value);
 
   static String? _getPlaceholder(InteractiveUiNode root) => root.placeholder;
 
@@ -23558,24 +22552,18 @@ abstract final class InteractiveUiNodeFields {
 
   static double? _getMin(InteractiveUiNode root) => root.min;
 
-  static InteractiveUiNode _setMin(
-    InteractiveUiNode root,
-    double? value,
-  ) => root.copyWith(min: value);
+  static InteractiveUiNode _setMin(InteractiveUiNode root, double? value) =>
+      root.copyWith(min: value);
 
   static double? _getMax(InteractiveUiNode root) => root.max;
 
-  static InteractiveUiNode _setMax(
-    InteractiveUiNode root,
-    double? value,
-  ) => root.copyWith(max: value);
+  static InteractiveUiNode _setMax(InteractiveUiNode root, double? value) =>
+      root.copyWith(max: value);
 
   static double? _getStep(InteractiveUiNode root) => root.step;
 
-  static InteractiveUiNode _setStep(
-    InteractiveUiNode root,
-    double? value,
-  ) => root.copyWith(step: value);
+  static InteractiveUiNode _setStep(InteractiveUiNode root, double? value) =>
+      root.copyWith(step: value);
 
   static Map<String, Object?>? _getOnTapIntent(InteractiveUiNode root) =>
       root.onTapIntent;
@@ -23609,10 +22597,8 @@ abstract final class InteractiveUiNodeFields {
 
   static UiStyle? _getStyle(InteractiveUiNode root) => root.style;
 
-  static InteractiveUiNode _setStyle(
-    InteractiveUiNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static InteractiveUiNode _setStyle(InteractiveUiNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [CollectionUiNode] — one
@@ -23723,21 +22709,19 @@ abstract final class CollectionUiNodeFields {
       );
 
   static final List<ZorphyField<CollectionUiNode, Object?>> all =
-      List.unmodifiable(
-        [
-          items.asObject,
-          collectionType.asObject,
-          bind.asObject,
-          entityType.asObject,
-          itemTemplate.asObject,
-          columns.asObject,
-          sortIntent.asObject,
-          onRowTapIntent.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        items.asObject,
+        collectionType.asObject,
+        bind.asObject,
+        entityType.asObject,
+        itemTemplate.asObject,
+        columns.asObject,
+        sortIntent.asObject,
+        onRowTapIntent.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static List<UiNode> _getItems(CollectionUiNode root) => root.items;
 
@@ -23756,10 +22740,8 @@ abstract final class CollectionUiNodeFields {
 
   static String? _getBind(CollectionUiNode root) => root.bind;
 
-  static CollectionUiNode _setBind(
-    CollectionUiNode root,
-    String? value,
-  ) => root.copyWith(bind: value);
+  static CollectionUiNode _setBind(CollectionUiNode root, String? value) =>
+      root.copyWith(bind: value);
 
   static String? _getEntityType(CollectionUiNode root) => root.entityType;
 
@@ -23800,10 +22782,8 @@ abstract final class CollectionUiNodeFields {
 
   static String _getContractId(CollectionUiNode root) => root.contractId;
 
-  static CollectionUiNode _setContractId(
-    CollectionUiNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static CollectionUiNode _setContractId(CollectionUiNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(CollectionUiNode root) => root.visibleWhen;
 
@@ -23814,10 +22794,8 @@ abstract final class CollectionUiNodeFields {
 
   static UiStyle? _getStyle(CollectionUiNode root) => root.style;
 
-  static CollectionUiNode _setStyle(
-    CollectionUiNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static CollectionUiNode _setStyle(CollectionUiNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [SlotUiNode] — one
@@ -23873,22 +22851,18 @@ abstract final class SlotUiNodeFields {
         set: _setStyle,
       );
 
-  static final List<ZorphyField<SlotUiNode, Object?>> all = List.unmodifiable(
-    [
-      slotName.asObject,
-      slotParams.asObject,
-      contractId.asObject,
-      visibleWhen.asObject,
-      style.asObject,
-    ],
-  );
+  static final List<ZorphyField<SlotUiNode, Object?>> all = List.unmodifiable([
+    slotName.asObject,
+    slotParams.asObject,
+    contractId.asObject,
+    visibleWhen.asObject,
+    style.asObject,
+  ]);
 
   static String _getSlotName(SlotUiNode root) => root.slotName;
 
-  static SlotUiNode _setSlotName(
-    SlotUiNode root,
-    String value,
-  ) => root.copyWith(slotName: value);
+  static SlotUiNode _setSlotName(SlotUiNode root, String value) =>
+      root.copyWith(slotName: value);
 
   static Map<String, Object?>? _getSlotParams(SlotUiNode root) =>
       root.slotParams;
@@ -23900,24 +22874,18 @@ abstract final class SlotUiNodeFields {
 
   static String _getContractId(SlotUiNode root) => root.contractId;
 
-  static SlotUiNode _setContractId(
-    SlotUiNode root,
-    String value,
-  ) => root.copyWith(contractId: value);
+  static SlotUiNode _setContractId(SlotUiNode root, String value) =>
+      root.copyWith(contractId: value);
 
   static String? _getVisibleWhen(SlotUiNode root) => root.visibleWhen;
 
-  static SlotUiNode _setVisibleWhen(
-    SlotUiNode root,
-    String? value,
-  ) => root.copyWith(visibleWhen: value);
+  static SlotUiNode _setVisibleWhen(SlotUiNode root, String? value) =>
+      root.copyWith(visibleWhen: value);
 
   static UiStyle? _getStyle(SlotUiNode root) => root.style;
 
-  static SlotUiNode _setStyle(
-    SlotUiNode root,
-    UiStyle? value,
-  ) => root.copyWith(style: value);
+  static SlotUiNode _setStyle(SlotUiNode root, UiStyle? value) =>
+      root.copyWith(style: value);
 }
 
 /// Typed field descriptors over [AsyncBoundaryUiNode] — one
@@ -24001,25 +22969,21 @@ abstract final class AsyncBoundaryUiNodeFields {
       );
 
   static final List<ZorphyField<AsyncBoundaryUiNode, Object?>> all =
-      List.unmodifiable(
-        [
-          bind.asObject,
-          loadingNode.asObject,
-          errorNode.asObject,
-          contentNode.asObject,
-          retryIntent.asObject,
-          contractId.asObject,
-          visibleWhen.asObject,
-          style.asObject,
-        ],
-      );
+      List.unmodifiable([
+        bind.asObject,
+        loadingNode.asObject,
+        errorNode.asObject,
+        contentNode.asObject,
+        retryIntent.asObject,
+        contractId.asObject,
+        visibleWhen.asObject,
+        style.asObject,
+      ]);
 
   static String _getBind(AsyncBoundaryUiNode root) => root.bind;
 
-  static AsyncBoundaryUiNode _setBind(
-    AsyncBoundaryUiNode root,
-    String value,
-  ) => root.copyWith(bind: value);
+  static AsyncBoundaryUiNode _setBind(AsyncBoundaryUiNode root, String value) =>
+      root.copyWith(bind: value);
 
   static UiNode? _getLoadingNode(AsyncBoundaryUiNode root) => root.loadingNode;
 

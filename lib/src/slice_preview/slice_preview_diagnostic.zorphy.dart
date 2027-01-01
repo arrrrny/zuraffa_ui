@@ -7,10 +7,7 @@ final class _ZorphyCopyWithSentinel {
 }
 
 const Object _sentinel = _ZorphyCopyWithSentinel();
-bool _zorphyCopyWithIdentical(
-  Object? a,
-  Object? b,
-) {
+bool _zorphyCopyWithIdentical(Object? a, Object? b) {
   return identical(a, b);
 }
 
@@ -237,10 +234,7 @@ final class SlicePreviewDiagnostic
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding SlicePreviewDiagnostic',
@@ -384,10 +378,7 @@ final class _SlicePreviewDiagnosticCopyWith
 class SlicePreviewDiagnosticMockData {
   SlicePreviewDiagnosticMockData._();
 
-  static SlicePreviewDiagnostic single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static SlicePreviewDiagnostic single({int seed = 0, int depth = 0}) {
     return SlicePreviewDiagnostic.fromTrusted(
       code: SlicePreviewDiagnosticCode
           .values[seed % SlicePreviewDiagnosticCode.values.length],
@@ -401,10 +392,7 @@ class SlicePreviewDiagnosticMockData {
     );
   }
 
-  static SlicePreviewDiagnostic? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static SlicePreviewDiagnostic? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -429,11 +417,7 @@ String _boundaryDescribe(Object? value) {
   return '${value.runtimeType} ("$clipped")';
 }
 
-T? _boundaryAs<T>(
-  Object? value,
-  String path,
-  List<FieldViolation> violations,
-) {
+T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
   if (value is T) {
     return value;
   }
@@ -627,17 +611,15 @@ abstract final class SlicePreviewDiagnosticFields {
       );
 
   static final List<ZorphyField<SlicePreviewDiagnostic, Object?>> all =
-      List.unmodifiable(
-        [
-          code.asObject,
-          path.asObject,
-          message.asObject,
-          severity.asObject,
-          expected.asObject,
-          actual.asObject,
-          hint.asObject,
-        ],
-      );
+      List.unmodifiable([
+        code.asObject,
+        path.asObject,
+        message.asObject,
+        severity.asObject,
+        expected.asObject,
+        actual.asObject,
+        hint.asObject,
+      ]);
 
   static SlicePreviewDiagnosticCode _getCode(SlicePreviewDiagnostic root) =>
       root.code;

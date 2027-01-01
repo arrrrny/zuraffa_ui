@@ -192,10 +192,7 @@ final class UiScreenDocument
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding UiScreenDocument',
@@ -753,10 +750,7 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
 class UiScreenDocumentMockData {
   UiScreenDocumentMockData._();
 
-  static UiScreenDocument single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static UiScreenDocument single({int seed = 0, int depth = 0}) {
     if (depth > 8) {
       throw UnsupportedError(
         'UiScreenDocumentMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -771,10 +765,7 @@ class UiScreenDocumentMockData {
     );
   }
 
-  static UiScreenDocument? maybeSingle({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static UiScreenDocument? maybeSingle({int seed = 0, int depth = 0}) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -849,11 +840,7 @@ List<FieldViolation> _boundaryPrefix(
       .toList();
 }
 
-T? _boundaryAs<T>(
-  Object? value,
-  String path,
-  List<FieldViolation> violations,
-) {
+T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
   if (value is T) {
     return value;
   }
@@ -901,10 +888,8 @@ final class UiScreenDocumentLenses {
 
   static String _getScreenId(UiScreenDocument root) => root.screenId;
 
-  static UiScreenDocument _setScreenId(
-    UiScreenDocument root,
-    String value,
-  ) => root.copyWith(screenId: value);
+  static UiScreenDocument _setScreenId(UiScreenDocument root, String value) =>
+      root.copyWith(screenId: value);
 
   ZorphyLens<UiScreenDocument, String> get title =>
       const ZorphyLens<UiScreenDocument, String>(
@@ -915,10 +900,8 @@ final class UiScreenDocumentLenses {
 
   static String _getTitle(UiScreenDocument root) => root.title;
 
-  static UiScreenDocument _setTitle(
-    UiScreenDocument root,
-    String value,
-  ) => root.copyWith(title: value);
+  static UiScreenDocument _setTitle(UiScreenDocument root, String value) =>
+      root.copyWith(title: value);
 
   ZorphyLens<UiScreenDocument, int> get schemaVersion =>
       const ZorphyLens<UiScreenDocument, int>(
@@ -929,10 +912,8 @@ final class UiScreenDocumentLenses {
 
   static int _getSchemaVersion(UiScreenDocument root) => root.schemaVersion;
 
-  static UiScreenDocument _setSchemaVersion(
-    UiScreenDocument root,
-    int value,
-  ) => root.copyWith(schemaVersion: value);
+  static UiScreenDocument _setSchemaVersion(UiScreenDocument root, int value) =>
+      root.copyWith(schemaVersion: value);
 
   ZorphyLens<UiScreenDocument, UiNode> get root =>
       const ZorphyLens<UiScreenDocument, UiNode>(
@@ -943,10 +924,8 @@ final class UiScreenDocumentLenses {
 
   static UiNode _getRoot(UiScreenDocument root) => root.root;
 
-  static UiScreenDocument _setRoot(
-    UiScreenDocument root,
-    UiNode value,
-  ) => root.copyWith(root: value);
+  static UiScreenDocument _setRoot(UiScreenDocument root, UiNode value) =>
+      root.copyWith(root: value);
 
   ZorphyLens<UiScreenDocument, Map<String, Object?>> get initialLocalParams =>
       const ZorphyLens<UiScreenDocument, Map<String, Object?>>(
@@ -1018,43 +997,33 @@ abstract final class UiScreenDocumentFields {
   );
 
   static final List<ZorphyField<UiScreenDocument, Object?>> all =
-      List.unmodifiable(
-        [
-          screenId.asObject,
-          title.asObject,
-          schemaVersion.asObject,
-          root.asObject,
-          initialLocalParams.asObject,
-        ],
-      );
+      List.unmodifiable([
+        screenId.asObject,
+        title.asObject,
+        schemaVersion.asObject,
+        root.asObject,
+        initialLocalParams.asObject,
+      ]);
 
   static String _getScreenId(UiScreenDocument root) => root.screenId;
 
-  static UiScreenDocument _setScreenId(
-    UiScreenDocument root,
-    String value,
-  ) => root.copyWith(screenId: value);
+  static UiScreenDocument _setScreenId(UiScreenDocument root, String value) =>
+      root.copyWith(screenId: value);
 
   static String _getTitle(UiScreenDocument root) => root.title;
 
-  static UiScreenDocument _setTitle(
-    UiScreenDocument root,
-    String value,
-  ) => root.copyWith(title: value);
+  static UiScreenDocument _setTitle(UiScreenDocument root, String value) =>
+      root.copyWith(title: value);
 
   static int _getSchemaVersion(UiScreenDocument root) => root.schemaVersion;
 
-  static UiScreenDocument _setSchemaVersion(
-    UiScreenDocument root,
-    int value,
-  ) => root.copyWith(schemaVersion: value);
+  static UiScreenDocument _setSchemaVersion(UiScreenDocument root, int value) =>
+      root.copyWith(schemaVersion: value);
 
   static UiNode _getRoot(UiScreenDocument root) => root.root;
 
-  static UiScreenDocument _setRoot(
-    UiScreenDocument root,
-    UiNode value,
-  ) => root.copyWith(root: value);
+  static UiScreenDocument _setRoot(UiScreenDocument root, UiNode value) =>
+      root.copyWith(root: value);
 
   static Map<String, Object?> _getInitialLocalParams(UiScreenDocument root) =>
       root.initialLocalParams;
@@ -1118,10 +1087,7 @@ final class _UiScreenDocumentDescriptor
     return _keySegment('screenId', entity.screenId);
   }
 
-  static String _keySegment(
-    String field,
-    Object? value,
-  ) {
+  static String _keySegment(String field, Object? value) {
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
@@ -1134,10 +1100,7 @@ final class _UiScreenDocumentDescriptor
     return _keySegment('screenId', key);
   }
 
-  Object? keyComponent(
-    UiScreenDocument entity,
-    String field,
-  ) {
+  Object? keyComponent(UiScreenDocument entity, String field) {
     switch (field) {
       case 'screenId':
         return entity.screenId;

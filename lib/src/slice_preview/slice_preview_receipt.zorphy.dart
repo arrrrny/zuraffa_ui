@@ -7,10 +7,7 @@ final class _ZorphyCopyWithSentinel {
 }
 
 const Object _sentinel = _ZorphyCopyWithSentinel();
-bool _zorphyCopyWithIdentical(
-  Object? a,
-  Object? b,
-) {
+bool _zorphyCopyWithIdentical(Object? a, Object? b) {
   return identical(a, b);
 }
 
@@ -176,10 +173,7 @@ final class SlicePreviewInteractionRecord
     );
   }
 
-  Map<String, Object?> toWire({
-    int depth = 0,
-    int maxDepth = 64,
-  }) {
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding SlicePreviewInteractionRecord',
@@ -278,10 +272,7 @@ final class _SlicePreviewInteractionRecordCopyWith
 class SlicePreviewInteractionRecordMockData {
   SlicePreviewInteractionRecordMockData._();
 
-  static SlicePreviewInteractionRecord single({
-    int seed = 0,
-    int depth = 0,
-  }) {
+  static SlicePreviewInteractionRecord single({int seed = 0, int depth = 0}) {
     return SlicePreviewInteractionRecord.fromTrusted(
       contractId: 'contractid-${seed}',
       role: 'role-${seed}',
@@ -318,11 +309,7 @@ String _boundaryDescribe(Object? value) {
   return '${value.runtimeType} ("$clipped")';
 }
 
-T? _boundaryAs<T>(
-  Object? value,
-  String path,
-  List<FieldViolation> violations,
-) {
+T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
   if (value is T) {
     return value;
   }
@@ -446,14 +433,12 @@ abstract final class SlicePreviewInteractionRecordFields {
       );
 
   static final List<ZorphyField<SlicePreviewInteractionRecord, Object?>> all =
-      List.unmodifiable(
-        [
-          contractId.asObject,
-          role.asObject,
-          status.asObject,
-          detail.asObject,
-        ],
-      );
+      List.unmodifiable([
+        contractId.asObject,
+        role.asObject,
+        status.asObject,
+        detail.asObject,
+      ]);
 
   static String _getContractId(SlicePreviewInteractionRecord root) =>
       root.contractId;
