@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
@@ -90,18 +92,72 @@ void main() {
   });
 
   group('kit registry and keys', () {
-    test('certified ids cover the identified vocabulary', () {
+    test('certified ids equal the 15 contractId declarations', () {
+      // The certified surface is the full 15-ID set: the 7 pilot ids plus the
+      // 8 desktop widgets. Exact set equality (order-free) plus a duplicate
+      // check — a missing or extra id fails here.
+      const expected = <String>[
+        'zfa.app',
+        'zfa.button',
+        'zfa.input',
+        'zfa.card',
+        'zfa.sheet',
+        'zfa.dialog',
+        'zfa.toaster',
+        'zfa.commandPalette',
+        'zfa.contextMenu',
+        'zfa.contextMenuItem',
+        'zfa.splitPane',
+        'zfa.tabStrip',
+        'zfa.titleBar',
+        'zfa.treeView',
+        'zfa.sidebar',
+      ];
+
       expect(
         SkinContractKit.certifiedIds,
-        containsAll(<String>[
-          'zfa.app',
-          'zfa.button',
-          'zfa.input',
-          'zfa.card',
-          'zfa.sheet',
-          'zfa.dialog',
-          'zfa.toaster',
-        ]),
+        hasLength(expected.length),
+        reason: 'certifiedIds must hold exactly ${expected.length} ids',
+      );
+      expect(
+        SkinContractKit.certifiedIds.toSet(),
+        hasLength(expected.length),
+        reason: 'certifiedIds must not contain duplicates',
+      );
+      expect(
+        SkinContractKit.certifiedIds,
+        unorderedEquals(expected),
+        reason: 'certifiedIds must equal the full certified surface',
+      );
+
+      // Fail closed on drift: every `contractId` literal declared under
+      // lib/src/identified/ must be certified, and every certified id must be
+      // declared — so a future certified widget missing from certifiedIds
+      // fails immediately instead of slipping through the audit.
+      final identified = Directory('lib/src/identified');
+      expect(
+        identified.existsSync(),
+        isTrue,
+        reason: 'lib/src/identified/ must exist for the parity scan',
+      );
+      final declared = <String>{};
+      for (final entity in identified.listSync(recursive: true)) {
+        if (entity is! File || !entity.path.endsWith('.dart')) continue;
+        final source = entity.readAsStringSync();
+        for (final match in RegExp(
+          "String get contractId => '([^']+)'",
+        ).allMatches(source)) {
+          declared.add(match.group(1)!);
+        }
+      }
+      final certified = SkinContractKit.certifiedIds.toSet();
+      expect(
+        declared,
+        unorderedEquals(certified),
+        reason:
+            'certifiedIds must match the contractId declarations under '
+            'lib/src/identified/: not-certified=${declared.difference(certified)} '
+            'not-declared=${certified.difference(declared)}',
       );
     });
 

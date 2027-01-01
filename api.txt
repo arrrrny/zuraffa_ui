@@ -11,7 +11,7 @@ package:zuraffa_ui/zuraffa_ui.dart:
     data (getter: ShadThemeData)
     build (method: Widget Function(BuildContext))
   SkinContractKit (class extends Object):
-    certifiedIds (static const getter: List<String> = ['zfa.app', 'zfa.button', 'zfa.input', 'zfa.card', 'zfa.sheet', 'zfa.dialog', 'zfa.toaster'])
+    certifiedIds (static const getter: List<String> = ['zfa.app', 'zfa.button', 'zfa.input', 'zfa.card', 'zfa.sheet', 'zfa.dialog', 'zfa.toaster', 'zfa.commandPalette', 'zfa.contextMenu', 'zfa.contextMenuItem', 'zfa.splitPane', 'zfa.tabStrip', 'zfa.titleBar', 'zfa.treeView', 'zfa.sidebar'])
     contractIdOf (static method: String? Function(Key?))
     new (constructor: SkinContractKit Function({ZfaAuditBus? bus}))
     bus (getter: ZfaAuditBus)
