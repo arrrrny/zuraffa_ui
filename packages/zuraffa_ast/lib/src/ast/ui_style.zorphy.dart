@@ -7,7 +7,10 @@ final class _ZorphyCopyWithSentinel {
 }
 
 const Object _sentinel = _ZorphyCopyWithSentinel();
-bool _zorphyCopyWithIdentical(Object? a, Object? b) {
+bool _zorphyCopyWithIdentical(
+  Object? a,
+  Object? b,
+) {
   return identical(a, b);
 }
 
@@ -324,7 +327,10 @@ final class UiStyle implements ZorphyValueBase, ZorphyBoundedWireEncodable {
     );
   }
 
-  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+  Map<String, Object?> toWire({
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding UiStyle',
@@ -563,7 +569,10 @@ final class _UiStyleCopyWith implements UiStyleCopyWith {
 class UiStyleMockData {
   UiStyleMockData._();
 
-  static UiStyle single({int seed = 0, int depth = 0}) {
+  static UiStyle single({
+    int seed = 0,
+    int depth = 0,
+  }) {
     if (depth > 8) {
       throw UnsupportedError(
         'UiStyleMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -588,7 +597,10 @@ class UiStyleMockData {
     );
   }
 
-  static UiStyle? maybeSingle({int seed = 0, int depth = 0}) {
+  static UiStyle? maybeSingle({
+    int seed = 0,
+    int depth = 0,
+  }) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -785,7 +797,10 @@ final class UiBreakpointStyles
     );
   }
 
-  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+  Map<String, Object?> toWire({
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding UiBreakpointStyles',
@@ -882,7 +897,10 @@ final class _UiBreakpointStylesCopyWith implements UiBreakpointStylesCopyWith {
 class UiBreakpointStylesMockData {
   UiBreakpointStylesMockData._();
 
-  static UiBreakpointStyles single({int seed = 0, int depth = 0}) {
+  static UiBreakpointStyles single({
+    int seed = 0,
+    int depth = 0,
+  }) {
     if (depth > 8) {
       throw UnsupportedError(
         'UiBreakpointStylesMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -895,7 +913,10 @@ class UiBreakpointStylesMockData {
     );
   }
 
-  static UiBreakpointStyles? maybeSingle({int seed = 0, int depth = 0}) {
+  static UiBreakpointStyles? maybeSingle({
+    int seed = 0,
+    int depth = 0,
+  }) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -936,7 +957,11 @@ List<FieldViolation> _boundaryPrefix(
       .toList();
 }
 
-T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
+T? _boundaryAs<T>(
+  Object? value,
+  String path,
+  List<FieldViolation> violations,
+) {
   if (value is T) {
     return value;
   }
@@ -1005,8 +1030,10 @@ final class UiStyleLenses {
 
   static String? _getBackground(UiStyle root) => root.background;
 
-  static UiStyle _setBackground(UiStyle root, String? value) =>
-      root.copyWith(background: value);
+  static UiStyle _setBackground(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(background: value);
 
   ZorphyLens<UiStyle, String?> get foreground =>
       const ZorphyLens<UiStyle, String?>(
@@ -1017,8 +1044,10 @@ final class UiStyleLenses {
 
   static String? _getForeground(UiStyle root) => root.foreground;
 
-  static UiStyle _setForeground(UiStyle root, String? value) =>
-      root.copyWith(foreground: value);
+  static UiStyle _setForeground(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(foreground: value);
 
   ZorphyLens<UiStyle, String?> get border => const ZorphyLens<UiStyle, String?>(
     path: UiStyle.borderPointer,
@@ -1028,8 +1057,10 @@ final class UiStyleLenses {
 
   static String? _getBorder(UiStyle root) => root.border;
 
-  static UiStyle _setBorder(UiStyle root, String? value) =>
-      root.copyWith(border: value);
+  static UiStyle _setBorder(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(border: value);
 
   ZorphyLens<UiStyle, double?> get radius => const ZorphyLens<UiStyle, double?>(
     path: UiStyle.radiusPointer,
@@ -1039,8 +1070,10 @@ final class UiStyleLenses {
 
   static double? _getRadius(UiStyle root) => root.radius;
 
-  static UiStyle _setRadius(UiStyle root, double? value) =>
-      root.copyWith(radius: value);
+  static UiStyle _setRadius(
+    UiStyle root,
+    double? value,
+  ) => root.copyWith(radius: value);
 
   ZorphyLens<UiStyle, String?> get typography =>
       const ZorphyLens<UiStyle, String?>(
@@ -1051,8 +1084,10 @@ final class UiStyleLenses {
 
   static String? _getTypography(UiStyle root) => root.typography;
 
-  static UiStyle _setTypography(UiStyle root, String? value) =>
-      root.copyWith(typography: value);
+  static UiStyle _setTypography(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(typography: value);
 
   ZorphyLens<UiStyle, String?> get spacing =>
       const ZorphyLens<UiStyle, String?>(
@@ -1063,8 +1098,10 @@ final class UiStyleLenses {
 
   static String? _getSpacing(UiStyle root) => root.spacing;
 
-  static UiStyle _setSpacing(UiStyle root, String? value) =>
-      root.copyWith(spacing: value);
+  static UiStyle _setSpacing(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(spacing: value);
 
   ZorphyLens<UiStyle, UiBreakpointStyles?> get breakpoints =>
       const ZorphyLens<UiStyle, UiBreakpointStyles?>(
@@ -1075,8 +1112,10 @@ final class UiStyleLenses {
 
   static UiBreakpointStyles? _getBreakpoints(UiStyle root) => root.breakpoints;
 
-  static UiStyle _setBreakpoints(UiStyle root, UiBreakpointStyles? value) =>
-      root.copyWith(breakpoints: value);
+  static UiStyle _setBreakpoints(
+    UiStyle root,
+    UiBreakpointStyles? value,
+  ) => root.copyWith(breakpoints: value);
 
   ZorphyLens<UiStyle, int?> get flex => const ZorphyLens<UiStyle, int?>(
     path: UiStyle.flexPointer,
@@ -1086,8 +1125,10 @@ final class UiStyleLenses {
 
   static int? _getFlex(UiStyle root) => root.flex;
 
-  static UiStyle _setFlex(UiStyle root, int? value) =>
-      root.copyWith(flex: value);
+  static UiStyle _setFlex(
+    UiStyle root,
+    int? value,
+  ) => root.copyWith(flex: value);
 
   ZorphyLens<UiStyle, double?> get width => const ZorphyLens<UiStyle, double?>(
     path: UiStyle.widthPointer,
@@ -1097,8 +1138,10 @@ final class UiStyleLenses {
 
   static double? _getWidth(UiStyle root) => root.width;
 
-  static UiStyle _setWidth(UiStyle root, double? value) =>
-      root.copyWith(width: value);
+  static UiStyle _setWidth(
+    UiStyle root,
+    double? value,
+  ) => root.copyWith(width: value);
 
   ZorphyLens<UiStyle, double?> get height => const ZorphyLens<UiStyle, double?>(
     path: UiStyle.heightPointer,
@@ -1108,8 +1151,10 @@ final class UiStyleLenses {
 
   static double? _getHeight(UiStyle root) => root.height;
 
-  static UiStyle _setHeight(UiStyle root, double? value) =>
-      root.copyWith(height: value);
+  static UiStyle _setHeight(
+    UiStyle root,
+    double? value,
+  ) => root.copyWith(height: value);
 
   ZorphyLens<UiStyle, double?> get maxWidth =>
       const ZorphyLens<UiStyle, double?>(
@@ -1120,8 +1165,10 @@ final class UiStyleLenses {
 
   static double? _getMaxWidth(UiStyle root) => root.maxWidth;
 
-  static UiStyle _setMaxWidth(UiStyle root, double? value) =>
-      root.copyWith(maxWidth: value);
+  static UiStyle _setMaxWidth(
+    UiStyle root,
+    double? value,
+  ) => root.copyWith(maxWidth: value);
 
   ZorphyLens<UiStyle, Object?> get margin => const ZorphyLens<UiStyle, Object?>(
     path: UiStyle.marginPointer,
@@ -1131,8 +1178,10 @@ final class UiStyleLenses {
 
   static Object? _getMargin(UiStyle root) => root.margin;
 
-  static UiStyle _setMargin(UiStyle root, Object? value) =>
-      root.copyWith(margin: value);
+  static UiStyle _setMargin(
+    UiStyle root,
+    Object? value,
+  ) => root.copyWith(margin: value);
 
   ZorphyLens<UiStyle, String?> get alignment =>
       const ZorphyLens<UiStyle, String?>(
@@ -1143,8 +1192,10 @@ final class UiStyleLenses {
 
   static String? _getAlignment(UiStyle root) => root.alignment;
 
-  static UiStyle _setAlignment(UiStyle root, String? value) =>
-      root.copyWith(alignment: value);
+  static UiStyle _setAlignment(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(alignment: value);
 }
 
 /// Typed lenses over [UiBreakpointStyles] — one per writable field.
@@ -1321,86 +1372,114 @@ abstract final class UiStyleFields {
         set: _setAlignment,
       );
 
-  static final List<ZorphyField<UiStyle, Object?>> all = List.unmodifiable([
-    background.asObject,
-    foreground.asObject,
-    border.asObject,
-    radius.asObject,
-    typography.asObject,
-    spacing.asObject,
-    breakpoints.asObject,
-    flex.asObject,
-    width.asObject,
-    height.asObject,
-    maxWidth.asObject,
-    margin.asObject,
-    alignment.asObject,
-  ]);
+  static final List<ZorphyField<UiStyle, Object?>> all = List.unmodifiable(
+    [
+      background.asObject,
+      foreground.asObject,
+      border.asObject,
+      radius.asObject,
+      typography.asObject,
+      spacing.asObject,
+      breakpoints.asObject,
+      flex.asObject,
+      width.asObject,
+      height.asObject,
+      maxWidth.asObject,
+      margin.asObject,
+      alignment.asObject,
+    ],
+  );
 
   static String? _getBackground(UiStyle root) => root.background;
 
-  static UiStyle _setBackground(UiStyle root, String? value) =>
-      root.copyWith(background: value);
+  static UiStyle _setBackground(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(background: value);
 
   static String? _getForeground(UiStyle root) => root.foreground;
 
-  static UiStyle _setForeground(UiStyle root, String? value) =>
-      root.copyWith(foreground: value);
+  static UiStyle _setForeground(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(foreground: value);
 
   static String? _getBorder(UiStyle root) => root.border;
 
-  static UiStyle _setBorder(UiStyle root, String? value) =>
-      root.copyWith(border: value);
+  static UiStyle _setBorder(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(border: value);
 
   static double? _getRadius(UiStyle root) => root.radius;
 
-  static UiStyle _setRadius(UiStyle root, double? value) =>
-      root.copyWith(radius: value);
+  static UiStyle _setRadius(
+    UiStyle root,
+    double? value,
+  ) => root.copyWith(radius: value);
 
   static String? _getTypography(UiStyle root) => root.typography;
 
-  static UiStyle _setTypography(UiStyle root, String? value) =>
-      root.copyWith(typography: value);
+  static UiStyle _setTypography(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(typography: value);
 
   static String? _getSpacing(UiStyle root) => root.spacing;
 
-  static UiStyle _setSpacing(UiStyle root, String? value) =>
-      root.copyWith(spacing: value);
+  static UiStyle _setSpacing(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(spacing: value);
 
   static UiBreakpointStyles? _getBreakpoints(UiStyle root) => root.breakpoints;
 
-  static UiStyle _setBreakpoints(UiStyle root, UiBreakpointStyles? value) =>
-      root.copyWith(breakpoints: value);
+  static UiStyle _setBreakpoints(
+    UiStyle root,
+    UiBreakpointStyles? value,
+  ) => root.copyWith(breakpoints: value);
 
   static int? _getFlex(UiStyle root) => root.flex;
 
-  static UiStyle _setFlex(UiStyle root, int? value) =>
-      root.copyWith(flex: value);
+  static UiStyle _setFlex(
+    UiStyle root,
+    int? value,
+  ) => root.copyWith(flex: value);
 
   static double? _getWidth(UiStyle root) => root.width;
 
-  static UiStyle _setWidth(UiStyle root, double? value) =>
-      root.copyWith(width: value);
+  static UiStyle _setWidth(
+    UiStyle root,
+    double? value,
+  ) => root.copyWith(width: value);
 
   static double? _getHeight(UiStyle root) => root.height;
 
-  static UiStyle _setHeight(UiStyle root, double? value) =>
-      root.copyWith(height: value);
+  static UiStyle _setHeight(
+    UiStyle root,
+    double? value,
+  ) => root.copyWith(height: value);
 
   static double? _getMaxWidth(UiStyle root) => root.maxWidth;
 
-  static UiStyle _setMaxWidth(UiStyle root, double? value) =>
-      root.copyWith(maxWidth: value);
+  static UiStyle _setMaxWidth(
+    UiStyle root,
+    double? value,
+  ) => root.copyWith(maxWidth: value);
 
   static Object? _getMargin(UiStyle root) => root.margin;
 
-  static UiStyle _setMargin(UiStyle root, Object? value) =>
-      root.copyWith(margin: value);
+  static UiStyle _setMargin(
+    UiStyle root,
+    Object? value,
+  ) => root.copyWith(margin: value);
 
   static String? _getAlignment(UiStyle root) => root.alignment;
 
-  static UiStyle _setAlignment(UiStyle root, String? value) =>
-      root.copyWith(alignment: value);
+  static UiStyle _setAlignment(
+    UiStyle root,
+    String? value,
+  ) => root.copyWith(alignment: value);
 }
 
 /// Typed field descriptors over [UiBreakpointStyles] — one
@@ -1439,7 +1518,13 @@ abstract final class UiBreakpointStylesFields {
       );
 
   static final List<ZorphyField<UiBreakpointStyles, Object?>> all =
-      List.unmodifiable([compact.asObject, medium.asObject, expanded.asObject]);
+      List.unmodifiable(
+        [
+          compact.asObject,
+          medium.asObject,
+          expanded.asObject,
+        ],
+      );
 
   static UiStyle? _getCompact(UiBreakpointStyles root) => root.compact;
 
