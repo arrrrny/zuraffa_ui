@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:zuraffa_ui/src/components/form/form.dart';
 import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 import 'package:zuraffa_ui/src/theme/components/input_decorator.dart';
+import 'package:zuraffa_ui/src/utils/focus_node_owner.dart';
 
 /// A function that transforms the value of a form field into a different
 /// format.
@@ -162,18 +163,22 @@ class ShadFormBuilderField<T> extends FormField<T> {
 /// Provides methods for focusing, ensuring visibility, and updating the parent
 /// form.
 class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
-    extends FormFieldState<T> {
+    extends FormFieldState<T>
+    with ShadFocusNodeOwnerMixin<FormField<T>> {
   static int _nextInternalId = 0;
   final String _internalId = '$_internalIdPrefix${_nextInternalId++}';
-  FocusNode? _focusNode;
   ShadFormState? _parentForm;
 
   /// The id used to register the field when [ShadFormBuilderField.id] is null.
   @visibleForTesting
   String get internalId => _internalId;
 
-  /// The effective focus node, either provided or internally managed.
-  FocusNode get focusNode => widget.focusNode ?? _focusNode!;
+  @override
+  FocusNode? get externalFocusNode => widget.focusNode;
+
+  @override
+  void configureOwnedFocusNode(FocusNode node) =>
+      node.canRequestFocus = !widget.readOnly;
 
   /// The decoration applied to the field, reflecting error state.
   ShadDecoration get decoration =>
@@ -223,10 +228,7 @@ class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
 
   @override
   void initState() {
-    super.initState();
-    if (widget.focusNode == null) {
-      _focusNode = FocusNode(canRequestFocus: !widget.readOnly);
-    }
+    super.initState(); // mixin creates the owned node and sets canRequestFocus
     // Register this field when there is a parent ShadForm
     _parentForm = ShadForm.maybeOf(context);
     _parentForm?.registerField(effectiveId, this);
@@ -247,13 +249,9 @@ class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
         _parentForm?.registerField(_internalId, this);
       }
     }
-
-    if (oldWidget.focusNode != null && widget.focusNode == null) {
-      _focusNode ??= FocusNode(canRequestFocus: !widget.readOnly);
-    }
-
-    if (widget.readOnly != oldWidget.readOnly) {
-      _focusNode?.canRequestFocus = !widget.readOnly;
+    syncFocusNodeOwner(oldWidget.focusNode);
+    if (widget.readOnly != oldWidget.readOnly && ownedFocusNode != null) {
+      ownedFocusNode!.canRequestFocus = !widget.readOnly;
     }
   }
 
@@ -274,8 +272,7 @@ class ShadFormBuilderFieldState<F extends ShadFormBuilderField<T>, T>
   @override
   void dispose() {
     _parentForm?.unregisterField(effectiveId, this);
-    _focusNode?.dispose();
-    super.dispose();
+    super.dispose(); // mixin detaches/disposes the owned focus node
   }
 
   /// Requests focus for the field's focus node.

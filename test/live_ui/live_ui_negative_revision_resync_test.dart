@@ -78,10 +78,7 @@ UiScreenLivePatchFrame _frame(int revision, String text) =>
     );
 
 UiScreenDocument _storeDoc(ZfaStore store) => store
-    .document<UiScreenDocument>(
-      UiScreenDocument.descriptor,
-      'catalog.home',
-    )
+    .document<UiScreenDocument>(UiScreenDocument.descriptor, 'catalog.home')
     .value!;
 
 void main() {
@@ -189,9 +186,9 @@ void main() {
       tester,
       resync: () {
         calls++;
-        // The first resync (triggered by the gap) is held open so a second
-        // gap frame can arrive while it is in flight; the follow-up returns
-        // at once.
+        // The first resync (triggered by the gap) is held open so a second gap
+        // frame can arrive while it is in flight; the follow-up returns at
+        // once.
         if (calls == 1) return r1.future;
         return Future.syncValue(
           _document(_column(<UiNode>[_text('display.title', 'CAUGHT')])),
@@ -249,8 +246,8 @@ void main() {
           .length,
       issuesBefore10,
       reason:
-          'frame 10 is contiguous after the catch-up and must not be a '
-          'duplicate',
+          'frame 10 is contiguous after the catch-up and must not be '
+          'a duplicate',
     );
     expect(_storeDoc(store).root, isA<ZfaColumnNode>());
   });

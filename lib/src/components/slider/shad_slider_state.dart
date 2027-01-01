@@ -1,62 +1,48 @@
 part of '../slider.dart';
 
-class _ShadSliderState extends State<ShadSlider> {
-  ShadSliderController? _controller;
-  bool _ownsController = false;
-  FocusNode? _focusNode;
-  FocusNode get focusNode => widget.focusNode ?? (_focusNode ??= FocusNode());
+class _ShadSliderState extends State<ShadSlider>
+    with ShadFocusNodeOwnerMixin<ShadSlider> {
+  final _controllerResource = OwnedResource<ShadSliderController>(
+    disposer: (c) => c.dispose(),
+  );
+
+  ShadSliderController get _c => _controllerResource.resource!;
+
+  @override
+  FocusNode? get externalFocusNode => widget.focusNode;
+
+  // The slider reads the focused flag from ShadFocusable and does not rebuild
+  // on focus changes; it only needs ownership bookkeeping, so the mixin
+  // reconciles the internal node without attaching a listener.
+  @override
+  bool get observesFocusChanges => false;
 
   @override
   void initState() {
-    super.initState();
-    _adoptController();
-  }
-
-  /// Attaches the widget's controller (unowned) or a fresh internal one
-  /// (owned), disposing the previous controller only when this state owned
-  /// it. Ownership is explicit so an externally-owned controller is never
-  /// disposed by this state (issue #517).
-  void _adoptController() {
-    if (_ownsController) {
-      _controller?.dispose();
-    }
-    if (widget.controller != null) {
-      _controller = widget.controller;
-      _ownsController = false;
-    } else {
-      _controller = ShadSliderController(initialValue: widget.initialValue!);
-      _ownsController = true;
-    }
+    super.initState(); // mixin creates the owned focus node
+    _controllerResource.adopt(
+      widget.controller,
+      () => ShadSliderController(initialValue: widget.initialValue!),
+    );
   }
 
   @override
   void didUpdateWidget(covariant ShadSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != widget.controller) {
-      _adoptController();
-    }
-
-    if (oldWidget.focusNode != widget.focusNode) {
-      // Dispose the old focus node if it was internally created
-      if (oldWidget.focusNode == null) {
-        _focusNode?.dispose();
-        _focusNode = null;
-      }
-      // Initialize the new focus node if it's null
-      if (widget.focusNode == null && _focusNode == null) {
-        _focusNode = FocusNode();
-      }
-    }
+    // Re-adopting reuses the live owned controller across rebuilds (preserving
+    // #517: an external controller is never disposed) and rebinds on change.
+    _controllerResource.adopt(
+      widget.controller,
+      () => ShadSliderController(initialValue: widget.initialValue!),
+    );
+    syncFocusNodeOwner(oldWidget.focusNode);
   }
 
   @override
   void dispose() {
-    _focusNode?.dispose();
-    // Dispose the internal controller only; an external one belongs to the
-    // caller and is never disposed here (issue #517).
-    if (_ownsController) {
-      _controller?.dispose();
-    }
+    // Never disposes an external controller (issue #517); the mixin detaches
+    // and disposes only the owned focus node.
+    _controllerResource.disposeIfOwned();
     super.dispose();
   }
 
@@ -71,8 +57,8 @@ class _ShadSliderState extends State<ShadSlider> {
           ((clampedValue - effectiveMin) / step).round() * step + effectiveMin;
     }
 
-    if (clampedValue != _controller!.value) {
-      _controller!.value = clampedValue;
+    if (clampedValue != _c.value) {
+      _c.value = clampedValue;
       widget.onChanged?.call(clampedValue);
     }
   }
@@ -118,7 +104,7 @@ class _ShadSliderState extends State<ShadSlider> {
       increment *= 10;
     }
 
-    var newValue = _controller!.value;
+    var newValue = _c.value;
 
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowLeft:
@@ -221,258 +207,313 @@ class _ShadSliderState extends State<ShadSlider> {
     // Calculate total additional space needed when focused
     const focusRingTotalSpace = (focusRingBorderWidth + focusRingPadding) * 2;
 
-    return ShadFocusable(
-      canRequestFocus: widget.enabled,
-      focusNode: focusNode,
-      onKeyEvent: (node, event) {
-        return _handleKeyEvent(event)
-            ? KeyEventResult.handled
-            : KeyEventResult.ignored;
-      },
-      builder: (context, focused, child) {
-        return ValueListenableBuilder(
-          valueListenable: _controller!,
-          builder: (context, value, child) {
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                assert(
-                  constraints.hasBoundedWidth,
-                  'ShadSlider requires a bounded width',
-                );
-                // Calculate the effective width available for the track
-                final effectiveTrackWidth = constraints.maxWidth;
-                return Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // Track with gesture handling based on interaction mode
-                    ShadGestureDetector(
-                      cursor: widget.enabled
-                          ? effectiveMouseCursor
-                          : effectiveDisabledMouseCursor,
-                      onTapDown:
-                          widget.enabled &&
-                              (effectiveAllowedInteraction ==
-                                      ShadSliderInteraction.tapAndSlide ||
-                                  effectiveAllowedInteraction ==
-                                      ShadSliderInteraction.tapOnly)
-                          ? (details) {
-                              final box =
-                                  context.findRenderObject()! as RenderBox;
-                              final localPosition = box.globalToLocal(
-                                details.globalPosition,
-                              );
-                              _handleTrackTap(localPosition, constraints);
-                            }
-                          : null,
-                      onPanUpdate:
-                          widget.enabled &&
-                              (effectiveAllowedInteraction ==
-                                      ShadSliderInteraction.tapAndSlide ||
-                                  effectiveAllowedInteraction ==
-                                      ShadSliderInteraction.slideOnly)
-                          ? (details) {
-                              final box =
-                                  context.findRenderObject()! as RenderBox;
-                              final localPosition = box.globalToLocal(
-                                details.globalPosition,
-                              );
-                              _handleTrackPan(localPosition, constraints);
-                            }
-                          : null,
-                      onPanStart: widget.enabled
-                          ? (details) =>
-                                widget.onChangeStart?.call(_controller!.value)
-                          : null,
-                      onPanEnd: widget.enabled
-                          ? (details) =>
-                                widget.onChangeEnd?.call(_controller!.value)
-                          : null,
-                      child: Stack(
+    return ValueListenableBuilder(
+      valueListenable: _c,
+      builder: (context, value, child) {
+        return Semantics(
+          slider: true,
+          label:
+              widget.semanticFormatterCallback?.call(value) ?? value.toString(),
+          value:
+              widget.semanticFormatterCallback?.call(value) ?? value.toString(),
+          child: ShadFocusable(
+            canRequestFocus: widget.enabled,
+            focusNode: focusNode,
+            onKeyEvent: (node, event) {
+              return _handleKeyEvent(event)
+                  ? KeyEventResult.handled
+                  : KeyEventResult.ignored;
+            },
+            builder: (context, focused, child) {
+              return ValueListenableBuilder(
+                valueListenable: _c,
+                builder: (context, value, child) {
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      assert(
+                        constraints.hasBoundedWidth,
+                        'ShadSlider requires a bounded width',
+                      );
+                      // Calculate the effective width available for the track
+                      final effectiveTrackWidth = constraints.maxWidth;
+                      final trackColor = widget.enabled
+                          ? effectiveInactiveTrackColor
+                          : effectiveDisabledInactiveTrackColor;
+                      return Stack(
+                        clipBehavior: Clip.none,
                         children: [
-                          // whole track
-                          SizedBox(
-                            width: effectiveTrackWidth,
-                            height: effectiveTrackHeight,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: theme.radius,
-                                color: widget.enabled
-                                    ? effectiveInactiveTrackColor
-                                    : effectiveDisabledInactiveTrackColor,
-                              ),
-                            ),
-                          ),
-                          // active track
-                          SizedBox(
-                            width:
-                                effectiveTrackWidth *
-                                ((effectiveMax - effectiveMin) == 0
-                                        ? 0.0
-                                        : ((value - effectiveMin) /
-                                              (effectiveMax - effectiveMin)))
-                                    .clamp(0.0, 1.0),
-                            height: effectiveTrackHeight,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: const BorderRadius.only(
-                                  topLeft: Radius.circular(
-                                    activeTrackBorderRadius,
-                                  ),
-                                  bottomLeft: Radius.circular(
-                                    activeTrackBorderRadius,
-                                  ),
-                                ),
-                                color: widget.enabled
-                                    ? effectiveActiveTrackColor
-                                    : effectiveDisabledActiveTrackColor,
-                              ),
-                            ),
-                          ),
-                          // division marks
-                          if (widget.divisions != null && widget.divisions! > 0)
-                            ...List.generate(widget.divisions! + 1, (index) {
-                              final position = index / widget.divisions!;
-                              return Positioned(
-                                left:
-                                    position * effectiveTrackWidth -
-                                    divisionMarkOffset,
-                                top:
-                                    (effectiveTrackHeight -
-                                        divisionMarkHeight) /
-                                    2,
-                                child: Container(
-                                  width: divisionMarkWidth,
-                                  height: divisionMarkHeight,
-                                  decoration: BoxDecoration(
-                                    color: widget.enabled
-                                        ? theme.colorScheme.border
-                                        : theme.colorScheme.border.withValues(
-                                            alpha: 0.5,
-                                          ),
-                                    borderRadius: BorderRadius.circular(
-                                      divisionMarkBorderRadius,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            }),
-                        ],
-                      ),
-                    ),
-                    // thumb
-                    Positioned(
-                      left:
-                          (((effectiveMax - effectiveMin) == 0
-                                      ? 0.0
-                                      : ((value - effectiveMin) /
-                                                (effectiveMax - effectiveMin)) *
-                                            constraints.maxWidth) -
-                                  effectiveThumbRadius -
-                                  (focused ? focusRingTotalSpace / 2 : 0))
-                              .clamp(
-                                -(effectiveThumbRadius +
-                                    (focused ? focusRingTotalSpace / 2 : 0)),
-                                constraints.maxWidth -
-                                    effectiveThumbRadius -
-                                    (focused ? focusRingTotalSpace / 2 : 0),
-                              ),
-                      top:
-                          (effectiveTrackHeight - effectiveThumbRadius * 2) /
-                              2 -
-                          (focused ? focusRingTotalSpace / 2 : 0),
-                      child: Semantics(
-                        slider: true,
-                        value:
-                            widget.semanticFormatterCallback?.call(value) ??
-                            value.toString(),
-                        child: SizedBox(
-                          width:
-                              effectiveThumbRadius * 2 +
-                              (focused ? focusRingTotalSpace : 0),
-                          height:
-                              effectiveThumbRadius * 2 +
-                              (focused ? focusRingTotalSpace : 0),
-                          child: ShadGestureDetector(
-                            cursor: widget.enabled
-                                ? effectiveMouseCursor
-                                : effectiveDisabledMouseCursor,
-                            onPanUpdate:
-                                widget.enabled &&
-                                    (effectiveAllowedInteraction ==
-                                            ShadSliderInteraction.tapAndSlide ||
-                                        effectiveAllowedInteraction ==
-                                            ShadSliderInteraction.slideOnly ||
-                                        effectiveAllowedInteraction ==
-                                            ShadSliderInteraction.slideThumb)
-                                ? (details) {
-                                    final box =
-                                        context.findRenderObject()!
-                                            as RenderBox;
-                                    final localPosition = box.globalToLocal(
-                                      details.globalPosition,
-                                    );
-                                    _handleTrackPan(localPosition, constraints);
-                                  }
-                                : null,
-                            onPanStart: widget.enabled
-                                ? (details) => widget.onChangeStart?.call(
-                                    _controller!.value,
-                                  )
-                                : null,
-                            onPanEnd: widget.enabled
-                                ? (details) => widget.onChangeEnd?.call(
-                                    _controller!.value,
-                                  )
-                                : null,
-                            child: focused
-                                ? Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: widget.enabled
-                                          ? effectiveThumbColor
-                                          : effectiveDisabledThumbColor,
-                                      border: Border.all(
-                                        color: theme.colorScheme.ring,
-                                        width: focusRingBorderWidth,
-                                      ),
-                                    ),
-                                    child: Container(
-                                      margin: const EdgeInsets.all(
-                                        focusRingPadding,
-                                      ),
+                          // Track: tap/slide handling per interaction mode
+                          Semantics(
+                            label:
+                                widget.semanticFormatterCallback?.call(value) ??
+                                value.toString(),
+                            child: ShadGestureDetector(
+                              cursor: widget.enabled
+                                  ? effectiveMouseCursor
+                                  : effectiveDisabledMouseCursor,
+                              onTapDown:
+                                  widget.enabled &&
+                                      (effectiveAllowedInteraction ==
+                                              ShadSliderInteraction
+                                                  .tapAndSlide ||
+                                          effectiveAllowedInteraction ==
+                                              ShadSliderInteraction.tapOnly)
+                                  ? (details) {
+                                      final box =
+                                          context.findRenderObject()!
+                                              as RenderBox;
+                                      final localPosition = box.globalToLocal(
+                                        details.globalPosition,
+                                      );
+                                      _handleTrackTap(
+                                        localPosition,
+                                        constraints,
+                                      );
+                                    }
+                                  : null,
+                              onPanUpdate:
+                                  widget.enabled &&
+                                      (effectiveAllowedInteraction ==
+                                              ShadSliderInteraction
+                                                  .tapAndSlide ||
+                                          effectiveAllowedInteraction ==
+                                              ShadSliderInteraction.slideOnly)
+                                  ? (details) {
+                                      final box =
+                                          context.findRenderObject()!
+                                              as RenderBox;
+                                      final localPosition = box.globalToLocal(
+                                        details.globalPosition,
+                                      );
+                                      _handleTrackPan(
+                                        localPosition,
+                                        constraints,
+                                      );
+                                    }
+                                  : null,
+                              onPanStart: widget.enabled
+                                  ? (details) => widget.onChangeStart?.call(
+                                      _c.value,
+                                    )
+                                  : null,
+                              onPanEnd: widget.enabled
+                                  ? (details) => widget.onChangeEnd?.call(
+                                      _c.value,
+                                    )
+                                  : null,
+                              child: Stack(
+                                children: [
+                                  // whole track
+                                  SizedBox(
+                                    width: effectiveTrackWidth,
+                                    height: effectiveTrackHeight,
+                                    child: DecoratedBox(
                                       decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: widget.enabled
-                                            ? effectiveThumbColor
-                                            : effectiveDisabledThumbColor,
-                                        border: Border.all(
-                                          color: effectiveThumbBorder,
-                                          width: thumbBorderWidth,
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                : Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: widget.enabled
-                                          ? effectiveThumbColor
-                                          : effectiveDisabledThumbColor,
-                                      border: Border.all(
-                                        color: effectiveThumbBorder,
-                                        width: thumbBorderWidth,
+                                        borderRadius: theme.radius,
+                                        color: trackColor,
                                       ),
                                     ),
                                   ),
+                                  // active track
+                                  SizedBox(
+                                    width:
+                                        effectiveTrackWidth *
+                                        ((effectiveMax - effectiveMin) == 0
+                                                ? 0.0
+                                                : ((value - effectiveMin) /
+                                                      (effectiveMax -
+                                                          effectiveMin)))
+                                            .clamp(0.0, 1.0),
+                                    height: effectiveTrackHeight,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        borderRadius: const BorderRadius.only(
+                                          topLeft: Radius.circular(
+                                            activeTrackBorderRadius,
+                                          ),
+                                          bottomLeft: Radius.circular(
+                                            activeTrackBorderRadius,
+                                          ),
+                                        ),
+                                        color: widget.enabled
+                                            ? effectiveActiveTrackColor
+                                            : effectiveDisabledActiveTrackColor,
+                                      ),
+                                    ),
+                                  ),
+                                  // division marks
+                                  if (widget.divisions != null &&
+                                      widget.divisions! > 0)
+                                    ...List.generate(widget.divisions! + 1, (
+                                      index,
+                                    ) {
+                                      final position =
+                                          index / widget.divisions!;
+                                      return Positioned(
+                                        left:
+                                            position * effectiveTrackWidth -
+                                            divisionMarkOffset,
+                                        top:
+                                            (effectiveTrackHeight -
+                                                divisionMarkHeight) /
+                                            2,
+                                        child: Container(
+                                          width: divisionMarkWidth,
+                                          height: divisionMarkHeight,
+                                          decoration: BoxDecoration(
+                                            color: widget.enabled
+                                                ? theme.colorScheme.border
+                                                : theme.colorScheme.border
+                                                      .withValues(
+                                                        alpha: 0.5,
+                                                      ),
+                                            borderRadius: BorderRadius.circular(
+                                              divisionMarkBorderRadius,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            );
-          },
+                          // thumb
+                          Positioned(
+                            left:
+                                (((effectiveMax - effectiveMin) == 0
+                                            ? 0.0
+                                            : ((value - effectiveMin) /
+                                                      (effectiveMax -
+                                                          effectiveMin)) *
+                                                  constraints.maxWidth) -
+                                        effectiveThumbRadius -
+                                        (focused ? focusRingTotalSpace / 2 : 0))
+                                    .clamp(
+                                      -(effectiveThumbRadius +
+                                          (focused
+                                              ? focusRingTotalSpace / 2
+                                              : 0)),
+                                      constraints.maxWidth -
+                                          effectiveThumbRadius -
+                                          (focused
+                                              ? focusRingTotalSpace / 2
+                                              : 0),
+                                    ),
+                            top:
+                                (effectiveTrackHeight -
+                                        effectiveThumbRadius * 2) /
+                                    2 -
+                                (focused ? focusRingTotalSpace / 2 : 0),
+                            child: Semantics(
+                              label:
+                                  widget.semanticFormatterCallback?.call(
+                                    value,
+                                  ) ??
+                                  value.toString(),
+                              value:
+                                  widget.semanticFormatterCallback?.call(
+                                    value,
+                                  ) ??
+                                  value.toString(),
+                              child: SizedBox(
+                                width:
+                                    effectiveThumbRadius * 2 +
+                                    (focused ? focusRingTotalSpace : 0),
+                                height:
+                                    effectiveThumbRadius * 2 +
+                                    (focused ? focusRingTotalSpace : 0),
+                                child: ShadGestureDetector(
+                                  cursor: widget.enabled
+                                      ? effectiveMouseCursor
+                                      : effectiveDisabledMouseCursor,
+                                  onPanUpdate:
+                                      widget.enabled &&
+                                          (effectiveAllowedInteraction ==
+                                                  ShadSliderInteraction
+                                                      .tapAndSlide ||
+                                              effectiveAllowedInteraction ==
+                                                  ShadSliderInteraction
+                                                      .slideOnly ||
+                                              effectiveAllowedInteraction ==
+                                                  ShadSliderInteraction
+                                                      .slideThumb)
+                                      ? (details) {
+                                          final box =
+                                              context.findRenderObject()!
+                                                  as RenderBox;
+                                          final localPosition = box
+                                              .globalToLocal(
+                                                details.globalPosition,
+                                              );
+                                          _handleTrackPan(
+                                            localPosition,
+                                            constraints,
+                                          );
+                                        }
+                                      : null,
+                                  onPanStart: widget.enabled
+                                      ? (details) => widget.onChangeStart?.call(
+                                          _c.value,
+                                        )
+                                      : null,
+                                  onPanEnd: widget.enabled
+                                      ? (details) => widget.onChangeEnd?.call(
+                                          _c.value,
+                                        )
+                                      : null,
+                                  child: focused
+                                      ? Container(
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: widget.enabled
+                                                ? effectiveThumbColor
+                                                : effectiveDisabledThumbColor,
+                                            border: Border.all(
+                                              color: theme.colorScheme.ring,
+                                              width: focusRingBorderWidth,
+                                            ),
+                                          ),
+                                          child: Container(
+                                            margin: const EdgeInsets.all(
+                                              focusRingPadding,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: widget.enabled
+                                                  ? effectiveThumbColor
+                                                  : effectiveDisabledThumbColor,
+                                              border: Border.all(
+                                                color: effectiveThumbBorder,
+                                                width: thumbBorderWidth,
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                      : Container(
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: widget.enabled
+                                                ? effectiveThumbColor
+                                                : effectiveDisabledThumbColor,
+                                            border: Border.all(
+                                              color: effectiveThumbBorder,
+                                              width: thumbBorderWidth,
+                                            ),
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
+              );
+            },
+          ),
         );
       },
     );

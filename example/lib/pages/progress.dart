@@ -18,9 +18,7 @@ class _ProgressPageState extends State<ProgressPage> {
       appBarTitle: 'Progress',
       children: [
         Text('Determinate Progress'),
-        ShadProgress(
-          value: value / 100,
-        ),
+        ShadProgress(value: value / 100),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

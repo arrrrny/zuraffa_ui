@@ -353,10 +353,7 @@ final class UiScreenPatchFrame {
     }
 
     // One strict decode (depth-capped), then one boundary validation.
-    final decoded = UiNode.fromWire(
-      rootWire,
-      mode: ZorphyWireMode.strict,
-    );
+    final decoded = UiNode.fromWire(rootWire, mode: ZorphyWireMode.strict);
     switch (decoded) {
       case BoundaryOk<UiNode>(:final value):
         final patched = document.copyWith(root: value);
@@ -446,16 +443,14 @@ final class UiScreenPatchFrame {
       );
     } else {
       if (opsRaw.length > maxPatchOps) {
-        return WireErr<UiScreenPatchFrame>(
-          <WireViolation>[
-            WireViolation(
-              path: '/$opsKey',
-              expected: 'at most $maxPatchOps ops',
-              actual: '${opsRaw.length}',
-              code: 'too_many_patch_ops',
-            ),
-          ],
-        );
+        return WireErr<UiScreenPatchFrame>(<WireViolation>[
+          WireViolation(
+            path: '/$opsKey',
+            expected: 'at most $maxPatchOps ops',
+            actual: '${opsRaw.length}',
+            code: 'too_many_patch_ops',
+          ),
+        ]);
       }
       for (var i = 0; i < opsRaw.length; i++) {
         final op = UiPatchOp.fromWire(opsRaw[i], '/$opsKey/$i', violations);
