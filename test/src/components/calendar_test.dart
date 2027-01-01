@@ -353,10 +353,9 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      /// Check if a day is focused
+      /// Check if the day button is focused
       bool isFocused(WidgetTester tester, String dayText) {
-        final finder = dayButtonFinder(dayText);
-        final semantics = tester.getSemantics(finder);
+        final semantics = tester.getSemantics(dayButtonFinder(dayText));
         return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
       }
 
