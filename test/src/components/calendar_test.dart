@@ -273,7 +273,14 @@ void main() {
         String dayText, {
         int maxTabs = 31,
       }) async {
-        final finder = find.text(dayText).first;
+        // The day button (not its text child) is the focusable node; the
+        // extracted grid renders the button as the semantics focus target.
+        final finder = find
+            .ancestor(
+              of: find.text(dayText).first,
+              matching: find.byType(ShadButton),
+            )
+            .first;
 
         for (var i = 0; i < maxTabs; i++) {
           final semantics = tester.getSemantics(finder);
@@ -299,9 +306,15 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      /// Check if a day is focused
+      /// Check if the day button is focused
       bool isFocused(WidgetTester tester, String dayText) {
-        final finder = find.text(dayText).first;
+        // The day button (not its text child) is the focusable node.
+        final finder = find
+            .ancestor(
+              of: find.text(dayText).first,
+              matching: find.byType(ShadButton),
+            )
+            .first;
         final semantics = tester.getSemantics(finder);
         return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
       }
