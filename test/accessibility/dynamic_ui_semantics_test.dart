@@ -533,7 +533,7 @@ void main() {
           of: find.byContractId('catalog.hero.price'),
           matching: find.byType(Text),
         );
-        expect(finder, findsWidgets);
+        expect(finder, findsOneWidget);
         return tester.widgetList<Text>(finder).map((text) => text.data).join();
       }
 

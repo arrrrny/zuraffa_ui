@@ -1,0 +1,77 @@
+<!--
+  mutation-scope.xml — the mutation gate's sweep config for the
+  `zuraffa_ast` workspace member (arrrrny/zuraffa_ui#532).
+
+  The root `mutation-scope.xml` explicitly exempts this member: the hand-written
+  AST implementation moved to the `zuraffa_ast` workspace member (#194), so
+  sweeping it needs its own manifest and a `lib-path` of
+  `packages/zuraffa_ast/lib`. This is that manifest. #532 takes the package
+  from 0/37 scoped files to fully guarded.
+
+  Scope: all 37 non-generated `lib` Dart files of the package (boundary parser,
+  binding URI, action template, projection guard, contract patch frame, wire
+  result, the AST/screen/schema/template/span sources, and their barrels).
+  Generated `*.zorphy.dart` / `*.g.dart` are NOT in scope (issue Non Goals):
+  their bodies are emitted, so a survivor there is a generator defect, covered
+  by the package's contract suites instead.
+
+  Entries are repo-root-relative (`packages/zuraffa_ast/lib/...`); the gate
+  resolves them against the repo root (`zuraffa_mutation_gate`'s
+  `resolveOnDisk`, `File(file)` from the repo root), and the workflow passes
+  the package lib-path packages/zuraffa_ast/lib for diff scoping.
+
+  Sweep and grade (from the repo root, by the workflow job
+  `mutation_zuraffa_ast`): the thin adapter `scripts/mutation_gate.sh` with
+  this manifest, the package lib-path packages/zuraffa_ast/lib, an output
+  directory (mutation-out-ast) and the require-cover flag; the manifest's
+  test command runs in the package.
+
+  The gate fails closed below 100%: a missing, stale or gapped report is a gap,
+  never an assumption.
+-->
+<mutations version="1.2">
+  <files>
+    <file>packages/zuraffa_ast/lib/ast/ui_contract_id.dart</file>
+    <file>packages/zuraffa_ast/lib/ast/ui_contract_patch_frame.dart</file>
+    <file>packages/zuraffa_ast/lib/ast/ui_intent_template.dart</file>
+    <file>packages/zuraffa_ast/lib/ast/ui_localization.dart</file>
+    <file>packages/zuraffa_ast/lib/ast/ui_node.dart</file>
+    <file>packages/zuraffa_ast/lib/ast/ui_projection_guard.dart</file>
+    <file>packages/zuraffa_ast/lib/ast/ui_screen_document.dart</file>
+    <file>packages/zuraffa_ast/lib/ast/ui_screen_live_patch_frame.dart</file>
+    <file>packages/zuraffa_ast/lib/ast/ui_style.dart</file>
+    <file>packages/zuraffa_ast/lib/ast/ui_wire_result.dart</file>
+    <file>packages/zuraffa_ast/lib/ast/zfa_breakpoint.dart</file>
+    <file>packages/zuraffa_ast/lib/binding/zfa_binding_uri.dart</file>
+    <file>packages/zuraffa_ast/lib/boundary/ui_screen_boundary_parser.dart</file>
+    <file>packages/zuraffa_ast/lib/dispatch/ui_action_template.dart</file>
+    <file>packages/zuraffa_ast/lib/migration/ui_schema_version.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_contract_id.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_contract_patch_frame.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_intent_template.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_localization.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_node.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_node_traversal.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_projection_guard.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_screen_document.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_screen_live_patch_frame.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_style.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/ui_wire_result.dart</file>
+    <file>packages/zuraffa_ast/lib/src/ast/zfa_breakpoint.dart</file>
+    <file>packages/zuraffa_ast/lib/src/binding/zfa_binding_uri.dart</file>
+    <file>packages/zuraffa_ast/lib/src/boundary/ui_screen_boundary_parser.dart</file>
+    <file>packages/zuraffa_ast/lib/src/boundary/ui_screen_boundary_parser_private.dart</file>
+    <file>packages/zuraffa_ast/lib/src/dispatch/ui_action_template.dart</file>
+    <file>packages/zuraffa_ast/lib/src/migration/ui_schema_version.dart</file>
+    <file>packages/zuraffa_ast/lib/src/schema/ui_screen_json_schema.dart</file>
+    <file>packages/zuraffa_ast/lib/src/schema/ui_screen_json_schema_payload.dart</file>
+    <file>packages/zuraffa_ast/lib/src/utils/json_pointer.dart</file>
+    <file>packages/zuraffa_ast/lib/src/utils/template_span.dart</file>
+    <file>packages/zuraffa_ast/lib/utils/json_pointer.dart</file>
+    <file>packages/zuraffa_ast/lib/utils/template_span.dart</file>
+    <file>packages/zuraffa_ast/lib/zuraffa_ast.dart</file>
+  </files>
+  <commands>
+    <command group="test" expected-return="0" working-directory="packages/zuraffa_ast" timeout="1800">dart test -j 2</command>
+  </commands>
+</mutations>

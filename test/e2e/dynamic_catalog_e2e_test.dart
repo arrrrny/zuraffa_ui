@@ -14,6 +14,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
+import 'package:zuraffa_ui/ast.dart' show walkUiNodes;
 import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
@@ -59,57 +60,8 @@ UiScreenDocument _catalog() {
   };
 }
 
-/// Every node of [node]'s subtree, slots and templates included.
-Iterable<UiNode> _walk(UiNode node) sync* {
-  yield node;
-  if (node is LayoutUiNode) {
-    for (final child in node.children) {
-      yield* _walk(child);
-    }
-    final slots = <UiNode?>[
-      switch (node) {
-        ZfaResponsiveScaffoldNode() => node.appBar,
-        _ => null,
-      },
-      switch (node) {
-        ZfaResponsiveScaffoldNode() => node.body,
-        _ => null,
-      },
-      switch (node) {
-        ZfaResponsiveScaffoldNode() => node.bottomBar,
-        _ => null,
-      },
-      switch (node) {
-        ZfaResponsiveScaffoldNode() => node.drawer,
-        _ => null,
-      },
-      switch (node) {
-        ZfaResponsiveScaffoldNode() => node.rail,
-        _ => null,
-      },
-    ];
-    for (final slot in slots) {
-      if (slot != null && !node.children.contains(slot)) yield* _walk(slot);
-    }
-  } else if (node is AsyncBoundaryUiNode) {
-    for (final template in <UiNode?>[
-      node.loadingNode,
-      node.errorNode,
-      node.contentNode,
-    ]) {
-      if (template != null) yield* _walk(template);
-    }
-  } else if (node is CollectionUiNode) {
-    for (final item in node.items) {
-      yield* _walk(item);
-    }
-    final template = node.itemTemplate;
-    if (template != null) yield* _walk(template);
-  }
-}
-
 /// The catalog's 60 nodes, in document order.
-final List<UiNode> _catalogNodes = _walk(_catalog().root).toList();
+final List<UiNode> _catalogNodes = walkUiNodes(_catalog().root).toList();
 
 /// The three async-boundary states the catalog can render.
 const List<String> _scenarios = <String>['ready', 'loading', 'failed'];

@@ -355,4 +355,112 @@ void main() {
       expect(testing['version'], root['version']);
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // #523 — CI gate drift: loc-ceiling coverage, ZURAFFA_CI_VERSION alignment,
+  // and tracking the advisory gates' exit criteria. TDD: these were RED
+  // against the pre-fix ci.yaml (root-only `find lib`, ^1.5.7, advisory
+  // comments without exit criteria) and go GREEN with the fix.
+  // ---------------------------------------------------------------------------
+
+  YamlMap loadCiYaml() =>
+      loadYaml(File('.github/workflows/ci.yaml').readAsStringSync()) as YamlMap;
+
+  /// The `run:` script of the step named [stepName] in job [jobName].
+  String jobStepRun(String jobName, String stepName) {
+    final jobs = loadCiYaml()['jobs'] as YamlMap;
+    final job = jobs[jobName] as YamlMap;
+    final steps = job['steps'] as YamlList;
+    for (final step in steps.cast<YamlMap>()) {
+      if (step['name'] == stepName) return step['run'] as String;
+    }
+    throw StateError('step "$stepName" not found in job "$jobName"');
+  }
+
+  /// Raw text of one top-level job block in ci.yaml (for comment-aware checks).
+  String jobRawText(String jobName) {
+    final lines = File('.github/workflows/ci.yaml').readAsLinesSync();
+    final start = lines.indexWhere((l) => l == '  $jobName:');
+    if (start < 0) throw StateError('job "$jobName" not found');
+    final buf = <String>[];
+    for (var i = start; i < lines.length; i++) {
+      if (i > start && RegExp(r'^  \w+:$').hasMatch(lines[i])) break;
+      buf.add(lines[i]);
+    }
+    return buf.join('\n');
+  }
+
+  group('loc-ceiling job covers the monorepo packages (#523)', () {
+    test('scans root lib and both package lib dirs', () {
+      final run = jobStepRun(
+        'loc-ceiling',
+        'Fail on any hand-written lib file over 600 LOC',
+      );
+      expect(
+        run,
+        contains('find lib'),
+        reason: 'root lib must stay in the scan',
+      );
+      expect(run, contains('packages/zuraffa_ast/lib'));
+      expect(run, contains('packages/zuraffa_ui_testing/lib'));
+    });
+
+    test('explicitly handles the generated schema payload', () {
+      final run = jobStepRun(
+        'loc-ceiling',
+        'Fail on any hand-written lib file over 600 LOC',
+      );
+      expect(
+        run,
+        contains('ui_screen_json_schema_payload.dart'),
+        reason:
+            'the generated schema payload must be explicitly '
+            'excluded/handled, not silently counted',
+      );
+    });
+  });
+
+  group('ZURAFFA_CI_VERSION matches the package zuraffa_ci floor (#523)', () {
+    test(
+      'ci.yaml caret floor equals the pubspec zuraffa_ci pin (no drift)',
+      () {
+        final env = loadCiYaml()['env'] as YamlMap;
+        final ciVersion = '${env['ZURAFFA_CI_VERSION']}';
+        final root =
+            loadYaml(File('pubspec.yaml').readAsStringSync()) as YamlMap;
+        final devDeps = root['dev_dependencies'] as YamlMap;
+        final pubspecVersion = '${devDeps['zuraffa_ci']}';
+        expect(
+          ciVersion,
+          '^$pubspecVersion',
+          reason:
+              'ci.yaml ZURAFFA_CI_VERSION ($ciVersion) must carry the same '
+              'floor as pubspec zuraffa_ci ($pubspecVersion) — a caret floor '
+              'below the package pin is the drift #523 reports',
+        );
+      },
+    );
+  });
+
+  group('advisory gates document their exit criteria (#523)', () {
+    // proof & tdd stay advisory (continue-on-error: true) until their exit
+    // criteria are met; the criteria must be tracked so the removal is a
+    // decision, not drift. Forward-compatible: a job flipped to blocking once
+    // its criteria are met is no longer advisory and the check is skipped.
+    for (final jobName in ['proof', 'tdd']) {
+      test('$jobName is advisory and documents its exit criteria', () {
+        final raw = jobRawText(jobName);
+        final advisory = raw.contains('continue-on-error: true');
+        if (advisory) {
+          expect(
+            raw,
+            contains('exit criteria'),
+            reason:
+                '$jobName is advisory (continue-on-error: true) but does not '
+                'document the exit criteria that would let it go blocking',
+          );
+        }
+      });
+    }
+  });
 }

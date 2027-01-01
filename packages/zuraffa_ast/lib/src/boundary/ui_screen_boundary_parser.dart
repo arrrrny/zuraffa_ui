@@ -3,11 +3,14 @@ import 'dart:collection';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 import 'package:zuraffa_ast/src/ast/ui_node.dart';
+import 'package:zuraffa_ast/src/ast/ui_node_traversal.dart';
 import 'package:zuraffa_ast/src/ast/ui_screen_document.dart';
 import 'package:zuraffa_ast/src/binding/zfa_binding_uri.dart';
 import 'package:zuraffa_ast/src/migration/ui_schema_version.dart';
 import 'package:zuraffa_ast/src/utils/json_pointer.dart';
 import 'package:zuraffa_ast/src/utils/template_span.dart';
+
+part 'ui_screen_boundary_parser_private.dart';
 
 /// Validates untrusted `UiScreenDocument` wire JSON at the v8 trust boundary.
 ///
@@ -363,59 +366,99 @@ class UiScreenBoundaryParser {
         }
       }
       if (node is LayoutUiNode) {
-        for (var i = node.children.length - 1; i >= 0; i--) {
-          stack.add(_NodeFrame(node.children[i], '$path/children[$i]'));
-        }
-        if (node is ZfaResponsiveScaffoldNode) {
-          // Slots are part of the rendered tree, so they get the same unique
-          // contractId and binding checks as children.
-          final slots = <MapEntry<String, UiNode?>>[
-            MapEntry<String, UiNode?>('appBar', node.appBar),
-            MapEntry<String, UiNode?>('body', node.body),
-            MapEntry<String, UiNode?>('bottomBar', node.bottomBar),
-            MapEntry<String, UiNode?>('drawer', node.drawer),
-            MapEntry<String, UiNode?>('rail', node.rail),
-          ];
-          for (final slot in slots.reversed) {
-            final value = slot.value;
-            if (value != null) {
-              stack.add(_NodeFrame(value, '$path/${slot.key}'));
-            }
-          }
-        }
+        _pushChildren(node, path, stack);
       } else if (node is CollectionUiNode) {
         _checkBinding(node.bind, '$path/bind', violations);
-        for (var i = node.items.length - 1; i >= 0; i--) {
-          stack.add(_NodeFrame(node.items[i], '$path/items[$i]'));
-        }
-        // The row template is part of the rendered tree: its bindings (the
-        // inline `local:` row fields included) are validated like any other
-        // node's, and its contract id joins the uniqueness check.
-        final template = node.itemTemplate;
-        if (template != null) {
-          stack.add(_NodeFrame(template, '$path/itemTemplate'));
-        }
+        _pushChildren(node, path, stack);
       } else if (node is AsyncBoundaryUiNode) {
         _checkBinding(node.bind, '$path/bind', violations);
-        // Every template is part of the rendered tree, so its nodes get the
-        // same unique-contractId and binding checks as direct children.
-        final templates = <MapEntry<String, UiNode?>>[
-          MapEntry<String, UiNode?>('loadingNode', node.loadingNode),
-          MapEntry<String, UiNode?>('errorNode', node.errorNode),
-          MapEntry<String, UiNode?>('contentNode', node.contentNode),
-        ];
-        for (final template in templates.reversed) {
-          final value = template.value;
-          if (value != null) {
-            stack.add(_NodeFrame(value, '$path/${template.key}'));
-          }
-        }
+        _pushChildren(node, path, stack);
       } else if (node is InteractiveUiNode) {
         _checkBinding(node.enabledWhen, '$path/enabledWhen', violations);
         _checkBinding(node.bind, '$path/bind', violations);
       }
     }
     return violations;
+  }
+
+  /// Pushes [node]'s children onto [stack] in the order the boundary walker
+  /// must visit them: children document-order first, then a scaffold's
+  /// deduplicated slots, a collection's row template after its items, and an
+  /// async boundary's loading/error/content templates. Paths keep the original
+  /// scheme (`/children[$i]`, `/items[$i]`, `/itemTemplate`, and the named
+  /// slot/template paths) so violations stay machine-readable. The child list
+  /// comes from the canonical `uiNodeChildren`, so deduplication and order
+  /// cannot drift from the other walkers.
+  void _pushChildren(UiNode node, String path, List<_NodeFrame> stack) {
+    if (node is ZfaResponsiveScaffoldNode) {
+      final children = node.children;
+      final slotNames = <String, UiNode?>{
+        'appBar': node.appBar,
+        'body': node.body,
+        'bottomBar': node.bottomBar,
+        'drawer': node.drawer,
+        'rail': node.rail,
+      };
+      // Slots are boundary-tree entries in their own right: a slot that
+      // merely equals a child still carries its own contract id and must be
+      // validated like any other node, so dedupe by identity only — `==`
+      // would drop a slot that repeats a child's contract id and hide the
+      // duplicate (issue #621). Children and slots are pushed reversed so
+      // both visit in order, children first.
+      final slotEntries = <MapEntry<String, UiNode>>[
+        for (final entry in slotNames.entries)
+          if (entry.value != null &&
+              !children.any((c) => identical(c, entry.value)))
+            MapEntry<String, UiNode>(entry.key, entry.value!),
+      ];
+      for (var i = children.length - 1; i >= 0; i--) {
+        stack.add(_NodeFrame(children[i], '$path/children[$i]'));
+      }
+      for (var i = slotEntries.length - 1; i >= 0; i--) {
+        final entry = slotEntries[i];
+        stack.add(_NodeFrame(entry.value, '$path/${entry.key}'));
+      }
+    } else if (node is LayoutUiNode) {
+      final ordered = uiNodeChildren(node).toList();
+      for (var i = ordered.length - 1; i >= 0; i--) {
+        stack.add(_NodeFrame(ordered[i], '$path/children[$i]'));
+      }
+    } else if (node is CollectionUiNode) {
+      final ordered = uiNodeChildren(node).toList();
+      final items = node.items;
+      for (var i = items.length - 1; i >= 0; i--) {
+        stack.add(_NodeFrame(items[i], '$path/items[$i]'));
+      }
+      // The row template is part of the rendered tree: its bindings (the
+      // inline `local:` row fields included) are validated like any other
+      // node's, and its contract id joins the uniqueness check.
+      if (ordered.length > items.length) {
+        stack.add(_NodeFrame(ordered.last, '$path/itemTemplate'));
+      }
+    } else if (node is AsyncBoundaryUiNode) {
+      final ordered = uiNodeChildren(node).toList();
+      final names = <String, UiNode?>{
+        'loadingNode': node.loadingNode,
+        'errorNode': node.errorNode,
+        'contentNode': node.contentNode,
+      };
+      // Push reversed so loading/error/content visit in document order;
+      // every template is part of the rendered tree, so its nodes get the
+      // same unique-contractId and binding checks as direct children.
+      for (final child in ordered.reversed) {
+        final name = names.entries
+            .firstWhere(
+              (e) => e.value != null && e.value == child,
+              orElse: () => throw StateError(
+                'unmapped async template: ${child.contractId}',
+              ),
+            )
+            .key;
+        stack.add(_NodeFrame(child, '$path/$name'));
+      }
+    }
+    // DisplayUiNode / InteractiveUiNode / SlotUiNode are leaves: their child
+    // list is empty, so there is nothing to push.
   }
 
   /// `scheme:` prefix of a binding URI; a plain expression has none.
@@ -502,71 +545,6 @@ class UiScreenBoundaryParser {
     );
   }
 
-  /// A binding-URI token outside string literals: a scheme, a colon, and a
-  /// non-empty target that stops at expression delimiters. The negative
-  /// lookbehind keeps an identifier prefix (`xui:/name`) or an object key
-  /// (`foo:`) from being read as a URI; the target stops at whitespace and at
-  /// the boolean/comparison delimiters so a compound expression splits into
-  /// one token per binding URI.
-  static final RegExp _bindingToken = RegExp(
-    r'(?<![A-Za-z0-9_.\-/])([A-Za-z][A-Za-z0-9+.\-]*):([^\s()&|!=<>,?;]+)',
-  );
-
-  /// True when [value] is a compound expression rather than a single binding
-  /// token: whitespace, a quoted string, or a boolean operator. A bare token
-  /// (`store:Entity/key/field`) is fast-pathed whole.
-  ///
-  /// A bare ternary `?` is deliberately not a trigger: it is ambiguous with a
-  /// `store-query:` query string (`Product?where=x`) and would otherwise
-  /// truncate that standalone URI. `&&`/`||` cannot appear inside a binding
-  /// URI (the target stops at them), so they are safe triggers.
-  static bool _hasExpressionSyntax(String value) {
-    if (value.isEmpty) return false;
-    if (value.contains(' ') ||
-        value.contains('\t') ||
-        value.contains('\n') ||
-        value.contains('\r')) {
-      return true;
-    }
-    if (value.contains("'") || value.contains('"')) return true;
-    return value.contains('&&') || value.contains('||');
-  }
-
-  /// Removes single- and double-quoted string literals (respecting `\` escapes)
-  /// so their contents are never scanned as binding URIs. Each literal is
-  /// replaced by a space so adjacent tokens are not joined across it.
-  static String _stripStringLiterals(String value) {
-    final buffer = StringBuffer();
-    var index = 0;
-    while (index < value.length) {
-      final ch = value[index];
-      if (ch == '"' || ch == "'") {
-        buffer.write(' ');
-        index++;
-        while (index < value.length) {
-          if (value[index] == r'\') {
-            index += 2; // skip the escaped character (incl. \" or \')
-            continue;
-          }
-          if (value[index] == ch) {
-            index++;
-            break;
-          }
-          index++;
-        }
-        continue;
-      }
-      buffer.write(ch);
-      index++;
-    }
-    return buffer.toString();
-  }
-
-  /// True when an unknown-scheme target is URI-shaped (a leading path or a
-  /// fragment) rather than a plain object-literal key.
-  static bool _looksLikeUriTarget(String target) =>
-      target.startsWith('/') || target.contains('#');
-
   /// Validates every `${…}` span of [template] as a binding or expression.
   ///
   /// An unterminated or empty span is rejected, and a span carrying a binding
@@ -630,20 +608,4 @@ class UiScreenBoundaryParser {
       cursor = close + 1;
     }
   }
-}
-
-class _RawFrame {
-  const _RawFrame(this.value, this.path, this.depth, {this.leaving = false});
-
-  final Object? value;
-  final String path;
-  final int depth;
-  final bool leaving;
-}
-
-class _NodeFrame {
-  const _NodeFrame(this.node, this.path);
-
-  final UiNode node;
-  final String path;
 }

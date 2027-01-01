@@ -106,13 +106,6 @@ final class ZfaXrayTreeSnapshot {
     'root': root?.debugJson(),
   };
 
-  /// Deprecated alias for [debugJson], the dev.51 name of this serializer.
-  ///
-  /// Kept as a forwarding alias so a consumer written against 8.0.0-dev.51
-  /// keeps compiling (issue #262); it will be removed in a later major.
-  @Deprecated('Use debugJson() instead')
-  Map<String, Object?> toJson() => debugJson();
-
   static Iterable<ZfaXrayNodeSnapshot> _walk(ZfaXrayNodeSnapshot? node) sync* {
     if (node == null) return;
     yield node;
@@ -169,7 +162,7 @@ final class ZfaXrayTreeSnapshot {
       locale: context.locale,
       textDirection: _directionName(context.textDirection),
       children: <ZfaXrayNodeSnapshot>[
-        for (final child in _childrenOf(node)) _captureNode(child, context),
+        for (final child in uiNodeChildren(node)) _captureNode(child, context),
       ],
     );
   }
@@ -241,38 +234,6 @@ String? _resolvedTextOf(UiNode node, ZfaXrayCaptureContext context) {
     return value is String ? value : '$value';
   } finally {
     bound.dispose();
-  }
-}
-
-Iterable<UiNode> _childrenOf(UiNode node) sync* {
-  switch (node) {
-    case final LayoutUiNode layout:
-      yield* layout.children;
-      if (layout is ZfaResponsiveScaffoldNode) {
-        for (final slot in <UiNode?>[
-          layout.appBar,
-          layout.body,
-          layout.bottomBar,
-          layout.drawer,
-          layout.rail,
-        ]) {
-          if (slot != null) yield slot;
-        }
-      }
-    case final CollectionUiNode collection:
-      yield* collection.items;
-      final template = collection.itemTemplate;
-      if (template != null) yield template;
-    case final AsyncBoundaryUiNode asyncBoundary:
-      for (final slot in <UiNode?>[
-        asyncBoundary.loadingNode,
-        asyncBoundary.errorNode,
-        asyncBoundary.contentNode,
-      ]) {
-        if (slot != null) yield slot;
-      }
-    case DisplayUiNode() || InteractiveUiNode() || SlotUiNode():
-      break;
   }
 }
 
