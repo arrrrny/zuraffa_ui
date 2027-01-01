@@ -106,8 +106,9 @@
     <file>lib/src/components/date_picker/widget.dart</file>
     <file>lib/src/components/date_picker/state.dart</file>
     <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault.dart</file>
-    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault_wire.dart</file>
-    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault_equal.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault_equality.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault_signal.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault_type.dart</file>
     <file>lib/src/binding/zfa_binding_resolver/zfa_binding_resolver.dart</file>
     <file>lib/src/components/input/shad_input.dart</file>
     <file>lib/src/components/input/shad_input_state.dart</file>
