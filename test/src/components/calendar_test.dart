@@ -355,7 +355,10 @@ void main() {
           'THEN focus moves to the next day', (WidgetTester tester) async {
         await tester.pumpWidget(
           createTestWidget(
-            ShadCalendar(initialMonth: DateTime(2025, 9)),
+            ShadCalendar(
+              initialMonth: DateTime(2025, 9),
+              showOutsideDays: false,
+            ),
           ),
         );
 
@@ -373,7 +376,10 @@ void main() {
           'THEN focus moves to the previous day', (WidgetTester tester) async {
         await tester.pumpWidget(
           createTestWidget(
-            ShadCalendar(initialMonth: DateTime(2025, 9)),
+            ShadCalendar(
+              initialMonth: DateTime(2025, 9),
+              showOutsideDays: false,
+            ),
           ),
         );
 
@@ -395,7 +401,10 @@ void main() {
       ) async {
         await tester.pumpWidget(
           createTestWidget(
-            ShadCalendar(initialMonth: DateTime(2025, 9)),
+            ShadCalendar(
+              initialMonth: DateTime(2025, 9),
+              showOutsideDays: false,
+            ),
           ),
         );
 
@@ -418,6 +427,7 @@ void main() {
           createTestWidget(
             ShadCalendar(
               initialMonth: DateTime(2025, 9),
+              showOutsideDays: false,
             ),
           ),
         );
