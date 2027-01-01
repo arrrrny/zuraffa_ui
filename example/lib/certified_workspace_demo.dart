@@ -24,8 +24,6 @@ class _CertifiedWorkspaceDemoState extends State<CertifiedWorkspaceDemo> {
   String _selectedId = 'main.dart';
   String _lastEvent = 'ready';
   bool _sidebarCollapsed = false;
-  // WORKAROUND(zfa-context-menu-region): https://github.com/arrrrny/zuraffa_ui/issues/449 — .workarounds/zfa-context-menu-region/workaround.md
-  bool _contextMenuVisible = false;
 
   static const List<ZfaTreeNode> _treeNodes = <ZfaTreeNode>[
     ZfaTreeNode(
@@ -220,43 +218,28 @@ class _CertifiedWorkspaceDemoState extends State<CertifiedWorkspaceDemo> {
                                 ],
                               ),
                               Expanded(
-                                // WORKAROUND(zfa-context-menu-region): https://github.com/arrrrny/zuraffa_ui/issues/449 — .workarounds/zfa-context-menu-region/workaround.md
-                                // WORKAROUND(arrrrny/zuraffa_ui#449): ZfaContextMenuSurface wraps ShadContextMenu instead of ShadContextMenuRegion.
-                                child: GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onSecondaryTap: () => setState(
-                                    () => _contextMenuVisible = true,
-                                  ),
-                                  child: ZfaContextMenuSurface(
-                                    visible: _contextMenuVisible,
-                                    items: [
-                                      ZfaContextMenuEntry(
-                                        shortcut: const SingleActivator(
-                                          LogicalKeyboardKey.keyR,
-                                          meta: true,
-                                        ),
-                                        onPressed: () => setState(() {
-                                          _contextMenuVisible = false;
-                                          _lastEvent = 'ctx:run';
-                                        }),
-                                        child: const Text('Run File'),
+                                child: ZfaContextMenuSurface(
+                                  items: [
+                                    ZfaContextMenuEntry(
+                                      shortcut: const SingleActivator(
+                                        LogicalKeyboardKey.keyR,
+                                        meta: true,
                                       ),
-                                      ZfaContextMenuEntry(
-                                        onPressed: () {
-                                          setState(
-                                            () => _contextMenuVisible = false,
-                                          );
-                                          _closeTab(_selectedId);
-                                        },
-                                        child: const Text('Close Active Tab'),
+                                      onPressed: () => setState(
+                                        () => _lastEvent = 'ctx:run',
                                       ),
-                                    ],
-                                    child: Center(
-                                      child: Text(
-                                        _selectedId.isEmpty
-                                            ? 'Empty editor'
-                                            : 'Active: $_selectedId',
-                                      ),
+                                      child: const Text('Run File'),
+                                    ),
+                                    ZfaContextMenuEntry(
+                                      onPressed: () => _closeTab(_selectedId),
+                                      child: const Text('Close Active Tab'),
+                                    ),
+                                  ],
+                                  child: Center(
+                                    child: Text(
+                                      _selectedId.isEmpty
+                                          ? 'Empty editor'
+                                          : 'Active: $_selectedId',
                                     ),
                                   ),
                                 ),

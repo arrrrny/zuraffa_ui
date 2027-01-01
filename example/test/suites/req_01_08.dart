@@ -338,7 +338,7 @@ void registerReq01To08({void Function()? onPassed}) {
 
     expect(tester.takeException(), isNull);
     print(
-      '[WORKAROUND arrrrny/zuraffa_ui#449] REQ-03: Certified Workspace & Navigation Chrome',
+      'REQ-03: Certified Workspace & Navigation Chrome',
     );
     onPassed?.call();
   });
