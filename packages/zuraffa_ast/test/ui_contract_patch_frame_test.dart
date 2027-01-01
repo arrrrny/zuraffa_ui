@@ -154,28 +154,30 @@ void main() {
     // rejected. #500 forbids every contractId/nodeType mutation, so a rename
     // onto an existing id is rejected up front (UiPatchImmutableField) before
     // it can duplicate — the duplicate never reaches the boundary parser.
-    test('patch: contractId rename onto an existing id (would duplicate) '
-        'is rejected', () {
-      final doc = document();
-      expect(
-        () => UiScreenPatchFrame(
-          revision: 1,
-          ops: [
-            const UiPatchOp.set(
-              contractId: 'display.text',
-              field: 'contractId',
-              value: 'layout.column', // exists -> would duplicate
-            ),
-          ],
-        ).apply(doc),
-        throwsA(isA<UiPatchImmutableField>()),
-      );
-      // the document is untouched: the child is still display.text
-      expect(
-        (doc.root as ZfaColumnNode).children.single.contractId,
-        'display.text',
-      );
-    });
+    test(
+      'patch: contractId rename onto an existing id is rejected (duplicate)',
+      () {
+        final doc = document();
+        expect(
+          () => UiScreenPatchFrame(
+            revision: 1,
+            ops: [
+              const UiPatchOp.set(
+                contractId: 'display.text',
+                field: 'contractId',
+                value: 'layout.column', // exists -> would duplicate
+              ),
+            ],
+          ).apply(doc),
+          throwsA(isA<UiPatchImmutableField>()),
+        );
+        // the document is untouched: the child is still display.text
+        expect(
+          (doc.root as ZfaColumnNode).children.single.contractId,
+          'display.text',
+        );
+      },
+    );
 
     test('patch: duplicate contractIds throw UiPatchBoundaryViolation', () {
       final doc = document();
