@@ -14,16 +14,16 @@ import 'package:test/test.dart';
 import 'package:zuraffa_ast/zuraffa_ast.dart';
 
 UiNode _col(String id, List<UiNode> children) => ZfaColumnNode.fromTrusted(
-      contractId: id,
-      children: children,
-    );
+  contractId: id,
+  children: children,
+);
 
 void main() {
   group('walkUiNodes', () {
     test('visits every node in pre-order document order', () {
       final tree = _col('root', [
-        ZfaTextNode.fromTrusted(contractId: 'leaf'),
-        _col('mid', [ZfaSpacerNode.fromTrusted(contractId: 'spacer')]),
+        const ZfaTextNode.fromTrusted(contractId: 'leaf'),
+        _col('mid', [const ZfaSpacerNode.fromTrusted(contractId: 'spacer')]),
       ]);
       expect(
         walkUiNodes(tree).map((n) => n.contractId).toList(),
@@ -31,27 +31,30 @@ void main() {
       );
     });
 
-    test('does not duplicate a ZfaResponsiveScaffoldNode slot already in children', () {
-      final shared = ZfaTextNode.fromTrusted(contractId: 'shared');
-      final scaffold = ZfaResponsiveScaffoldNode.fromTrusted(
-        contractId: 'scaffold',
-        children: [shared],
-        appBar: ZfaTextNode.fromTrusted(contractId: 'bar'),
-        body: shared,
-      );
-      final ids = walkUiNodes(scaffold).map((n) => n.contractId).toList();
-      // body == shared must be visited once (as a child); appBar once as a
-      // slot. Document order: children first, then the non-duplicated slot.
-      expect(ids.where((id) => id == 'shared').length, 1);
-      expect(ids.where((id) => id == 'bar').length, 1);
-      expect(ids, ['scaffold', 'shared', 'bar']);
-    });
+    test(
+      'does not duplicate a ZfaResponsiveScaffoldNode slot already in children',
+      () {
+        const shared = ZfaTextNode.fromTrusted(contractId: 'shared');
+        final scaffold = ZfaResponsiveScaffoldNode.fromTrusted(
+          contractId: 'scaffold',
+          children: [shared],
+          appBar: const ZfaTextNode.fromTrusted(contractId: 'bar'),
+          body: shared,
+        );
+        final ids = walkUiNodes(scaffold).map((n) => n.contractId).toList();
+        // body == shared must be visited once (as a child); appBar once as a
+        // slot. Document order: children first, then the non-duplicated slot.
+        expect(ids.where((id) => id == 'shared').length, 1);
+        expect(ids.where((id) => id == 'bar').length, 1);
+        expect(ids, ['scaffold', 'shared', 'bar']);
+      },
+    );
 
     test('visits collection items then the row template', () {
       final node = CollectionUiNode.fromTrusted(
         contractId: 'col',
-        items: [ZfaTextNode.fromTrusted(contractId: 'item')],
-        itemTemplate: ZfaTextNode.fromTrusted(contractId: 'tpl'),
+        items: [const ZfaTextNode.fromTrusted(contractId: 'item')],
+        itemTemplate: const ZfaTextNode.fromTrusted(contractId: 'tpl'),
       );
       expect(
         walkUiNodes(node).map((n) => n.contractId).toList(),
@@ -63,9 +66,9 @@ void main() {
       final node = AsyncBoundaryUiNode.fromTrusted(
         contractId: 'async',
         bind: 'domain:/x',
-        loadingNode: ZfaTextNode.fromTrusted(contractId: 'loading'),
-        errorNode: ZfaTextNode.fromTrusted(contractId: 'error'),
-        contentNode: ZfaTextNode.fromTrusted(contractId: 'content'),
+        loadingNode: const ZfaTextNode.fromTrusted(contractId: 'loading'),
+        errorNode: const ZfaTextNode.fromTrusted(contractId: 'error'),
+        contentNode: const ZfaTextNode.fromTrusted(contractId: 'content'),
       );
       expect(
         walkUiNodes(node).map((n) => n.contractId).toList(),
@@ -75,7 +78,7 @@ void main() {
 
     test('handles depth > 1000 without stack overflow', () {
       const depth = 1200;
-      UiNode root = ZfaTextNode.fromTrusted(contractId: 'leaf');
+      UiNode root = const ZfaTextNode.fromTrusted(contractId: 'leaf');
       for (var i = depth - 1; i >= 0; i--) {
         root = _col('col$i', [root]);
       }
@@ -89,8 +92,8 @@ void main() {
   group('uiNodeChildren', () {
     test('returns the direct children in document order for a layout node', () {
       final node = _col('p', [
-        ZfaTextNode.fromTrusted(contractId: 'a'),
-        ZfaTextNode.fromTrusted(contractId: 'b'),
+        const ZfaTextNode.fromTrusted(contractId: 'a'),
+        const ZfaTextNode.fromTrusted(contractId: 'b'),
       ]);
       expect(
         uiNodeChildren(node).map((n) => n.contractId).toList(),
@@ -99,12 +102,12 @@ void main() {
     });
 
     test('deduplicates scaffold slots already present in children', () {
-      final shared = ZfaTextNode.fromTrusted(contractId: 'shared');
+      const shared = ZfaTextNode.fromTrusted(contractId: 'shared');
       final scaffold = ZfaResponsiveScaffoldNode.fromTrusted(
         contractId: 'scaffold',
         children: [shared],
         body: shared,
-        rail: ZfaTextNode.fromTrusted(contractId: 'rail'),
+        rail: const ZfaTextNode.fromTrusted(contractId: 'rail'),
       );
       expect(
         uiNodeChildren(scaffold).map((n) => n.contractId).toList(),
@@ -113,9 +116,20 @@ void main() {
     });
 
     test('returns no children for leaf branches', () {
-      expect(uiNodeChildren(ZfaTextNode.fromTrusted(contractId: 't')), isEmpty);
-      expect(uiNodeChildren(ZfaSpacerNode.fromTrusted(contractId: 's')), isEmpty);
-      expect(uiNodeChildren(SlotUiNode.fromTrusted(contractId: 'slot', slotName: 'x')), isEmpty);
+      expect(
+        uiNodeChildren(const ZfaTextNode.fromTrusted(contractId: 't')),
+        isEmpty,
+      );
+      expect(
+        uiNodeChildren(const ZfaSpacerNode.fromTrusted(contractId: 's')),
+        isEmpty,
+      );
+      expect(
+        uiNodeChildren(
+          SlotUiNode.fromTrusted(contractId: 'slot', slotName: 'x'),
+        ),
+        isEmpty,
+      );
       expect(
         uiNodeChildren(
           InteractiveUiNode.fromTrusted(contractId: 'btn', enabled: true),
