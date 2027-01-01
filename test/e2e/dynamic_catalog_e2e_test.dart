@@ -309,6 +309,7 @@ Future<_FrameBudgetSample> _measureFrameBudget(
   // rebuilds are not counted toward the structural ceiling.
   final rebuilt = <Element>[];
   debugOnRebuildDirtyWidget = (element, builtOnce) => rebuilt.add(element);
+  addTearDown(() => debugOnRebuildDirtyWidget = null);
   final build = <int>[];
   final cpuBefore = _cpuTimes();
   for (var run = 0; run < 40; run++) {
@@ -699,8 +700,11 @@ void main() {
       final sample = await _measureFrameBudget(tester, harness);
       // 60 Hz budget unchanged (16667us). The contention gate applies ONLY to
       // this perf timing check — a p95 tail is not gradeable on a
-      // saturated host — and the test is tagged perf so it is
-      // selectable/explicitly separable.
+      // saturated host — and the check is perf by its name/gate rather than
+      // by tag: selective @Tags(['perf']) is a compile error in the locked
+      // test_api 0.7.14 (Tags is @Target(library-only)), so the check is not
+      // selectable via --tags perf; it is identified as perf by name/gate
+      // instead.
       // On an idle runner it asserts p95 < 16667; on a contended host (this one
       // measures busy ~0.77+) it reports INCONCLUSIVE and skips, the correct
       // non-gradable outcome for a wall-clock budget — not a relaxation.
