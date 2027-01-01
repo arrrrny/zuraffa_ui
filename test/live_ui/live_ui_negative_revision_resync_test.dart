@@ -78,10 +78,7 @@ UiScreenLivePatchFrame _frame(int revision, String text) =>
     );
 
 UiScreenDocument _storeDoc(ZfaStore store) => store
-    .document<UiScreenDocument>(
-      UiScreenDocument.descriptor,
-      'catalog.home',
-    )
+    .document<UiScreenDocument>(UiScreenDocument.descriptor, 'catalog.home')
     .value!;
 
 void main() {
@@ -249,8 +246,8 @@ void main() {
           .length,
       issuesBefore10,
       reason:
-          'frame 10 is contiguous after the catch-up and must not be '
-          'a duplicate',
+          'frame 10 is contiguous after the catch-up and must not be a '
+          'duplicate',
     );
     expect(_storeDoc(store).root, isA<ZfaColumnNode>());
   });
