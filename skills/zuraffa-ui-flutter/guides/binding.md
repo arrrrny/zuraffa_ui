@@ -64,7 +64,7 @@ One typed binding over an immutable state root `S`:
 - `lens` — a `ZorphyLens<S, V>` addressing exactly one slice of `S`;
 - `state` — the live `ZfaSignal<S>`;
 - `coercion` — the `ZfaInputCoercion<V>` for the slice's type;
-- `patch` — installs a new root (the host's UI-state patch seam).
+- `patch` — installs a new root (the `ZfaController.patchUiState` seam).
 
 `value` reads through the lens, `text` formats it, and `write`/`writeText`
 write immutably through `lens.set` and then `patch`:
@@ -102,6 +102,16 @@ final direct = ZfaTwoWayBinding<UiState, String>.direct(
 );
 ```
 
+### `ZfaUiStateBinder.register` and the patch seam
+
+`ZfaUiStateBinder.register<S, V>(...)` accepts an optional named
+`void Function(S next)? patch`. When provided, the binder builds its
+`ZfaTwoWayBinding` with that patch seam, so writes install the new root
+through the host's `ZfaController.patchUiState` path instead of assigning
+`state.value` directly; omitting it keeps the backwards-compatible
+`.direct` binding. This is the binder-level passthrough of the patch seam
+described above.
+
 ### `ZfaTwoWayTextEditingController<S, V>`
 
 Adapts a binding to a `TextField`. Local edits are coerced on every change: a
@@ -130,5 +140,11 @@ whether a conflicting remote edit waits (`localWins`) or replaces the text at
 once (`remoteWins`). Applied remote edits keep the caret where it was (clamped
 to the new text, with an end-caret pinned to the new end) and preserve an
 in-flight IME composition; `acceptExternal` drops it.
+
+`ZfaInputNode` surfaces the controller's pending-external state: while a
+remote patch is held back against uncommitted text it renders a non-blocking
+conflict affordance — a "Remote update waiting" message with a "Use remote
+value" action that calls `acceptExternal()` and clears the local error — and
+renders the unchanged widget tree when nothing is pending.
 
 Dispose the controller like any other `TextEditingController`.
