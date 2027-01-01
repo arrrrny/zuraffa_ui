@@ -671,7 +671,7 @@ void main() {
       final error = tester.takeException();
       expect(error, isNull, reason: 'button row overflowed: $error');
       expect(find.text(label), findsOneWidget);
-      expect(find.bySemanticsLabel(label), findsWidgets);
+      expect(find.bySemanticsLabel(label), findsNWidgets(2));
       semantics.dispose();
     });
 
