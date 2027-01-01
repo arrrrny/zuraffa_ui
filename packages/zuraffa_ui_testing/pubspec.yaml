@@ -20,12 +20,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # The contract-id harness entrypoint (`lib/contract_id.dart`) and the
-  # slice-preview verifier import `flutter_test`, so it is a real dependency
-  # of this test-only package — not a dev dependency. The package itself is
-  # still consumed by apps and `zfa verify` from their `dev_dependencies`.
-  flutter_test:
-    sdk: flutter
   # Keep `zorphy_annotation` in lockstep with the root package: the harness
   # consumes the same generated AST types the renderer exposes.
   zorphy_annotation: ^3.11.8
@@ -35,5 +29,8 @@ dependencies:
   zuraffa_ui: ^8.0.0-dev.72
 
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
   # The package shares the repo's analysis options.
   very_good_analysis: ^11.0.0

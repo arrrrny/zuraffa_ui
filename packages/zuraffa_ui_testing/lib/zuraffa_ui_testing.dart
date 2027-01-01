@@ -3,10 +3,11 @@
 /// The library re-exports the flutter_test-free parts of the testing surface:
 /// the receipt role names (production, from `zuraffa_ui`) and the catalog
 /// helpers. The flutter_test-coupled harness (contract-id finders, the
-/// `testContractId` runner, the slice-preview verifier) is exported from the
-/// dedicated entrypoint `contract_id.dart`, which may depend on `flutter_test`
-/// and is documented as dev-only; this barrel stays the flutter_test-free
-/// surface.
+/// `testContractId` runner, the slice-preview verifier) lives in `test/` and
+/// is imported directly there — a `lib/` file cannot reference `flutter_test`
+/// while it is a dev dependency (the fleet manifest bans it from
+/// `dependencies`, and `depend_on_referenced_packages` requires it in
+/// `dependencies` for `lib/` imports).
 ///
 /// It is a test-only dependency: consumer apps and `zfa verify` import it in
 /// `dev_dependencies`, never in the production graph.

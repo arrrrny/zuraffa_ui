@@ -9,9 +9,8 @@
 // The interaction and assertion helpers emit a [ContractReceipt] each, so
 // coverage is proof of an actual interaction, not of a finder that happened to
 // resolve.
-// The testing surface only runs inside a test. It is exported from the
-// consumer entrypoint `package:zuraffa_ui_testing/contract_id.dart`; the
-// package depends on `flutter_test` for it and is consumed dev-only.
+// The testing surface only runs inside a test, where `flutter_test` is on
+// the dependency graph; it stays a dev dependency of this package.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,7 +30,7 @@ import 'package:zuraffa_ui/src/theme/data.dart';
 import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
 
-import 'package:zuraffa_ui_testing/src/test_contract_id_runner.dart';
+import 'test_contract_id_runner.dart';
 
 /// Finds rendered nodes by their stable contract identity.
 extension ContractIdFinders on CommonFinders {
