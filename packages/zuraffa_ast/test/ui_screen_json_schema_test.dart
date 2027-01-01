@@ -90,10 +90,7 @@ void main() {
       expect(tags.toSet(), hasLength(tags.length));
       for (final entry in oneOf) {
         final variant = _resolve(schema, (entry! as Map)[r'$ref']! as String);
-        expect(
-          (variant['properties']! as Map).keys,
-          contains('nodeType'),
-        );
+        expect((variant['properties']! as Map).keys, contains('nodeType'));
       }
     });
 

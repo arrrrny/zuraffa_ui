@@ -129,15 +129,33 @@ final class ZfaWidgetRegistry {
   /// nodes alike instead of only the display leaves that read it themselves.
   ///
   /// Never throws for an unregistered node: an unknown type renders a
-  /// [ZfaUnknownNode] diagnostic.
+  /// [ZfaUnknownNode] diagnostic. A synchronous throw from a registered builder
+  /// is contained to that node instead: it renders a [ZfaDiagnosticFallback]
+  /// carrying the contract id, so one faulty builder cannot crash the whole
+  /// screen (see #513).
   Widget build(UiRenderContext context, UiNode node) {
     final builder = _resolve(node);
-    final rendered = builder == null
-        ? ZfaUnknownNode(
-            node: node,
-            availableTypes: registeredNodeTypes,
-          )
-        : builder(context, node);
+    // Non-final: Dart rejects a `final` local assigned in both `try` and
+    // `catch`; it is assigned once per path and never mutated after.
+    Widget rendered;
+    if (builder == null) {
+      rendered = ZfaUnknownNode(
+        node: node,
+        availableTypes: registeredNodeTypes,
+      );
+    } else {
+      try {
+        rendered = builder(context, node);
+      } on Object catch (error) {
+        // Contain one faulty builder to this node; siblings keep rendering and
+        // the faulty node shows an accessible diagnostic with its contract id.
+        rendered = ZfaDiagnosticFallback(
+          message:
+              'Node builder for contract "${node.contractId}" '
+              'threw: $error',
+        );
+      }
+    }
     return ZfaContractMarker(
       // The contract id is the node's stable identity across a live morph:
       // Flutter matches keyed elements even when a sibling is inserted above
@@ -221,7 +239,7 @@ class ZfaUnknownSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      _ZfaDiagnosticFallback(message: diagnostic.message);
+      ZfaDiagnosticFallback(message: diagnostic.message);
 }
 
 /// The accessible fallback an unregistered [UiNode] type renders.
@@ -249,14 +267,14 @@ class ZfaUnknownNode extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _ZfaDiagnosticFallback(message: message);
+  Widget build(BuildContext context) => ZfaDiagnosticFallback(message: message);
 }
 
-/// The one accessible fallback both unknown-node and unknown-slot diagnostics
-/// render, so style and accessibility fixes land in a single place.
-class _ZfaDiagnosticFallback extends StatelessWidget {
-  const _ZfaDiagnosticFallback({required this.message});
+/// The one accessible fallback both unknown-node, unknown-slot and contained
+/// builder diagnostics render, so style and accessibility fixes land in a
+/// single place.
+class ZfaDiagnosticFallback extends StatelessWidget {
+  const ZfaDiagnosticFallback({super.key, required this.message});
 
   final String message;
 

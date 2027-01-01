@@ -3,12 +3,7 @@ import 'package:example/common/properties/bool_property.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zuraffa_ui/zfa.dart';
 
-const presets = {
-  0: 'Today',
-  1: 'Tomorrow',
-  3: 'In 3 days',
-  7: 'In a week',
-};
+const presets = {0: 'Today', 1: 'Tomorrow', 3: 'In 3 days', 7: 'In a week'};
 
 class DatePickerPage extends StatefulWidget {
   const DatePickerPage({super.key});

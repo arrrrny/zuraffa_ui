@@ -158,9 +158,7 @@ class UiActionTemplate {
     final payload = _interpolateMap(raw, '', context, violations);
     if (violations.isNotEmpty) {
       return UiActionTemplateViolations(
-        List<FieldViolation>.unmodifiable(
-          violations,
-        ),
+        List<FieldViolation>.unmodifiable(violations),
       );
     }
     return UiActionTemplateOk(payload);
@@ -545,11 +543,7 @@ Object? _resolve(_Reference reference, UiActionContext context) {
   return _descend(root, dotPath.split('.'), unescape: false);
 }
 
-Object? _descend(
-  Object? root,
-  List<String> tokens, {
-  required bool unescape,
-}) {
+Object? _descend(Object? root, List<String> tokens, {required bool unescape}) {
   var current = root;
   for (final rawToken in tokens) {
     final token = unescape ? unescapePointerToken(rawToken) : rawToken;
