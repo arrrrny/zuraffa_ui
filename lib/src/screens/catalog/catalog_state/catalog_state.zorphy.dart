@@ -121,7 +121,10 @@ final class CatalogState
     );
   }
 
-  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+  Map<String, Object?> toWire({
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     if (depth > maxDepth) {
       throw StateError(
         'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding CatalogState',
@@ -181,7 +184,10 @@ final class _CatalogStateCopyWith implements CatalogStateCopyWith {
   final CatalogState _value;
 
   @override
-  CatalogState call({Object? products, Object? catalogStatus}) {
+  CatalogState call({
+    Object? products,
+    Object? catalogStatus,
+  }) {
     _value;
     return CatalogState.fromTrusted(
       products: products == null
@@ -312,7 +318,10 @@ final class CatalogStatePatch implements ZorphyPatch<CatalogState> {
     };
   }
 
-  static CatalogStatePatch diff(CatalogState previous, CatalogState next) {
+  static CatalogStatePatch diff(
+    CatalogState previous,
+    CatalogState next,
+  ) {
     if (identical(previous, next)) return CatalogStatePatch();
     final patch_products = previous.products != next.products
         ? PatchValue<AsyncSlice<List<Product>>>.set(next.products)
@@ -390,7 +399,10 @@ final class CatalogStatePatch implements ZorphyPatch<CatalogState> {
 class CatalogStateMockData {
   CatalogStateMockData._();
 
-  static CatalogState single({int seed = 0, int depth = 0}) {
+  static CatalogState single({
+    int seed = 0,
+    int depth = 0,
+  }) {
     if (depth > 8) {
       throw UnsupportedError(
         'CatalogStateMockData cannot seed a cyclic contract graph: the nested chain is deeper than 8 levels',
@@ -401,7 +413,10 @@ class CatalogStateMockData {
     );
   }
 
-  static CatalogState? maybeSingle({int seed = 0, int depth = 0}) {
+  static CatalogState? maybeSingle({
+    int seed = 0,
+    int depth = 0,
+  }) {
     try {
       return single(seed: seed, depth: depth);
     } on UnsupportedError {
@@ -423,7 +438,11 @@ String _boundaryDescribe(Object? value) {
   return '${value.runtimeType} ("$clipped")';
 }
 
-T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
+T? _boundaryAs<T>(
+  Object? value,
+  String path,
+  List<FieldViolation> violations,
+) {
   if (value is T) {
     return value;
   }
