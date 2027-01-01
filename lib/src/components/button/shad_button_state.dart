@@ -80,7 +80,10 @@ class _ShadButtonState extends State<ShadButton> {
     };
   }
 
-  ShadButtonSizeTheme sizeTheme(ShadThemeData theme, ShadButtonSize size) {
+  ShadButtonSizeTheme sizeTheme(
+    ShadThemeData theme,
+    ShadButtonSize size,
+  ) {
     switch (size) {
       case ShadButtonSize.sm:
         return buttonTheme(theme).sizesTheme?.sm ?? theme.buttonSizesTheme.sm!;
@@ -170,8 +173,9 @@ class _ShadButtonState extends State<ShadButton> {
     if (widget.hoverForegroundColor != null) {
       return widget.hoverForegroundColor!;
     }
-    final btnThemeHoverForegroundColor = buttonTheme(theme)
-        .hoverForegroundColor;
+    final btnThemeHoverForegroundColor = buttonTheme(
+      theme,
+    ).hoverForegroundColor;
     assert(
       btnThemeHoverForegroundColor != null,
       'Button hoverForegroundColor is null in ShadButtonTheme',
@@ -189,7 +193,10 @@ class _ShadButtonState extends State<ShadButton> {
         buttonTheme(theme).pressedForegroundColor!;
   }
 
-  TextDecoration? textDecoration(ShadThemeData theme, {required bool hovered}) {
+  TextDecoration? textDecoration(
+    ShadThemeData theme, {
+    required bool hovered,
+  }) {
     if (hovered) {
       return widget.hoverTextDecoration ??
           buttonTheme(theme).hoverTextDecoration;
@@ -320,104 +327,106 @@ class _ShadButtonState extends State<ShadButton> {
             child: DefaultTextStyle(
               style: effectiveTextStyle.copyWith(
                 color: effectiveForegroundColor,
-                decoration: textDecoration(theme, hovered: hovered),
+                decoration: textDecoration(
+                  theme,
+                  hovered: hovered,
+                ),
                 decorationColor: foreground(theme),
                 decorationStyle: TextDecorationStyle.solid,
               ),
               textAlign: TextAlign.center,
-              child: Semantics(
-                container: true,
-                button: true,
-                focusable: enabled,
-                enabled: enabled,
-                child: Opacity(
-                  opacity: enabled ? 1 : .5,
-                  child: AbsorbPointer(
-                    absorbing: !enabled,
-                    child: ShadFocusable(
-                      canRequestFocus: effectiveCanRequestFocus,
-                      autofocus: widget.autofocus,
-                      focusNode: focusNode,
-                      onFocusChange: widget.onFocusChange,
-                      builder: (context, focused, child) => ShadDecorator(
-                        decoration: updatedDecoration,
-                        focused: focused,
+              child: Opacity(
+                opacity: enabled ? 1 : .5,
+                child: AbsorbPointer(
+                  absorbing: !enabled,
+                  child: ShadFocusable(
+                    canRequestFocus: effectiveCanRequestFocus,
+                    autofocus: widget.autofocus,
+                    focusNode: focusNode,
+                    onFocusChange: widget.onFocusChange,
+                    builder: (context, focused, child) => ShadDecorator(
+                      decoration: updatedDecoration,
+                      focused: focused,
+                      child: Semantics(
+                        button: true,
+                        label: widget.semanticLabel,
+                        enabled: enabled,
                         child: child,
                       ),
-                      child: ShadGestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onHoverChange: (value) {
-                          statesController.update(ShadState.hovered, value);
-                          widget.onHoverChange?.call(value);
-                        },
-                        hoverStrategies: effectiveHoverStrategies,
-                        cursor: cursor(theme),
-                        onLongPress: widget.onLongPress,
-                        onTap: widget.onPressed == null ? null : onTap,
-                        onTapDown: (details) {
-                          statesController.update(ShadState.pressed, true);
-                          widget.onTapDown?.call(details);
-                        },
-                        onTapUp: (details) {
-                          statesController.update(ShadState.pressed, false);
-                          widget.onTapUp?.call(details);
-                        },
-                        onTapCancel: () {
-                          statesController.update(ShadState.pressed, false);
-                          widget.onTapCancel?.call();
-                        },
-                        onSecondaryTapDown: (details) {
-                          widget.onSecondaryTapDown?.call(details);
-                        },
-                        onSecondaryTapUp: (details) {
-                          widget.onSecondaryTapUp?.call(details);
-                        },
-                        onSecondaryTapCancel: () {
-                          widget.onSecondaryTapCancel?.call();
-                        },
-                        onDoubleTap: widget.onDoubleTap,
-                        onDoubleTapDown: widget.onDoubleTapDown,
-                        onDoubleTapCancel: widget.onDoubleTapCancel,
-                        onLongPressCancel: widget.onLongPressCancel,
-                        onLongPressEnd: widget.onLongPressEnd,
-                        onLongPressUp: widget.onLongPressUp,
-                        onLongPressDown: widget.onLongPressDown,
-                        onLongPressStart: widget.onLongPressStart,
-                        longPressDuration: effectiveLongPressDuration,
-                        child: SelectionContainer.disabled(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minWidth: effectiveWidth,
-                              // When the width is 0 or null, we set maxWidth to
-                              // infinity to allow the button to size itself
-                              // based on its child.
-                              maxWidth: effectiveWidth == 0
-                                  ? double.infinity
-                                  : effectiveWidth,
-                              minHeight: effectiveHeight,
-                              // When the height is 0, we set maxHeight to
-                              // infinity to allow the button to size itself
-                              // based on its child.
-                              maxHeight: effectiveHeight == 0
-                                  ? double.infinity
-                                  : effectiveHeight,
-                            ),
-                            child: Padding(
-                              padding: padding(theme),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: effectiveCrossAxisAlignment,
-                                mainAxisAlignment: effectiveMainAxisAlignment,
-                                textDirection: effectiveTextDirection,
-                                children: [
-                                  if (widget.leading != null) widget.leading!,
-                                  // A long label must wrap inside the
-                                  // button instead of overflowing its Row.
-                                  if (widget.child != null)
-                                    Flexible(child: child!),
-                                  if (widget.trailing != null) widget.trailing!,
-                                ].separatedBy(SizedBox(width: effectiveGap)),
-                              ),
+                    ),
+                    child: ShadGestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onHoverChange: (value) {
+                        statesController.update(ShadState.hovered, value);
+                        widget.onHoverChange?.call(value);
+                      },
+                      hoverStrategies: effectiveHoverStrategies,
+                      cursor: cursor(theme),
+                      onLongPress: widget.onLongPress,
+                      onTap: widget.onPressed == null ? null : onTap,
+                      onTapDown: (details) {
+                        statesController.update(ShadState.pressed, true);
+                        widget.onTapDown?.call(details);
+                      },
+                      onTapUp: (details) {
+                        statesController.update(ShadState.pressed, false);
+                        widget.onTapUp?.call(details);
+                      },
+                      onTapCancel: () {
+                        statesController.update(ShadState.pressed, false);
+                        widget.onTapCancel?.call();
+                      },
+                      onSecondaryTapDown: (details) {
+                        widget.onSecondaryTapDown?.call(details);
+                      },
+                      onSecondaryTapUp: (details) {
+                        widget.onSecondaryTapUp?.call(details);
+                      },
+                      onSecondaryTapCancel: () {
+                        widget.onSecondaryTapCancel?.call();
+                      },
+                      onDoubleTap: widget.onDoubleTap,
+                      onDoubleTapDown: widget.onDoubleTapDown,
+                      onDoubleTapCancel: widget.onDoubleTapCancel,
+                      onLongPressCancel: widget.onLongPressCancel,
+                      onLongPressEnd: widget.onLongPressEnd,
+                      onLongPressUp: widget.onLongPressUp,
+                      onLongPressDown: widget.onLongPressDown,
+                      onLongPressStart: widget.onLongPressStart,
+                      longPressDuration: effectiveLongPressDuration,
+                      child: SelectionContainer.disabled(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: effectiveWidth,
+                            // When the width is 0 or null, we set maxWidth to
+                            // infinity to allow the button to size itself
+                            // based on its child.
+                            maxWidth: effectiveWidth == 0
+                                ? double.infinity
+                                : effectiveWidth,
+                            minHeight: effectiveHeight,
+                            // When the height is 0, we set maxHeight to
+                            // infinity to allow the button to size itself
+                            // based on its child.
+                            maxHeight: effectiveHeight == 0
+                                ? double.infinity
+                                : effectiveHeight,
+                          ),
+                          child: Padding(
+                            padding: padding(theme),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: effectiveCrossAxisAlignment,
+                              mainAxisAlignment: effectiveMainAxisAlignment,
+                              textDirection: effectiveTextDirection,
+                              children: [
+                                if (widget.leading != null) widget.leading!,
+                                // A long label must wrap inside the
+                                // button instead of overflowing its Row.
+                                if (widget.child != null)
+                                  Flexible(child: child!),
+                                if (widget.trailing != null) widget.trailing!,
+                              ].separatedBy(SizedBox(width: effectiveGap)),
                             ),
                           ),
                         ),

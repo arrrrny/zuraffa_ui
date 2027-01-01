@@ -8,5 +8,7 @@ part of '../../components/slider.dart';
 /// {@endtemplate}
 class ShadSliderController extends ValueNotifier<double> {
   /// Creates a [ShadSliderController] with an initial value.
-  ShadSliderController({required double initialValue}) : super(initialValue);
+  ShadSliderController({
+    required double initialValue,
+  }) : super(initialValue);
 }

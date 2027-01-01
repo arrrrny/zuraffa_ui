@@ -7,7 +7,11 @@ import 'package:zuraffa_ui/src/components/badge.dart'; // Adjust import path bas
 void main() {
   // Helper method to create a test widget wrapped in ShadApp and Scaffold
   Widget createTestWidget(Widget child) {
-    return ShadApp(home: Scaffold(body: child));
+    return ShadApp(
+      home: Scaffold(
+        body: child,
+      ),
+    );
   }
 
   group('ShadBadge', () {
@@ -15,7 +19,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadBadge(child: Text('Primary Badge'))),
+        createTestWidget(
+          const ShadBadge(
+            child: Text('Primary Badge'),
+          ),
+        ),
       );
 
       // Check if the child content renders
@@ -35,7 +43,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         createTestWidget(
-          const ShadBadge.secondary(child: Text('Secondary Badge')),
+          const ShadBadge.secondary(
+            child: Text('Secondary Badge'),
+          ),
         ),
       );
 
@@ -51,7 +61,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadBadge.outline(child: Text('Outline Badge'))),
+        createTestWidget(
+          const ShadBadge.outline(
+            child: Text('Outline Badge'),
+          ),
+        ),
       );
 
       // Check if the child content renders
@@ -67,7 +81,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         createTestWidget(
-          const ShadBadge.destructive(child: Text('Destructive Badge')),
+          const ShadBadge.destructive(
+            child: Text('Destructive Badge'),
+          ),
         ),
       );
 
@@ -140,7 +156,10 @@ void main() {
       const customPadding = EdgeInsets.all(10);
       await tester.pumpWidget(
         createTestWidget(
-          const ShadBadge(padding: customPadding, child: Text('Padded Badge')),
+          const ShadBadge(
+            padding: customPadding,
+            child: Text('Padded Badge'),
+          ),
         ),
       );
 
@@ -209,7 +228,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadBadge(child: Text('Default Shape Badge'))),
+        createTestWidget(
+          const ShadBadge(
+            child: Text('Default Shape Badge'),
+          ),
+        ),
       );
 
       // Check Container uses ShapeDecoration with default StadiumBorder
@@ -222,15 +245,22 @@ void main() {
 
     testWidgets('ShadBadge matches goldens', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadBadge(child: Text('Badge'))),
+        createTestWidget(
+          const ShadBadge(child: Text('Badge')),
+        ),
       );
 
-      expect(find.byType(ShadBadge), matchesGoldenFile('goldens/badge.png'));
+      expect(
+        find.byType(ShadBadge),
+        matchesGoldenFile('goldens/badge.png'),
+      );
     });
 
     testWidgets('ShadBadge.secondary matches goldens', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadBadge.secondary(child: Text('Badge'))),
+        createTestWidget(
+          const ShadBadge.secondary(child: Text('Badge')),
+        ),
       );
 
       expect(
@@ -241,7 +271,9 @@ void main() {
 
     testWidgets('ShadBadge.outline matches goldens', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadBadge.outline(child: Text('Badge'))),
+        createTestWidget(
+          const ShadBadge.outline(child: Text('Badge')),
+        ),
       );
 
       expect(
@@ -252,7 +284,9 @@ void main() {
 
     testWidgets('ShadBadge.destructive matches goldens', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadBadge.destructive(child: Text('Badge'))),
+        createTestWidget(
+          const ShadBadge.destructive(child: Text('Badge')),
+        ),
       );
 
       expect(

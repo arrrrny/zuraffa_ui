@@ -52,13 +52,15 @@ class _ShadDatePickerState extends State<ShadDatePicker> {
     if (range.start == null) return '';
     final buffer = StringBuffer();
 
-    final start = intl.DateFormat.yMMMd(locale.toLanguageTag())
-        .format(range.start!);
+    final start = intl.DateFormat.yMMMd(
+      locale.toLanguageTag(),
+    ).format(range.start!);
     buffer.write(start);
 
     if (range.end != null) {
-      final end = intl.DateFormat.yMMMd(locale.toLanguageTag())
-          .format(range.end!);
+      final end = intl.DateFormat.yMMMd(
+        locale.toLanguageTag(),
+      ).format(range.end!);
       buffer.write(' - $end');
     }
 
@@ -416,14 +418,17 @@ class _ShadDatePickerState extends State<ShadDatePicker> {
         child:
             widget.buttonChild ??
             (isSelected
-                ? Text(switch (widget.variant) {
-                    ShadDatePickerVariant.single => effectiveFormatDate(
-                      selected!,
-                    ),
-                    ShadDatePickerVariant.range => effectiveFormatDateRange(
-                      selectedRange!,
-                    ),
-                  }, style: effectiveButtonTextStyle)
+                ? Text(
+                    switch (widget.variant) {
+                      ShadDatePickerVariant.single => effectiveFormatDate(
+                        selected!,
+                      ),
+                      ShadDatePickerVariant.range => effectiveFormatDateRange(
+                        selectedRange!,
+                      ),
+                    },
+                    style: effectiveButtonTextStyle,
+                  )
                 : DefaultTextStyle(
                     style: theme.textTheme.muted.fallback(
                       color: theme.colorScheme.mutedForeground,

@@ -114,6 +114,9 @@ class ShadItemTheme with _$ShadItemTheme {
   /// {@macro ShadItemMedia.borderColor}
   final Color? mediaBorderColor;
 
-  static ShadItemTheme? lerp(ShadItemTheme? a, ShadItemTheme? b, double t) =>
-      _$ShadItemTheme.lerp(a, b, t);
+  static ShadItemTheme? lerp(
+    ShadItemTheme? a,
+    ShadItemTheme? b,
+    double t,
+  ) => _$ShadItemTheme.lerp(a, b, t);
 }

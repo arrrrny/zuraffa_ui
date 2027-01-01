@@ -162,8 +162,11 @@ final class _ThrowingController extends _RecordingController {
 /// reached before the hop throws, so they carry a minimal constant state.
 final class _ThrowingNavPort implements ZfaNavigationPort {
   @override
-  ZfaRouteState get currentState =>
-      const ZfaRouteState(location: '/x', path: '/x', matchedLocation: '/x');
+  ZfaRouteState get currentState => const ZfaRouteState(
+    location: '/x',
+    path: '/x',
+    matchedLocation: '/x',
+  );
 
   @override
   List<ZfaRouteState> get windowStates => const <ZfaRouteState>[];
@@ -369,29 +372,32 @@ void main() {
   });
 
   group('UiActionDispatcher.dispatch', () {
-    test('interpolates, decodes through fromWire and dispatches with the '
-        'contract id', () async {
-      final controller = _RecordingController();
-      final dispatcher = _dispatcher(controller);
+    test(
+      'interpolates, decodes through fromWire and dispatches with the '
+      'contract id',
+      () async {
+        final controller = _RecordingController();
+        final dispatcher = _dispatcher(controller);
 
-      final outcome = await dispatcher.dispatch(
-        {
-          'kind': 'delete_product',
-          'productId': r'${item.id}',
-          'reason': r'${ui:/deleteReason}',
-        },
-        context: _context(),
-        sourceContractId: _contractId,
-      );
+        final outcome = await dispatcher.dispatch(
+          {
+            'kind': 'delete_product',
+            'productId': r'${item.id}',
+            'reason': r'${ui:/deleteReason}',
+          },
+          context: _context(),
+          sourceContractId: _contractId,
+        );
 
-      expect(outcome, isA<UiActionDispatched>());
-      final call = controller.dispatches.single;
-      expect(call.sourceContractId, _contractId);
-      expect((call.intent as _TestIntent).kind, 'delete_product');
-      final payload = (call.intent as _TestIntent).payload;
-      expect(payload['productId'], 'p-1');
-      expect(payload['reason'], 'duplicate');
-    });
+        expect(outcome, isA<UiActionDispatched>());
+        final call = controller.dispatches.single;
+        expect(call.sourceContractId, _contractId);
+        expect((call.intent as _TestIntent).kind, 'delete_product');
+        final payload = (call.intent as _TestIntent).payload;
+        expect(payload['productId'], 'p-1');
+        expect(payload['reason'], 'duplicate');
+      },
+    );
 
     test('a fromWire boundary error dispatches nothing', () async {
       final controller = _RecordingController();
@@ -572,9 +578,10 @@ void main() {
       final controller = _RecordingController(gate: gate);
       final dispatcher = _dispatcher(controller);
       const raw = {'kind': 'delete_product', 'productId': 'p-1'};
-      final digest = _TestIntent('delete_product', {
-        'productId': 'p-1',
-      }).intentDigest();
+      final digest = _TestIntent(
+        'delete_product',
+        {'productId': 'p-1'},
+      ).intentDigest();
 
       final first = dispatcher.dispatch(
         raw,
@@ -785,7 +792,9 @@ void main() {
       expect(dispatcher.isEnabled(raw, context), isTrue);
       expect(decodes, 1);
 
-      final other = UiActionContext(item: {...context.item, 'id': 'p-2'});
+      final other = UiActionContext(
+        item: {...context.item, 'id': 'p-2'},
+      );
       dispatcher.isEnabled(raw, other);
       expect(decodes, 2);
     });

@@ -477,7 +477,9 @@ class ShadFormBuilderSelectState<T>
         // initialValue, and super.didUpdateWidget already wrote initialValue
         // into the form value.
         final seed = externalSelection ?? value;
-        _controller = ShadSelectController<T>(initialValue: {?seed});
+        _controller = ShadSelectController<T>(
+          initialValue: {?seed},
+        );
         if (externalSelection != null && value != externalSelection) {
           setValue(externalSelection);
         }

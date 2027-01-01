@@ -96,11 +96,14 @@ void main() {
 
     testWidgets('uses the accent colors when pressed', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadToggle(value: true, child: Text('Bold'))),
+        createTestWidget(
+          const ShadToggle(value: true, child: Text('Bold')),
+        ),
       );
 
-      final colorScheme = ShadTheme.of(tester.element(find.byType(ShadToggle)))
-          .colorScheme;
+      final colorScheme = ShadTheme.of(
+        tester.element(find.byType(ShadToggle)),
+      ).colorScheme;
       expect(toggleDecoration(tester).color, colorScheme.accent);
       expect(
         DefaultTextStyle.of(tester.element(find.text('Bold'))).style.color,
@@ -110,7 +113,9 @@ void main() {
 
     testWidgets('is transparent when not pressed', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadToggle(value: false, child: Text('Bold'))),
+        createTestWidget(
+          const ShadToggle(value: false, child: Text('Bold')),
+        ),
       );
 
       expect(toggleDecoration(tester).color, const Color(0x00000000));
@@ -172,8 +177,9 @@ void main() {
         ),
       );
 
-      final colorScheme = ShadTheme.of(tester.element(find.byType(ShadToggle)))
-          .colorScheme;
+      final colorScheme = ShadTheme.of(
+        tester.element(find.byType(ShadToggle)),
+      ).colorScheme;
       final border = toggleDecoration(tester).border!;
       expect(border.left?.width, 1);
       expect(border.left?.color, colorScheme.input);

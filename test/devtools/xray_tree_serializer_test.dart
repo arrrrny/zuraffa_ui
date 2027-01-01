@@ -20,7 +20,10 @@ import 'package:zuraffa_ui/src/devtools/zfa_xray_tree.dart';
 UiNode _tree() => ZfaColumnNode.fromTrusted(
   contractId: 'screen-root',
   children: [
-    const ZfaTextNode.fromTrusted(contractId: 'title-text', text: 'Hello'),
+    const ZfaTextNode.fromTrusted(
+      contractId: 'title-text',
+      text: 'Hello',
+    ),
     const ZfaImageNode.fromTrusted(
       contractId: 'hero-image',
       src: 'https://example.test/hero.png',
@@ -81,26 +84,28 @@ UiNode _orderedRoot(List<String> contractIds) => ZfaColumnNode.fromTrusted(
   ],
 );
 
-UiNode _nested({required List<String> left, required List<String> right}) =>
+UiNode _nested({
+  required List<String> left,
+  required List<String> right,
+}) => ZfaColumnNode.fromTrusted(
+  contractId: 'root',
+  children: [
     ZfaColumnNode.fromTrusted(
-      contractId: 'root',
+      contractId: 'left',
       children: [
-        ZfaColumnNode.fromTrusted(
-          contractId: 'left',
-          children: [
-            for (final contractId in left)
-              ZfaTextNode.fromTrusted(contractId: contractId, text: contractId),
-          ],
-        ),
-        ZfaColumnNode.fromTrusted(
-          contractId: 'right',
-          children: [
-            for (final contractId in right)
-              ZfaTextNode.fromTrusted(contractId: contractId, text: contractId),
-          ],
-        ),
+        for (final contractId in left)
+          ZfaTextNode.fromTrusted(contractId: contractId, text: contractId),
       ],
-    );
+    ),
+    ZfaColumnNode.fromTrusted(
+      contractId: 'right',
+      children: [
+        for (final contractId in right)
+          ZfaTextNode.fromTrusted(contractId: contractId, text: contractId),
+      ],
+    ),
+  ],
+);
 
 void main() {
   group('ZfaXrayBuildMode', () {
@@ -260,7 +265,10 @@ void main() {
           CollectionUiNode.fromTrusted(
             contractId: 'collection',
             items: [
-              const ZfaTextNode.fromTrusted(contractId: 'item', text: 'one'),
+              const ZfaTextNode.fromTrusted(
+                contractId: 'item',
+                text: 'one',
+              ),
             ],
             itemTemplate: const ZfaTextNode.fromTrusted(
               contractId: 'row-template',
@@ -370,7 +378,10 @@ void main() {
               slotName: 'zikzak.webview',
               slotParams: const <String, Object?>{'b': 2, 'a': 1},
             ),
-            const ZfaTextNode.fromTrusted(contractId: 'new-node', text: 'new'),
+            const ZfaTextNode.fromTrusted(
+              contractId: 'new-node',
+              text: 'new',
+            ),
           ],
         ),
       );
@@ -407,7 +418,11 @@ void main() {
       final diff = ZfaXrayDiff.between(before, after);
 
       expect(diff.added, isEmpty);
-      expect(diff.removed, ['checkout-button', 'hero-image', 'webview-slot']);
+      expect(diff.removed, [
+        'checkout-button',
+        'hero-image',
+        'webview-slot',
+      ]);
       expect(diff.changed, isEmpty);
     });
 
@@ -450,7 +465,10 @@ void main() {
     });
 
     test('a locale change is a changed entry naming the locale field', () {
-      final diff = ZfaXrayDiff.between(_capture(), _capture(locale: 'ar'));
+      final diff = ZfaXrayDiff.between(
+        _capture(),
+        _capture(locale: 'ar'),
+      );
 
       expect(diff.changed.keys, contains('screen-root'));
       expect(diff.changed['screen-root']!.changedFields, ['locale']);
@@ -530,7 +548,10 @@ void main() {
       expect(move.fromIndex, 0);
       expect(move.toIndex, 0);
       final json = move.debugJson();
-      expect((json['from']! as Map<String, Object?>)['parent'], 'left');
+      expect(
+        (json['from']! as Map<String, Object?>)['parent'],
+        'left',
+      );
       expect((json['to']! as Map<String, Object?>)['parent'], 'right');
     });
 
@@ -602,7 +623,10 @@ void main() {
       expect(beforeTree['id'], 'screen-root');
       expect(beforeTree['name'], 'ZfaColumnNode');
       expect(afterTree['id'], 'screen-root');
-      expect(json['changed']! as Map<String, Object?>, contains('title-text'));
+      expect(
+        json['changed']! as Map<String, Object?>,
+        contains('title-text'),
+      );
     });
   });
 
@@ -643,7 +667,11 @@ void main() {
       final snapshot = ZfaXrayTreeSnapshot.fromRoot(root);
 
       expect(snapshot.isEnabled, isTrue);
-      expect(snapshot.byContractId.keys, <String>['row.root', 'dup', 'dup#2']);
+      expect(snapshot.byContractId.keys, <String>[
+        'row.root',
+        'dup',
+        'dup#2',
+      ]);
       final json = snapshot.debugJson()['root']! as Map<String, Object?>;
       expect(json['resolvedText'], 'Hello 19.90');
       expect(json['resolvedValue'], 19.9);

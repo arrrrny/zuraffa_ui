@@ -9,7 +9,9 @@ ShadStickySectionListTheme _stickySectionListTheme(
     padding: EdgeInsets.zero,
     headerPadding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
     headerBackgroundColor: colorScheme.background,
-    headerBorder: ShadBorder(bottom: ShadBorderSide(color: colorScheme.border)),
+    headerBorder: ShadBorder(
+      bottom: ShadBorderSide(color: colorScheme.border),
+    ),
     inlineHeaderPadding: const EdgeInsets.symmetric(
       horizontal: 24,
       vertical: 12,

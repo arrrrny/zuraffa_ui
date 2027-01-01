@@ -27,8 +27,11 @@ class ZfaSelectNode extends StatelessWidget {
     final binding = this.context.uiState?.binding(node.bind ?? '');
     return _BindObserver(
       binding: binding,
-      builder: (buildContext, bound) =>
-          _ZfaSelectField(node: node, binding: bound, enabled: enabled),
+      builder: (buildContext, bound) => _ZfaSelectField(
+        node: node,
+        binding: bound,
+        enabled: enabled,
+      ),
     );
   }
 }
@@ -99,7 +102,10 @@ class _ZfaSelectFieldState extends State<_ZfaSelectField> {
           selectedOptionBuilder: (selectContext, value) => Text(value),
           options: <Widget>[
             for (final option in options)
-              ShadOption<String>(value: option, child: Text(option)),
+              ShadOption<String>(
+                value: option,
+                child: Text(option),
+              ),
           ],
           onChanged: binding == null
               ? null

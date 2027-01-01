@@ -6,7 +6,12 @@ import 'package:zuraffa_ui/src/utils/debug_check.dart';
 import 'package:zuraffa_ui/src/utils/gesture_detector.dart';
 
 /// Variants available for the [ShadBadge] widget.
-enum ShadBadgeVariant { primary, secondary, outline, destructive }
+enum ShadBadgeVariant {
+  primary,
+  secondary,
+  outline,
+  destructive,
+}
 
 /// A customizable badge widget that displays content with variant-based
 /// styling.
@@ -248,7 +253,10 @@ class _ShadBadgeState extends State<ShadBadge> {
     );
 
     if (widget.onPressed != null) {
-      badge = ShadGestureDetector(onTap: widget.onPressed, child: badge);
+      badge = ShadGestureDetector(
+        onTap: widget.onPressed,
+        child: badge,
+      );
     }
     return badge;
   }

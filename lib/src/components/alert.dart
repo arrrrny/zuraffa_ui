@@ -4,7 +4,10 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/utils/border.dart';
 
 /// Variants available for the [ShadAlert] widget.
-enum ShadAlertVariant { primary, destructive }
+enum ShadAlertVariant {
+  primary,
+  destructive,
+}
 
 /// A customizable alert widget that displays a message with optional icon and
 /// styling.

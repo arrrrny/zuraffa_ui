@@ -513,7 +513,8 @@ _Reference? _parseReference(
   violations.add(
     FieldViolation(
       path: path,
-      expected: r'one of ${item.…}, ${ui:/…}, ${store:/…}, ${local:/…}, ${param.…}, ${sort.…}',
+      expected:
+          r'one of ${item.…}, ${ui:/…}, ${store:/…}, ${local:/…}, ${param.…}, ${sort.…}',
       actual: 'unknown namespace "$namespace"',
       code: 'unknown_reference_namespace',
     ),

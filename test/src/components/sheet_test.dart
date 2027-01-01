@@ -188,14 +188,19 @@ void main() {
             child: ShadSheet(
               title: Text('Title'),
               description: Text('Description'),
-              actions: [ShadIconButton(icon: Icon(Icons.cloud_off))],
+              actions: [
+                ShadIconButton(icon: Icon(Icons.cloud_off)),
+              ],
               child: Text('Child'),
             ),
           ),
         ),
       );
 
-      expect(find.byType(ShadSheet), matchesGoldenFile('goldens/sheet.png'));
+      expect(
+        find.byType(ShadSheet),
+        matchesGoldenFile('goldens/sheet.png'),
+      );
       await tester.pumpAndSettle();
     });
   });
@@ -218,7 +223,12 @@ void main() {
     ) async {
       setUpView(tester);
 
-      await tester.pumpWidget(sheetWidget(expandable: true, initialSize: 0.5));
+      await tester.pumpWidget(
+        sheetWidget(
+          expandable: true,
+          initialSize: 0.5,
+        ),
+      );
       await tester.pump();
 
       // initialSize sizes the FULL composite (handle + dialog content),
@@ -482,7 +492,10 @@ void main() {
 
       // Animate to 0.8
       unawaited(
-        controller.animateTo(0.8, duration: const Duration(milliseconds: 200)),
+        controller.animateTo(
+          0.8,
+          duration: const Duration(milliseconds: 200),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -583,39 +596,40 @@ void main() {
     // opposite-edge coordinate is inside the viewport to prove the sheet is
     // partial-size (initialSize=0.5) and has not degenerated to fullscreen.
     for (final side in ShadSheetSide.values) {
-      testWidgets('expandable+draggable=false: sheet anchors to side=$side', (
-        tester,
-      ) async {
-        setUpView(tester);
+      testWidgets(
+        'expandable+draggable=false: sheet anchors to side=$side',
+        (tester) async {
+          setUpView(tester);
 
-        await tester.pumpWidget(
-          sheetWidget(
-            side: side,
-            expandable: true,
-            draggable: false,
-            initialSize: 0.5,
-          ),
-        );
-        await tester.pump();
+          await tester.pumpWidget(
+            sheetWidget(
+              side: side,
+              expandable: true,
+              draggable: false,
+              initialSize: 0.5,
+            ),
+          );
+          await tester.pump();
 
-        final topLeft = tester.getTopLeft(find.byType(ShadDialog));
-        final bottomRight = tester.getBottomRight(find.byType(ShadDialog));
+          final topLeft = tester.getTopLeft(find.byType(ShadDialog));
+          final bottomRight = tester.getBottomRight(find.byType(ShadDialog));
 
-        switch (side) {
-          case ShadSheetSide.bottom:
-            expect(bottomRight.dy, closeTo(1200, 1.0));
-            expect(topLeft.dy, greaterThan(0));
-          case ShadSheetSide.top:
-            expect(topLeft.dy, closeTo(0, 1.0));
-            expect(bottomRight.dy, lessThan(1200));
-          case ShadSheetSide.left:
-            expect(topLeft.dx, closeTo(0, 1.0));
-            expect(bottomRight.dx, lessThan(800));
-          case ShadSheetSide.right:
-            expect(bottomRight.dx, closeTo(800, 1.0));
-            expect(topLeft.dx, greaterThan(0));
-        }
-      });
+          switch (side) {
+            case ShadSheetSide.bottom:
+              expect(bottomRight.dy, closeTo(1200, 1.0));
+              expect(topLeft.dy, greaterThan(0));
+            case ShadSheetSide.top:
+              expect(topLeft.dy, closeTo(0, 1.0));
+              expect(bottomRight.dy, lessThan(1200));
+            case ShadSheetSide.left:
+              expect(topLeft.dx, closeTo(0, 1.0));
+              expect(bottomRight.dx, lessThan(800));
+            case ShadSheetSide.right:
+              expect(bottomRight.dx, closeTo(800, 1.0));
+              expect(topLeft.dx, greaterThan(0));
+          }
+        },
+      );
     }
 
     // Tests 18-19: mobile touch-target ergonomics for the default drag
@@ -631,7 +645,9 @@ void main() {
         await tester.pumpWidget(sheetWidget(expandable: true));
         await tester.pump();
 
-        final handleSize = tester.getSize(find.byType(ShadSheetResizeHandle));
+        final handleSize = tester.getSize(
+          find.byType(ShadSheetResizeHandle),
+        );
         expect(handleSize.height, greaterThanOrEqualTo(44));
       },
     );
@@ -646,7 +662,9 @@ void main() {
         );
         await tester.pump();
 
-        final handleSize = tester.getSize(find.byType(ShadSheetResizeHandle));
+        final handleSize = tester.getSize(
+          find.byType(ShadSheetResizeHandle),
+        );
         expect(handleSize.width, greaterThanOrEqualTo(44));
       },
     );
@@ -691,52 +709,60 @@ void main() {
     // bottom edge of the handle strip (adjacent to the sheet) than to
     // the top edge (outer). Same logic mirrored per side.
     for (final side in ShadSheetSide.values) {
-      testWidgets('default drag pill sits near sheet body for side=$side', (
-        tester,
-      ) async {
-        final isVertical =
-            side == ShadSheetSide.bottom || side == ShadSheetSide.top;
-        tester.view.physicalSize = isVertical
-            ? const Size(800, 1200)
-            : const Size(1200, 800);
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+      testWidgets(
+        'default drag pill sits near sheet body for side=$side',
+        (tester) async {
+          final isVertical =
+              side == ShadSheetSide.bottom || side == ShadSheetSide.top;
+          tester.view.physicalSize = isVertical
+              ? const Size(800, 1200)
+              : const Size(1200, 800);
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(sheetWidget(side: side, expandable: true));
-        await tester.pump();
+          await tester.pumpWidget(
+            sheetWidget(side: side, expandable: true),
+          );
+          await tester.pump();
 
-        final handleRect = tester.getRect(find.byType(ShadSheetResizeHandle));
-        final pillRect = tester.getRect(
-          find.byKey(const ValueKey('shad_sheet_drag_pill')),
-        );
+          final handleRect = tester.getRect(
+            find.byType(ShadSheetResizeHandle),
+          );
+          final pillRect = tester.getRect(
+            find.byKey(const ValueKey('shad_sheet_drag_pill')),
+          );
 
-        // Upper bound guards against silent drift back toward a
-        // (nearly) symmetric 20/20 gap — the asymmetry must remain
-        // pronounced enough to read as "pill tucked next to sheet".
-        const maxSheetAdjacentGap = 16.0;
-        switch (side) {
-          case ShadSheetSide.bottom:
-            final sheetAdjacent = handleRect.bottom - pillRect.bottom;
-            expect(sheetAdjacent, lessThan(pillRect.top - handleRect.top));
-            expect(sheetAdjacent, lessThanOrEqualTo(maxSheetAdjacentGap));
-          case ShadSheetSide.top:
-            final sheetAdjacent = pillRect.top - handleRect.top;
-            expect(
-              sheetAdjacent,
-              lessThan(handleRect.bottom - pillRect.bottom),
-            );
-            expect(sheetAdjacent, lessThanOrEqualTo(maxSheetAdjacentGap));
-          case ShadSheetSide.left:
-            final sheetAdjacent = pillRect.left - handleRect.left;
-            expect(sheetAdjacent, lessThan(handleRect.right - pillRect.right));
-            expect(sheetAdjacent, lessThanOrEqualTo(maxSheetAdjacentGap));
-          case ShadSheetSide.right:
-            final sheetAdjacent = handleRect.right - pillRect.right;
-            expect(sheetAdjacent, lessThan(pillRect.left - handleRect.left));
-            expect(sheetAdjacent, lessThanOrEqualTo(maxSheetAdjacentGap));
-        }
-      });
+          // Upper bound guards against silent drift back toward a
+          // (nearly) symmetric 20/20 gap — the asymmetry must remain
+          // pronounced enough to read as "pill tucked next to sheet".
+          const maxSheetAdjacentGap = 16.0;
+          switch (side) {
+            case ShadSheetSide.bottom:
+              final sheetAdjacent = handleRect.bottom - pillRect.bottom;
+              expect(sheetAdjacent, lessThan(pillRect.top - handleRect.top));
+              expect(sheetAdjacent, lessThanOrEqualTo(maxSheetAdjacentGap));
+            case ShadSheetSide.top:
+              final sheetAdjacent = pillRect.top - handleRect.top;
+              expect(
+                sheetAdjacent,
+                lessThan(handleRect.bottom - pillRect.bottom),
+              );
+              expect(sheetAdjacent, lessThanOrEqualTo(maxSheetAdjacentGap));
+            case ShadSheetSide.left:
+              final sheetAdjacent = pillRect.left - handleRect.left;
+              expect(
+                sheetAdjacent,
+                lessThan(handleRect.right - pillRect.right),
+              );
+              expect(sheetAdjacent, lessThanOrEqualTo(maxSheetAdjacentGap));
+            case ShadSheetSide.right:
+              final sheetAdjacent = handleRect.right - pillRect.right;
+              expect(sheetAdjacent, lessThan(pillRect.left - handleRect.left));
+              expect(sheetAdjacent, lessThanOrEqualTo(maxSheetAdjacentGap));
+          }
+        },
+      );
     }
 
     testWidgets('ShadSheetController.jumpTo clamps out-of-range values', (
@@ -761,42 +787,43 @@ void main() {
     // actually animates (not jumpTo fallback). We trigger a snap drag
     // first so the sheet wires up an AnimationController on the
     // controller, then animateTo exercises the animated-clamp path.
-    testWidgets('ShadSheetController.animateTo clamps out-of-range target', (
-      tester,
-    ) async {
-      setUpView(tester);
+    testWidgets(
+      'ShadSheetController.animateTo clamps out-of-range target',
+      (tester) async {
+        setUpView(tester);
 
-      final controller = ShadSheetController();
-      addTearDown(controller.dispose);
+        final controller = ShadSheetController();
+        addTearDown(controller.dispose);
 
-      await tester.pumpWidget(
-        sheetWidget(
-          expandable: true,
-          initialSize: 0.5,
-          snap: true,
-          snapAnimationDuration: const Duration(milliseconds: 50),
-          controller: controller,
-        ),
-      );
-      await tester.pump();
+        await tester.pumpWidget(
+          sheetWidget(
+            expandable: true,
+            initialSize: 0.5,
+            snap: true,
+            snapAnimationDuration: const Duration(milliseconds: 50),
+            controller: controller,
+          ),
+        );
+        await tester.pump();
 
-      // Trigger a drag-end so the sheet wires snapController into
-      // `controller._animationController`.
-      await tester.drag(
-        find.byType(ShadSheetResizeHandle),
-        const Offset(0, -20),
-      );
-      await tester.pumpAndSettle();
+        // Trigger a drag-end so the sheet wires snapController into
+        // `controller._animationController`.
+        await tester.drag(
+          find.byType(ShadSheetResizeHandle),
+          const Offset(0, -20),
+        );
+        await tester.pumpAndSettle();
 
-      // Fire-and-forget: awaiting the future would deadlock because it
-      // completes only when the AnimationController ticks, which
-      // requires pumping frames.
-      unawaited(
-        controller.animateTo(2, duration: const Duration(milliseconds: 50)),
-      );
-      await tester.pumpAndSettle();
-      expect(controller.size, 1.0);
-    });
+        // Fire-and-forget: awaiting the future would deadlock because it
+        // completes only when the AnimationController ticks, which
+        // requires pumping frames.
+        unawaited(
+          controller.animateTo(2, duration: const Duration(milliseconds: 50)),
+        );
+        await tester.pumpAndSettle();
+        expect(controller.size, 1.0);
+      },
+    );
 
     // DidUpdateWidget must NOT mutate a caller-owned controller
     // when `initialSize` changes on the widget.
@@ -808,14 +835,22 @@ void main() {
       controller.jumpTo(0.3);
 
       await tester.pumpWidget(
-        sheetWidget(expandable: true, initialSize: 0.3, controller: controller),
+        sheetWidget(
+          expandable: true,
+          initialSize: 0.3,
+          controller: controller,
+        ),
       );
       await tester.pump();
 
       // Rebuild with a different initialSize. The external controller's
       // size must remain untouched.
       await tester.pumpWidget(
-        sheetWidget(expandable: true, initialSize: 0.7, controller: controller),
+        sheetWidget(
+          expandable: true,
+          initialSize: 0.7,
+          controller: controller,
+        ),
       );
       await tester.pump();
 
@@ -844,41 +879,48 @@ void main() {
             .height;
         final dialogHeight = tester.getSize(find.byType(ShadDialog)).height;
         // Screen = 1200; initialSize 0.5 → expected composite 600.
-        expect(handleHeight + dialogHeight, closeTo(600, 1.0));
+        expect(
+          handleHeight + dialogHeight,
+          closeTo(600, 1.0),
+        );
       },
     );
 
     // Themed initialSize is honoured when the widget does not
     // override it and no external controller is supplied.
-    testWidgets('themed initialSize seeds the owned controller', (
-      tester,
-    ) async {
-      setUpView(tester);
+    testWidgets(
+      'themed initialSize seeds the owned controller',
+      (tester) async {
+        setUpView(tester);
 
-      await tester.pumpWidget(
-        ShadApp(
-          theme: ShadThemeData(
-            brightness: Brightness.light,
-            colorScheme: const ShadZincColorScheme.light(),
-            sheetTheme: const ShadSheetTheme(initialSize: 0.8),
-          ),
-          home: const Scaffold(
-            body: ShadSheetInheritedWidget(
-              side: ShadSheetSide.bottom,
-              child: ShadSheet(expandable: true, child: Text('content')),
+        await tester.pumpWidget(
+          ShadApp(
+            theme: ShadThemeData(
+              brightness: Brightness.light,
+              colorScheme: const ShadZincColorScheme.light(),
+              sheetTheme: const ShadSheetTheme(initialSize: 0.8),
+            ),
+            home: const Scaffold(
+              body: ShadSheetInheritedWidget(
+                side: ShadSheetSide.bottom,
+                child: ShadSheet(
+                  expandable: true,
+                  child: Text('content'),
+                ),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pump();
+        );
+        await tester.pump();
 
-      final handleHeight = tester
-          .getSize(find.byType(ShadSheetResizeHandle))
-          .height;
-      final dialogHeight = tester.getSize(find.byType(ShadDialog)).height;
-      // 0.8 * 1200 = 960.
-      expect(handleHeight + dialogHeight, closeTo(960, 1.0));
-    });
+        final handleHeight = tester
+            .getSize(find.byType(ShadSheetResizeHandle))
+            .height;
+        final dialogHeight = tester.getSize(find.byType(ShadDialog)).height;
+        // 0.8 * 1200 = 960.
+        expect(handleHeight + dialogHeight, closeTo(960, 1.0));
+      },
+    );
 
     // A caller-supplied controller is the single source of
     // truth for size — widget.initialSize and themed initialSize must
@@ -918,7 +960,11 @@ void main() {
 
     test('ShadSheet constructor rejects minSize > maxSize', () {
       expect(
-        () => ShadSheet(minSize: 0.8, maxSize: 0.2, child: const Text('x')),
+        () => ShadSheet(
+          minSize: 0.8,
+          maxSize: 0.2,
+          child: const Text('x'),
+        ),
         throwsAssertionError,
       );
     });
@@ -958,59 +1004,68 @@ void main() {
 
     // DragHandleBuilder wins over dragHandle and the default
     // pill; it also receives the current sheet side.
-    testWidgets('dragHandleBuilder is invoked with the current side and its '
-        'widget is used', (tester) async {
-      ShadSheetSide? capturedSide;
-      await tester.pumpWidget(
-        sheetWidget(
-          side: ShadSheetSide.left,
-          expandable: true,
-          // Non-null `dragHandle` to prove the builder takes precedence.
-          dragHandle: const SizedBox(key: ValueKey('unused_static_handle')),
-          dragHandleBuilder: (context, side) {
-            capturedSide = side;
-            return const SizedBox(key: ValueKey('built_handle'));
-          },
-        ),
-      );
-      await tester.pump();
+    testWidgets(
+      'dragHandleBuilder is invoked with the current side and its '
+      'widget is used',
+      (tester) async {
+        ShadSheetSide? capturedSide;
+        await tester.pumpWidget(
+          sheetWidget(
+            side: ShadSheetSide.left,
+            expandable: true,
+            // Non-null `dragHandle` to prove the builder takes precedence.
+            dragHandle: const SizedBox(
+              key: ValueKey('unused_static_handle'),
+            ),
+            dragHandleBuilder: (context, side) {
+              capturedSide = side;
+              return const SizedBox(key: ValueKey('built_handle'));
+            },
+          ),
+        );
+        await tester.pump();
 
-      expect(capturedSide, ShadSheetSide.left);
-      expect(find.byKey(const ValueKey('built_handle')), findsOneWidget);
-      expect(find.byKey(const ValueKey('unused_static_handle')), findsNothing);
-    });
+        expect(capturedSide, ShadSheetSide.left);
+        expect(find.byKey(const ValueKey('built_handle')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('unused_static_handle')),
+          findsNothing,
+        );
+      },
+    );
 
     // `dragHandleExtent: 0` disables the body-edge strip so only
     // the pill drags. Protects the opt-out path.
-    testWidgets('dragHandleExtent:0 leaves body drag to dismiss/scroll', (
-      tester,
-    ) async {
-      setUpView(tester);
+    testWidgets(
+      'dragHandleExtent:0 leaves body drag to dismiss/scroll',
+      (tester) async {
+        setUpView(tester);
 
-      final controller = ShadSheetController();
-      addTearDown(controller.dispose);
+        final controller = ShadSheetController();
+        addTearDown(controller.dispose);
 
-      await tester.pumpWidget(
-        sheetWidget(
-          expandable: true,
-          initialSize: 0.5,
-          minSize: 0.25,
-          maxSize: 0.9,
-          dragHandleExtent: 0,
-          controller: controller,
-        ),
-      );
-      await tester.pump();
+        await tester.pumpWidget(
+          sheetWidget(
+            expandable: true,
+            initialSize: 0.5,
+            minSize: 0.25,
+            maxSize: 0.9,
+            dragHandleExtent: 0,
+            controller: controller,
+          ),
+        );
+        await tester.pump();
 
-      final dialogCenterTop =
-          tester.getTopLeft(find.byType(ShadDialog)) + const Offset(400, 20);
-      await tester.dragFrom(dialogCenterTop, const Offset(0, -200));
-      await tester.pump();
+        final dialogCenterTop =
+            tester.getTopLeft(find.byType(ShadDialog)) + const Offset(400, 20);
+        await tester.dragFrom(dialogCenterTop, const Offset(0, -200));
+        await tester.pump();
 
-      // No resize: body drag without the strip does not move the
-      // controller.
-      expect(controller.size, closeTo(0.5, 0.01));
-    });
+        // No resize: body drag without the strip does not move the
+        // controller.
+        expect(controller.size, closeTo(0.5, 0.01));
+      },
+    );
 
     // Expandable sheets split safe-area handling across two layers:
     // anchor-and-side insets are merged into the dialog's content
@@ -1021,40 +1076,41 @@ void main() {
     // wraps both layers so the sheet still paints behind the notch.
     // Originally fix for issue #655 comment 4296947019; revisited for
     // comment 4366282508 where users couldn't grab the handle at full.
-    testWidgets('expandable sheet keeps dialog padding stable across sizes', (
-      tester,
-    ) async {
-      setUpView(tester, viewPadding: const FakeViewPadding(top: 40));
+    testWidgets(
+      'expandable sheet keeps dialog padding stable across sizes',
+      (tester) async {
+        setUpView(tester, viewPadding: const FakeViewPadding(top: 40));
 
-      final controller = ShadSheetController();
-      addTearDown(controller.dispose);
+        final controller = ShadSheetController();
+        addTearDown(controller.dispose);
 
-      await tester.pumpWidget(
-        sheetWidget(
-          expandable: true,
-          initialSize: 0.5,
-          maxSize: 1,
-          controller: controller,
-          useSafeArea: true,
-        ),
-      );
-      await tester.pump();
+        await tester.pumpWidget(
+          sheetWidget(
+            expandable: true,
+            initialSize: 0.5,
+            maxSize: 1,
+            controller: controller,
+            useSafeArea: true,
+          ),
+        );
+        await tester.pump();
 
-      EdgeInsets dialogPadding() {
-        final p = tester.widget<ShadDialog>(find.byType(ShadDialog)).padding;
-        return p?.resolve(TextDirection.ltr) ?? EdgeInsets.zero;
-      }
+        EdgeInsets dialogPadding() {
+          final p = tester.widget<ShadDialog>(find.byType(ShadDialog)).padding;
+          return p?.resolve(TextDirection.ltr) ?? EdgeInsets.zero;
+        }
 
-      final halfPad = dialogPadding();
-      controller.jumpTo(1);
-      await tester.pump();
-      final fullPad = dialogPadding();
+        final halfPad = dialogPadding();
+        controller.jumpTo(1);
+        await tester.pump();
+        final fullPad = dialogPadding();
 
-      // Free-edge top inset is now applied at the composite outer
-      // (not merged into dialog padding), so the dialog padding does
-      // not change between sizes for a bottom sheet.
-      expect(fullPad, equals(halfPad));
-    });
+        // Free-edge top inset is now applied at the composite outer
+        // (not merged into dialog padding), so the dialog padding does
+        // not change between sizes for a bottom sheet.
+        expect(fullPad, equals(halfPad));
+      },
+    );
 
     testWidgets(
       'expandable bottom sheet pushes resize handle below safe-area at full',
@@ -1093,7 +1149,11 @@ void main() {
         setUpView(tester, viewPadding: const FakeViewPadding(top: 40));
 
         await tester.pumpWidget(
-          sheetWidget(expandable: true, initialSize: 0.5, useSafeArea: true),
+          sheetWidget(
+            expandable: true,
+            initialSize: 0.5,
+            useSafeArea: true,
+          ),
         );
         await tester.pump();
 
@@ -1149,36 +1209,39 @@ void main() {
     // provided Scrollable. Sharing triggered the "ScrollController
     // attached to more than one ScrollPosition" assertion during snap
     // animations (issue #655 comment 4296947019).
-    testWidgets('expandable wraps ShadDialog in PrimaryScrollController.none', (
-      tester,
-    ) async {
-      await tester.pumpWidget(sheetWidget(expandable: true, initialSize: 0.5));
-      await tester.pump();
+    testWidgets(
+      'expandable wraps ShadDialog in PrimaryScrollController.none',
+      (tester) async {
+        await tester.pumpWidget(
+          sheetWidget(expandable: true, initialSize: 0.5),
+        );
+        await tester.pump();
 
-      final ancestors = find.ancestor(
-        of: find.byType(ShadDialog),
-        matching: find.byWidgetPredicate(
-          (w) => w is PrimaryScrollController && w.controller == null,
-        ),
-      );
-      expect(
-        ancestors,
-        findsWidgets,
-        reason:
-            'expected at least one PrimaryScrollController(null) '
-            'ancestor of ShadDialog',
-      );
+        final ancestors = find.ancestor(
+          of: find.byType(ShadDialog),
+          matching: find.byWidgetPredicate(
+            (w) => w is PrimaryScrollController && w.controller == null,
+          ),
+        );
+        expect(
+          ancestors,
+          findsWidgets,
+          reason:
+              'expected at least one PrimaryScrollController(null) '
+              'ancestor of ShadDialog',
+        );
 
-      // Verify the wrapper is inside the sheet (i.e. our isolation
-      // was added by ShadSheet, not just ambient framework plumbing).
-      final sheetScoped = find.descendant(
-        of: find.byType(ShadSheet),
-        matching: find.byWidgetPredicate(
-          (w) => w is PrimaryScrollController && w.controller == null,
-        ),
-      );
-      expect(sheetScoped, findsWidgets);
-    });
+        // Verify the wrapper is inside the sheet (i.e. our isolation
+        // was added by ShadSheet, not just ambient framework plumbing).
+        final sheetScoped = find.descendant(
+          of: find.byType(ShadSheet),
+          matching: find.byWidgetPredicate(
+            (w) => w is PrimaryScrollController && w.controller == null,
+          ),
+        );
+        expect(sheetScoped, findsWidgets);
+      },
+    );
 
     // Golden: bottom sheet at initialSize=0.5
     testWidgets('golden: expandable bottom sheet at initial size', (
@@ -1312,7 +1375,9 @@ void main() {
     ) async {
       setUpView(tester);
 
-      await tester.pumpWidget(sheetWidget(expandable: true, initialSize: 0.5));
+      await tester.pumpWidget(
+        sheetWidget(expandable: true, initialSize: 0.5),
+      );
       await tester.pump();
 
       final fillFinder = find.byKey(
@@ -1335,53 +1400,60 @@ void main() {
     });
 
     for (final side in ShadSheetSide.values) {
-      testWidgets('expandable decoration fills composite for side=$side', (
-        tester,
-      ) async {
-        final isVertical =
-            side == ShadSheetSide.bottom || side == ShadSheetSide.top;
-        final physicalSize = isVertical
-            ? const Size(800, 1200)
-            : const Size(1200, 800);
-        tester.view.physicalSize = physicalSize;
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
+      testWidgets(
+        'expandable decoration fills composite for side=$side',
+        (tester) async {
+          final isVertical =
+              side == ShadSheetSide.bottom || side == ShadSheetSide.top;
+          final physicalSize = isVertical
+              ? const Size(800, 1200)
+              : const Size(1200, 800);
+          tester.view.physicalSize = physicalSize;
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
 
-        await tester.pumpWidget(
-          sheetWidget(side: side, expandable: true, initialSize: 0.5),
-        );
-        await tester.pump();
+          await tester.pumpWidget(
+            sheetWidget(side: side, expandable: true, initialSize: 0.5),
+          );
+          await tester.pump();
 
-        final fillFinder = find.byKey(
-          const ValueKey('shad_sheet_expandable_fill'),
-        );
-        expect(fillFinder, findsOneWidget);
+          final fillFinder = find.byKey(
+            const ValueKey('shad_sheet_expandable_fill'),
+          );
+          expect(fillFinder, findsOneWidget);
 
-        final handleRect = tester.getRect(find.byType(ShadSheetResizeHandle));
-        final fillRect = tester.getRect(fillFinder);
-        final vw = physicalSize.width;
-        final vh = physicalSize.height;
+          final handleRect = tester.getRect(find.byType(ShadSheetResizeHandle));
+          final fillRect = tester.getRect(fillFinder);
+          final vw = physicalSize.width;
+          final vh = physicalSize.height;
 
-        // Fill always contains the pill — the decoration wraps the whole
-        // composite (pill + dialog).
-        expect(fillRect.top, lessThanOrEqualTo(handleRect.top + 0.01));
-        expect(fillRect.bottom, greaterThanOrEqualTo(handleRect.bottom - 0.01));
-        expect(fillRect.left, lessThanOrEqualTo(handleRect.left + 0.01));
-        expect(fillRect.right, greaterThanOrEqualTo(handleRect.right - 0.01));
+          // Fill always contains the pill — the decoration wraps the whole
+          // composite (pill + dialog).
+          expect(fillRect.top, lessThanOrEqualTo(handleRect.top + 0.01));
+          expect(
+            fillRect.bottom,
+            greaterThanOrEqualTo(handleRect.bottom - 0.01),
+          );
+          expect(fillRect.left, lessThanOrEqualTo(handleRect.left + 0.01));
+          expect(
+            fillRect.right,
+            greaterThanOrEqualTo(handleRect.right - 0.01),
+          );
 
-        // At the anchor edge the fill must reach the viewport edge.
-        switch (side) {
-          case ShadSheetSide.bottom:
-            expect(fillRect.bottom, closeTo(vh, 1.0));
-          case ShadSheetSide.top:
-            expect(fillRect.top, closeTo(0, 1.0));
-          case ShadSheetSide.left:
-            expect(fillRect.left, closeTo(0, 1.0));
-          case ShadSheetSide.right:
-            expect(fillRect.right, closeTo(vw, 1.0));
-        }
-      });
+          // At the anchor edge the fill must reach the viewport edge.
+          switch (side) {
+            case ShadSheetSide.bottom:
+              expect(fillRect.bottom, closeTo(vh, 1.0));
+            case ShadSheetSide.top:
+              expect(fillRect.top, closeTo(0, 1.0));
+            case ShadSheetSide.left:
+              expect(fillRect.left, closeTo(0, 1.0));
+            case ShadSheetSide.right:
+              expect(fillRect.right, closeTo(vw, 1.0));
+          }
+        },
+      );
     }
 
     testWidgets('expandable pill stays adjacent to sheet after drag', (
@@ -1465,49 +1537,56 @@ void main() {
       },
     );
 
-    testWidgets('narrow centered bottom sheet does not get cross-axis (left/right) '
-        'insets it does not need (#685 cross-axis leak)', (tester) async {
-      // Screen has side insets (e.g. landscape notch / display cutout).
-      setUpView(
-        tester,
-        viewPadding: const FakeViewPadding(bottom: 40, left: 44, right: 44),
-      );
+    testWidgets(
+      'narrow centered bottom sheet does not get cross-axis (left/right) '
+      'insets it does not need (#685 cross-axis leak)',
+      (tester) async {
+        // Screen has side insets (e.g. landscape notch / display cutout).
+        setUpView(
+          tester,
+          viewPadding: const FakeViewPadding(
+            bottom: 40,
+            left: 44,
+            right: 44,
+          ),
+        );
 
-      await tester.pumpWidget(
-        sheetWidget(
-          // Narrower than the 800-wide screen → centered, not edge-to-edge.
-          // expandCrossSide defaults to true and stretches the sheet to
-          // fill the cross axis regardless of maxWidth, so it must be
-          // disabled here to actually produce a narrow, centered sheet.
-          constraints: const BoxConstraints(maxWidth: 400),
-          expandCrossSide: false,
-        ),
-      );
-      await tester.pump();
+        await tester.pumpWidget(
+          sheetWidget(
+            // Narrower than the 800-wide screen → centered, not edge-to-edge.
+            // expandCrossSide defaults to true and stretches the sheet to
+            // fill the cross axis regardless of maxWidth, so it must be
+            // disabled here to actually produce a narrow, centered sheet.
+            constraints: const BoxConstraints(maxWidth: 400),
+            expandCrossSide: false,
+          ),
+        );
+        await tester.pump();
 
-      final dialog = tester.widget<ShadDialog>(find.byType(ShadDialog));
-      final padding = dialog.padding! as EdgeInsets;
+        final dialog = tester.widget<ShadDialog>(find.byType(ShadDialog));
+        final padding = dialog.padding! as EdgeInsets;
 
-      // A bottom sheet that doesn't stretch to the left/right screen
-      // edges must NOT pick up left/right safe-area insets.
-      // The bottom inset (home indicator) should still be present.
-      // The 24px left/right is the default dialog padding, not a leaked inset.
-      expect(
-        padding.left,
-        closeTo(24, 0.5),
-        reason: 'only default padding, no leaked cross-axis inset',
-      );
-      expect(
-        padding.right,
-        closeTo(24, 0.5),
-        reason: 'only default padding, no leaked cross-axis inset',
-      );
-      expect(
-        padding.bottom,
-        closeTo(24 + 40, 0.5),
-        reason: 'bottom inset (home indicator) plus default padding',
-      );
-    });
+        // A bottom sheet that doesn't stretch to the left/right screen
+        // edges must NOT pick up left/right safe-area insets.
+        // The bottom inset (home indicator) should still be present.
+        // The 24px left/right is the default dialog padding, not a leaked inset.
+        expect(
+          padding.left,
+          closeTo(24, 0.5),
+          reason: 'only default padding, no leaked cross-axis inset',
+        );
+        expect(
+          padding.right,
+          closeTo(24, 0.5),
+          reason: 'only default padding, no leaked cross-axis inset',
+        );
+        expect(
+          padding.bottom,
+          closeTo(24 + 40, 0.5),
+          reason: 'bottom inset (home indicator) plus default padding',
+        );
+      },
+    );
 
     testWidgets(
       'expandCrossSide: false with no explicit constraints still skips '
@@ -1516,7 +1595,11 @@ void main() {
         // Screen has side insets (e.g. landscape notch / display cutout).
         setUpView(
           tester,
-          viewPadding: const FakeViewPadding(bottom: 40, left: 44, right: 44),
+          viewPadding: const FakeViewPadding(
+            bottom: 40,
+            left: 44,
+            right: 44,
+          ),
         );
 
         await tester.pumpWidget(
@@ -1545,46 +1628,54 @@ void main() {
       },
     );
 
-    testWidgets('keyboard insets are not double-counted with safe-area insets '
-        'when keyboard is open (#685 keyboard stacking)', (tester) async {
-      // Simulate a device with a home indicator (viewPadding).
-      setUpView(tester, viewPadding: const FakeViewPadding(bottom: 40));
+    testWidgets(
+      'keyboard insets are not double-counted with safe-area insets '
+      'when keyboard is open (#685 keyboard stacking)',
+      (tester) async {
+        // Simulate a device with a home indicator (viewPadding).
+        setUpView(
+          tester,
+          viewPadding: const FakeViewPadding(bottom: 40),
+        );
 
-      // Pump with viewInsets to simulate an open keyboard.
-      // In Flutter, viewInsets are set via MediaQueryData.
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(
-            viewInsets: EdgeInsets.only(bottom: 300),
-            viewPadding: EdgeInsets.only(bottom: 40),
+        // Pump with viewInsets to simulate an open keyboard.
+        // In Flutter, viewInsets are set via MediaQueryData.
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              viewInsets: EdgeInsets.only(bottom: 300),
+              viewPadding: EdgeInsets.only(bottom: 40),
+            ),
+            child: sheetWidget(
+              child: const TextField(),
+            ),
           ),
-          child: sheetWidget(child: const TextField()),
-        ),
-      );
-      await tester.pump();
+        );
+        await tester.pump();
 
-      final shadDialog = tester.widget<ShadDialog>(find.byType(ShadDialog));
-      final dialogPadding = shadDialog.padding! as EdgeInsets;
+        final shadDialog = tester.widget<ShadDialog>(find.byType(ShadDialog));
+        final dialogPadding = shadDialog.padding! as EdgeInsets;
 
-      // The outer showShadSheet wraps the dialog in AnimatedPadding
-      // with viewInsets.bottom (300) and calls MediaQuery.removeViewInsets.
-      // The inner ShadDialog should see zero viewInsets for its own padding.
-      //
-      // So dialog.padding should contain:
-      //   - bottom: 40 (home indicator from viewPadding, via safeAreaInsets)
-      //            + 24 (default dialog padding)
-      //            = NOT 40 + 300 + 24 (which would be double-counting)
-      //
-      // The keyboard (300) is handled by the outer AnimatedPadding,
-      // NOT by dialog.padding.
-      expect(
-        dialogPadding.bottom,
-        closeTo(24, 0.5),
-        reason:
-            'keyboard insets (300) must not leak into dialog.padding — '
-            'they are handled by the outer AnimatedPadding layer',
-      );
-    });
+        // The outer showShadSheet wraps the dialog in AnimatedPadding
+        // with viewInsets.bottom (300) and calls MediaQuery.removeViewInsets.
+        // The inner ShadDialog should see zero viewInsets for its own padding.
+        //
+        // So dialog.padding should contain:
+        //   - bottom: 40 (home indicator from viewPadding, via safeAreaInsets)
+        //            + 24 (default dialog padding)
+        //            = NOT 40 + 300 + 24 (which would be double-counting)
+        //
+        // The keyboard (300) is handled by the outer AnimatedPadding,
+        // NOT by dialog.padding.
+        expect(
+          dialogPadding.bottom,
+          closeTo(24, 0.5),
+          reason:
+              'keyboard insets (300) must not leak into dialog.padding — '
+              'they are handled by the outer AnimatedPadding layer',
+        );
+      },
+    );
 
     testWidgets('expandable + draggable: fill box contains the pill', (
       tester,
@@ -1632,7 +1723,10 @@ void main() {
         setUpView(tester);
 
         await tester.pumpWidget(
-          sheetWidget(expandable: true, initialSize: 0.5),
+          sheetWidget(
+            expandable: true,
+            initialSize: 0.5,
+          ),
         );
         await tester.pump();
 
@@ -1644,26 +1738,27 @@ void main() {
       },
     );
 
-    testWidgets('expandable explicit padding overrides the 24 default', (
-      tester,
-    ) async {
-      setUpView(tester);
+    testWidgets(
+      'expandable explicit padding overrides the 24 default',
+      (tester) async {
+        setUpView(tester);
 
-      await tester.pumpWidget(
-        sheetWidget(
-          expandable: true,
-          initialSize: 0.5,
-          padding: const EdgeInsets.symmetric(horizontal: 40),
-        ),
-      );
-      await tester.pump();
+        await tester.pumpWidget(
+          sheetWidget(
+            expandable: true,
+            initialSize: 0.5,
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+          ),
+        );
+        await tester.pump();
 
-      final dialog = tester.widget<ShadDialog>(find.byType(ShadDialog));
-      final padding = dialog.padding! as EdgeInsets;
-      // Explicit 40px wins; must not be 40+24=64.
-      expect(padding.left, 40.0);
-      expect(padding.right, 40.0);
-    });
+        final dialog = tester.widget<ShadDialog>(find.byType(ShadDialog));
+        final padding = dialog.padding! as EdgeInsets;
+        // Explicit 40px wins; must not be 40+24=64.
+        expect(padding.left, 40.0);
+        expect(padding.right, 40.0);
+      },
+    );
 
     // Tests for close icon safe-area handling (issue #655 comments
     // 4301645380 and 4366282508). With composite-outer safe-area, the
@@ -1744,7 +1839,11 @@ void main() {
       (tester) async {
         setUpView(tester, viewPadding: const FakeViewPadding(top: 40));
 
-        await tester.pumpWidget(sheetWidget(closeIconData: LucideIcons.x));
+        await tester.pumpWidget(
+          sheetWidget(
+            closeIconData: LucideIcons.x,
+          ),
+        );
         await tester.pump();
 
         // SafeArea inside ShadDialog shifts the whole stack; Positioned
@@ -1753,77 +1852,82 @@ void main() {
       },
     );
 
-    testWidgets('non-expandable sheet uses ShadDialogTheme.padding and '
-        'closeIconPosition instead of the hardcoded defaults (#685)', (
-      tester,
-    ) async {
-      setUpView(tester);
+    testWidgets(
+      'non-expandable sheet uses ShadDialogTheme.padding and '
+      'closeIconPosition instead of the hardcoded defaults (#685)',
+      (tester) async {
+        setUpView(tester);
 
-      const themePadding = EdgeInsets.all(40);
-      const themeCloseIconPosition = ShadPosition(top: 20, right: 20);
+        const themePadding = EdgeInsets.all(40);
+        const themeCloseIconPosition = ShadPosition(top: 20, right: 20);
 
-      await tester.pumpWidget(
-        ShadApp(
-          theme: ShadThemeData(
-            brightness: Brightness.light,
-            colorScheme: const ShadZincColorScheme.light(),
-            primaryDialogTheme: const ShadDialogTheme(
-              padding: themePadding,
-              closeIconPosition: themeCloseIconPosition,
+        await tester.pumpWidget(
+          ShadApp(
+            theme: ShadThemeData(
+              brightness: Brightness.light,
+              colorScheme: const ShadZincColorScheme.light(),
+              primaryDialogTheme: const ShadDialogTheme(
+                padding: themePadding,
+                closeIconPosition: themeCloseIconPosition,
+              ),
             ),
-          ),
-          home: const Scaffold(
-            body: ShadSheetInheritedWidget(
-              side: ShadSheetSide.bottom,
-              child: ShadSheet(
-                closeIconData: LucideIcons.x,
-                child: Text('content'),
+            home: const Scaffold(
+              body: ShadSheetInheritedWidget(
+                side: ShadSheetSide.bottom,
+                child: ShadSheet(
+                  closeIconData: LucideIcons.x,
+                  child: Text('content'),
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pump();
+        );
+        await tester.pump();
 
-      // Before the fix, ShadSheet always passed a non-null padding and
-      // closeIconPosition to ShadDialog, short-circuiting ShadDialog's
-      // own theme fallback chain — the sheet silently got 24px padding
-      // and the hardcoded top: 8, end: 8 close icon instead.
-      final dialog = tester.widget<ShadDialog>(find.byType(ShadDialog));
-      final padding = dialog.padding! as EdgeInsets;
-      expect(padding.left, themePadding.left);
-      expect(padding.right, themePadding.right);
+        // Before the fix, ShadSheet always passed a non-null padding and
+        // closeIconPosition to ShadDialog, short-circuiting ShadDialog's
+        // own theme fallback chain — the sheet silently got 24px padding
+        // and the hardcoded top: 8, end: 8 close icon instead.
+        final dialog = tester.widget<ShadDialog>(find.byType(ShadDialog));
+        final padding = dialog.padding! as EdgeInsets;
+        expect(padding.left, themePadding.left);
+        expect(padding.right, themePadding.right);
 
-      // Safe-area is zero in the test env, so the close icon sits at
-      // exactly the theme's position with no additional bump.
-      expect(findClosePositioned(tester).top, themeCloseIconPosition.top);
-      expect(findClosePositioned(tester).right, themeCloseIconPosition.right);
-    });
+        // Safe-area is zero in the test env, so the close icon sits at
+        // exactly the theme's position with no additional bump.
+        expect(findClosePositioned(tester).top, themeCloseIconPosition.top);
+        expect(
+          findClosePositioned(tester).right,
+          themeCloseIconPosition.right,
+        );
+      },
+    );
 
-    testWidgets('expandable with useSafeArea:false does not bump close icon', (
-      tester,
-    ) async {
-      setUpView(tester, viewPadding: const FakeViewPadding(top: 40));
+    testWidgets(
+      'expandable with useSafeArea:false does not bump close icon',
+      (tester) async {
+        setUpView(tester, viewPadding: const FakeViewPadding(top: 40));
 
-      final controller = ShadSheetController();
-      addTearDown(controller.dispose);
+        final controller = ShadSheetController();
+        addTearDown(controller.dispose);
 
-      await tester.pumpWidget(
-        sheetWidget(
-          expandable: true,
-          useSafeArea: false,
-          closeIconData: LucideIcons.x,
-          maxSize: 1,
-          controller: controller,
-        ),
-      );
-      await tester.pump();
-      controller.jumpTo(1);
-      await tester.pump();
+        await tester.pumpWidget(
+          sheetWidget(
+            expandable: true,
+            useSafeArea: false,
+            closeIconData: LucideIcons.x,
+            maxSize: 1,
+            controller: controller,
+          ),
+        );
+        await tester.pump();
+        controller.jumpTo(1);
+        await tester.pump();
 
-      // useSafeArea:false — no bump expected.
-      expect(findClosePositioned(tester).top, 8);
-    });
+        // useSafeArea:false — no bump expected.
+        expect(findClosePositioned(tester).top, 8);
+      },
+    );
 
     // Golden: custom drag handle
     testWidgets('golden: expandable sheet with custom drag handle', (
@@ -1901,7 +2005,11 @@ void main() {
         );
         await tester.pump();
 
-        await tester.fling(find.byType(ShadSheetResizeHandle), c.offset, 1500);
+        await tester.fling(
+          find.byType(ShadSheetResizeHandle),
+          c.offset,
+          1500,
+        );
         await tester.pumpAndSettle();
 
         expect(controller.size, closeTo(c.expected, 0.05));
@@ -1967,7 +2075,11 @@ void main() {
         );
         await tester.pump();
 
-        await tester.fling(find.byType(ShadSheetResizeHandle), c.offset, 1500);
+        await tester.fling(
+          find.byType(ShadSheetResizeHandle),
+          c.offset,
+          1500,
+        );
         await tester.pumpAndSettle();
 
         expect(controller.size, closeTo(c.expected, 0.05));
@@ -1975,34 +2087,35 @@ void main() {
     }
 
     // Test F (regression): snap=true, slow drag → nearest-snap still works.
-    testWidgets('slow drag with snap=true still snaps to nearest stop', (
-      tester,
-    ) async {
-      final controller = setUpFling(tester);
-      controller.jumpTo(0.5);
-      await tester.pumpWidget(
-        sheetWidget(
-          expandable: true,
-          initialSize: 0.5,
-          minSize: 0.25,
-          maxSize: 0.9,
-          snap: true,
-          snapSizes: [0.25, 0.5, 0.9],
-          snapAnimationDuration: const Duration(milliseconds: 200),
-          controller: controller,
-        ),
-      );
-      await tester.pump();
+    testWidgets(
+      'slow drag with snap=true still snaps to nearest stop',
+      (tester) async {
+        final controller = setUpFling(tester);
+        controller.jumpTo(0.5);
+        await tester.pumpWidget(
+          sheetWidget(
+            expandable: true,
+            initialSize: 0.5,
+            minSize: 0.25,
+            maxSize: 0.9,
+            snap: true,
+            snapSizes: [0.25, 0.5, 0.9],
+            snapAnimationDuration: const Duration(milliseconds: 200),
+            controller: controller,
+          ),
+        );
+        await tester.pump();
 
-      // drag up 84px = +0.07 ratio → ~0.57, nearest stop is 0.5.
-      await tester.drag(
-        find.byType(ShadSheetResizeHandle),
-        const Offset(0, -84),
-      );
-      await tester.pumpAndSettle();
+        // drag up 84px = +0.07 ratio → ~0.57, nearest stop is 0.5.
+        await tester.drag(
+          find.byType(ShadSheetResizeHandle),
+          const Offset(0, -84),
+        );
+        await tester.pumpAndSettle();
 
-      expect(controller.size, closeTo(0.5, 0.05));
-    });
+        expect(controller.size, closeTo(0.5, 0.05));
+      },
+    );
 
     // Test G: fling grow direction on top/left/right sides → snaps to maxSize.
     for (final config in [

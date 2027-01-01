@@ -301,7 +301,10 @@ Set<String> _exportedEngineFiles(String source) {
     if (!path.existsSync()) continue;
     final content = path.readAsStringSync();
     final directory = _directoryOf(file);
-    final relative = RegExp("^(?:part|export) '([^']+)'", multiLine: true);
+    final relative = RegExp(
+      "^(?:part|export) '([^']+)'",
+      multiLine: true,
+    );
     for (final match in relative.allMatches(content)) {
       final target = match.group(1)!;
       if (_isExternalExport(target)) continue;

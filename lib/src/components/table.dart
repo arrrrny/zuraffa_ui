@@ -8,10 +8,11 @@ part 'table/cells.dart';
 part 'table/state.dart';
 
 /// Builder function for creating [ShadTableCell] widgets.
-typedef ShadTableCellBuilder = ShadTableCell Function(
-  BuildContext context,
-  TableVicinity vicinity,
-);
+typedef ShadTableCellBuilder =
+    ShadTableCell Function(
+      BuildContext context,
+      TableVicinity vicinity,
+    );
 
 /// {@template ShadTable}
 /// A customizable table widget for displaying tabular data.

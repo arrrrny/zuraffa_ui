@@ -41,9 +41,11 @@ import '../../packages/zuraffa_ui_testing/test/contract_id_finders.dart';
 import '../../packages/zuraffa_ui_testing/test/test_contract_id_runner.dart';
 
 /// The committed showcase document, read as the JSON asset the example ships.
-final Map<String, Object?> _catalogWire = jsonDecode(
-  File('example/lib/dynamic_catalog_screen.json').readAsStringSync(),
-) as Map<String, Object?>;
+final Map<String, Object?> _catalogWire =
+    jsonDecode(
+          File('example/lib/dynamic_catalog_screen.json').readAsStringSync(),
+        )
+        as Map<String, Object?>;
 
 /// Decodes the showcase JSON through the generated wire codec.
 UiScreenDocument _catalog() {

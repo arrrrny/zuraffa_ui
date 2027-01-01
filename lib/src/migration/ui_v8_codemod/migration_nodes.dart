@@ -330,7 +330,13 @@ mixin _MigrationNodes on _MigrationNodeLeaf {
           path,
           id,
           'sheet',
-          <String>['side', 'title', 'description', 'open', 'action'],
+          <String>[
+            'side',
+            'title',
+            'description',
+            'open',
+            'action',
+          ],
           contentKey: 'content',
           triggerKey: 'trigger',
         );

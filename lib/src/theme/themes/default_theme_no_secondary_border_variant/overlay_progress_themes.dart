@@ -187,7 +187,10 @@ ShadSliderTheme _sliderTheme(ShadColorScheme colorScheme) {
 }
 
 ShadSheetTheme _sheetTheme() {
-  return const ShadSheetTheme(radius: BorderRadius.zero, expandCrossSide: true);
+  return const ShadSheetTheme(
+    radius: BorderRadius.zero,
+    expandCrossSide: true,
+  );
 }
 
 ShadProgressTheme _progressTheme(ShadColorScheme colorScheme) {
@@ -209,10 +212,17 @@ ShadAccordionTheme _accordionTheme(ShadTextTheme effectiveTextTheme) {
     duration: duration,
     maintainState: false,
     iconEffects: const [
-      RotateEffect(begin: 0, end: .5, duration: duration, curve: bezierCurve),
+      RotateEffect(
+        begin: 0,
+        end: .5,
+        duration: duration,
+        curve: bezierCurve,
+      ),
     ],
     curve: bezierCurve,
-    titleStyle: effectiveTextTheme.list.copyWith(fontWeight: FontWeight.w500),
+    titleStyle: effectiveTextTheme.list.copyWith(
+      fontWeight: FontWeight.w500,
+    ),
   );
 }
 

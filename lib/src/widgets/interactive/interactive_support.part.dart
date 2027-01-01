@@ -207,8 +207,10 @@ class _BindObserverState extends State<_BindObserver> {
 }
 
 TextInputType _keyboardType(String? valueType) => switch (valueType) {
-  'double' ||
-  'int' => const TextInputType.numberWithOptions(signed: true, decimal: true),
+  'double' || 'int' => const TextInputType.numberWithOptions(
+    signed: true,
+    decimal: true,
+  ),
   'dateTime' => TextInputType.datetime,
   _ => TextInputType.text,
 };

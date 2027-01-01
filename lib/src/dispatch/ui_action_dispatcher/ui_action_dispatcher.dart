@@ -328,7 +328,11 @@ class UiActionDispatcher {
     }
     final failure = result.errorOrNull;
     if (failure != null) {
-      return UiActionNavigationFailed(mode: mode, name: name, failure: failure);
+      return UiActionNavigationFailed(
+        mode: mode,
+        name: name,
+        failure: failure,
+      );
     }
     return UiActionNavigated(mode: mode, name: name);
   }
@@ -348,7 +352,10 @@ class UiActionDispatcher {
         '${canonical(intent.queryParameters)}';
   }
 
-  _Prepared _prepare(Map<String, Object?> rawIntent, UiActionContext context) {
+  _Prepared _prepare(
+    Map<String, Object?> rawIntent,
+    UiActionContext context,
+  ) {
     final resolved = UiActionTemplate(rawIntent).resolve(context);
     switch (resolved) {
       case UiActionTemplateViolations(:final violations):

@@ -8,20 +8,20 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'a3_subject.dart' as subject;
 
 void main() {
   group('A3 (AC-3)', () {
-    testWidgets("A3 — it resolves the shell's messenger without throwing.", (
-      tester,
-    ) async {
-      final messenger = await subject.subject_a3(tester);
+    testWidgets(
+      "A3 — it resolves the shell's messenger without throwing.",
+      (tester) async {
+        final messenger = await subject.subject_a3(tester);
 
-      // The observable outcome (issue #1488): the messenger resolved from
-      // the pushed route — asserted outside the guard.
-      expect(messenger, isA<ScaffoldMessengerState>());
-      expect(messenger.mounted, isTrue);
-    });
+        // The observable outcome (issue #1488): the messenger resolved from
+        // the pushed route — asserted outside the guard.
+        expect(messenger, isA<ScaffoldMessengerState>());
+        expect(messenger.mounted, isTrue);
+      },
+    );
   });
 }

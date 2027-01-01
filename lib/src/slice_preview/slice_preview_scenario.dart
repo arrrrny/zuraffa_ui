@@ -124,7 +124,10 @@ final class SlicePreviewScenarioState {
   /// Registers this scenario's slice under [SlicePreviewScenarioState
   /// .domainPointer] on [domainState], scoped to [owner].
   void registerDomain(ZfaDomainState domainState, Object owner) {
-    domainState.register(domainPointer, ZfaSignal<Object?>(owner, items));
+    domainState.register(
+      domainPointer,
+      ZfaSignal<Object?>(owner, items),
+    );
   }
 
   /// The stable hash input for this scenario.

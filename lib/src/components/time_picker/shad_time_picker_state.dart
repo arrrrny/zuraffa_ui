@@ -511,7 +511,10 @@ class _ShadTimePickerFieldState extends State<ShadTimePickerField> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.label != null)
-          DefaultTextStyle(style: effectiveLabelStyle, child: widget.label!),
+          DefaultTextStyle(
+            style: effectiveLabelStyle,
+            child: widget.label!,
+          ),
         SizedBox(
           width: effectiveWidth,
           child: ShadInput(
@@ -528,7 +531,9 @@ class _ShadTimePickerFieldState extends State<ShadTimePickerField> {
             showCursor: false,
             maxLengthEnforcement: MaxLengthEnforcement.none,
             padding: effectivePadding,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+            ],
             onChanged: (value) {
               widget.onChanged?.call(value);
             },

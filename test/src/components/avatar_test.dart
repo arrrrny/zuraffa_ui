@@ -8,7 +8,11 @@ import 'package:zuraffa_ui/src/components/avatar.dart'; // Adjust import path ba
 void main() {
   // Helper method to create a test widget wrapped in ShadApp and Scaffold
   Widget createTestWidget(Widget child) {
-    return ShadApp(home: Scaffold(body: child));
+    return ShadApp(
+      home: Scaffold(
+        body: child,
+      ),
+    );
   }
 
   group('ShadAvatar', () {
@@ -16,7 +20,10 @@ void main() {
       const customSize = Size(60, 60);
       await tester.pumpWidget(
         createTestWidget(
-          const ShadAvatar('assets/test_image.png', size: customSize),
+          const ShadAvatar(
+            'assets/test_image.png',
+            size: customSize,
+          ),
         ),
       );
 
@@ -43,7 +50,10 @@ void main() {
       );
       await tester.pumpWidget(
         createTestWidget(
-          const ShadAvatar('assets/test_image.png', shape: customShape),
+          const ShadAvatar(
+            'assets/test_image.png',
+            shape: customShape,
+          ),
         ),
       );
 
@@ -80,7 +90,10 @@ void main() {
       const customFit = BoxFit.cover;
       await tester.pumpWidget(
         createTestWidget(
-          const ShadAvatar('assets/test_image.png', fit: customFit),
+          const ShadAvatar(
+            'assets/test_image.png',
+            fit: customFit,
+          ),
         ),
       );
 
@@ -97,7 +110,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadAvatar('assets/test_image.png')),
+        createTestWidget(
+          const ShadAvatar('assets/test_image.png'),
+        ),
       );
 
       // Check Container applies default size (40x40)
@@ -121,7 +136,9 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadAvatar('assets/test_image.png')),
+        createTestWidget(
+          const ShadAvatar('assets/test_image.png'),
+        ),
       );
 
       // Check Container uses ShapeDecoration with default CircleBorder
@@ -134,10 +151,15 @@ void main() {
 
     testWidgets('ShadAvatar matches goldens', (tester) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadAvatar(LucideIcons.mail)),
+        createTestWidget(
+          const ShadAvatar(LucideIcons.mail),
+        ),
       );
 
-      expect(find.byType(ShadAvatar), matchesGoldenFile('goldens/avatar.png'));
+      expect(
+        find.byType(ShadAvatar),
+        matchesGoldenFile('goldens/avatar.png'),
+      );
     });
   });
 }

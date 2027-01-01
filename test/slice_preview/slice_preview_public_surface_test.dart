@@ -4,7 +4,6 @@
 // breaks it at compile time.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_ui/slice_preview.dart';
-
 import '../../packages/zuraffa_ui_testing/test/slice_preview_verifier.dart';
 
 void main() {

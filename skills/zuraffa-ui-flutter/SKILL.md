@@ -11,13 +11,13 @@ This skill provides documentation and examples for using the `zuraffa_ui` packag
 Zuraffa UI provides a powerful theming system. You can use built-in color schemes (blue, gray, green, neutral, orange, red, rose, slate, stone, violet, yellow, zinc) or create your own.
 
 ### Applying a Theme
-Use `ZfaThemeData` within `ZfaApp` to define your light and dark themes.
+Use `ZfaThemeData` within `ZuraffaApp` to define your light and dark themes.
 
 ### Detailed Guides
 - [Theming](guides/theming.md)
 - [Typography](guides/typography.md)
 - [Material & Cupertino Interop](guides/interop.md)
-- [UINode](guides/uinode.md)
+- [v8 Dynamic UI (UINode)](guides/uinode.md)
 - [Two-way Binding](guides/binding.md)
 - [Responsive](guides/responsive.md)
 - [Decorator](guides/decorator.md)
@@ -62,6 +62,29 @@ Use `ZfaThemeData` within `ZfaApp` to define your light and dark themes.
 | Toggle Group | A set of two-state buttons that can be toggled on or off. | [toggle-group.md](components/toggle-group.md) |
 | Tooltip | A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it. | [tooltip.md](components/tooltip.md) |
 
+## Barrel surface (v8)
+
+| Barrel | What it carries |
+| :--- | :--- |
+| `package:zuraffa_ui/zuraffa_ui.dart` | the certified skin surface: `ZuraffaApp`, the certified `Zfa*` components and the theme aliases — what a skin app imports |
+| `package:zuraffa_ui/zfa.dart` | the full engine vocabulary: the upstream `Shad*` names plus the generated `Zfa*` aliases (`scripts/generate_zfa_aliases.dart`), `boxy`, and re-exports of `ast.dart` and `dynamic_ui.dart` |
+| `package:zuraffa_ui/dynamic_ui.dart` | the v8 dynamic-UI layers: the `UiNode` / `UiScreenDocument` / `UiStyle` AST, the boundary parser, the widget registry and `UiScreenRenderer` / `LiveUiScreenRenderer`, plus devtools overlays |
+| `package:zuraffa_ui/ast.dart` | the pure-Dart, Flutter-free v8 AST — `UiNode`, `UiScreenDocument`, patches, intent templates, projections, localization — importable by headless consumers with no Flutter SDK in the graph |
+| `package:zuraffa_ui/slice_preview.dart` | slice previews: the spec/scenario host, resolver, diagnostics, receipts and stable digests for sliced UI state |
+
+## Certified desktop widgets (v8)
+
+The eight certified desktop surfaces ship in the certified skin:
+
+- `ZfaCommandPalette` — command palette
+- `ZfaContextMenuSurface` — context-menu surface
+- `ZfaSplitPane` — split pane layout
+- `ZfaTabStrip` — tab strip
+- `ZfaTitleBar` — window title bar
+- `ZfaToolbar` — toolbar
+- `ZfaTreeView` — tree view
+- `ZfaSidebar` — sidebar
+
 ## Usage Examples
 Examples are available at the bottom of each component page.
 
@@ -79,7 +102,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZfaApp(
+    return ZuraffaApp(
       debugShowCheckedModeBanner: false,
       theme: ZfaThemeData(
         brightness: Brightness.light,

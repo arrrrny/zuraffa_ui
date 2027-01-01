@@ -21,9 +21,13 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 import 'package:zuraffa_ui/src/widgets/live_ui_screen_renderer.dart';
 import 'package:zuraffa_ui/src/widgets/ui_screen_renderer.dart';
 
-Map<String, Object?> _scoreCardWire() => jsonDecode(
-  File('test/schema/fixtures/score_card_screen.json').readAsStringSync(),
-) as Map<String, Object?>;
+Map<String, Object?> _scoreCardWire() =>
+    jsonDecode(
+          File(
+            'test/schema/fixtures/score_card_screen.json',
+          ).readAsStringSync(),
+        )
+        as Map<String, Object?>;
 
 final class _TestController
     extends ZfaController<Object, ZorphyIntentBase, Object> {

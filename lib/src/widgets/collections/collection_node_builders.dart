@@ -45,7 +45,9 @@ Widget plainCollectionItems(UiRenderContext context, CollectionUiNode node) {
   return Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[for (final item in node.items) context.render(item)],
+    children: <Widget>[
+      for (final item in node.items) context.render(item),
+    ],
   );
 }
 

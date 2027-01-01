@@ -11,8 +11,10 @@ final class _Draft {
   final double price;
   final int quantity;
 
-  _Draft copyWith({double? price, int? quantity}) =>
-      _Draft(price: price ?? this.price, quantity: quantity ?? this.quantity);
+  _Draft copyWith({double? price, int? quantity}) => _Draft(
+    price: price ?? this.price,
+    quantity: quantity ?? this.quantity,
+  );
 }
 
 final class _UiState {
@@ -75,10 +77,10 @@ void main() {
     });
 
     test('decodes the RFC 6901 escapes ~1 and ~0', () {
-      expect(ZfaUiPointer.parse('ui:/a~1b/~0key').segments, <String>[
-        'a/b',
-        '~key',
-      ]);
+      expect(
+        ZfaUiPointer.parse('ui:/a~1b/~0key').segments,
+        <String>['a/b', '~key'],
+      );
     });
 
     test('rejects another binding scheme', () {
@@ -309,7 +311,9 @@ void main() {
         text: '10.0',
         selection: TextSelection.collapsed(offset: 2),
       );
-      state.value = state.value.copyWith(editDraft: const _Draft(price: 20));
+      state.value = state.value.copyWith(
+        editDraft: const _Draft(price: 20),
+      );
 
       final outcome = controller.applyExternal(revision: 1);
 
@@ -323,7 +327,9 @@ void main() {
         text: '10.0',
         selection: TextSelection.collapsed(offset: 4),
       );
-      state.value = state.value.copyWith(editDraft: const _Draft(price: 100));
+      state.value = state.value.copyWith(
+        editDraft: const _Draft(price: 100),
+      );
 
       controller.applyExternal(revision: 1);
 

@@ -130,7 +130,11 @@ ShadButtonSizesTheme _buttonSizesTheme() {
       height: 44,
       padding: EdgeInsets.symmetric(horizontal: 32, vertical: 8),
     ),
-    icon: ShadButtonSizeTheme(height: 40, width: 40, padding: EdgeInsets.zero),
+    icon: ShadButtonSizeTheme(
+      height: 40,
+      width: 40,
+      padding: EdgeInsets.zero,
+    ),
   );
 }
 

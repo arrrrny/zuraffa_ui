@@ -7,7 +7,11 @@ part of 'package:zuraffa_ui/src/components/item.dart';
 /// {@endtemplate}
 class ShadItemHeader extends StatelessWidget {
   /// {@macro ShadItemHeader}
-  const ShadItemHeader({super.key, required this.children, this.spacing});
+  const ShadItemHeader({
+    super.key,
+    required this.children,
+    this.spacing,
+  });
 
   /// {@template ShadItemHeader.children}
   /// The widgets to display in the header.
@@ -36,7 +40,11 @@ class ShadItemHeader extends StatelessWidget {
 /// {@endtemplate}
 class ShadItemFooter extends StatelessWidget {
   /// {@macro ShadItemFooter}
-  const ShadItemFooter({super.key, required this.children, this.spacing});
+  const ShadItemFooter({
+    super.key,
+    required this.children,
+    this.spacing,
+  });
 
   /// {@template ShadItemFooter.children}
   /// The widgets to display in the footer.
@@ -64,7 +72,11 @@ class ShadItemFooter extends StatelessWidget {
 /// {@endtemplate}
 class ShadItemGroup extends StatelessWidget {
   /// {@macro ShadItemGroup}
-  const ShadItemGroup({super.key, required this.children, this.spacing});
+  const ShadItemGroup({
+    super.key,
+    required this.children,
+    this.spacing,
+  });
 
   /// {@template ShadItemGroup.children}
   /// The items of the group.
@@ -92,7 +104,12 @@ class ShadItemGroup extends StatelessWidget {
 /// {@endtemplate}
 class ShadItemSeparator extends StatelessWidget {
   /// {@macro ShadItemSeparator}
-  const ShadItemSeparator({super.key, this.margin, this.thickness, this.color});
+  const ShadItemSeparator({
+    super.key,
+    this.margin,
+    this.thickness,
+    this.color,
+  });
 
   /// {@template ShadItemSeparator.margin}
   /// The margin of the separator, defaults to [EdgeInsets.zero].

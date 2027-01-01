@@ -17,7 +17,9 @@ void main() {
   testWidgets('serves the SDK MaterialLocalizations under ShadApp', (
     tester,
   ) async {
-    await tester.pumpWidget(const ShadApp(home: SizedBox.expand()));
+    await tester.pumpWidget(
+      const ShadApp(home: SizedBox.expand()),
+    );
     await tester.pumpAndSettle();
 
     final context = tester.element(find.byType(SizedBox));

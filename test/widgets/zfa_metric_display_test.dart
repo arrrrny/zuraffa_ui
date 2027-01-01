@@ -32,7 +32,10 @@ Widget _harness({
 }) {
   return MaterialApp(
     home: Scaffold(
-      body: ZfaMetricDisplay(node: node, resolverFor: (reference) => resolver),
+      body: ZfaMetricDisplay(
+        node: node,
+        resolverFor: (reference) => resolver,
+      ),
     ),
   );
 }
@@ -44,9 +47,12 @@ void main() {
 
   setUp(() {
     owner = Object();
-    params = ZfaSignal<Map<String, Object?>>(owner, <String, Object?>{
-      'score': <String, Object?>{'total': '82 / 100'},
-    });
+    params = ZfaSignal<Map<String, Object?>>(
+      owner,
+      <String, Object?>{
+        'score': <String, Object?>{'total': '82 / 100'},
+      },
+    );
     resolver = ZfaBindingResolver(
       owner: owner,
       localParams: () => params.value,

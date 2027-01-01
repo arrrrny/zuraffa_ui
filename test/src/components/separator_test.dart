@@ -101,7 +101,10 @@ void main() {
       testWidgets('matches goldens', (tester) async {
         const widget = ShadApp(
           home: Column(
-            children: [SizedBox(width: 40), ShadSeparator.horizontal()],
+            children: [
+              SizedBox(width: 40),
+              ShadSeparator.horizontal(),
+            ],
           ),
         );
 
@@ -214,7 +217,12 @@ void main() {
 
       testWidgets('matches goldens', (tester) async {
         const widget = ShadApp(
-          home: Row(children: [SizedBox(height: 40), ShadSeparator.vertical()]),
+          home: Row(
+            children: [
+              SizedBox(height: 40),
+              ShadSeparator.vertical(),
+            ],
+          ),
         );
 
         await tester.pumpWidget(widget);

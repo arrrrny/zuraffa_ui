@@ -233,7 +233,9 @@ class _ShadBreadcrumbLinkState extends State<ShadBreadcrumbLink> {
       width: 0,
       onPressed: widget.onPressed,
       child: DefaultTextStyle(
-        style: effectiveTextStyle.copyWith(color: effectiveTextColor),
+        style: effectiveTextStyle.copyWith(
+          color: effectiveTextColor,
+        ),
         child: widget.child,
       ),
     );
@@ -248,7 +250,11 @@ class _ShadBreadcrumbLinkState extends State<ShadBreadcrumbLink> {
 /// {@endtemplate}
 class ShadBreadcrumbSeparator extends StatelessWidget {
   /// {@macro ShadBreadcrumbSeparator}
-  const ShadBreadcrumbSeparator({super.key, this.size, this.color});
+  const ShadBreadcrumbSeparator({
+    super.key,
+    this.size,
+    this.color,
+  });
 
   /// {@template ShadBreadcrumb.separatorSize}
   /// The size of the separator.
@@ -292,7 +298,10 @@ class ShadBreadcrumbSeparator extends StatelessWidget {
 /// {@endtemplate}
 class ShadBreadcrumbEllipsis extends StatelessWidget {
   /// {@macro ShadBreadcrumbEllipsis}
-  const ShadBreadcrumbEllipsis({super.key, this.size});
+  const ShadBreadcrumbEllipsis({
+    super.key,
+    this.size,
+  });
 
   /// {@template ShadBreadcrumb.ellipsisSize}
   /// The size of the ellipsis indicator.
@@ -456,7 +465,9 @@ class _ShadBreadcrumbDropdownState extends State<ShadBreadcrumbDropdown> {
 
     return ShadPopover(
       anchor: effectiveAnchor,
-      decoration: ShadDecoration(color: effectiveDropdownMenuBackgroundColor),
+      decoration: ShadDecoration(
+        color: effectiveDropdownMenuBackgroundColor,
+      ),
       controller: controller,
       padding: effectiveDropdownMenuPadding,
       popover: (context) => IntrinsicWidth(
@@ -533,7 +544,9 @@ class ShadBreadcrumbDropMenuItem extends StatelessWidget {
     final effectiveTextStyle =
         textStyle ??
         theme.breadcrumbTheme.dropdownTextStyle ??
-        theme.textTheme.small.fallback(color: theme.colorScheme.foreground);
+        theme.textTheme.small.fallback(
+          color: theme.colorScheme.foreground,
+        );
     final effectiveItemPadding =
         itemPadding ??
         theme.breadcrumbTheme.dropdownItemPadding ??
@@ -546,7 +559,10 @@ class ShadBreadcrumbDropMenuItem extends StatelessWidget {
       padding: effectiveItemPadding,
       mainAxisAlignment: MainAxisAlignment.start,
       onPressed: onPressed,
-      child: DefaultTextStyle(style: effectiveTextStyle, child: child),
+      child: DefaultTextStyle(
+        style: effectiveTextStyle,
+        child: child,
+      ),
     );
   }
 }

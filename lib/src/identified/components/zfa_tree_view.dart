@@ -258,8 +258,10 @@ class _ZfaTreeViewState extends State<ZfaTreeView> {
                   ? () => _select(rows[index].node.id)
                   : null,
               onToggle: rows[index].hasChildren
-                  ? () =>
-                        _setExpanded(rows[index].node.id, !rows[index].expanded)
+                  ? () => _setExpanded(
+                      rows[index].node.id,
+                      !rows[index].expanded,
+                    )
                   : null,
             ),
           );
@@ -448,7 +450,10 @@ class _ZfaSidebarState extends State<ZfaSidebar> {
         children: [
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: _SidebarToggle(collapsed: _collapsed, onPressed: _toggle),
+            child: _SidebarToggle(
+              collapsed: _collapsed,
+              onPressed: _toggle,
+            ),
           ),
           Expanded(
             child: _collapsed

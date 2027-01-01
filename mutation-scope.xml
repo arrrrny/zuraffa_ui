@@ -106,10 +106,9 @@
     <file>lib/src/components/date_picker/widget.dart</file>
     <file>lib/src/components/date_picker/state.dart</file>
     <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault.dart</file>
-    <!-- 600-LOC ceiling (#286): the private mixin _ZfaBindingWire and
-         _ZfaBindingType were split out of the oversized zfa_binding_fault.dart
-         into this part (lossless relocation); both remain mutation-scoped. -->
-    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_wire.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault_equality.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault_signal.dart</file>
+    <file>lib/src/binding/zfa_binding_resolver/zfa_binding_fault_type.dart</file>
     <file>lib/src/binding/zfa_binding_resolver/zfa_binding_resolver.dart</file>
     <file>lib/src/components/input/shad_input.dart</file>
     <file>lib/src/components/input/shad_input_state.dart</file>

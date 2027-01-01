@@ -146,12 +146,17 @@ UiScreenDocument _entity(String id, {String title = '', int version = 1}) =>
       screenId: id,
       title: title,
       schemaVersion: version,
-      root: const ZfaTextNode.fromTrusted(contractId: 'root', text: 'root'),
+      root: const ZfaTextNode.fromTrusted(
+        contractId: 'root',
+        text: 'root',
+      ),
       initialLocalParams: const <String, Object?>{},
     );
 
-DisplayUiNode _text(String template) =>
-    ZfaTextNode.fromTrusted(contractId: 'row.text', template: template);
+DisplayUiNode _text(String template) => ZfaTextNode.fromTrusted(
+  contractId: 'row.text',
+  template: template,
+);
 
 CollectionUiNode _collection({
   String? collectionType,
@@ -303,10 +308,10 @@ void main() {
           .where((marker) => marker.templateContractId == 'collection.listView')
           .toList();
       expect(rows.map((marker) => marker.rowKey), ['a', 'b']);
-      expect(rows.map((marker) => marker.contractId), [
-        'collection.listView[a]',
-        'collection.listView[b]',
-      ]);
+      expect(
+        rows.map((marker) => marker.contractId),
+        ['collection.listView[a]', 'collection.listView[b]'],
+      );
       semantics.dispose();
     });
 
@@ -392,7 +397,10 @@ void main() {
       store.upsert(UiScreenDocument.descriptor, _entity('b', title: 'Beta'));
       final owner = Object();
       final domainState = ZfaDomainState()
-        ..register('/ids', ZfaSignal<Object?>(owner, <Object?>['a', 'b']));
+        ..register(
+          '/ids',
+          ZfaSignal<Object?>(owner, <Object?>['a', 'b']),
+        );
       final scoped =
           ZfaBindingResolver(
             owner: owner,
@@ -424,7 +432,10 @@ void main() {
       store.upsert(UiScreenDocument.descriptor, _entity('a', title: 'Alpha'));
       final owner = Object();
       final domainState = ZfaDomainState()
-        ..register('/ids', ZfaSignal<Object?>(owner, <Object?>['a', 'a']));
+        ..register(
+          '/ids',
+          ZfaSignal<Object?>(owner, <Object?>['a', 'a']),
+        );
       final scoped =
           ZfaBindingResolver(
             owner: owner,
@@ -744,7 +755,10 @@ void main() {
     ) async {
       final owner = Object();
       final domainState = ZfaDomainState()
-        ..register('/ids', ZfaSignal<Object?>(owner, <Object?>[1, 2]));
+        ..register(
+          '/ids',
+          ZfaSignal<Object?>(owner, <Object?>[1, 2]),
+        );
       final scoped =
           ZfaBindingResolver(
             owner: owner,
@@ -780,7 +794,10 @@ void main() {
         UiScreenDocument.descriptor,
         _entity('a', title: 'C', version: 3),
       );
-      store.upsert(UiScreenDocument.descriptor, _entity('b', title: 'A'));
+      store.upsert(
+        UiScreenDocument.descriptor,
+        _entity('b', title: 'A'),
+      );
       store.upsert(
         UiScreenDocument.descriptor,
         _entity('c', title: 'B', version: 2),

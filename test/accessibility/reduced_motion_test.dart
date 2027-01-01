@@ -98,9 +98,9 @@ void main() {
       ShadApp(
         home: Builder(
           builder: (context) => ShadButton(
-            onPressed: () =>
-                ShadToaster.of(context)
-                    .show(const ShadToast(title: Text('saved'))),
+            onPressed: () => ShadToaster.of(
+              context,
+            ).show(const ShadToast(title: Text('saved'))),
             child: const Text('toast'),
           ),
         ),
@@ -121,9 +121,9 @@ void main() {
       ShadApp(
         home: Builder(
           builder: (context) => ShadButton(
-            onPressed: () =>
-                ShadSonner.of(context)
-                    .show(const ShadToast(title: Text('ping'))),
+            onPressed: () => ShadSonner.of(
+              context,
+            ).show(const ShadToast(title: Text('ping'))),
             child: const Text('sonner'),
           ),
         ),

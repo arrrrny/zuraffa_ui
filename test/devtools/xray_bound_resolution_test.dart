@@ -16,8 +16,12 @@ ZfaXrayTreeSnapshot _capture(UiNode root, {ZfaBindingResolver? resolver}) =>
       context: ZfaXrayCaptureContext(locale: 'en', resolver: resolver),
     );
 
-ZfaBindingResolver _resolverWith(Map<String, Object?> localParams) =>
-    ZfaBindingResolver(owner: #xrayBoundTest, localParams: () => localParams);
+ZfaBindingResolver _resolverWith(
+  Map<String, Object?> localParams,
+) => ZfaBindingResolver(
+  owner: #xrayBoundTest,
+  localParams: () => localParams,
+);
 
 void main() {
   test('a bound metric resolves its text when a resolver is supplied', () {

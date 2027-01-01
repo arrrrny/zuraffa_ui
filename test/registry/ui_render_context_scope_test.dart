@@ -42,8 +42,11 @@ final class _RecordingNavigation implements ZfaNavigationPort {
   final List<({String method, String? name})> calls = [];
 
   @override
-  ZfaRouteState get currentState =>
-      ZfaRouteState.fromTrusted(location: '/', path: '/', matchedLocation: '/');
+  ZfaRouteState get currentState => ZfaRouteState.fromTrusted(
+    location: '/',
+    path: '/',
+    matchedLocation: '/',
+  );
 
   @override
   List<ZfaRouteState> get windowStates => <ZfaRouteState>[currentState];

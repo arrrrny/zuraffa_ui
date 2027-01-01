@@ -60,10 +60,11 @@ ZorphyBoundaryResult<ZorphyIntentBase> catalogIntentDecoder(
 }
 
 /// Receives a decoded [CatalogIntent] and the node that triggered it.
-typedef CatalogIntentHandler = void Function(
-  CatalogIntent intent,
-  String sourceContractId,
-);
+typedef CatalogIntentHandler =
+    void Function(
+      CatalogIntent intent,
+      String sourceContractId,
+    );
 
 /// The dispatcher-facing controller: hands each decoded intent to [onIntent].
 final class CatalogIntentController

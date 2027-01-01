@@ -155,7 +155,9 @@ void main() {
       ZuraffaApp(
         // Zinc is not the default slate theme, so an assertion on the tokens
         // cannot be satisfied by ZfaThemeTokens.defaultTokens.
-        theme: ShadThemeData(colorScheme: const ShadZincColorScheme.light()),
+        theme: ShadThemeData(
+          colorScheme: const ShadZincColorScheme.light(),
+        ),
         home: Builder(
           builder: (context) {
             appTheme = ShadTheme.of(context);

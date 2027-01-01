@@ -2,11 +2,19 @@ import 'package:flutter/widgets.dart';
 
 abstract class ShadShadows {
   static const sm = [
-    BoxShadow(color: Color(0x0d000000), offset: Offset(0, 1), blurRadius: 2),
+    BoxShadow(
+      color: Color(0x0d000000),
+      offset: Offset(0, 1),
+      blurRadius: 2,
+    ),
   ];
 
   static const regular = [
-    BoxShadow(color: Color(0x1a000000), offset: Offset(0, 1), blurRadius: 3),
+    BoxShadow(
+      color: Color(0x1a000000),
+      offset: Offset(0, 1),
+      blurRadius: 3,
+    ),
     BoxShadow(
       color: Color(0x1a000000),
       offset: Offset(0, 1),

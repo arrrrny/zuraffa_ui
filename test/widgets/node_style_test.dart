@@ -260,7 +260,9 @@ void main() {
             child: ZfaThemeScope(
               tokens: ZfaThemeTokens.fromThemeData(theme),
               child: const ZfaStyledNode(
-                style: UiStyle.fromTrusted(typography: 'text.headline'),
+                style: UiStyle.fromTrusted(
+                  typography: 'text.headline',
+                ),
                 child: Text('hi'),
               ),
             ),

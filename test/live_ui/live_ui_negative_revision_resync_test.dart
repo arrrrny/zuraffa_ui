@@ -187,7 +187,8 @@ void main() {
       resync: () {
         calls++;
         // The first resync (triggered by the gap) is held open so a second gap
-        // frame can arrive while in flight; the follow-up returns at once.
+        // frame can arrive while it is in flight; the follow-up returns at
+        // once.
         if (calls == 1) return r1.future;
         return Future.syncValue(
           _document(_column(<UiNode>[_text('display.title', 'CAUGHT')])),
@@ -244,7 +245,9 @@ void main() {
           .where((i) => i.kind == UiScreenLiveIssueKind.duplicatePatch)
           .length,
       issuesBefore10,
-      reason: 'frame 10 is contiguous after the catch-up, not a duplicate',
+      reason:
+          'frame 10 is contiguous after the catch-up and must not be '
+          'a duplicate',
     );
     expect(_storeDoc(store).root, isA<ZfaColumnNode>());
   });

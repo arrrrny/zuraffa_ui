@@ -52,9 +52,11 @@ import '../../example/lib/product.dart';
 import '../../packages/zuraffa_ui_testing/test/contract_id_finders.dart';
 
 /// The committed showcase document, read as the JSON asset the example ships.
-final Map<String, Object?> _catalogWire = jsonDecode(
-  File('example/lib/dynamic_catalog_screen.json').readAsStringSync(),
-) as Map<String, Object?>;
+final Map<String, Object?> _catalogWire =
+    jsonDecode(
+          File('example/lib/dynamic_catalog_screen.json').readAsStringSync(),
+        )
+        as Map<String, Object?>;
 
 /// Decodes the showcase JSON through the generated wire codec.
 UiScreenDocument _catalog() {
@@ -325,7 +327,9 @@ void main() {
         // rect, printed before a guideline can fail so a failure is
         // attributable to a widget instead of a bare SemanticsNode id.
         final tappables =
-            _semanticsNodes(tester.getSemantics(find.byType(UiScreenRenderer)))
+            _semanticsNodes(
+                  tester.getSemantics(find.byType(UiScreenRenderer)),
+                )
                 .where(
                   (node) =>
                       node.getSemanticsData().hasAction(SemanticsAction.tap),
@@ -345,7 +349,11 @@ void main() {
                 })
                 .toList();
         debugPrint(
-          'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{'kind': 'tappable_semantics', 'config': config.name, 'nodes': tappables})}',
+          'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{
+            'kind': 'tappable_semantics',
+            'config': config.name,
+            'nodes': tappables,
+          })}',
         );
 
         // A layout that overflows is a clipping failure: the test binding
@@ -449,7 +457,20 @@ void main() {
         }
 
         debugPrint(
-          'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{'kind': 'accessibility_matrix', 'status': 'passed', 'config': config.name, 'textScale': config.textScale, 'textDirection': config.textDirection.name, 'brightness': config.brightness.name, 'highContrast': config.highContrast, 'disableAnimations': config.disableAnimations, 'locale': config.locale.toLanguageTag(), 'size': '${config.size.width}x${config.size.height}', 'interactiveChecked': checked, 'semanticsNodes': nodes.length})}',
+          'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{
+            'kind': 'accessibility_matrix',
+            'status': 'passed',
+            'config': config.name,
+            'textScale': config.textScale,
+            'textDirection': config.textDirection.name,
+            'brightness': config.brightness.name,
+            'highContrast': config.highContrast,
+            'disableAnimations': config.disableAnimations,
+            'locale': config.locale.toLanguageTag(),
+            'size': '${config.size.width}x${config.size.height}',
+            'interactiveChecked': checked,
+            'semanticsNodes': nodes.length,
+          })}',
         );
         handle.dispose();
       });
@@ -491,7 +512,11 @@ void main() {
         reason: 'tab traversal reached $visited',
       );
       debugPrint(
-        'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{'kind': 'keyboard_traversal', 'status': 'passed', 'focused': visited.toList()..sort()})}',
+        'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{
+          'kind': 'keyboard_traversal',
+          'status': 'passed',
+          'focused': visited.toList()..sort(),
+        })}',
       );
       handle.dispose();
     });
@@ -521,7 +546,12 @@ void main() {
         reason: 'the price is not localized: "$english" in both locales',
       );
       debugPrint(
-        'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{'kind': 'localized_currency', 'status': 'passed', 'en': english, 'ar': arabic})}',
+        'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{
+          'kind': 'localized_currency',
+          'status': 'passed',
+          'en': english,
+          'ar': arabic,
+        })}',
       );
     });
   });
@@ -584,7 +614,9 @@ void main() {
       await link.send(
         UiScreenLivePatchFrame(
           revision: 1,
-          patch: UiScreenDocumentPatch(root: PatchValue.set(patched.root)),
+          patch: UiScreenDocumentPatch(
+            root: PatchValue.set(patched.root),
+          ),
         ),
       );
       await tester.pump();
@@ -605,7 +637,12 @@ void main() {
       );
       expect(issues, isEmpty);
       debugPrint(
-        'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{'kind': 'live_patch_preservation', 'status': 'passed', 'selection': selection.baseOffset, 'scrollOffset': offset})}',
+        'ZFA_VISUAL_V1: ${jsonEncode(<String, Object?>{
+          'kind': 'live_patch_preservation',
+          'status': 'passed',
+          'selection': selection.baseOffset,
+          'scrollOffset': offset,
+        })}',
       );
     });
   });

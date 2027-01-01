@@ -322,7 +322,9 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
               // configured at zero) on purpose: keep them collapsed. Panel
               // sizes are always initialized from their defaultSize, so there
               // is no "not laid out yet" state to resurrect.
-              effectivePixels.add(freeSum > 0 ? size / freeSum * freeTotal : 0);
+              effectivePixels.add(
+                freeSum > 0 ? size / freeSum * freeTotal : 0,
+              );
             }
 
             final child = Flex(
@@ -332,32 +334,34 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
               mainAxisSize: effectiveMainAxisSize,
               textDirection: effectiveTextDirection,
               verticalDirection: effectiveVerticalDirection,
-              children: widget.children.mapIndexed((i, e) {
-                final pixels = effectivePixels.elementAtOrNull(i) ?? 0;
-                if (pixels <= 0) {
+              children: widget.children.mapIndexed(
+                (i, e) {
+                  final pixels = effectivePixels.elementAtOrNull(i) ?? 0;
+                  if (pixels <= 0) {
+                    return KeyedSubtree(
+                      key: ValueKey(e.id),
+                      child: const SizedBox.shrink(),
+                    );
+                  }
+                  if (lockedPixels.containsKey(i)) {
+                    return KeyedSubtree(
+                      key: ValueKey(e.id),
+                      child: SizedBox(
+                        width: isHorizontal ? pixels : null,
+                        height: isVertical ? pixels : null,
+                        child: e,
+                      ),
+                    );
+                  }
+                  final flex = (pixels / (freeTotal > 0 ? freeTotal : 1) * 1000)
+                      .round()
+                      .clamp(1, 1 << 30);
                   return KeyedSubtree(
                     key: ValueKey(e.id),
-                    child: const SizedBox.shrink(),
+                    child: Expanded(flex: flex, child: e),
                   );
-                }
-                if (lockedPixels.containsKey(i)) {
-                  return KeyedSubtree(
-                    key: ValueKey(e.id),
-                    child: SizedBox(
-                      width: isHorizontal ? pixels : null,
-                      height: isVertical ? pixels : null,
-                      child: e,
-                    ),
-                  );
-                }
-                final flex = (pixels / (freeTotal > 0 ? freeTotal : 1) * 1000)
-                    .round()
-                    .clamp(1, 1 << 30);
-                return KeyedSubtree(
-                  key: ValueKey(e.id),
-                  child: Expanded(flex: flex, child: e),
-                );
-              }).toList(),
+                },
+              ).toList(),
             );
 
             // lazy, will be initialized when the handle is needed
@@ -422,7 +426,10 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
                     onHorizontalDragCancel: () =>
                         isHorizontal ? onHandleDragEnd() : null,
                     onHorizontalDragUpdate: (details) => isHorizontal
-                        ? onHandleDragUpdate(details: details, index: i)
+                        ? onHandleDragUpdate(
+                            details: details,
+                            index: i,
+                          )
                         : null,
                     onVerticalDragStart: isVertical
                         ? (details) =>
@@ -433,7 +440,10 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
                     onVerticalDragCancel: () =>
                         isVertical ? onHandleDragEnd() : null,
                     onVerticalDragUpdate: (details) => isVertical
-                        ? onHandleDragUpdate(details: details, index: i)
+                        ? onHandleDragUpdate(
+                            details: details,
+                            index: i,
+                          )
                         : null,
                     child: MouseRegion(
                       onEnter: (_) {
@@ -451,7 +461,10 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
                       child: effectiveShowHandle
                           ? Stack(
                               alignment: AlignmentDirectional.center,
-                              children: [divider, handle],
+                              children: [
+                                divider,
+                                handle,
+                              ],
                             )
                           : divider,
                     ),
@@ -462,7 +475,10 @@ class ShadResizablePanelGroupState extends State<ShadResizablePanelGroup> {
 
             return Stack(
               alignment: AlignmentDirectional.center,
-              children: [child, ...dividers],
+              children: [
+                child,
+                ...dividers,
+              ],
             );
           },
         );

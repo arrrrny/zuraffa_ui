@@ -273,7 +273,10 @@ class _ShadCheckboxState extends State<ShadCheckbox> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: effectiveCrossAxisAlignment,
           children: [
-            Padding(padding: effectiveCheckboxPadding, child: checkbox),
+            Padding(
+              padding: effectiveCheckboxPadding,
+              child: checkbox,
+            ),
             if (widget.label != null || widget.sublabel != null)
               Flexible(
                 child: Padding(

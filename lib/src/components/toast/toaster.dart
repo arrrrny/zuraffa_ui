@@ -8,7 +8,10 @@ part of '../toast.dart';
 /// via [ShadToaster.of].
 class ShadToaster extends StatefulWidget {
   /// Creates a toaster widget that wraps the provided child.
-  const ShadToaster({super.key, required this.child});
+  const ShadToaster({
+    super.key,
+    required this.child,
+  });
 
   /// The widget below the toaster in the tree, over which toasts are displayed.
   /// Typically the main app content.
@@ -170,12 +173,18 @@ class ShadToasterState extends State<ShadToaster>
                       Alignment.bottomRight ||
                       Alignment.topRight ||
                       Alignment.centerRight => const [
-                        SlideEffect(begin: Offset.zero, end: Offset(1, 0)),
+                        SlideEffect(
+                          begin: Offset.zero,
+                          end: Offset(1, 0),
+                        ),
                       ],
                       Alignment.topLeft ||
                       Alignment.centerLeft ||
                       Alignment.bottomLeft => const [
-                        SlideEffect(begin: Offset.zero, end: Offset(-1, 0)),
+                        SlideEffect(
+                          begin: Offset.zero,
+                          end: Offset(-1, 0),
+                        ),
                       ],
                       Alignment.topCenter => [
                         const SlideEffect(

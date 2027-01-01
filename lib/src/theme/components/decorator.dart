@@ -83,8 +83,11 @@ class ShadDecoration with _$ShadDecoration {
   /// provided, defaults to true.
   final bool? fallbackToLabelStyle;
 
-  static ShadDecoration? lerp(ShadDecoration? a, ShadDecoration? b, double t) =>
-      _$ShadDecoration.lerp(a, b, t);
+  static ShadDecoration? lerp(
+    ShadDecoration? a,
+    ShadDecoration? b,
+    double t,
+  ) => _$ShadDecoration.lerp(a, b, t);
 
   @override
   String toString() {

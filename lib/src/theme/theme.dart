@@ -2,7 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:zuraffa_ui/src/theme/data.dart';
 
 class ShadTheme extends StatelessWidget {
-  const ShadTheme({super.key, required this.data, required this.child});
+  const ShadTheme({
+    super.key,
+    required this.data,
+    required this.child,
+  });
 
   final ShadThemeData data;
   final Widget child;
@@ -10,12 +14,14 @@ class ShadTheme extends StatelessWidget {
   static ShadThemeData of(BuildContext context, {bool listen = true}) {
     final provider = maybeOf(context, listen: listen);
     if (provider == null) {
-      throw FlutterError('''
+      throw FlutterError(
+        '''
         ShadTheme.of() called with a context that does not contain a ShadTheme.\n
         No ShadTheme ancestor could be found starting from the context that was passed to ShadTheme.of(). 
         This can happen because you do not have a ShadApp widget (which introduces a ShadTheme), 
         or it can happen if the context you use comes from a widget above this widget.\n
-        The context used was: $context''');
+        The context used was: $context''',
+      );
     }
     return provider;
   }
@@ -25,7 +31,11 @@ class ShadTheme extends StatelessWidget {
   ///
   /// The given [data] is merged with the [data] from the default [ShadTheme]
   /// for the [BuildContext] where the widget is inserted.
-  static Widget merge({Key? key, ShadThemeData? data, required Widget child}) {
+  static Widget merge({
+    Key? key,
+    ShadThemeData? data,
+    required Widget child,
+  }) {
     return Builder(
       builder: (BuildContext context) {
         final parent = ShadTheme.of(context);
@@ -34,7 +44,10 @@ class ShadTheme extends StatelessWidget {
     );
   }
 
-  static ShadThemeData? maybeOf(BuildContext context, {bool listen = true}) {
+  static ShadThemeData? maybeOf(
+    BuildContext context, {
+    bool listen = true,
+  }) {
     if (listen) {
       return context
           .dependOnInheritedWidgetOfExactType<ShadInheritedTheme>()
@@ -50,7 +63,10 @@ class ShadTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ShadInheritedTheme(theme: this, child: child);
+    return ShadInheritedTheme(
+      theme: this,
+      child: child,
+    );
   }
 }
 
@@ -142,6 +158,9 @@ class _ShadAnimatedThemeState
 
   @override
   Widget build(BuildContext context) {
-    return ShadTheme(data: _data!.evaluate(animation), child: widget.child);
+    return ShadTheme(
+      data: _data!.evaluate(animation),
+      child: widget.child,
+    );
   }
 }

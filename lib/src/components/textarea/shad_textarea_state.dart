@@ -1,34 +1,34 @@
 part of '../textarea.dart';
 
-class _ShadTextareaState extends State<ShadTextarea> {
+class _ShadTextareaState extends State<ShadTextarea>
+    with ShadFocusNodeOwnerMixin<ShadTextarea> {
   late double _textareaHeight;
-  FocusNode? _focusNode;
 
-  FocusNode get focusNode => widget.focusNode ?? _focusNode!;
+  @override
+  FocusNode? get externalFocusNode => widget.focusNode;
+
+  // The textarea does not rebuild on focus changes (it only passes the node to
+  // ShadInput and requests focus on resize); it needs the ownership bookkeeping
+  // so the internal node is disposed on handover and never leaks — but no
+  // listener, hence observesFocusChanges == false.
+  @override
+  bool get observesFocusChanges => false;
 
   @override
   void initState() {
-    super.initState();
+    super.initState(); // mixin creates the owned node (no listener)
     _textareaHeight = widget.minHeight;
-    if (widget.focusNode == null) {
-      _focusNode = FocusNode();
-    }
   }
 
   @override
   void didUpdateWidget(covariant ShadTextarea oldWidget) {
     super.didUpdateWidget(oldWidget);
+    syncFocusNodeOwner(oldWidget.focusNode);
     final clamped = _textareaHeight.clamp(widget.minHeight, widget.maxHeight);
     if (clamped != _textareaHeight) {
       setState(() => _textareaHeight = clamped);
       widget.onHeightChanged?.call(clamped);
     }
-  }
-
-  @override
-  void dispose() {
-    _focusNode?.dispose();
-    super.dispose();
   }
 
   /// Handles the drag gesture to resize the textarea.
@@ -67,7 +67,9 @@ class _ShadTextareaState extends State<ShadTextarea> {
     final theme = ShadTheme.of(context);
 
     final effectiveTextStyle = theme.textTheme.muted
-        .copyWith(color: theme.colorScheme.foreground)
+        .copyWith(
+          color: theme.colorScheme.foreground,
+        )
         .merge(theme.textareaTheme.style)
         .merge(widget.style);
 
@@ -124,7 +126,10 @@ class _ShadTextareaState extends State<ShadTextarea> {
     final maxFontSizeScaled = textScaler.scale(maxFontSize);
 
     final effectiveConstraints =
-        widget.constraints ?? BoxConstraints(minHeight: maxFontSizeScaled);
+        widget.constraints ??
+        BoxConstraints(
+          minHeight: maxFontSizeScaled,
+        );
 
     final effectiveScrollbarPadding =
         widget.scrollbarPadding ??

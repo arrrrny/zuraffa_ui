@@ -54,7 +54,9 @@ void main() {
   testWidgets('UiScreenRenderer.live mounts a default ZfaThemeScope', (
     tester,
   ) async {
-    final theme = ShadThemeData(colorScheme: const ShadZincColorScheme.light());
+    final theme = ShadThemeData(
+      colorScheme: const ShadZincColorScheme.light(),
+    );
     final store = ZfaStore(
       registry: ZfaTypeRegistry(<ZorphyEntityDescriptor>[
         UiScreenDocument.descriptor,

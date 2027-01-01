@@ -76,8 +76,9 @@ final class _RecordingController
   void dispose() {}
 }
 
-UiActionContext _dispatchContext() =>
-    const UiActionContext(item: {'id': 'p-1'});
+UiActionContext _dispatchContext() => const UiActionContext(
+  item: {'id': 'p-1'},
+);
 
 void main() {
   group('migrate_ui_v8 CLI (#258)', () {
@@ -355,8 +356,9 @@ void main() {
       await writeV7('outside/hidden.json', 'Hidden');
       await Link('${root.path}/input/linked').create('${root.path}/outside');
       await Link('${root.path}/input/loop').create('${root.path}/input');
-      await Link('${root.path}/input/broken')
-          .create('${root.path}/missing.json');
+      await Link(
+        '${root.path}/input/broken',
+      ).create('${root.path}/missing.json');
 
       final result = await runCli(<String>[
         '${root.path}/input',
@@ -425,105 +427,111 @@ void main() {
       expect(node['thickness'], 2);
     });
 
-    test('separator with an invalid orientation is not forwarded', () {
-      final result = const UiV8Codemod().migrate(
-        jsonEncode(<String, Object?>{
-          'schemaVersion': 1,
-          'root': <String, Object?>{
-            'widgetType': 'column',
-            'children': <Object?>[
-              <String, Object?>{
-                'widgetType': 'separator',
-                'id': 'sep2',
-                'orientation': 'diagonal',
-              },
-            ],
-          },
-        }),
-        document: 'test.v7.json',
-      );
-      expect(result.isOk, isTrue);
-      final node = findNode(rootOf(result.migratedWire()!), 'sep2')!;
-      expect(node['nodeType'], 'zfa_divider_node');
-      expect(node.containsKey('orientation'), isFalse);
-      expect(
-        result.diagnostics.any(
-          (d) =>
-              d.kind == UiMigrationDiagnosticKind.droppedField &&
-              d.jsonPointer.endsWith('/orientation'),
-        ),
-        isTrue,
-      );
-    });
+    test(
+      'separator with an invalid orientation is not forwarded',
+      () {
+        final result = const UiV8Codemod().migrate(
+          jsonEncode(<String, Object?>{
+            'schemaVersion': 1,
+            'root': <String, Object?>{
+              'widgetType': 'column',
+              'children': <Object?>[
+                <String, Object?>{
+                  'widgetType': 'separator',
+                  'id': 'sep2',
+                  'orientation': 'diagonal',
+                },
+              ],
+            },
+          }),
+          document: 'test.v7.json',
+        );
+        expect(result.isOk, isTrue);
+        final node = findNode(rootOf(result.migratedWire()!), 'sep2')!;
+        expect(node['nodeType'], 'zfa_divider_node');
+        expect(node.containsKey('orientation'), isFalse);
+        expect(
+          result.diagnostics.any(
+            (d) =>
+                d.kind == UiMigrationDiagnosticKind.droppedField &&
+                d.jsonPointer.endsWith('/orientation'),
+          ),
+          isTrue,
+        );
+      },
+    );
 
-    test('tabs with labeled panes migrates to ZfaTabsNode', () {
-      final result = const UiV8Codemod().migrate(
-        jsonEncode(<String, Object?>{
-          'schemaVersion': 1,
-          'root': <String, Object?>{
-            'widgetType': 'column',
-            'children': <Object?>[
-              <String, Object?>{
-                'widgetType': 'tabs',
-                'id': 'tabs1',
-                'value': 'account',
-                'tabs': <Object?>[
-                  <String, Object?>{'value': 'account', 'label': 'Account'},
-                  <String, Object?>{'value': 'password', 'label': 'Password'},
-                ],
-                'panes': <Object?>[
-                  <String, Object?>{
-                    'value': 'account',
-                    'content': <Object?>[
-                      <String, Object?>{
-                        'widgetType': 'text',
-                        'text': 'account settings',
-                      },
-                    ],
-                  },
-                  <String, Object?>{
-                    'value': 'password',
-                    'content': <Object?>[
-                      <String, Object?>{
-                        'widgetType': 'text',
-                        'text': 'password settings',
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        }),
-        document: 'test.v7.json',
-      );
-      expect(result.isOk, isTrue);
-      expect(
-        result.diagnostics.where(
-          (d) => d.reason.contains('v8 has no tabs node'),
-        ),
-        isEmpty,
-        reason: 'the stale approximatedNode must be gone',
-      );
-      final node = findNode(rootOf(result.migratedWire()!), 'tabs1')!;
-      expect(node['nodeType'], 'zfa_tabs_node');
-      expect(node['labels'], <String>['Account', 'Password']);
-      expect(node['children'], hasLength(2));
-      final children = node['children']! as List;
-      final texts = children
-          .map((c) => (c as Map<String, Object?>)['text'])
-          .toList();
-      expect(texts, <String>['account settings', 'password settings']);
-      // the tabs-level selected value is still reported as dropped
-      expect(
-        result.diagnostics.any(
-          (d) =>
-              d.kind == UiMigrationDiagnosticKind.droppedField &&
-              d.jsonPointer.endsWith('/value'),
-        ),
-        isTrue,
-      );
-    });
+    test(
+      'tabs with labeled panes migrates to ZfaTabsNode',
+      () {
+        final result = const UiV8Codemod().migrate(
+          jsonEncode(<String, Object?>{
+            'schemaVersion': 1,
+            'root': <String, Object?>{
+              'widgetType': 'column',
+              'children': <Object?>[
+                <String, Object?>{
+                  'widgetType': 'tabs',
+                  'id': 'tabs1',
+                  'value': 'account',
+                  'tabs': <Object?>[
+                    <String, Object?>{'value': 'account', 'label': 'Account'},
+                    <String, Object?>{'value': 'password', 'label': 'Password'},
+                  ],
+                  'panes': <Object?>[
+                    <String, Object?>{
+                      'value': 'account',
+                      'content': <Object?>[
+                        <String, Object?>{
+                          'widgetType': 'text',
+                          'text': 'account settings',
+                        },
+                      ],
+                    },
+                    <String, Object?>{
+                      'value': 'password',
+                      'content': <Object?>[
+                        <String, Object?>{
+                          'widgetType': 'text',
+                          'text': 'password settings',
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          }),
+          document: 'test.v7.json',
+        );
+        expect(result.isOk, isTrue);
+        expect(
+          result.diagnostics.where(
+            (d) => d.reason.contains('v8 has no tabs node'),
+          ),
+          isEmpty,
+          reason: 'the stale approximatedNode must be gone',
+        );
+        final node = findNode(rootOf(result.migratedWire()!), 'tabs1')!;
+        expect(node['nodeType'], 'zfa_tabs_node');
+        expect(node['labels'], <String>['Account', 'Password']);
+        expect(node['children'], hasLength(2));
+        final children = node['children']! as List;
+        final texts = children
+            .map((c) => (c as Map<String, Object?>)['text'])
+            .toList();
+        expect(texts, <String>['account settings', 'password settings']);
+        // the tabs-level selected value is still reported as dropped
+        expect(
+          result.diagnostics.any(
+            (d) =>
+                d.kind == UiMigrationDiagnosticKind.droppedField &&
+                d.jsonPointer.endsWith('/value'),
+          ),
+          isTrue,
+        );
+      },
+    );
 
     test(
       'action intent migrates to a kind map passing the kind check',

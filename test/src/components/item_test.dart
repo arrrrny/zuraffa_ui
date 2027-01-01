@@ -144,32 +144,38 @@ void main() {
       expect(media.dy, title.dy);
     });
 
-    testWidgets('aligns the media to the top with a 2px offset when there is a '
-        'description', (tester) async {
-      await tester.pumpWidget(
-        createTestWidget(
-          const ShadItem(
-            media: ShadItemMedia.icon(child: Icon(LucideIcons.user)),
-            title: Text('Title'),
-            description: Text('Description'),
-            actions: SizedBox.square(dimension: 100, key: ValueKey('actions')),
+    testWidgets(
+      'aligns the media to the top with a 2px offset when there is a '
+      'description',
+      (tester) async {
+        await tester.pumpWidget(
+          createTestWidget(
+            const ShadItem(
+              media: ShadItemMedia.icon(child: Icon(LucideIcons.user)),
+              title: Text('Title'),
+              description: Text('Description'),
+              actions: SizedBox.square(
+                dimension: 100,
+                key: ValueKey('actions'),
+              ),
+            ),
           ),
-        ),
-      );
+        );
 
-      // Like the web, the media sits at the top of the line, which is as
-      // tall as the actions here, nudged down by 2px.
-      final item = tester.getTopLeft(find.byType(ShadItem));
-      final media = tester.getTopLeft(find.byType(ShadItemMedia));
-      // 16 padding + 1 border
-      expect(media.dy, item.dy + 17 + 2);
+        // Like the web, the media sits at the top of the line, which is as
+        // tall as the actions here, nudged down by 2px.
+        final item = tester.getTopLeft(find.byType(ShadItem));
+        final media = tester.getTopLeft(find.byType(ShadItemMedia));
+        // 16 padding + 1 border
+        expect(media.dy, item.dy + 17 + 2);
 
-      // The actions are taller than the content and the content is
-      // centered with them.
-      final actions = tester.getCenter(find.byKey(const ValueKey('actions')));
-      final contentCenter = tester.getCenter(find.byType(ShadItemContent));
-      expect(contentCenter.dy, actions.dy);
-    });
+        // The actions are taller than the content and the content is
+        // centered with them.
+        final actions = tester.getCenter(find.byKey(const ValueKey('actions')));
+        final contentCenter = tester.getCenter(find.byType(ShadItemContent));
+        expect(contentCenter.dy, actions.dy);
+      },
+    );
 
     testWidgets('header and footer span the full width', (tester) async {
       await tester.pumpWidget(
@@ -215,8 +221,9 @@ void main() {
       );
 
       final theme = themeOf(tester);
-      final title = DefaultTextStyle.of(tester.element(find.text('Title')))
-          .style;
+      final title = DefaultTextStyle.of(
+        tester.element(find.text('Title')),
+      ).style;
       expect(title.fontSize, 14);
       expect(title.fontWeight, FontWeight.w500);
       expect(title.height, 1.375);
@@ -250,7 +257,10 @@ void main() {
 
       final decoration = itemDecorator(tester).decoration!;
       expect(decoration.color, isNull);
-      expect(decoration.border?.top?.color, themeOf(tester).colorScheme.border);
+      expect(
+        decoration.border?.top?.color,
+        themeOf(tester).colorScheme.border,
+      );
     });
 
     testWidgets('muted variant uses the muted background', (tester) async {
@@ -382,9 +392,9 @@ void main() {
 
       expect(tester.getSize(find.byType(ShadItemMedia)), const Size(48, 48));
       expect(
-        DefaultTextStyle.of(tester.element(find.text('Custom title')))
-            .style
-            .fontSize,
+        DefaultTextStyle.of(
+          tester.element(find.text('Custom title')),
+        ).style.fontSize,
         20,
       );
     });
@@ -450,10 +460,9 @@ void main() {
         ),
       );
 
-      double titleFontSize() =>
-          DefaultTextStyle.of(tester.element(find.text('Custom title')))
-              .style
-              .fontSize!;
+      double titleFontSize() => DefaultTextStyle.of(
+        tester.element(find.text('Custom title')),
+      ).style.fontSize!;
 
       expect(titleFontSize(), 12);
 
@@ -488,7 +497,10 @@ void main() {
       var pressed = 0;
       await tester.pumpWidget(
         createTestWidget(
-          ShadItem(onPressed: () => pressed++, title: const Text('Title')),
+          ShadItem(
+            onPressed: () => pressed++,
+            title: const Text('Title'),
+          ),
         ),
       );
 
@@ -956,7 +968,10 @@ void main() {
           createTestWidget(
             const ShadItem(
               title: Text('Title'),
-              actions: SizedBox.square(dimension: 50, key: ValueKey('actions')),
+              actions: SizedBox.square(
+                dimension: 50,
+                key: ValueKey('actions'),
+              ),
             ),
           ),
         );
@@ -1313,7 +1328,9 @@ void main() {
       expect(footer.top - header.bottom, 16);
 
       await tester.pumpWidget(
-        createTestWidget(const ShadItem(header: SizedBox(height: 10))),
+        createTestWidget(
+          const ShadItem(header: SizedBox(height: 10)),
+        ),
       );
       // 10 header + 2 * (16 padding + 1 border)
       expect(tester.getSize(find.byType(ShadItem)).height, 44);
@@ -1365,7 +1382,11 @@ void main() {
       expect(buttonSemantics, findsOneWidget);
       expect(
         tester.getSemantics(find.text('Title')),
-        isSemantics(label: 'Title', hasTapAction: true, isFocusable: true),
+        isSemantics(
+          label: 'Title',
+          hasTapAction: true,
+          isFocusable: true,
+        ),
       );
     });
 
@@ -1392,9 +1413,13 @@ void main() {
       await tester.pumpWidget(
         createTestWidget(
           const ShadItem.outline(
-            media: ShadItemMedia.icon(child: Icon(LucideIcons.badgeCheck)),
+            media: ShadItemMedia.icon(
+              child: Icon(LucideIcons.badgeCheck),
+            ),
             title: Text('Basic Item'),
-            description: Text('A simple item with title and description.'),
+            description: Text(
+              'A simple item with title and description.',
+            ),
             actions: ShadButton.outline(
               size: ShadButtonSize.sm,
               child: Text('Action'),
@@ -1403,7 +1428,10 @@ void main() {
         ),
       );
 
-      expect(find.byType(ShadItem), matchesGoldenFile('goldens/item.png'));
+      expect(
+        find.byType(ShadItem),
+        matchesGoldenFile('goldens/item.png'),
+      );
     }, skip: skipItemGoldens);
 
     testWidgets('ShadItem.muted sm matches goldens', (tester) async {
@@ -1431,7 +1459,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         createTestWidget(
-          const Align(child: ShadItemMedia.icon(child: Icon(LucideIcons.user))),
+          const Align(
+            child: ShadItemMedia.icon(child: Icon(LucideIcons.user)),
+          ),
         ),
       );
 
@@ -1464,7 +1494,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         createTestWidget(
-          const Align(child: ShadItemMedia.image(src: 'assets/test_image.png')),
+          const Align(
+            child: ShadItemMedia.image(src: 'assets/test_image.png'),
+          ),
         ),
       );
 

@@ -2,9 +2,10 @@ part of '../input.dart';
 
 class _InputSelectionGestureDetectorBuilder
     extends TextSelectionGestureDetectorBuilder {
-  _InputSelectionGestureDetectorBuilder({required ShadInputState state})
-    : _state = state,
-      super(delegate: state);
+  _InputSelectionGestureDetectorBuilder({
+    required ShadInputState state,
+  }) : _state = state,
+       super(delegate: state);
 
   final ShadInputState _state;
 

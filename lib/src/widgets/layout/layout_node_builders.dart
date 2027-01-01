@@ -236,11 +236,21 @@ Widget buildScrollNode(UiRenderContext context, ZfaScrollNode node) {
     child: axis == Axis.horizontal
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: layoutChildren(context, node, axis: axis, canFlex: false),
+            children: layoutChildren(
+              context,
+              node,
+              axis: axis,
+              canFlex: false,
+            ),
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: layoutChildren(context, node, axis: axis, canFlex: false),
+            children: layoutChildren(
+              context,
+              node,
+              axis: axis,
+              canFlex: false,
+            ),
           ),
   );
 }
@@ -363,7 +373,9 @@ class _ZfaTabsLayoutState extends State<_ZfaTabsLayout> {
   @override
   void initState() {
     super.initState();
-    _controller = ShadTabsController<int>(value: widget.node.initialIndex ?? 0);
+    _controller = ShadTabsController<int>(
+      value: widget.node.initialIndex ?? 0,
+    );
   }
 
   @override

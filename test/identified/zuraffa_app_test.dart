@@ -170,7 +170,9 @@ void main() {
     testWidgets('scaffold messenger resolves inside a route and showSnackBar '
         'succeeds', (tester) async {
       final config = routerFixture().config;
-      await tester.pumpWidget(ZuraffaApp.router(routerConfig: config));
+      await tester.pumpWidget(
+        ZuraffaApp.router(routerConfig: config),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('show snackbar'));
@@ -188,7 +190,9 @@ void main() {
       tester,
     ) async {
       final config = routerFixture().config;
-      await tester.pumpWidget(ZuraffaApp.router(routerConfig: config));
+      await tester.pumpWidget(
+        ZuraffaApp.router(routerConfig: config),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('push page two'));
@@ -330,7 +334,9 @@ void main() {
   group('wraps ShadApp', () {
     testWidgets('mounts the theme so ZfaTheme.of resolves', (tester) async {
       await tester.pumpWidget(
-        const ZuraffaApp(home: Scaffold(body: Text('themed home'))),
+        const ZuraffaApp(
+          home: Scaffold(body: Text('themed home')),
+        ),
       );
       expect(find.text('themed home'), findsOneWidget);
     });
@@ -352,7 +358,9 @@ void main() {
       final seen = <String>[];
       await tester.pumpWidget(
         ZuraffaApp(
-          navigatorObservers: [_RecordingObserver(onPush: seen.add)],
+          navigatorObservers: [
+            _RecordingObserver(onPush: seen.add),
+          ],
           home: Scaffold(
             body: Builder(
               builder: (context) => ZfaButton(
@@ -398,7 +406,10 @@ class _ProbeNavigatorDelegate extends RouterDelegate<Object>
   @override
   Widget build(BuildContext context) {
     buildCount++;
-    return Navigator(pages: List.of(pages), onDidRemovePage: _onDidRemovePage);
+    return Navigator(
+      pages: List.of(pages),
+      onDidRemovePage: _onDidRemovePage,
+    );
   }
 
   void _onDidRemovePage(Page<Object?> page) {

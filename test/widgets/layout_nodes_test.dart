@@ -113,7 +113,9 @@ void main() {
       expect(column.textBaseline, TextBaseline.alphabetic);
     });
 
-    testWidgets('visibleWhen hides a child without a dead gap', (tester) async {
+    testWidgets('visibleWhen hides a child without a dead gap', (
+      tester,
+    ) async {
       await _pump(
         tester,
         ZfaColumnNode.fromTrusted(
@@ -179,7 +181,10 @@ void main() {
       expect(row.mainAxisAlignment, MainAxisAlignment.spaceBetween);
       expect(row.crossAxisAlignment, CrossAxisAlignment.center);
       expect(row.children.whereType<SizedBox>(), hasLength(1));
-      expect(tester.widget<Flexible>(find.byType(Flexible).first).flex, 2);
+      expect(
+        tester.widget<Flexible>(find.byType(Flexible).first).flex,
+        2,
+      );
     });
 
     testWidgets('a breakpoint override of style flex applies', (tester) async {
@@ -238,7 +243,12 @@ void main() {
           mainAxisSpacing: 6,
           crossAxisSpacing: 4,
           childAspectRatio: 1.5,
-          children: [_text('a'), _text('b'), _text('c'), _text('d')],
+          children: [
+            _text('a'),
+            _text('b'),
+            _text('c'),
+            _text('d'),
+          ],
         ),
       );
 
@@ -251,7 +261,9 @@ void main() {
       expect(delegate.childAspectRatio, 1.5);
     });
 
-    testWidgets('clamps non-positive spacing and aspect ratio', (tester) async {
+    testWidgets('clamps non-positive spacing and aspect ratio', (
+      tester,
+    ) async {
       await _pump(
         tester,
         ZfaGridNode.fromTrusted(
@@ -404,7 +416,11 @@ void main() {
       tester,
     ) async {
       final handle = tester.ensureSemantics();
-      await _pump(tester, node(), withScaffold: false);
+      await _pump(
+        tester,
+        node(),
+        withScaffold: false,
+      );
 
       expect(find.text('header'), findsOneWidget);
       expect(find.text('body'), findsOneWidget);
@@ -577,42 +593,47 @@ void main() {
       ],
     );
 
-    testWidgets('hiding the selected tab falls back and notifies listeners', (
-      tester,
-    ) async {
-      await _pump(tester, tabsNode(), params: {'showA': true, 'showC': true});
-      final controller = tester
-          .widget<ShadTabs<int>>(find.byType(ShadTabs<int>).first)
-          .controller!;
-      expect(controller.selected, 0);
+    testWidgets(
+      'hiding the selected tab falls back and notifies listeners',
+      (tester) async {
+        await _pump(
+          tester,
+          tabsNode(),
+          params: {'showA': true, 'showC': true},
+        );
+        final controller = tester
+            .widget<ShadTabs<int>>(find.byType(ShadTabs<int>).first)
+            .controller!;
+        expect(controller.selected, 0);
 
-      var notifications = 0;
-      controller.addListener(() => notifications++);
+        var notifications = 0;
+        controller.addListener(() => notifications++);
 
-      // Live patch hides the selected panel A: the fallback to the first
-      // remaining visible tab (B) must go through the controller's notify
-      // path, not a silent build-time field assignment.
-      await _pump(
-        tester,
-        tabsNode(showA: false),
-        params: {'showA': false, 'showC': true},
-      );
-      await tester.pump();
-      await tester.pump();
+        // Live patch hides the selected panel A: the fallback to the first
+        // remaining visible tab (B) must go through the controller's notify
+        // path, not a silent build-time field assignment.
+        await _pump(
+          tester,
+          tabsNode(showA: false),
+          params: {'showA': false, 'showC': true},
+        );
+        await tester.pump();
+        await tester.pump();
 
-      expect(
-        controller.selected,
-        1,
-        reason: 'falls back to first remaining visible tab B',
-      );
-      expect(
-        notifications,
-        greaterThan(0),
-        reason: 'listener must learn the fallback via select() notify',
-      );
-      expect(find.text('panel-b body'), findsOneWidget);
-      expect(find.text('panel-a body'), findsNothing);
-    });
+        expect(
+          controller.selected,
+          1,
+          reason: 'falls back to first remaining visible tab B',
+        );
+        expect(
+          notifications,
+          greaterThan(0),
+          reason: 'listener must learn the fallback via select() notify',
+        );
+        expect(find.text('panel-b body'), findsOneWidget);
+        expect(find.text('panel-a body'), findsNothing);
+      },
+    );
 
     testWidgets('hiding a non-selected tab leaves the selection alone', (
       tester,

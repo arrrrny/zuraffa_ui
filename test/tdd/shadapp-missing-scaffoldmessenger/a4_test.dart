@@ -8,35 +8,37 @@
 // navigator.
 
 import 'package:flutter_test/flutter_test.dart';
-
 import 'a4_subject.dart' as subject;
 
 void main() {
   group('A4 (AC-4)', () {
-    testWidgets("A4 — the user's builder output, the violation chrome, the "
-        'route-contract observer and `ShadToaster`/`ShadSonner` all remain '
-        'mounted above the navigator.', (tester) async {
-      final evidence = await subject.subject_a4(tester);
+    testWidgets(
+      "A4 — the user's builder output, the violation chrome, the "
+      'route-contract observer and `ShadToaster`/`ShadSonner` all remain '
+      'mounted above the navigator.',
+      (tester) async {
+        final evidence = await subject.subject_a4(tester);
 
-      // The observable outcome (issue #1488): every piece of the shell's
-      // wiring is still mounted above the navigator — asserted outside the
-      // guard.
-      expect(evidence.userBuilderAboveNavigator, isTrue);
-      expect(evidence.chromeAboveNavigator, isTrue);
-      expect(evidence.toasterAboveNavigator, isTrue);
-      expect(evidence.sonnerAboveNavigator, isTrue);
-      expect(
-        evidence.contractObserverReported,
-        isTrue,
-        reason:
-            'an unnamed push must still be reported by the '
-            'route-contract observer',
-      );
-      expect(
-        evidence.userObserverNotified,
-        isTrue,
-        reason: 'user navigator observers must stay merged',
-      );
-    });
+        // The observable outcome (issue #1488): every piece of the shell's
+        // wiring is still mounted above the navigator — asserted outside the
+        // guard.
+        expect(evidence.userBuilderAboveNavigator, isTrue);
+        expect(evidence.chromeAboveNavigator, isTrue);
+        expect(evidence.toasterAboveNavigator, isTrue);
+        expect(evidence.sonnerAboveNavigator, isTrue);
+        expect(
+          evidence.contractObserverReported,
+          isTrue,
+          reason:
+              'an unnamed push must still be reported by the '
+              'route-contract observer',
+        );
+        expect(
+          evidence.userObserverNotified,
+          isTrue,
+          reason: 'user navigator observers must stay merged',
+        );
+      },
+    );
   });
 }

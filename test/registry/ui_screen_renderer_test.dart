@@ -118,7 +118,10 @@ void main() {
       expect(find.byType(ZfaContractMarker), findsNWidgets(3));
       expect(find.bySemanticsIdentifier('collection.list'), findsOneWidget);
       expect(find.bySemanticsIdentifier('display.first'), findsOneWidget);
-      expect(find.bySemanticsIdentifier('interactive.button'), findsOneWidget);
+      expect(
+        find.bySemanticsIdentifier('interactive.button'),
+        findsOneWidget,
+      );
       handle.dispose();
     });
 
@@ -180,7 +183,10 @@ void main() {
         ),
       );
       expect(withDocument.localParams, <String, Object?>{'tab': 2});
-      expect(() => withDocument.localParams['tab'] = 3, throwsUnsupportedError);
+      expect(
+        () => withDocument.localParams['tab'] = 3,
+        throwsUnsupportedError,
+      );
 
       final withoutDocument = UiRenderContext(
         controller: _TestController(),

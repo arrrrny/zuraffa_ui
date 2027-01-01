@@ -38,7 +38,10 @@ class ShadScrollBehavior extends ScrollBehavior {
             );
           case TargetPlatform.linux:
           case TargetPlatform.windows:
-            return Scrollbar(controller: details.controller, child: child);
+            return Scrollbar(
+              controller: details.controller,
+              child: child,
+            );
           case TargetPlatform.android:
           case TargetPlatform.fuchsia:
             return child;

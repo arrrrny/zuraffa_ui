@@ -120,7 +120,10 @@ class _ActionHarnessState extends State<_ActionHarness> {
                     for (var index = 0; index < 50; index++)
                       ZfaContractMarker(
                         contractId: 'row.$index',
-                        child: SizedBox(height: 60, child: Text('row $index')),
+                        child: SizedBox(
+                          height: 60,
+                          child: Text('row $index'),
+                        ),
                       ),
                   ],
                 ),

@@ -230,7 +230,9 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
               fontSize: 13,
             ),
             descriptionStyle: theme.primaryToastTheme.descriptionStyle
-                ?.copyWith(fontSize: 13),
+                ?.copyWith(
+                  fontSize: 13,
+                ),
           ),
           destructiveToastTheme: theme.destructiveToastTheme.copyWith(
             closeIcon: const SizedBox.shrink(),
@@ -239,7 +241,9 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
               fontSize: 13,
             ),
             descriptionStyle: theme.destructiveToastTheme.descriptionStyle
-                ?.copyWith(fontSize: 13),
+                ?.copyWith(
+                  fontSize: 13,
+                ),
           ),
         ),
         child: ValueListenableBuilder(
@@ -351,7 +355,10 @@ class ShadSonnerState extends State<ShadSonner> with TickerProviderStateMixin {
                                         begin: Offset.zero,
                                         end: Offset(0, -0.10),
                                       ),
-                                      FadeEffect(begin: 1, end: 0),
+                                      FadeEffect(
+                                        begin: 1,
+                                        end: 0,
+                                      ),
                                     ],
                                     Alignment.topLeft ||
                                     Alignment.centerLeft ||
@@ -467,7 +474,10 @@ class SonnerBoxy extends BoxyDelegate {
     }
 
     // Step 2: Determine the max width of the layout
-    final maxWidth = math.max(widths.reduce(math.max), constraints.maxWidth);
+    final maxWidth = math.max(
+      widths.reduce(math.max),
+      constraints.maxWidth,
+    );
 
     final frontToastHeight = heights.last;
 
@@ -487,7 +497,10 @@ class SonnerBoxy extends BoxyDelegate {
                 (naturalHeight - frontToastHeight) * animation.value;
 
       child.layout(
-        constraints.copyWith(minHeight: targetHeight, maxHeight: targetHeight),
+        constraints.copyWith(
+          minHeight: targetHeight,
+          maxHeight: targetHeight,
+        ),
       );
     }
 

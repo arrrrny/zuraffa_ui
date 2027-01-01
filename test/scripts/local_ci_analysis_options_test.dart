@@ -20,10 +20,11 @@ void main() {
     Future<Directory> sandboxWithWorkflow(String stepsYaml) async {
       final sandbox = await Directory.systemTemp.createTemp('issue38_ci_');
       addTearDown(() => sandbox.delete(recursive: true));
-      Directory('${sandbox.path}/.github/workflows')
-          .createSync(recursive: true);
-      File('${sandbox.path}/.github/workflows/poison.yaml')
-          .writeAsStringSync('''
+      Directory(
+        '${sandbox.path}/.github/workflows',
+      ).createSync(recursive: true);
+      File('${sandbox.path}/.github/workflows/poison.yaml').writeAsStringSync(
+        '''
 name: Poison
 on: push
 jobs:
@@ -31,7 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-$stepsYaml''');
+$stepsYaml''',
+      );
       return sandbox;
     }
 
@@ -42,9 +44,16 @@ $stepsYaml''');
       final script = File('scripts/local_ci.sh').absolute.path;
       final result = await Process.run(
         'bash',
-        <String>[script, '--event', 'push'],
+        <String>[
+          script,
+          '--event',
+          'push',
+        ],
         workingDirectory: sandbox.path,
-        environment: {...Platform.environment, 'LOCAL_CI_ROOT': sandbox.path},
+        environment: {
+          ...Platform.environment,
+          'LOCAL_CI_ROOT': sandbox.path,
+        },
       );
       return (result.exitCode, '${result.stdout}${result.stderr}');
     }
@@ -57,7 +66,9 @@ $stepsYaml''');
         run: |
           printf 'analyzer:\n  exclude:\n    - build/**\n    - web/**\n' > analysis_options.yaml
 ''');
-        File('${sandbox.path}/analysis_options.yaml').writeAsStringSync(
+        File(
+          '${sandbox.path}/analysis_options.yaml',
+        ).writeAsStringSync(
           'analyzer:\n  errors:\n    deprecated_member_use: ignore\n',
         );
 
@@ -83,17 +94,19 @@ $stepsYaml''');
           printf 'analyzer:\n  exclude:\n    - build/**\n    - web/**\n' > playground/analysis_options.yaml
 ''');
       Directory('${sandbox.path}/playground').createSync();
-      File('${sandbox.path}/playground/analysis_options.yaml')
-          .writeAsStringSync(
-            'analyzer:\n  errors:\n    deprecated_member_use: ignore\n',
-          );
+      File(
+        '${sandbox.path}/playground/analysis_options.yaml',
+      ).writeAsStringSync(
+        'analyzer:\n  errors:\n    deprecated_member_use: ignore\n',
+      );
 
       final (code, output) = await runLocalCi(sandbox);
 
       expect(code, 0, reason: output);
       expect(
-        File('${sandbox.path}/playground/analysis_options.yaml')
-            .readAsStringSync(),
+        File(
+          '${sandbox.path}/playground/analysis_options.yaml',
+        ).readAsStringSync(),
         'analyzer:\n  errors:\n    deprecated_member_use: ignore\n',
         reason:
             'the #38 repro is playground/analysis_options.yaml rewritten under '

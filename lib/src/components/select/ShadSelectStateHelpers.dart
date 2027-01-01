@@ -77,7 +77,10 @@ mixin _ShadSelectStateHelpers<T> on State<ShadSelect<T>> {
       }
       final effectiveClearSearchOnClose =
           widget.clearSearchOnClose ??
-          ShadTheme.of(context, listen: false).selectTheme.clearSearchOnClose ??
+          ShadTheme.of(
+            context,
+            listen: false,
+          ).selectTheme.clearSearchOnClose ??
           true;
 
       if (effectiveClearSearchOnClose) {

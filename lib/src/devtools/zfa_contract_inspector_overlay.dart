@@ -1,7 +1,6 @@
 library;
 
 import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
@@ -179,7 +178,10 @@ final class _ZfaContractInspectorOverlayState
             left: 0,
             right: 0,
             bottom: 0,
-            child: SafeArea(top: false, child: _detailsPanel(selected)),
+            child: SafeArea(
+              top: false,
+              child: _detailsPanel(selected),
+            ),
           ),
       ],
     );

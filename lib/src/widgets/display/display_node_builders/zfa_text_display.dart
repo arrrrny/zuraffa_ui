@@ -332,7 +332,11 @@ String formatZfaMoney(
   final fraction = digits == 0
       ? ''
       : '${layout.symbols.DECIMAL_SEP}'
-            '${_localizedMinorDigits((magnitude % scale).toInt(), digits, layout)}';
+            '${_localizedMinorDigits(
+              (magnitude % scale).toInt(),
+              digits,
+              layout,
+            )}';
   final negative = money.amountMinor < 0;
   return '${negative ? layout.negativePrefix : layout.positivePrefix}'
       '$major$fraction'
@@ -533,15 +537,21 @@ class ZfaAlertDisplay extends StatelessWidget {
               title: titleWidget,
               description: textWidget,
             )
-          : ShadAlert(icon: icon, title: titleWidget, description: textWidget);
+          : ShadAlert(
+              icon: icon,
+              title: titleWidget,
+              description: textWidget,
+            );
     }
 
     return _bound(
       binding: node.bind,
       resolverFor: resolverFor,
       fallback: alert(title: node.title, text: node.text),
-      builder: (value) =>
-          alert(title: node.title, text: value == null ? node.text : '$value'),
+      builder: (value) => alert(
+        title: node.title,
+        text: value == null ? node.text : '$value',
+      ),
     );
   }
 }

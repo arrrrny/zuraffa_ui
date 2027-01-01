@@ -16,10 +16,11 @@ void main() {
       Directory sandbox,
       String stepsYaml,
     ) async {
-      Directory('${sandbox.path}/.github/workflows')
-          .createSync(recursive: true);
-      File('${sandbox.path}/.github/workflows/poison.yaml')
-          .writeAsStringSync('''
+      Directory(
+        '${sandbox.path}/.github/workflows',
+      ).createSync(recursive: true);
+      File('${sandbox.path}/.github/workflows/poison.yaml').writeAsStringSync(
+        '''
 name: Poison
 on: push
 jobs:
@@ -27,7 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-$stepsYaml''');
+$stepsYaml''',
+      );
       // A run step needs the sandbox to exist as its working directory.
       File('${sandbox.path}/.gitignore').writeAsStringSync('');
       final script = File('scripts/local_ci.sh').absolute.path;
@@ -35,7 +37,10 @@ $stepsYaml''');
         'bash',
         <String>[script, '--event', 'push'],
         workingDirectory: sandbox.path,
-        environment: {...Platform.environment, 'LOCAL_CI_ROOT': sandbox.path},
+        environment: {
+          ...Platform.environment,
+          'LOCAL_CI_ROOT': sandbox.path,
+        },
       );
       return (result.exitCode, '${result.stdout}${result.stderr}');
     }

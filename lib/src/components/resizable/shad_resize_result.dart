@@ -1,7 +1,11 @@
 part of '../resizable.dart';
 
 /// The result of resizing a panel
-enum ShadResizeResult { success, failedLeading, failedTrailing }
+enum ShadResizeResult {
+  success,
+  failedLeading,
+  failedTrailing,
+}
 
 /// The size information of a panel
 class ShadPanelInfo {

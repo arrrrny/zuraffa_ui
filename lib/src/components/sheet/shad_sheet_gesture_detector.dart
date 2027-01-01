@@ -45,28 +45,30 @@ class ShadSheetGestureDetector extends StatelessWidget {
           VerticalDragGestureRecognizer:
               GestureRecognizerFactoryWithHandlers<
                 VerticalDragGestureRecognizer
-              >(() => VerticalDragGestureRecognizer(debugOwner: this), (
-                VerticalDragGestureRecognizer instance,
-              ) {
-                instance
-                  ..onStart = onDragStart
-                  ..onUpdate = onDragUpdate
-                  ..onEnd = onDragEnd
-                  ..onlyAcceptDragOnThreshold = true;
-              }),
+              >(
+                () => VerticalDragGestureRecognizer(debugOwner: this),
+                (VerticalDragGestureRecognizer instance) {
+                  instance
+                    ..onStart = onDragStart
+                    ..onUpdate = onDragUpdate
+                    ..onEnd = onDragEnd
+                    ..onlyAcceptDragOnThreshold = true;
+                },
+              ),
         if (side == ShadSheetSide.left || side == ShadSheetSide.right)
           HorizontalDragGestureRecognizer:
               GestureRecognizerFactoryWithHandlers<
                 HorizontalDragGestureRecognizer
-              >(() => HorizontalDragGestureRecognizer(debugOwner: this), (
-                HorizontalDragGestureRecognizer instance,
-              ) {
-                instance
-                  ..onStart = onDragStart
-                  ..onUpdate = onDragUpdate
-                  ..onEnd = onDragEnd
-                  ..onlyAcceptDragOnThreshold = true;
-              }),
+              >(
+                () => HorizontalDragGestureRecognizer(debugOwner: this),
+                (HorizontalDragGestureRecognizer instance) {
+                  instance
+                    ..onStart = onDragStart
+                    ..onUpdate = onDragUpdate
+                    ..onEnd = onDragEnd
+                    ..onlyAcceptDragOnThreshold = true;
+                },
+              ),
       },
       child: child,
     );
@@ -168,7 +170,9 @@ class ShadSheetLayoutWithSizeListener extends SingleChildRenderObjectWidget {
   final ShadSheetSide side;
 
   @override
-  RenderSheetLayoutWithSizeListener createRenderObject(BuildContext context) {
+  RenderSheetLayoutWithSizeListener createRenderObject(
+    BuildContext context,
+  ) {
     return RenderSheetLayoutWithSizeListener(
       onChildSizeChanged: onChildSizeChanged,
       animationValue: animationValue,

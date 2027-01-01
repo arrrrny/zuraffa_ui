@@ -8,7 +8,11 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 void main() {
   // Helper method to create a test widget wrapped in ShadApp and Scaffold
   Widget createTestWidget(Widget child) {
-    return ShadApp(home: Scaffold(body: child));
+    return ShadApp(
+      home: Scaffold(
+        body: child,
+      ),
+    );
   }
 
   group('ShadButton', () {
@@ -16,7 +20,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadButton(child: Text('Primary Button'))),
+        createTestWidget(
+          const ShadButton(
+            child: Text('Primary Button'),
+          ),
+        ),
       );
 
       // Check if the child content renders
@@ -37,7 +45,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         createTestWidget(
-          const ShadButton.destructive(child: Text('Destructive Button')),
+          const ShadButton.destructive(
+            child: Text('Destructive Button'),
+          ),
         ),
       );
 
@@ -54,7 +64,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         createTestWidget(
-          const ShadButton.outline(child: Text('Outline Button')),
+          const ShadButton.outline(
+            child: Text('Outline Button'),
+          ),
         ),
       );
 
@@ -71,7 +83,9 @@ void main() {
     ) async {
       await tester.pumpWidget(
         createTestWidget(
-          const ShadButton.secondary(child: Text('Secondary Button')),
+          const ShadButton.secondary(
+            child: Text('Secondary Button'),
+          ),
         ),
       );
 
@@ -85,7 +99,11 @@ void main() {
 
     testWidgets('renders ghost variant correctly', (WidgetTester tester) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadButton.ghost(child: Text('Ghost Button'))),
+        createTestWidget(
+          const ShadButton.ghost(
+            child: Text('Ghost Button'),
+          ),
+        ),
       );
 
       // Check if the child content renders
@@ -98,7 +116,11 @@ void main() {
 
     testWidgets('renders link variant correctly', (WidgetTester tester) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadButton.link(child: Text('Link Button'))),
+        createTestWidget(
+          const ShadButton.link(
+            child: Text('Link Button'),
+          ),
+        ),
       );
 
       // Check if the child content renders
@@ -389,7 +411,10 @@ void main() {
         ),
       );
 
-      expect(find.byType(ShadButton), matchesGoldenFile('goldens/button.png'));
+      expect(
+        find.byType(ShadButton),
+        matchesGoldenFile('goldens/button.png'),
+      );
     });
 
     testWidgets('ShadButton.destructive matches goldens', (tester) async {

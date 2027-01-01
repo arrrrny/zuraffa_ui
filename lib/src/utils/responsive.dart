@@ -100,13 +100,17 @@ class ShadBreakpointXXL extends ShadBreakpoint {
   const ShadBreakpointXXL(super.value);
 }
 
-typedef ResponsiveWidgetBuilder = Widget Function(
-  BuildContext context,
-  ShadBreakpoint breakpoint,
-);
+typedef ResponsiveWidgetBuilder =
+    Widget Function(
+      BuildContext context,
+      ShadBreakpoint breakpoint,
+    );
 
 class ShadResponsiveBuilder extends StatelessWidget {
-  const ShadResponsiveBuilder({super.key, required this.builder});
+  const ShadResponsiveBuilder({
+    super.key,
+    required this.builder,
+  });
 
   final ResponsiveWidgetBuilder builder;
 

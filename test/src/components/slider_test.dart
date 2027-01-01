@@ -52,7 +52,10 @@ void main() {
         createTestWidget(const ShadSlider(initialValue: 33, max: 100)),
       );
 
-      expect(find.byType(ShadSlider), matchesGoldenFile('goldens/slider.png'));
+      expect(
+        find.byType(ShadSlider),
+        matchesGoldenFile('goldens/slider.png'),
+      );
     });
   });
 

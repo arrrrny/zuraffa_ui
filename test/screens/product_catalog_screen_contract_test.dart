@@ -112,7 +112,9 @@ void main() {
       switch (scheme) {
         case 'store':
         case 'store-query':
-          final segments = Uri.decodeFull(rest.split('?').first).split('/');
+          final segments = Uri.decodeFull(
+            rest.split('?').first,
+          ).split('/');
           final entity = segments.first;
           expect(
             entities.keys,

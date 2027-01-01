@@ -171,12 +171,15 @@ void main() {
     });
 
     test('a progress payload cannot carry an image source', () {
-      final decoded = ZfaProgressNode.fromWire(<String, Object?>{
-        'nodeType': 'zfa_progress_node',
-        'contractId': 'display.progress',
-        'value': 0.4,
-        'src': 'https://example.invalid/a.png',
-      }, mode: ZorphyWireMode.strict);
+      final decoded = ZfaProgressNode.fromWire(
+        <String, Object?>{
+          'nodeType': 'zfa_progress_node',
+          'contractId': 'display.progress',
+          'value': 0.4,
+          'src': 'https://example.invalid/a.png',
+        },
+        mode: ZorphyWireMode.strict,
+      );
 
       expect(decoded.isOk, isFalse);
       final error = decoded.fold(

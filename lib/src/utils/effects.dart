@@ -55,7 +55,10 @@ class PaddingEffect extends Effect<double> {
     EffectEntry entry,
   ) {
     final animation = buildAnimation(controller, entry);
-    return Padding(padding: padding * animation.value, child: child);
+    return Padding(
+      padding: padding * animation.value,
+      child: child,
+    );
   }
 
   final EdgeInsetsGeometry padding;

@@ -129,7 +129,9 @@ class _RenderShadItemRow extends RenderBox
       try {
         width = math.max(
           width,
-          (child as RenderBox).getMinIntrinsicWidth(height ?? double.infinity),
+          (child as RenderBox).getMinIntrinsicWidth(
+            height ?? double.infinity,
+          ),
         );
         // FlutterError is an Error; the ignore below is intentional.
         // ignore: avoid_catching_errors

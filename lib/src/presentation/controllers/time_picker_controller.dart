@@ -10,7 +10,12 @@ class ShadTimePickerController extends ChangeNotifier {
   /// Creates a [ShadTimePickerController].
   ///
   /// Allows specifying initial hour, minute, second, and period.
-  ShadTimePickerController({this.hour, this.minute, this.second, this.period});
+  ShadTimePickerController({
+    this.hour,
+    this.minute,
+    this.second,
+    this.period,
+  });
 
   /// Creates a [ShadTimePickerController] initialized with a [ShadTimeOfDay]
   /// object.

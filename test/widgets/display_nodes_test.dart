@@ -6,6 +6,7 @@
 // leaf's text.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 import 'package:zuraffa_ui/src/app.dart';
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
@@ -212,6 +213,16 @@ void main() {
       );
       final icon = tester.widget<Icon>(find.byType(Icon));
       expect(icon.size, 20);
+      expect(icon.icon, LucideIcons.shoppingCart);
+    });
+
+    testWidgets('an unknown icon falls back to circleAlert', (tester) async {
+      await pump(
+        tester,
+        _display(displayType: 'icon', icon: 'nonexistent-icon', size: 20),
+      );
+      final icon = tester.widget<Icon>(find.byType(Icon));
+      expect(icon.icon, LucideIcons.circleAlert);
     });
 
     testWidgets('progress renders its value, null when indeterminate', (
@@ -307,7 +318,9 @@ void main() {
               child: const Directionality(
                 textDirection: TextDirection.ltr,
                 child: MediaQuery(
-                  data: MediaQueryData(textScaler: TextScaler.linear(1.3)),
+                  data: MediaQueryData(
+                    textScaler: TextScaler.linear(1.3),
+                  ),
                   child: Padding(
                     padding: EdgeInsets.all(12),
                     // The listing-grid cell: a thumbnail beside a flexible
@@ -495,7 +508,10 @@ void main() {
           timeZoneId: 'Europe/Berlin',
           isRtl: false,
         );
-        expect(formatZfaMoney(usd, market: market), contains('1.234.567,89'));
+        expect(
+          formatZfaMoney(usd, market: market),
+          contains('1.234.567,89'),
+        );
         // The sign layout is the locale's, not a hand-written '-'.
         expect(
           formatZfaMoney(
@@ -681,7 +697,10 @@ void main() {
     testWidgets('a bound leaf follows a single-field patch in one frame', (
       tester,
     ) async {
-      await pump(tester, _display(bind: 'store:UiScreenDocument/home/title'));
+      await pump(
+        tester,
+        _display(bind: 'store:UiScreenDocument/home/title'),
+      );
       expect(find.text('Hello'), findsOneWidget);
 
       store.patch(
@@ -711,7 +730,9 @@ void main() {
                     screenId: 'home',
                     title: 'Home',
                     schemaVersion: 1,
-                    root: _display(bind: 'store:UiScreenDocument/home/title'),
+                    root: _display(
+                      bind: 'store:UiScreenDocument/home/title',
+                    ),
                     initialLocalParams: const <String, Object?>{},
                   ),
                   controller: _TestController(),

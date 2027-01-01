@@ -1,7 +1,10 @@
 part of '../toast.dart';
 
 /// Variants available for the [ShadToast] widget.
-enum ShadToastVariant { primary, destructive }
+enum ShadToastVariant {
+  primary,
+  destructive,
+}
 
 /// A customizable toast notification widget.
 ///

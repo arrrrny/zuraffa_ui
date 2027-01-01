@@ -6,7 +6,11 @@ part of 'package:zuraffa_ui/src/components/item.dart';
 /// {@endtemplate}
 class ShadItemContent extends StatelessWidget {
   /// {@macro ShadItemContent}
-  const ShadItemContent({super.key, required this.children, this.spacing});
+  const ShadItemContent({
+    super.key,
+    required this.children,
+    this.spacing,
+  });
 
   /// {@template ShadItemContent.children}
   /// The widgets to stack vertically.
@@ -35,7 +39,11 @@ class ShadItemContent extends StatelessWidget {
 /// {@endtemplate}
 class ShadItemTitle extends StatelessWidget {
   /// {@macro ShadItemTitle}
-  const ShadItemTitle({super.key, required this.child, this.style});
+  const ShadItemTitle({
+    super.key,
+    required this.child,
+    this.style,
+  });
 
   /// {@template ShadItemTitle.child}
   /// The title widget, usually a [Text].
@@ -106,7 +114,11 @@ class ShadItemDescription extends StatelessWidget {
 /// {@endtemplate}
 class ShadItemActions extends StatelessWidget {
   /// {@macro ShadItemActions}
-  const ShadItemActions({super.key, required this.children, this.spacing});
+  const ShadItemActions({
+    super.key,
+    required this.children,
+    this.spacing,
+  });
 
   /// {@template ShadItemActions.children}
   /// The actions to display.

@@ -34,7 +34,9 @@ class ShadFormBuilderTimePickerState
   }
 
   @override
-  void didUpdateWidget(covariant ShadTimePickerFormField oldWidget) {
+  void didUpdateWidget(
+    covariant ShadTimePickerFormField oldWidget,
+  ) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
       // The widget now supplies its own controller: drop the internal one.

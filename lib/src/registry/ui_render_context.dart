@@ -200,16 +200,25 @@ final class UiRenderContext {
     return host;
   }
 
-  /// Compiled `visibleWhen` expressions, one per `(node, source)`.
+  /// Hard cap on cached `visibleWhen` expressions.
   ///
-  /// `isNodeVisible` runs for every node on every rebuild. Recompiling there
-  /// minted a fresh `ZfaComputed` (owned by the node) and a fresh bound signal
-  /// per frame, and neither has a dispose: the computeds accumulated in the
-  /// node's owner island for its whole lifetime. Caching the expression keeps
-  /// its bindings alive with it, so the graph grows once per node instead of
-  /// once per frame. The cache dies with this context (see [dispose]).
-  final Map<(UiNode, String), _CachedVisibility> _visibility =
-      <(UiNode, String), _CachedVisibility>{};
+  /// Once the cache would exceed it, the least-recently-used entry is evicted
+  /// and disposed (releasing its `UiExpression` and `ZfaBoundSignal` bindings),
+  /// so live patches that introduce and drop nodes can't grow the cache without
+  /// bound (arrrrny/zuraffa_ui#506).
+  static const int maxVisibilityEntries = 256;
+
+  /// Compiled `visibleWhen` expressions, one per `(node, source)`, most-recent
+  /// last.
+  ///
+  /// `isNodeVisible` runs for every node on every rebuild. Caching the
+  /// expression keeps its bindings alive with it, so the graph grows once per
+  /// distinct `(node, source)` instead of once per frame. The cache is a
+  /// bounded LRU: on a hit the entry is promoted to most-recent, and when a new
+  /// entry would exceed [maxVisibilityEntries] the least-recently-used entry is
+  /// evicted and disposed. The cache dies with this context (see [dispose]).
+  final LinkedHashMap<(UiNode, String), _CachedVisibility> _visibility =
+      LinkedHashMap<(UiNode, String), _CachedVisibility>();
 
   /// Whether [node] should render, evaluating its `visibleWhen` expression.
   ///
@@ -223,13 +232,17 @@ final class UiRenderContext {
     if (source == null || source.isEmpty) {
       return true;
     }
-    final cached = _visibility[(node, source)];
+    final key = (node, source);
+    final cached = _visibility[key];
     if (cached != null) {
+      // Promote to most-recent so eviction drops the least-recently-used.
+      _visibility.remove(key);
+      _visibility[key] = cached;
       return cached.expression.value.value;
     }
     final bindings = <ZfaBoundSignal>[];
     final expression = UiExpressionEvaluator(
-      owner: node,
+      owner: this,
       resolve: (reference) {
         if (reference.startsWith('ui:')) {
           final pointer = reference.substring(3);
@@ -242,8 +255,20 @@ final class UiRenderContext {
         return bound.value;
       },
     ).compile(source);
-    _visibility[(node, source)] = _CachedVisibility(expression, bindings);
+    _visibility[key] = _CachedVisibility(expression, bindings);
+    _evictOverflow();
     return expression.value.value;
+  }
+
+  /// Evicts and disposes least-recently-used entries past
+  /// [maxVisibilityEntries] so the cache cannot grow without bound
+  /// (arrrrny/zuraffa_ui#506).
+  void _evictOverflow() {
+    while (_visibility.length > maxVisibilityEntries) {
+      final lruKey = _visibility.keys.first;
+      final lru = _visibility.remove(lruKey);
+      lru?.dispose();
+    }
   }
 
   /// The compiled `visibleWhen` expressions currently cached.
@@ -289,9 +314,9 @@ final class _CachedVisibility {
       bound.dispose();
     }
     bindings.clear();
-    // The expression is minted here (UiExpressionEvaluator.compile), so this
-    // owner disposes it. Both disposals are idempotent, so a caller that
-    // already disposed one of them is not double-disposed.
+    // The expression is minted here (UiExpressionEvaluator.compile) and owned
+    // by the context, so this entry disposes it. Both disposals are idempotent,
+    // so a caller that already disposed one of them is not double-disposed.
     expression.dispose();
   }
 }

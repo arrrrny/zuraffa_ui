@@ -10,7 +10,11 @@ import 'package:zuraffa_ui/src/theme/components/decorator.dart';
 void main() {
   // Helper method to create a test widget wrapped in ShadApp and Scaffold
   Widget createTestWidget(Widget child) {
-    return ShadApp(home: Scaffold(body: child));
+    return ShadApp(
+      home: Scaffold(
+        body: child,
+      ),
+    );
   }
 
   group('ShadRadioGroup and ShadRadio', () {
@@ -510,33 +514,34 @@ void main() {
       },
     );
 
-    testWidgets('form field initialValue updates the internal controller', (
-      tester,
-    ) async {
-      Widget field(String? initialValue) {
-        return createTestWidget(
-          ShadRadioGroupFormField<String>(
-            initialValue: initialValue,
-            items: items,
-          ),
-        );
-      }
+    testWidgets(
+      'form field initialValue updates the internal controller',
+      (tester) async {
+        Widget field(String? initialValue) {
+          return createTestWidget(
+            ShadRadioGroupFormField<String>(
+              initialValue: initialValue,
+              items: items,
+            ),
+          );
+        }
 
-      await tester.pumpWidget(field('a'));
+        await tester.pumpWidget(field('a'));
 
-      ShadRadioController<String> internal() {
-        return tester
-            .state<ShadFormBuilderRadioGroupState<String>>(
-              find.byType(ShadRadioGroupFormField<String>),
-            )
-            .controller;
-      }
+        ShadRadioController<String> internal() {
+          return tester
+              .state<ShadFormBuilderRadioGroupState<String>>(
+                find.byType(ShadRadioGroupFormField<String>),
+              )
+              .controller;
+        }
 
-      expect(internal().value, 'a');
+        expect(internal().value, 'a');
 
-      await tester.pumpWidget(field('c'));
-      expect(internal().value, 'c');
-    });
+        await tester.pumpWidget(field('c'));
+        expect(internal().value, 'c');
+      },
+    );
 
     testWidgets(
       'form field initialValue change does not call onChanged during build',

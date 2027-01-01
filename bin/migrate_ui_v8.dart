@@ -166,8 +166,9 @@ Future<void> main(List<String> arguments) async {
         }
         if (needsBackup) await _writeAtomically(backup, entry.source);
       }
-      final migrated = const JsonEncoder.withIndent('  ')
-          .convert(result.migratedWire());
+      final migrated = const JsonEncoder.withIndent(
+        '  ',
+      ).convert(result.migratedWire());
       await _writeAtomically(target, '$migrated\n');
       if (!asJson) stdout.writeln('WROTE   $file -> ${target.path}');
     } else if (!asJson) {

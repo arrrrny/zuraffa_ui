@@ -220,7 +220,13 @@ class ZfaToolbar extends StatelessWidget {
         color: scheme.muted.withValues(alpha: 0.4),
         border: Border(top: BorderSide(color: scheme.border)),
       ),
-      child: Row(children: [...items, const Spacer(), ?trailing]),
+      child: Row(
+        children: [
+          ...items,
+          const Spacer(),
+          ?trailing,
+        ],
+      ),
     );
   }
 }

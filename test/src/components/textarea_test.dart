@@ -12,7 +12,9 @@ void main() {
     testWidgets('ShadTextarea matches golden', (tester) async {
       await tester.pumpWidget(
         createTestWidget(
-          const ShadTextarea(placeholder: Text('Enter your message')),
+          const ShadTextarea(
+            placeholder: Text('Enter your message'),
+          ),
         ),
       );
 

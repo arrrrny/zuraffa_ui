@@ -7,7 +7,11 @@ import 'package:zuraffa_ui/src/theme/theme.dart';
 void main() {
   // Helper method to create a test widget wrapped in ShadApp and Scaffold
   Widget createTestWidget(Widget child) {
-    return ShadApp(home: Scaffold(body: child));
+    return ShadApp(
+      home: Scaffold(
+        body: child,
+      ),
+    );
   }
 
   group('ShadCard', () {
@@ -75,7 +79,10 @@ void main() {
       const customPadding = EdgeInsets.all(40);
       await tester.pumpWidget(
         createTestWidget(
-          const ShadCard(padding: customPadding, child: Text('Padded Card')),
+          const ShadCard(
+            padding: customPadding,
+            child: Text('Padded Card'),
+          ),
         ),
       );
 
@@ -180,7 +187,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadCard(child: Text('Minimal Card'))),
+        createTestWidget(
+          const ShadCard(
+            child: Text('Minimal Card'),
+          ),
+        ),
       );
 
       expect(find.byIcon(Icons.star), findsNothing); // No leading
@@ -192,7 +203,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        createTestWidget(const ShadCard(child: Text('Default Styled Card'))),
+        createTestWidget(
+          const ShadCard(
+            child: Text('Default Styled Card'),
+          ),
+        ),
       );
 
       // Check Container uses default padding and theme styles
@@ -226,7 +241,10 @@ void main() {
         ),
       );
 
-      expect(find.byType(ShadCard), matchesGoldenFile('goldens/card.png'));
+      expect(
+        find.byType(ShadCard),
+        matchesGoldenFile('goldens/card.png'),
+      );
     });
   });
 }

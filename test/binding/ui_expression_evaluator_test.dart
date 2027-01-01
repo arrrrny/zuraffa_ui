@@ -209,7 +209,10 @@ void main() {
 
     test('enabledWhen toggles with a single boolean signal', () {
       final enabled = ZfaSignal<bool>(owner, false);
-      final expression = compile('ui:/enabled', resolve: (_) => enabled.value);
+      final expression = compile(
+        'ui:/enabled',
+        resolve: (_) => enabled.value,
+      );
       expect(valueOf(expression), isFalse);
       enabled.value = true;
       expect(valueOf(expression), isTrue);
@@ -525,8 +528,9 @@ void main() {
   });
 
   test('the evaluator uses no mirrors and no dynamic property maps', () {
-    final source = File('lib/src/binding/ui_expression_evaluator.dart')
-        .readAsStringSync();
+    final source = File(
+      'lib/src/binding/ui_expression_evaluator.dart',
+    ).readAsStringSync();
     expect(source, isNot(contains('dart:mirrors')));
     expect(source, isNot(matches(RegExp(r'\bdynamic\b'))));
     expect(source, isNot(contains('Function.apply')));

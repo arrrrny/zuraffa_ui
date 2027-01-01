@@ -93,14 +93,18 @@ void main() {
                 ShadTableCell(
                   child: Text(
                     invoice.invoice,
-                    style: const TextStyle(fontWeight: FontWeight.w500),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
                 ShadTableCell(child: Text(invoice.paymentStatus)),
                 ShadTableCell(child: Text(invoice.paymentMethod)),
                 ShadTableCell(
                   alignment: Alignment.centerRight,
-                  child: Text(invoice.totalAmount),
+                  child: Text(
+                    invoice.totalAmount,
+                  ),
                 ),
               ],
             ),
@@ -108,7 +112,10 @@ void main() {
         ),
       );
 
-      expect(find.byType(ShadTable), matchesGoldenFile('goldens/table.png'));
+      expect(
+        find.byType(ShadTable),
+        matchesGoldenFile('goldens/table.png'),
+      );
     });
   });
 }

@@ -105,9 +105,11 @@ List<Map<String, Object?>> _semanticsTree(SemanticsNode root) {
 
 /// The committed catalog, loaded from the example's bundled asset.
 Future<UiScreenDocument> _loadCatalog() async {
-  final wire = jsonDecode(
-    await rootBundle.loadString('lib/dynamic_catalog_screen.json'),
-  ) as Map<String, Object?>;
+  final wire =
+      jsonDecode(
+            await rootBundle.loadString('lib/dynamic_catalog_screen.json'),
+          )
+          as Map<String, Object?>;
   final decoded = UiScreenDocument.fromWire(wire);
   return switch (decoded) {
     BoundaryOk<UiScreenDocument>(:final value) => value,
@@ -156,9 +158,9 @@ void main() {
     final semanticsFile = File(
       '${artifactDirectory.path}/${_target}_semantics_initial.json',
     )..writeAsStringSync(const JsonEncoder.withIndent('  ').convert(semantics));
-    final contractIds = walkUiNodes(catalog.root)
-        .map((node) => node.contractId)
-        .toSet();
+    final contractIds = walkUiNodes(
+      catalog.root,
+    ).map((node) => node.contractId).toSet();
     for (final record in semantics) {
       expect(
         contractIds.contains(record['label']),

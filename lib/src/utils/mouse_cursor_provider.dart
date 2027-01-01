@@ -38,7 +38,10 @@ class ShadMouseCursorProviderState extends State<ShadMouseCursorProvider> {
       child: ListenableBuilder(
         listenable: controller,
         builder: (context, child) {
-          return MouseRegion(cursor: controller.cursor, child: child);
+          return MouseRegion(
+            cursor: controller.cursor,
+            child: child,
+          );
         },
         child: widget.child,
       ),

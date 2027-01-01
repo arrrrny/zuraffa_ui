@@ -68,7 +68,10 @@ class ShadInputDecorator extends StatelessWidget {
             padding:
                 effectiveDecoration.labelPadding ??
                 const EdgeInsets.only(bottom: 8),
-            child: DefaultTextStyle(style: effectiveLabelStyle!, child: label!),
+            child: DefaultTextStyle(
+              style: effectiveLabelStyle!,
+              child: label!,
+            ),
           ),
         ?child,
         if (description != null)
@@ -86,7 +89,10 @@ class ShadInputDecorator extends StatelessWidget {
             padding:
                 effectiveDecoration.errorPadding ??
                 const EdgeInsets.only(top: 8),
-            child: DefaultTextStyle(style: effectiveErrorStyle, child: error!),
+            child: DefaultTextStyle(
+              style: effectiveErrorStyle,
+              child: error!,
+            ),
           ),
       ],
     );

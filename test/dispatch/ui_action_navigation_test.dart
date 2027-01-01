@@ -48,8 +48,11 @@ final class _RecordingNavigation implements ZfaNavigationPort {
   bool disposed = false;
 
   @override
-  ZfaRouteState get currentState =>
-      ZfaRouteState.fromTrusted(location: '/', path: '/', matchedLocation: '/');
+  ZfaRouteState get currentState => ZfaRouteState.fromTrusted(
+    location: '/',
+    path: '/',
+    matchedLocation: '/',
+  );
 
   @override
   List<ZfaRouteState> get windowStates => <ZfaRouteState>[currentState];
@@ -285,10 +288,10 @@ void main() {
         },
         'queryParameters': <String, Object?>{'filter': <String, Object?>{}},
       });
-      expect(badParams.map((violation) => violation.path), <String>[
-        '/pathParameters/tags',
-        '/queryParameters/filter',
-      ]);
+      expect(
+        badParams.map((violation) => violation.path),
+        <String>['/pathParameters/tags', '/queryParameters/filter'],
+      );
       expect(
         badParams.every(
           (violation) => violation.code == 'invalid_navigation_parameters',
@@ -347,7 +350,10 @@ void main() {
       );
 
       expect(second, isA<UiActionNavigationBlockedInFlight>());
-      expect((second as UiActionNavigationBlockedInFlight).mode, 'push');
+      expect(
+        (second as UiActionNavigationBlockedInFlight).mode,
+        'push',
+      );
       expect(navigation.calls, hasLength(1));
       expect(dispatcher.isEnabled(raw, _context), isFalse);
 

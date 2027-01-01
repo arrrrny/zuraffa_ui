@@ -297,8 +297,10 @@ mixin _ShadCalendarStateHelpers on State<ShadCalendar> {
     if (date == null) return const SizedBox.shrink();
     final selected = switch (widget.variant) {
       ShadCalendarVariant.range => false,
-      ShadCalendarVariant.single || ShadCalendarVariant.multiple =>
-        selectedDays.any((selectedDate) => selectedDate.isSameDay(date)),
+      ShadCalendarVariant.single ||
+      ShadCalendarVariant.multiple => selectedDays.any(
+        (selectedDate) => selectedDate.isSameDay(date),
+      ),
     };
 
     final isInRange = switch (widget.variant) {
@@ -374,7 +376,9 @@ mixin _ShadCalendarStateHelpers on State<ShadCalendar> {
 
     final effectiveDayButtonDecoration =
         ShadDecoration(
-              secondaryBorder: const ShadBorder(padding: EdgeInsets.zero),
+              secondaryBorder: const ShadBorder(
+                padding: EdgeInsets.zero,
+              ),
               border: isInRange && !isFirstDateInRange && !isLastDateInRange
                   ? isFirstOfRow
                         ? ShadBorder(
@@ -390,11 +394,15 @@ mixin _ShadCalendarStateHelpers on State<ShadCalendar> {
                               bottomRight: theme.radius.bottomRight,
                             ),
                           )
-                        : const ShadBorder(radius: BorderRadius.zero)
+                        : const ShadBorder(
+                            radius: BorderRadius.zero,
+                          )
                   : null,
               secondaryFocusedBorder: ShadBorder.all(
                 offset: 2,
-                color: theme.colorScheme.ring.withValues(alpha: .5),
+                color: theme.colorScheme.ring.withValues(
+                  alpha: .5,
+                ),
               ),
             )
             .merge(theme.calendarTheme.dayButtonDecoration)
@@ -410,7 +418,10 @@ mixin _ShadCalendarStateHelpers on State<ShadCalendar> {
           decoration: effectiveDayButtonDecoration,
           enabled: enabled(date),
           padding: effectiveDayButtonPadding,
-          child: Text(date.day.toString(), style: textStyle),
+          child: Text(
+            date.day.toString(),
+            style: textStyle,
+          ),
           onPressed: () {
             // ignore the operation if the min is reached
             if (selectedDays.contains(date) &&
@@ -482,10 +493,15 @@ mixin _ShadCalendarStateHelpers on State<ShadCalendar> {
               case ShadCalendarVariant.single:
                 widget.onChanged?.call(date);
               case ShadCalendarVariant.multiple:
-                widget.onMultipleChanged?.call(selectedDays.toList());
+                widget.onMultipleChanged?.call(
+                  selectedDays.toList(),
+                );
               case ShadCalendarVariant.range:
                 widget.onRangeChanged?.call(
-                  ShadDateTimeRange(start: startRange, end: endRange),
+                  ShadDateTimeRange(
+                    start: startRange,
+                    end: endRange,
+                  ),
                 );
             }
           },
@@ -532,8 +548,11 @@ mixin _ShadCalendarStateHelpers on State<ShadCalendar> {
             const DirectionalFocusIntent(TraversalDirection.down),
         LogicalKeySet(LogicalKeyboardKey.arrowLeft):
             const DirectionalFocusIntent(TraversalDirection.left),
-        LogicalKeySet(LogicalKeyboardKey.arrowRight):
-            const DirectionalFocusIntent(TraversalDirection.right),
+        LogicalKeySet(
+          LogicalKeyboardKey.arrowRight,
+        ): const DirectionalFocusIntent(
+          TraversalDirection.right,
+        ),
       },
       child: GridView.count(
         mainAxisSpacing: effectiveGridMainAxisSpacing,

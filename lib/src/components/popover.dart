@@ -301,7 +301,9 @@ class _ShadPopoverState extends State<ShadPopover>
               color: ShadTheme.of(context).colorScheme.popoverForeground,
             ),
             textAlign: TextAlign.center,
-            child: Builder(builder: widget.popover),
+            child: Builder(
+              builder: widget.popover,
+            ),
           ),
         ),
       ),
@@ -310,7 +312,10 @@ class _ShadPopoverState extends State<ShadPopover>
     if (effectiveFilter != null) {
       popover = ClipRRect(
         borderRadius: effectiveFilterRadius,
-        child: BackdropFilter(filter: effectiveFilter, child: popover),
+        child: BackdropFilter(
+          filter: effectiveFilter,
+          child: popover,
+        ),
       );
     }
 
@@ -360,7 +365,10 @@ class _ShadPopoverState extends State<ShadPopover>
       ),
     );
     if (widget.useSameGroupIdForChild) {
-      child = TapRegion(groupId: groupId, child: child);
+      child = TapRegion(
+        groupId: groupId,
+        child: child,
+      );
     }
     return child;
   }

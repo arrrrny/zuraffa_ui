@@ -127,9 +127,9 @@ void main() {
     final line = receipt.toMarkerLine();
     expect(line, startsWith('$contractReceiptMarker '));
 
-    final json = jsonDecode(
-      line.substring(contractReceiptMarker.length).trim(),
-    ) as Map<String, Object?>;
+    final json =
+        jsonDecode(line.substring(contractReceiptMarker.length).trim())
+            as Map<String, Object?>;
     expect(json['schema'], 'verify.v1');
     expect(json['kind'], 'ui_contract');
     expect(json['contractId'], 'products.catalog.save_btn');
@@ -164,7 +164,10 @@ void main() {
       store: _store(),
     );
 
-    expect(() => tester.expectContractVisible('layout.page'), returnsNormally);
+    expect(
+      () => tester.expectContractVisible('layout.page'),
+      returnsNormally,
+    );
   });
 
   testWidgets('a parent contract does not match a nested child contract text', (

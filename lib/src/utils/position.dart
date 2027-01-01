@@ -2,7 +2,12 @@ import 'package:flutter/widgets.dart';
 
 @immutable
 class ShadPosition {
-  const ShadPosition({this.top, this.left, this.right, this.bottom});
+  const ShadPosition({
+    this.top,
+    this.left,
+    this.right,
+    this.bottom,
+  });
 
   factory ShadPosition.directional({
     double? top,
@@ -15,7 +20,12 @@ class ShadPosition {
       TextDirection.rtl => (end, start),
       TextDirection.ltr => (start, end),
     };
-    return ShadPosition(top: top, bottom: bottom, left: left, right: right);
+    return ShadPosition(
+      top: top,
+      bottom: bottom,
+      left: left,
+      right: right,
+    );
   }
 
   final double? top;
@@ -37,7 +47,11 @@ class ShadPosition {
     );
   }
 
-  static ShadPosition? lerp(ShadPosition? a, ShadPosition? b, double t) {
+  static ShadPosition? lerp(
+    ShadPosition? a,
+    ShadPosition? b,
+    double t,
+  ) {
     if (identical(a, b)) return a;
     return ShadPosition(
       top: b?.top,

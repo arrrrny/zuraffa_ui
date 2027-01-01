@@ -42,7 +42,10 @@ void main() {
     (tester) async {
       final state = await _pumpSonner(tester);
       final id = state.show(
-        const ShadToast(title: Text('one'), duration: Duration(seconds: 30)),
+        const ShadToast(
+          title: Text('one'),
+          duration: Duration(seconds: 30),
+        ),
       );
       await tester.pump();
 
@@ -67,7 +70,10 @@ void main() {
     // StateError: No element.
     expect(
       () => state.show(
-        const ShadToast(title: Text('one'), duration: Duration(seconds: 30)),
+        const ShadToast(
+          title: Text('one'),
+          duration: Duration(seconds: 30),
+        ),
       ),
       returnsNormally,
     );
@@ -83,7 +89,10 @@ void main() {
     final state = await _pumpSonner(tester);
     state.onEnter(const PointerEnterEvent());
     state.show(
-      const ShadToast(title: Text('one'), duration: Duration(seconds: 30)),
+      const ShadToast(
+        title: Text('one'),
+        duration: Duration(seconds: 30),
+      ),
     );
     await tester.pump();
 
@@ -100,7 +109,10 @@ void main() {
   ) async {
     final state = await _pumpSonner(tester);
     final id = state.show(
-      const ShadToast(title: Text('one'), duration: Duration(seconds: 30)),
+      const ShadToast(
+        title: Text('one'),
+        duration: Duration(seconds: 30),
+      ),
     );
     await tester.pump();
 

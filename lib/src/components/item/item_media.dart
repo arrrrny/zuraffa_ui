@@ -5,16 +5,18 @@ part of 'package:zuraffa_ui/src/components/item.dart';
 /// {@endtemplate}
 class ShadItemMedia extends StatelessWidget {
   /// {@macro ShadItemMedia}
-  const ShadItemMedia({super.key, required Widget this.child})
-    : variant = ShadItemMediaVariant.primary,
-      src = null,
-      fit = null,
-      placeholder = null,
-      size = null,
-      iconSize = null,
-      radius = null,
-      backgroundColor = null,
-      borderColor = null;
+  const ShadItemMedia({
+    super.key,
+    required Widget this.child,
+  }) : variant = ShadItemMediaVariant.primary,
+       src = null,
+       fit = null,
+       placeholder = null,
+       size = null,
+       iconSize = null,
+       radius = null,
+       backgroundColor = null,
+       borderColor = null;
 
   /// Displays the [child] icon inside a bordered, muted square.
   const ShadItemMedia.icon({

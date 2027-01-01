@@ -417,7 +417,10 @@ class _ShadRadioState<T> extends State<ShadRadio<T>> {
               textDirection: widget.direction,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Padding(padding: effectiveRadioPadding, child: radio),
+                Padding(
+                  padding: effectiveRadioPadding,
+                  child: radio,
+                ),
                 if (widget.label != null)
                   Flexible(
                     child: Padding(

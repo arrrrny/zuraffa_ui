@@ -11,7 +11,10 @@ bool _initialized = false;
 void _ensureInitialized() {
   if (_initialized) return;
   _initialized = true;
-  web.document.addEventListener('paste', _onPaste.toJS);
+  web.document.addEventListener(
+    'paste',
+    _onPaste.toJS,
+  );
 }
 
 void _onPaste(web.Event event) {
@@ -47,7 +50,10 @@ Future<List<ShadClipboardItem>> _extractFiles(web.DataTransfer data) async {
       final file = item.getAsFile();
       if (file != null) {
         final buffer = await file.arrayBuffer().toDart;
-        results.add((mimeType: file.type, bytes: buffer.toDart.asUint8List()));
+        results.add((
+          mimeType: file.type,
+          bytes: buffer.toDart.asUint8List(),
+        ));
       }
     }
   }

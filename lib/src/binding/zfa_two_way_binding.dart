@@ -397,6 +397,11 @@ final class ZfaTwoWayTextEditingController<S, V> extends TextEditingController {
   /// The last validation message, or `null` when the field text is valid.
   String? get validationError => _validationError;
 
+  /// The last value this controller reconciled: an accepted local write or an
+  /// applied external patch. When it equals the binding's current value the
+  /// field already reflects it and an external re-apply would be redundant.
+  V get lastReconciledValue => _lastSeenValue;
+
   /// Whether a remote value is waiting for [acceptExternal].
   bool get hasPendingExternal => _pendingExternal != null;
 
@@ -459,6 +464,8 @@ final class ZfaTwoWayTextEditingController<S, V> extends TextEditingController {
       _validationError = null;
       return;
     }
+    final parsed = binding.coercion.parse(current);
+    if (parsed is ZfaCoerced<V>) _lastSeenValue = parsed.value;
     final result = binding.writeText(current);
     if (result is ZfaWriteAccepted<S, V>) {
       _lastSeenValue = result.value;
@@ -471,7 +478,11 @@ final class ZfaTwoWayTextEditingController<S, V> extends TextEditingController {
 
   void _replaceText(String nextText, {bool preserveComposing = true}) {
     final current = value;
-    final selection = _selectionFor(current.selection, current.text, nextText);
+    final selection = _selectionFor(
+      current.selection,
+      current.text,
+      nextText,
+    );
     final composing = preserveComposing
         ? _composingFor(current.composing, nextText)
         : TextRange.empty;

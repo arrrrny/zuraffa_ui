@@ -53,7 +53,11 @@ class _ShadAppState extends State<ShadApp> {
           data: theme(context),
           curve: widget.themeCurve,
           child: ShadMouseAreaSurface(
-            child: ShadMouseCursorProvider(child: Builder(builder: _buildApp)),
+            child: ShadMouseCursorProvider(
+              child: Builder(
+                builder: _buildApp,
+              ),
+            ),
           ),
         ),
       ),

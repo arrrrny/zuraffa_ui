@@ -71,7 +71,10 @@ ShadContextMenuTheme _contextMenuTheme(
     focusedBorder: _decorationTheme(colorScheme, effectiveTextTheme).border,
   ),
   textStyle: effectiveTextTheme.small.copyWith(fontWeight: FontWeight.normal),
-  trailingTextStyle: effectiveTextTheme.muted.copyWith(fontSize: 12, height: 1),
+  trailingTextStyle: effectiveTextTheme.muted.copyWith(
+    fontSize: 12,
+    height: 1,
+  ),
   selectedBackgroundColor: colorScheme.accent,
 );
 
@@ -84,7 +87,10 @@ ShadCalendarTheme _calendarTheme(
   yearSelectorMinWidth: 100,
   monthSelectorMinWidth: 130,
   yearSelectorPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-  monthSelectorPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+  monthSelectorPadding: const EdgeInsets.symmetric(
+    horizontal: 8,
+    vertical: 4,
+  ),
   navigationButtonSize: 28,
   navigationButtonIconSize: 16,
   backNavigationButtonIconData: LucideIcons.chevronLeft,
@@ -107,10 +113,12 @@ ShadCalendarTheme _calendarTheme(
   headerTextStyle: effectiveTextTheme.small,
   weekdaysPadding: const EdgeInsets.only(bottom: 8),
   weekNumbersHeaderText: '#',
-  weekNumbersHeaderTextStyle: _textTheme(effectiveTextTheme).muted
-      .copyWith(fontSize: 12.8),
-  weekNumbersTextStyle: _textTheme(effectiveTextTheme).muted
-      .copyWith(fontSize: 12.8),
+  weekNumbersHeaderTextStyle: _textTheme(
+    effectiveTextTheme,
+  ).muted.copyWith(fontSize: 12.8),
+  weekNumbersTextStyle: _textTheme(
+    effectiveTextTheme,
+  ).muted.copyWith(fontSize: 12.8),
   dayButtonSize: 36,
   dayButtonOutsideMonthOpacity: .5,
   dayButtonPadding: EdgeInsets.zero,
@@ -118,10 +126,13 @@ ShadCalendarTheme _calendarTheme(
     fontWeight: FontWeight.normal,
     color: colorScheme.primaryForeground,
   ),
-  insideRangeDayButtonTextStyle: _textTheme(effectiveTextTheme).small
-      .copyWith(color: colorScheme.foreground),
-  dayButtonTextStyle: _textTheme(effectiveTextTheme).small
-      .copyWith(fontWeight: FontWeight.normal, color: colorScheme.foreground),
+  insideRangeDayButtonTextStyle: _textTheme(effectiveTextTheme).small.copyWith(
+    color: colorScheme.foreground,
+  ),
+  dayButtonTextStyle: _textTheme(effectiveTextTheme).small.copyWith(
+    fontWeight: FontWeight.normal,
+    color: colorScheme.foreground,
+  ),
   dayButtonOutsideMonthVariant: ShadButtonVariant.ghost,
   dayButtonOutsideMonthTextStyle: _textTheme(effectiveTextTheme).muted,
   dayButtonVariant: ShadButtonVariant.ghost,
@@ -129,8 +140,9 @@ ShadCalendarTheme _calendarTheme(
   selectedDayButtonVariant: ShadButtonVariant.primary,
   selectedDayButtonOusideMonthVariant: ShadButtonVariant.secondary,
   insideRangeDayButtonVariant: ShadButtonVariant.secondary,
-  weekdaysTextStyle: _textTheme(effectiveTextTheme).muted
-      .copyWith(fontSize: 12.8),
+  weekdaysTextStyle: _textTheme(
+    effectiveTextTheme,
+  ).muted.copyWith(fontSize: 12.8),
   weekdaysTextAlign: TextAlign.center,
   gridMainAxisSpacing: 8,
   gridCrossAxisSpacing: 0,
@@ -229,7 +241,10 @@ ShadInputOTPTheme _inputOTPTheme(
     padding: const EdgeInsets.symmetric(vertical: 4),
     decoration: ShadDecoration(
       disableSecondaryBorder: true,
-      focusedBorder: ShadBorder.all(color: colorScheme.ring, width: 2),
+      focusedBorder: ShadBorder.all(
+        color: colorScheme.ring,
+        width: 2,
+      ),
       border: ShadBorder(
         top: ShadBorderSide(color: colorScheme.border, width: 1),
         bottom: ShadBorderSide(color: colorScheme.border, width: 1),

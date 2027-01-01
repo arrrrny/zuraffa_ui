@@ -133,7 +133,10 @@ void main() {
   });
 
   group('UiStyle responsive overrides', () {
-    const base = UiStyle.fromTrusted(background: 'surface.primary', radius: 4);
+    const base = UiStyle.fromTrusted(
+      background: 'surface.primary',
+      radius: 4,
+    );
     final style = base.copyWith(
       breakpoints: const UiBreakpointStyles.fromTrusted(
         compact: UiStyle.fromTrusted(radius: 2),
@@ -213,7 +216,10 @@ void main() {
       late ZfaResolvedStyle resolved;
       await tester.pumpWidget(
         MediaQuery(
-          data: MediaQueryData(size: Size(width, 800), textScaler: textScaler),
+          data: MediaQueryData(
+            size: Size(width, 800),
+            textScaler: textScaler,
+          ),
           child: Directionality(
             textDirection: direction,
             child: ZfaThemeScope(
@@ -348,7 +354,9 @@ void main() {
                 node: ZfaTextNode.fromTrusted(
                   contractId: 'text.node',
                   template: 'hi',
-                  style: UiStyle.fromTrusted(typography: 'text.headline'),
+                  style: UiStyle.fromTrusted(
+                    typography: 'text.headline',
+                  ),
                 ),
               ),
             ),

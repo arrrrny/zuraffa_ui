@@ -1,6 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-enum ShadState { focused, hovered, pressed, disabled }
+enum ShadState {
+  focused,
+  hovered,
+  pressed,
+  disabled,
+}
 
 class ShadStatesController extends ValueNotifier<Set<ShadState>> {
   ShadStatesController([Set<ShadState>? value]) : super(<ShadState>{...?value});

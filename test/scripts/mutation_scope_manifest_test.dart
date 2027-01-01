@@ -46,76 +46,82 @@ Set<String> _manifestEntries(String xml) {
     dotAll: true,
   ).firstMatch(xml);
   if (filesBlock == null) return <String>{};
-  return RegExp('<file>([^<]*)</file>')
-      .allMatches(filesBlock.group(1)!)
-      .map((m) => m.group(1)!.trim())
-      .toSet();
+  return RegExp(
+    '<file>([^<]*)</file>',
+  ).allMatches(filesBlock.group(1)!).map((m) => m.group(1)!.trim()).toSet();
 }
 
 void main() {
-  test('packages/zuraffa_ast/mutation-scope.xml exists and is wired in mutation.yml', () {
-    expect(
-      File(_manifestPath).existsSync(),
-      isTrue,
-      reason: '$_manifestPath must exist (the issue #532 deliverable)',
-    );
-    final xml = File(_manifestPath).readAsStringSync();
-    expect(xml, contains('<mutations'));
-    expect(xml, contains('<files>'));
+  test(
+    'packages/zuraffa_ast/mutation-scope.xml exists and is wired in mutation.yml',
+    () {
+      expect(
+        File(_manifestPath).existsSync(),
+        isTrue,
+        reason: '$_manifestPath must exist (the issue #532 deliverable)',
+      );
+      final xml = File(_manifestPath).readAsStringSync();
+      expect(xml, contains('<mutations'));
+      expect(xml, contains('<files>'));
 
-    final entries = _manifestEntries(xml);
-    final expected = _expectedLibFiles();
+      final entries = _manifestEntries(xml);
+      final expected = _expectedLibFiles();
 
-    // Non Goals: generated parts are never scoped.
-    expect(
-      entries.where(_generated.hasMatch),
-      isEmpty,
-      reason: 'generated *.zorphy.dart / *.g.dart must not be in the manifest',
-    );
+      // Non Goals: generated parts are never scoped.
+      expect(
+        entries.where(_generated.hasMatch),
+        isEmpty,
+        reason:
+            'generated *.zorphy.dart / *.g.dart must not be in the manifest',
+      );
 
-    // Ghost entries: an entry naming no file on disk sweeps nothing.
-    expect(
-      entries.where((p) => !File(p).existsSync()),
-      isEmpty,
-      reason: 'manifest entries must exist on disk (repo-relative paths)',
-    );
+      // Ghost entries: an entry naming no file on disk sweeps nothing.
+      expect(
+        entries.where((p) => !File(p).existsSync()),
+        isEmpty,
+        reason: 'manifest entries must exist on disk (repo-relative paths)',
+      );
 
-    // Covers every non-generated lib file and nothing more.
-    expect(
-      entries,
-      expected,
-      reason:
-          'manifest must cover exactly the ${expected.length} non-generated '
-          'lib files (missing: ${expected.difference(entries).toList()}, '
-          'extra: ${entries.difference(expected).toList()})',
-    );
+      // Covers every non-generated lib file and nothing more.
+      expect(
+        entries,
+        expected,
+        reason:
+            'manifest must cover exactly the ${expected.length} non-generated '
+            'lib files (missing: ${expected.difference(entries).toList()}, '
+            'extra: ${entries.difference(expected).toList()})',
+      );
 
-    // Wired into the workflow with the package lib-path.
-    final workflow = File(_workflowPath).readAsStringSync();
-    expect(
-      workflow,
-      contains(_manifestPath),
-      reason: 'mutation.yml must run the package manifest',
-    );
-    expect(
-      workflow,
-      contains('--lib-path $_packageDir/lib'),
-      reason: 'mutation.yml must pass the package lib-path to the gate',
-    );
-  });
+      // Wired into the workflow with the package lib-path.
+      final workflow = File(_workflowPath).readAsStringSync();
+      expect(
+        workflow,
+        contains(_manifestPath),
+        reason: 'mutation.yml must run the package manifest',
+      );
+      expect(
+        workflow,
+        contains('--lib-path $_packageDir/lib'),
+        reason: 'mutation.yml must pass the package lib-path to the gate',
+      );
+    },
+  );
 
-  test('packages/zuraffa_ast/coverage-floor.txt exists with a positive integer floor', () {
-    expect(
-      File(_coverageFloorPath).existsSync(),
-      isTrue,
-      reason: '$_coverageFloorPath must exist',
-    );
-    final value = File(_coverageFloorPath).readAsStringSync().trim();
-    expect(
-      RegExp(r'^\d+$').hasMatch(value),
-      isTrue,
-      reason: 'coverage floor must be a non-negative integer, got "$value"',
-    );
-    expect(int.parse(value), greaterThan(0));
-  });
+  test(
+    'packages/zuraffa_ast/coverage-floor.txt exists with a positive integer floor',
+    () {
+      expect(
+        File(_coverageFloorPath).existsSync(),
+        isTrue,
+        reason: '$_coverageFloorPath must exist',
+      );
+      final value = File(_coverageFloorPath).readAsStringSync().trim();
+      expect(
+        RegExp(r'^\d+$').hasMatch(value),
+        isTrue,
+        reason: 'coverage floor must be a non-negative integer, got "$value"',
+      );
+      expect(int.parse(value), greaterThan(0));
+    },
+  );
 }

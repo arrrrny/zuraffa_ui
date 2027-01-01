@@ -134,7 +134,10 @@ void main() {
           fixtureAssets(
             schema: <String, Object?>{
               'properties': <String, Object?>{
-                'schemaVersion': <String, Object?>{'minimum': 1, 'maximum': 8},
+                'schemaVersion': <String, Object?>{
+                  'minimum': 1,
+                  'maximum': 8,
+                },
               },
               'required': <String>['root', 'notAField'],
             },
@@ -179,7 +182,10 @@ void main() {
         root: ZfaColumnNode.fromTrusted(
           contractId: 'same.id',
           children: <UiNode>[
-            const ZfaTextNode.fromTrusted(contractId: 'same.id', text: 'a'),
+            const ZfaTextNode.fromTrusted(
+              contractId: 'same.id',
+              text: 'a',
+            ),
           ],
         ),
       );
@@ -195,7 +201,9 @@ void main() {
     test(
       'a custom parser minimum bounds the document and reports the actual int',
       () {
-        const strictParser = UiScreenBoundaryParser(minimumSchemaVersion: 4);
+        const strictParser = UiScreenBoundaryParser(
+          minimumSchemaVersion: 4,
+        );
         const strictResolver = SlicePreviewResolver(parser: strictParser);
         // only the confirmation route is out of the custom range: the items
         // document is pinned to v8 so the fixed tree yields exactly one
@@ -233,7 +241,10 @@ void main() {
         );
         expect(diagnostic.path, '/checkout/confirmation#/schemaVersion');
         expect(diagnostic.actual, '3');
-        expect(diagnostic.expected, 'an integer between 4 and 8');
+        expect(
+          diagnostic.expected,
+          'an integer between 4 and 8',
+        );
       },
     );
 

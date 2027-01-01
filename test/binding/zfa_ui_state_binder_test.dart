@@ -144,7 +144,10 @@ void main() {
 
     final snapshot = binder.snapshot();
 
-    expect(snapshot['draft'], <String, Object?>{'existing': 1, 'price': 0.0});
+    expect(snapshot['draft'], <String, Object?>{
+      'existing': 1,
+      'price': 0.0,
+    });
     expect(original, <String, Object?>{'existing': 1});
   });
 

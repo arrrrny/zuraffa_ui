@@ -152,8 +152,10 @@ Map<String, Object?>? _findNode(Map<String, Object?> node, String id) {
   return null;
 }
 
-Widget _harness(Widget child) =>
-    Directionality(textDirection: TextDirection.ltr, child: child);
+Widget _harness(Widget child) => Directionality(
+  textDirection: TextDirection.ltr,
+  child: child,
+);
 
 void main() {
   tearDown(ZfaXraySeam.reset);
@@ -338,7 +340,10 @@ void main() {
 
       expect(diff['added'], isEmpty);
       expect(diff['removed'], isEmpty);
-      expect((diff['changed']! as Map<String, Object?>).keys, ['leaf']);
+      expect(
+        (diff['changed']! as Map<String, Object?>).keys,
+        ['leaf'],
+      );
 
       final settled = jsonDecode(probe.diffJson()!)! as Map<String, Object?>;
       expect(settled['changed'], isEmpty);
@@ -386,7 +391,9 @@ void main() {
 
     testWidgets(
       'the inspector overlay installs on mount and removes on unmount',
-      (tester) async {
+      (
+        tester,
+      ) async {
         final hook = _RecordingHook();
         ZfaXraySeam.attach(hook);
 

@@ -70,11 +70,9 @@ String jobConditions(YamlMap workflow) {
 }
 
 /// The event payload paths an `if:` reads `author_association` from.
-Set<String> associationRefs(String condition) =>
-    RegExp(r'github\.event\.(\w+)\.author_association')
-        .allMatches(condition)
-        .map((match) => match[1]!)
-        .toSet();
+Set<String> associationRefs(String condition) => RegExp(
+  r'github\.event\.(\w+)\.author_association',
+).allMatches(condition).map((match) => match[1]!).toSet();
 
 void expectTrustedAssociations(String condition) {
   for (final association in allowedAssociations) {
@@ -149,16 +147,19 @@ void main() {
           .cast<YamlMap>()
           .map((step) => step['run'])
           .whereType<String>()
-          .firstWhere((run) => run.contains('EXCLUDED_FILES'));
+          .firstWhere(
+            (run) => run.contains('EXCLUDED_FILES'),
+          );
     }
 
     Future<ProcessResult> runScript(Directory sandbox) {
       final script = File('${sandbox.path}/check.sh')
         ..writeAsStringSync(checkScript());
-      return Process.run('bash', <String>[
-        '-e',
-        script.path,
-      ], workingDirectory: sandbox.path);
+      return Process.run(
+        'bash',
+        <String>['-e', script.path],
+        workingDirectory: sandbox.path,
+      );
     }
 
     void writeLib(Directory sandbox, String path, String contents) {
@@ -194,7 +195,11 @@ void main() {
         "// import 'package:flutter/material.dart';\n",
       );
       final clean = await runScript(sandbox);
-      expect(clean.exitCode, 0, reason: '${clean.stdout}${clean.stderr}');
+      expect(
+        clean.exitCode,
+        0,
+        reason: '${clean.stdout}${clean.stderr}',
+      );
 
       writeLib(
         sandbox,
@@ -229,9 +234,9 @@ void main() {
     final shaPin = RegExp(r'^[^@\s]+@[0-9a-f]{40}$');
     for (final entry in workflows.entries) {
       test(entry.key, () {
-        final refs = collectUses(entry.value)
-            .where((ref) => !ref.startsWith('./'))
-            .toList();
+        final refs = collectUses(
+          entry.value,
+        ).where((ref) => !ref.startsWith('./')).toList();
         for (final ref in refs) {
           expect(
             shaPin.hasMatch(ref),
@@ -305,8 +310,9 @@ void main() {
           'init',
           '--quiet',
         ], workingDirectory: scratch.path);
-        File('${scratch.path}/.gitignore')
-            .writeAsStringSync(File('.pubignore').readAsStringSync());
+        File(
+          '${scratch.path}/.gitignore',
+        ).writeAsStringSync(File('.pubignore').readAsStringSync());
         for (final member in publishable) {
           final check = Process.runSync('git', [
             '-c',
@@ -339,9 +345,13 @@ void main() {
     });
 
     test('zuraffa_ui_testing tracks the root version', () {
-      final testing = loadYaml(
-        File('packages/zuraffa_ui_testing/pubspec.yaml').readAsStringSync(),
-      ) as YamlMap;
+      final testing =
+          loadYaml(
+                File(
+                  'packages/zuraffa_ui_testing/pubspec.yaml',
+                ).readAsStringSync(),
+              )
+              as YamlMap;
       expect(testing['version'], root['version']);
     });
   });

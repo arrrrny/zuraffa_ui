@@ -24,7 +24,10 @@ void main() {
         ),
       );
 
-      expect(find.byType(ShadDialog), matchesGoldenFile('goldens/dialog.png'));
+      expect(
+        find.byType(ShadDialog),
+        matchesGoldenFile('goldens/dialog.png'),
+      );
     });
 
     Future<Rect> pumpAndGetDialogRect(
@@ -171,7 +174,9 @@ void main() {
         await tester.pumpWidget(
           ShadApp(
             theme: ShadThemeData(
-              primaryDialogTheme: const ShadDialogTheme(padding: themePadding),
+              primaryDialogTheme: const ShadDialogTheme(
+                padding: themePadding,
+              ),
             ),
             home: const Scaffold(
               body: ShadDialog(
@@ -235,33 +240,38 @@ void main() {
       },
     );
 
-    testWidgets('widget-level padding overrides theme-level padding '
-        '(#681 merge priority)', (tester) async {
-      const themePadding = EdgeInsets.all(40);
-      const widgetPadding = EdgeInsets.all(10);
+    testWidgets(
+      'widget-level padding overrides theme-level padding '
+      '(#681 merge priority)',
+      (tester) async {
+        const themePadding = EdgeInsets.all(40);
+        const widgetPadding = EdgeInsets.all(10);
 
-      await tester.pumpWidget(
-        ShadApp(
-          theme: ShadThemeData(
-            primaryDialogTheme: const ShadDialogTheme(padding: themePadding),
-          ),
-          home: const Scaffold(
-            body: ShadDialog(
-              padding: widgetPadding,
-              title: Text('Title'),
-              description: Text('Description'),
-              child: Text('Child'),
+        await tester.pumpWidget(
+          ShadApp(
+            theme: ShadThemeData(
+              primaryDialogTheme: const ShadDialogTheme(
+                padding: themePadding,
+              ),
+            ),
+            home: const Scaffold(
+              body: ShadDialog(
+                padding: widgetPadding,
+                title: Text('Title'),
+                description: Text('Description'),
+                child: Text('Child'),
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      final builtPadding = readBuiltPadding(tester);
+        final builtPadding = readBuiltPadding(tester);
 
-      // Widget-level must always win over theme-level.
-      expect(builtPadding, widgetPadding);
-    });
+        // Widget-level must always win over theme-level.
+        expect(builtPadding, widgetPadding);
+      },
+    );
 
     testWidgets(
       'survives negative viewInsets (iOS keyboard-dismiss transient, #42)',
@@ -292,31 +302,34 @@ void main() {
       },
     );
 
-    testWidgets('survives negative viewInsets with useSafeArea: false (#42)', (
-      tester,
-    ) async {
-      // Pins the outer Padding clamp independently of the SafeArea
-      // MediaQuery wrapper: with SafeArea off, the dialog must still
-      // survive the raw negative transient (#42).
-      await tester.pumpWidget(
-        const ShadApp(
-          home: Scaffold(
-            body: MediaQuery(
-              data: MediaQueryData(viewInsets: EdgeInsets.only(bottom: -767.4)),
-              child: ShadDialog(
-                useSafeArea: false,
-                title: Text('Title'),
-                description: Text('Description'),
-                child: Text('Child'),
+    testWidgets(
+      'survives negative viewInsets with useSafeArea: false (#42)',
+      (tester) async {
+        // Pins the outer Padding clamp independently of the SafeArea
+        // MediaQuery wrapper: with SafeArea off, the dialog must still
+        // survive the raw negative transient (#42).
+        await tester.pumpWidget(
+          const ShadApp(
+            home: Scaffold(
+              body: MediaQuery(
+                data: MediaQueryData(
+                  viewInsets: EdgeInsets.only(bottom: -767.4),
+                ),
+                child: ShadDialog(
+                  useSafeArea: false,
+                  title: Text('Title'),
+                  description: Text('Description'),
+                  child: Text('Child'),
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      expect(find.byType(ShadDialog), findsOneWidget);
-    });
+        expect(tester.takeException(), isNull);
+        expect(find.byType(ShadDialog), findsOneWidget);
+      },
+    );
   });
 }
