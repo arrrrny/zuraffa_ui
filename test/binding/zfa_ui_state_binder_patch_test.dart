@@ -29,46 +29,50 @@ void main() {
     binder = ZfaUiStateBinder();
   });
 
-  test('register with patch routes the write through patch, not state.value',
-      () {
-    final patched = <_State>[];
-    binder.register(
-      pointer: 'ui:/price',
-      state: state,
-      lens: _priceLens,
-      coercion: const ZfaDoubleCoercion(),
-      patch: patched.add,
-    );
+  test(
+    'register with patch routes the write through patch, not state.value',
+    () {
+      final patched = <_State>[];
+      binder.register(
+        pointer: 'ui:/price',
+        state: state,
+        lens: _priceLens,
+        coercion: const ZfaDoubleCoercion(),
+        patch: patched.add,
+      );
 
-    final result = binder.binding('ui:/price')!.writeText('5');
+      final result = binder.binding('ui:/price')!.writeText('5');
 
-    expect(result, isA<ZfaUiWriteAccepted>());
-    expect(patched, hasLength(1));
-    expect(patched.single.price, 5.0);
-    // The binder never assigns the root itself: a recorder-only patch leaves
-    // the host signal untouched, proving the write went through the seam.
-    expect(state.value.price, 0.0);
-  });
+      expect(result, isA<ZfaUiWriteAccepted>());
+      expect(patched, hasLength(1));
+      expect(patched.single.price, 5.0);
+      // The binder never assigns the root itself: a recorder-only patch leaves
+      // the host signal untouched, proving the write went through the seam.
+      expect(state.value.price, 0.0);
+    },
+  );
 
-  test('a two-way controller created for a patched binding writes through it',
-      () {
-    final patched = <_State>[];
-    binder.register(
-      pointer: 'ui:/price',
-      state: state,
-      lens: _priceLens,
-      coercion: const ZfaDoubleCoercion(),
-      patch: patched.add,
-    );
+  test(
+    'a two-way controller created for a patched binding writes through it',
+    () {
+      final patched = <_State>[];
+      binder.register(
+        pointer: 'ui:/price',
+        state: state,
+        lens: _priceLens,
+        coercion: const ZfaDoubleCoercion(),
+        patch: patched.add,
+      );
 
-    final controller = binder.binding('ui:/price')!.createTextController();
-    controller.text = '9';
-    // The controller's local edit writes through the same binding, so the
-    // patch seam sees it too.
-    expect(patched, hasLength(1));
-    expect(patched.single.price, 9.0);
-    controller.dispose();
-  });
+      final controller = binder.binding('ui:/price')!.createTextController();
+      controller.text = '9';
+      // The controller's local edit writes through the same binding, so the
+      // patch seam sees it too.
+      expect(patched, hasLength(1));
+      expect(patched.single.price, 9.0);
+      controller.dispose();
+    },
+  );
 
   test('register without patch keeps assigning state.value directly', () {
     binder.register(

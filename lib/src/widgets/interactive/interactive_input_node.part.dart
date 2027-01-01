@@ -315,7 +315,6 @@ class _ZfaInputFieldState extends State<_ZfaInputField> {
                         _twoWay?.acceptExternal();
                         setState(() => _error = null);
                       },
-                      enabled: true,
                       height: 0,
                       child: const Text('Use remote value'),
                     ),

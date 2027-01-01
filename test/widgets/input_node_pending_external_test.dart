@@ -98,10 +98,7 @@ void main() {
   testWidgets(
     'input_node: surfaces a pending remote conflict and accepts it',
     (tester) async {
-      final state = ZfaSignal<_UiState>(
-        Object(),
-        const _UiState(editDraft: _Draft(price: 0)),
-      );
+      final state = ZfaSignal<_UiState>(Object(), const _UiState());
       final binder = ZfaUiStateBinder()
         ..register(
           pointer: 'ui:/editDraft/price',

@@ -17644,7 +17644,7 @@ package:zuraffa_ui/zfa.dart:
     pointers (getter: Iterable<String>)
     binding (method: ZfaUiStateBinding? Function(String))
     read (method: Object? Function(String))
-    register (method: void Function<S, V>({required ZfaInputCoercion<V> coercion, required ZorphyLens<S, V> lens, required String pointer, required ZfaSignal<S> state}))
+    register (method: void Function<S, V>({required ZfaInputCoercion<V> coercion, required ZorphyLens<S, V> lens, void Function(S)? patch, required String pointer, required ZfaSignal<S> state}))
     snapshot (method: Map<String, Object?> Function())
   ZfaUiStateBinding (class extends Object, final):
     pointer (getter: String)
