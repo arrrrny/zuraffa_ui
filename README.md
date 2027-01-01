@@ -1,16 +1,3 @@
-<!-- ZURAFFA-LAUNCH-PROMO (valid until Dec 1, 2026) -->
-## 🦒 [Zuraffa Browser](https://zuraffa.com) — now live
-
-<div align="center">
-  <a href="https://zuraffa.com"><img src="https://zuraffa.com/img/zuraffa-browser-home.jpg" alt="Zuraffa Browser — 10 Browsers. One window." width="800"></a>
-</div>
-
-**[Zuraffa Browser](https://zuraffa.com)** — the multi-tasking browser for AI agents & humans — is live on the [Mac App Store](https://apps.apple.com/app/id6811352058).
-
-🎁 **Launch offer: 6 months free with code `ZURAFFA`** — no credit card, no subscription, no payment. Redeem in-app until **Dec 1, 2026**.
-
----
-
 # Zuraffa UI
 
 > `zuraffa_ui` — the skin lane's certified vocabulary: identified Zfa
@@ -39,6 +26,60 @@ ZuraffaApp(
 carry the typed contract protocol (`contractId` / `contractEnabled`), so
 runtime contract auditors, xray decks and slice manifests can identify them
 without grepping.
+
+## Facades and the single-source rule
+
+`zuraffa_ui` >= 8.0.0-dev.66 depends on the `zuraffa_flutter` facade
+(`ZuraffaApp`, `ZfaScope`, the runtime seams) — the UI stack composes with the
+facade instead of parallel-wiring a second runtime (arrrrny/zuraffa_ui#186).
+Pub resolves one package from one source per resolution, so a consumer that
+wants `zuraffa_ui` and a `zuraffa_flutter` checkout must take both from the
+same source. Three recipes, all measured on this checkout (Flutter 3.50.1,
+Dart 3.14.0, 2026-12-31):
+
+1. **Both from pub.dev (default).** `zuraffa_ui: ^8.0.0-dev.72` pulls the
+   facade from hosted; nothing else to do.
+
+2. **pub workspace** (what the zuraffa_flutter verification harness uses,
+   arrrrny/zuraffa_flutter#141). Put the facade checkout in the same pub
+   workspace as the consumer: the workspace root provides `zuraffa_flutter` by
+   path and the hosted `zuraffa_ui` constraint resolves against that one facade
+   version — no override needed. Measured: the workspace root resolves green,
+   with hosted `zuraffa_ui 8.0.0-dev.68` against the path facade dev.72.
+
+3. **Consumer-root `dependency_overrides`** (the path override that stays
+   single-source). In the consumer's ROOT pubspec only:
+
+   ```yaml
+   dependencies:
+     zuraffa_ui: ^8.0.0-dev.72
+     zuraffa_flutter:
+       path: ../zuraffa_flutter
+   dependency_overrides:
+     zuraffa_flutter:
+       path: ../zuraffa_flutter
+   ```
+
+   The override replaces the facade source for the whole resolution, so hosted
+   `zuraffa_ui` compiles against the one path facade. Measured: resolves with
+   `zuraffa_flutter 8.0.0-dev.72 from path ... (overridden)` and
+   `zuraffa_ui 8.0.0-dev.72`, exit 0. Without the override (or a workspace),
+   the naive consumer fails with: "zuraffa_ui ... depends on zuraffa_flutter
+   ^8.0.0-dev.72, zuraffa_flutter from hosted is required ... because
+   facade_consumer depends on zuraffa_flutter from path, version solving
+   failed" — the #469 repro.
+
+   The path facade must satisfy `zuraffa_ui`'s `zuraffa_flutter` constraint
+   (`>=8.0.0-dev.72 <9.0.0` for zuraffa_ui 8.0.0-dev.72); an older facade is
+   a version error, not a source error.
+
+A code-level path override inside zuraffa_ui cannot fix this: pub honors
+`dependency_overrides` only in the root package, and the failure is
+source-based (one package, two sources), not a constraint issue — no
+constraint change on zuraffa_ui's side merges a path facade with a hosted
+`zuraffa_ui`. For a verification harness, recipes 2 or 3 both feed the emitted
+facade by path; the zuraffa_flutter harness uses recipe 2 and keeps the facade
+byte-identical via `zfa self-host verify --strict`.
 
 ## Zfa surface (full vocabulary)
 
