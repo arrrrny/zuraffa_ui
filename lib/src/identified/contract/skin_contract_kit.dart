@@ -156,6 +156,14 @@ class SkinContractKit {
     'zfa.sheet',
     'zfa.dialog',
     'zfa.toaster',
+    'zfa.commandPalette',
+    'zfa.contextMenu',
+    'zfa.contextMenuItem',
+    'zfa.splitPane',
+    'zfa.tabStrip',
+    'zfa.titleBar',
+    'zfa.treeView',
+    'zfa.sidebar',
   ];
 
   /// The pilot's `zfa:` key convention: a [ValueKey] whose value starts with

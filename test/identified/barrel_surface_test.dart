@@ -153,8 +153,29 @@ void main() {
         zfa.ZfaContract,
         zfa.ZuraffaRouteObserver,
         zfa.SkinContractKit,
+        // Desktop certified widgets and the toast vocabulary (#484) — every
+        // name must resolve through package:zuraffa_ui/zuraffa_ui.dart; if
+        // any is missing the file below fails to compile.
+        zfa.ZfaToast,
+        zfa.ZfaToastVariant,
+        zfa.ZfaToasterState,
+        zfa.ZfaCommand,
+        zfa.ZfaCommandPalette,
+        zfa.ZfaContextMenuSurface,
+        zfa.ZfaContextMenuEntry,
+        zfa.ZfaSplitPane,
+        zfa.ZfaSplitPanePanel,
+        zfa.ZfaTabStrip,
+        zfa.ZfaTabStripTab,
+        zfa.ZfaTabStripShortcuts,
+        zfa.ZfaTitleBar,
+        zfa.ZfaToolbar,
+        zfa.ZfaToolbarItem,
+        zfa.ZfaTreeView,
+        zfa.ZfaTreeNode,
+        zfa.ZfaSidebar,
       ];
-      expect(vocabulary, hasLength(16));
+      expect(vocabulary, hasLength(34));
       // And the contract protocol is typed on the certified names.
       const button = zfa.ZfaButton();
       expect(button.contractId, 'zfa.button');

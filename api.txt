@@ -11,7 +11,7 @@ package:zuraffa_ui/zuraffa_ui.dart:
     data (getter: ShadThemeData)
     build (method: Widget Function(BuildContext))
   SkinContractKit (class extends Object):
-    certifiedIds (static const getter: List<String> = ['zfa.app', 'zfa.button', 'zfa.input', 'zfa.card', 'zfa.sheet', 'zfa.dialog', 'zfa.toaster'])
+    certifiedIds (static const getter: List<String> = ['zfa.app', 'zfa.button', 'zfa.input', 'zfa.card', 'zfa.sheet', 'zfa.dialog', 'zfa.toaster', 'zfa.commandPalette', 'zfa.contextMenu', 'zfa.contextMenuItem', 'zfa.splitPane', 'zfa.tabStrip', 'zfa.titleBar', 'zfa.treeView', 'zfa.sidebar'])
     contractIdOf (static method: String? Function(Key?))
     new (constructor: SkinContractKit Function({ZfaAuditBus? bus}))
     bus (getter: ZfaAuditBus)
@@ -4302,7 +4302,6 @@ package:zuraffa_ui/dynamic_ui.dart:
     moved (getter: List<ZfaXrayNodeMove>)
     removed (getter: List<String>)
     debugJson (method: Map<String, Object?> Function())
-    toJson (method: Map<String, Object?> Function(), deprecated)
   ZfaXrayElementActionHandler (class extends Object implements ZfaXrayActionHandler, final):
     new (constructor: ZfaXrayElementActionHandler Function(Element Function(), {ZfaXrayBuildMode? mode}))
     isEnabled (getter: bool)
@@ -4326,7 +4325,6 @@ package:zuraffa_ui/dynamic_ui.dart:
     contractId (getter: String)
     occurrenceKey (getter: String)
     debugJson (method: Map<String, Object?> Function())
-    toJson (method: Map<String, Object?> Function(), deprecated)
   ZfaXrayNodeMove (class extends Object, final, immutable):
     new (const constructor: ZfaXrayNodeMove Function({required String contractId, required int fromIndex, required String? fromParent, required int toIndex, required String? toParent}))
     contractId (getter: String)
@@ -4335,7 +4333,6 @@ package:zuraffa_ui/dynamic_ui.dart:
     toIndex (getter: int)
     toParent (getter: String?)
     debugJson (method: Map<String, Object?> Function())
-    toJson (method: Map<String, Object?> Function(), deprecated)
   ZfaXrayNodeSnapshot (class extends Object, final, immutable):
     new (constructor: ZfaXrayNodeSnapshot Function({ZfaXrayBounds? bounds, List<ZfaXrayNodeSnapshot> children = [], required String contractId, required bool enabled, bool hitTestable = false, List<String> interactiveActions = [], String layer = 'root', required String locale, required String nodeType, String? resolvedText, Object? resolvedValue, String? rowKey, bool scrollable = false, String? semanticsLabel, String? slotName, Map<String, Object?>? slotParams, String? templateContractId, String? text, required String textDirection, Object? value, required bool visible, String? visibleWhen}))
     bounds (getter: ZfaXrayBounds?)
@@ -4362,7 +4359,6 @@ package:zuraffa_ui/dynamic_ui.dart:
     visible (getter: bool)
     visibleWhen (getter: String?)
     debugJson (method: Map<String, Object?> Function())
-    toJson (method: Map<String, Object?> Function(), deprecated)
   ZfaXrayProbe (class extends Object, final):
     new (constructor: ZfaXrayProbe Function({ZfaXrayActionHandler? actions, required ZfaXrayTreeSnapshot Function() capture, bool Function(UiNode)? isVisible, ZfaXrayBuildMode? mode, required ZfaXraySurface surface}))
     actionHandler (getter: ZfaXrayActionHandler?)
@@ -4400,7 +4396,6 @@ package:zuraffa_ui/dynamic_ui.dart:
     nodes (getter: Iterable<ZfaXrayNodeSnapshot>)
     root (getter: ZfaXrayNodeSnapshot?)
     debugJson (method: Map<String, Object?> Function())
-    toJson (method: Map<String, Object?> Function(), deprecated)
   AsyncBoundaryUiNodeMorphing (see above)
   CollectionUiNodeMorphing (see above)
   InteractiveUiNodeMorphing (see above)
@@ -4699,6 +4694,7 @@ package:zuraffa_ui/slice_preview.dart:
   SlicePreviewInteractionRecordX (extension on SlicePreviewInteractionRecord):
     passed (getter: bool)
 package:zuraffa_ui/zfa.dart:
+  defaultMaxPasteFileSizeBytes (static const getter: int = 10485760)
   kContextMenuGroupId (static const getter: ValueKey<String> = ValueKey('context-menu'), deprecated)
   kDefaultFontFamily (static const getter: String = 'packages/zuraffa_ui/Geist')
   kDefaultFontFamilyMono (static const getter: String = 'packages/zuraffa_ui/GeistMono')
@@ -4754,6 +4750,7 @@ package:zuraffa_ui/zfa.dart:
   registerSlotNodeBuilders (see above)
   removePasteFilesErrorListener (function: void Function(void Function(Object)))
   removePasteFilesListener (function: void Function(void Function(List<({Uint8List bytes, String mimeType})>)))
+  setMaxPasteFileSize (function: void Function(int))
   showShadDialog (function: Future<T?> Function<T>({Offset? anchorPoint, List<Effect<Object?>>? animateIn, List<Effect<Object?>>? animateOut, Color barrierColor = Color(3422552064), bool barrierDismissible = true, String barrierLabel = '', required Widget Function(BuildContext) builder, required BuildContext context, bool opaque = false, RouteSettings? routeSettings, bool useRootNavigator = true, ShadDialogVariant variant = ShadDialogVariant.primary}))
   showShadSheet (function: Future<T?> Function<T>({Offset? anchorPoint, List<Effect<Object?>>? animateIn, List<Effect<Object?>>? animateOut, Color? backgroundColor, Color barrierColor = Color(3422552064), String barrierLabel = '', required Widget Function(BuildContext) builder, required BuildContext context, bool isDismissible = true, bool? opaque = false, RouteSettings? routeSettings, ShapeBorder? shape, ShadSheetSide? side, bool useRootNavigator = false}))
   toBeginningOfSentenceCase (function: T Function<T extends String?>(T, [String?]))
@@ -10849,6 +10846,12 @@ package:zuraffa_ui/zfa.dart:
     getOptimizedBuilder (method: AnimatedBuilder Function<U>({required ValueListenable<U> animation, required Widget Function(BuildContext, Widget?) builder, Widget? child}))
     getToggleBuilder (method: AnimatedBuilder Function({required ValueListenable<double> animation, required Widget Function(BuildContext, bool, Widget) builder, required Widget child, required bool Function() toggle}))
     isAnimationActive (method: bool Function(Animation<dynamic>))
+  PasteFileTooLargeException (class extends Object implements Exception):
+    new (const constructor: PasteFileTooLargeException Function(String, int, int))
+    fileName (getter: String)
+    maxSize (getter: int)
+    size (getter: int)
+    toString (method: String Function())
   PictureInfo (class extends Object):
     picture (getter: Picture)
     size (getter: Size)

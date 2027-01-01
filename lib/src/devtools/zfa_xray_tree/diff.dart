@@ -61,13 +61,6 @@ final class ZfaXrayNodeChange {
     'before': before.fields,
     'after': after.fields,
   };
-
-  /// Deprecated alias for [debugJson], the dev.51 name of this serializer.
-  ///
-  /// Kept as a forwarding alias so a consumer written against 8.0.0-dev.51
-  /// keeps compiling (issue #262); it will be removed in a later major.
-  @Deprecated('Use debugJson() instead')
-  Map<String, Object?> toJson() => debugJson();
 }
 
 /// One node whose position in the tree changed between two snapshots.
@@ -106,13 +99,6 @@ final class ZfaXrayNodeMove {
     'from': <String, Object?>{'parent': fromParent, 'index': fromIndex},
     'to': <String, Object?>{'parent': toParent, 'index': toIndex},
   };
-
-  /// Deprecated alias for [debugJson], the dev.51 name of this serializer.
-  ///
-  /// Kept as a forwarding alias so a consumer written against 8.0.0-dev.51
-  /// keeps compiling (issue #262); it will be removed in a later major.
-  @Deprecated('Use debugJson() instead')
-  Map<String, Object?> toJson() => debugJson();
 }
 
 /// The structural difference between two [ZfaXrayTreeSnapshot]s.
@@ -214,13 +200,6 @@ final class ZfaXrayDiff {
     'before': before.root?.debugJson(),
     'after': after.root?.debugJson(),
   };
-
-  /// Deprecated alias for [debugJson], the dev.51 name of this serializer.
-  ///
-  /// Kept as a forwarding alias so a consumer written against 8.0.0-dev.51
-  /// keeps compiling (issue #262); it will be removed in a later major.
-  @Deprecated('Use debugJson() instead')
-  Map<String, Object?> toJson() => debugJson();
 
   static bool _sameFields(
     ZfaXrayNodeSnapshot before,

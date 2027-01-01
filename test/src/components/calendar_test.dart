@@ -311,20 +311,15 @@ void main() {
       expect(find.text('October 2023'), findsOneWidget);
     });
     group('Keyboard navigation', () {
-      /// The focusable day button for a day label.
-      ///
-      /// The label is a plain [Text] rendered *inside* the [ShadButton]; focus
-      /// lives on the button, not the Text node, so focus assertions must query
-      /// the button. (#599 — the helper used to read the Text node, whose
-      /// semantics never report the button's focus.)
-      Finder dayButtonFinder(String dayText) {
-        return find
-            .ancestor(
-              of: find.text(dayText).first,
-              matching: find.byType(ShadButton),
-            )
-            .first;
-      }
+      /// The day cell is a [ShadButton]; its Text child is not the focusable
+      /// semantics node (the button carries the focus), so resolve the day to
+      /// the button that renders it before checking focus.
+      Finder dayButtonFinder(String dayText) => find
+          .ancestor(
+            of: find.text(dayText).first,
+            matching: find.byType(ShadButton),
+          )
+          .first;
 
       /// Press Tab until the target day button is focused
       Future<void> focusDay(
@@ -358,10 +353,9 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      /// Check if a day is focused
+      /// Check if the day button is focused
       bool isFocused(WidgetTester tester, String dayText) {
-        final finder = dayButtonFinder(dayText);
-        final semantics = tester.getSemantics(finder);
+        final semantics = tester.getSemantics(dayButtonFinder(dayText));
         return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
       }
 
