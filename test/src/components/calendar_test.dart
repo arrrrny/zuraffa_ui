@@ -311,8 +311,9 @@ void main() {
       expect(find.text('October 2023'), findsOneWidget);
     });
     group('Keyboard navigation', () {
-      /// The focusable for a day label: the day button, not its Text label —
-      /// the focused flag rides on the button's semantics node.
+      /// The day cell is a [ShadButton]; its Text child is not the focusable
+      /// semantics node (the button carries the focus), so resolve the day to
+      /// the button that renders it before checking focus.
       Finder dayButtonFinder(String dayText) => find
           .ancestor(
             of: find.text(dayText).first,
