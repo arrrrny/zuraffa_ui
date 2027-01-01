@@ -1,5 +1,12 @@
 part of '../zfa_binding_resolver.dart';
 
+/// Turns binding URIs into [ZfaBoundSignal]s over a [ZfaStore] and the host's
+/// domain state.
+///
+/// Nothing here reflects: entity types are registered explicitly with
+/// [registerType], and field access comes from generated descriptors or
+/// generated `resolvePath` switch-tables. The resolver owns the reactive
+/// island of every binding it mints through [owner].
 final class ZfaBindingResolver {
   /// Creates a resolver scoped to [owner].
   ///

@@ -105,10 +105,7 @@ void _runReq18() {
                     compareAtPrice: 29.99,
                     currency: 'USD',
                   ),
-                  ZfaIconNode.fromTrusted(
-                    contractId: 'ast.icon',
-                    icon: 'star',
-                  ),
+                  ZfaIconNode.fromTrusted(contractId: 'ast.icon', icon: 'star'),
                 ],
               ),
               ZfaCardNode.fromTrusted(

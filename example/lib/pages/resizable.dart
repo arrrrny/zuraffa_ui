@@ -32,9 +32,7 @@ class _ResizablePageState extends State<ResizablePage> {
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: theme.radius,
-              border: Border.all(
-                color: theme.colorScheme.border,
-              ),
+              border: Border.all(color: theme.colorScheme.border),
             ),
             child: ClipRRect(
               borderRadius: theme.radius,
@@ -51,10 +49,7 @@ class _ResizablePageState extends State<ResizablePage> {
                       child: Container(
                         color: Colors.red,
                         alignment: Alignment.center,
-                        child: Text(
-                          'One',
-                          style: theme.textTheme.large,
-                        ),
+                        child: Text('One', style: theme.textTheme.large),
                       ),
                     ),
                   ShadResizablePanel(
@@ -70,10 +65,7 @@ class _ResizablePageState extends State<ResizablePage> {
                           child: Container(
                             color: Colors.blue,
                             alignment: Alignment.center,
-                            child: Text(
-                              'Two',
-                              style: theme.textTheme.large,
-                            ),
+                            child: Text('Two', style: theme.textTheme.large),
                           ),
                         ),
                         ShadResizablePanel(
@@ -82,10 +74,7 @@ class _ResizablePageState extends State<ResizablePage> {
                           child: Container(
                             color: Colors.green,
                             alignment: Alignment.center,
-                            child: Text(
-                              'Three',
-                              style: theme.textTheme.large,
-                            ),
+                            child: Text('Three', style: theme.textTheme.large),
                           ),
                         ),
                       ],

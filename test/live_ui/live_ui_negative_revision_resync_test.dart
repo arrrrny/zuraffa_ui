@@ -78,10 +78,7 @@ UiScreenLivePatchFrame _frame(int revision, String text) =>
     );
 
 UiScreenDocument _storeDoc(ZfaStore store) => store
-    .document<UiScreenDocument>(
-      UiScreenDocument.descriptor,
-      'catalog.home',
-    )
+    .document<UiScreenDocument>(UiScreenDocument.descriptor, 'catalog.home')
     .value!;
 
 void main() {

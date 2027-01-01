@@ -240,10 +240,7 @@ class _AdPlaceholderCard extends StatelessWidget {
             color: theme.colorScheme.mutedForeground,
           ),
           const SizedBox(height: 8),
-          Text(
-            'Sponsored',
-            style: theme.textTheme.muted,
-          ),
+          Text('Sponsored', style: theme.textTheme.muted),
         ],
       ),
     );
@@ -336,10 +333,7 @@ class _ProductPostCard extends StatelessWidget {
                   ),
                   child: Text(
                     'Image: ${product.imageUrl.split('/').last}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                    ),
+                    style: const TextStyle(color: Colors.white, fontSize: 10),
                   ),
                 ),
               ),
@@ -381,18 +375,12 @@ class _ProductPostCard extends StatelessWidget {
         // Description
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            product.description,
-            style: theme.textTheme.small,
-          ),
+          child: Text(product.description, style: theme.textTheme.small),
         ),
         // Divider
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Divider(
-            height: 1,
-            color: theme.colorScheme.border,
-          ),
+          child: Divider(height: 1, color: theme.colorScheme.border),
         ),
       ],
     );
