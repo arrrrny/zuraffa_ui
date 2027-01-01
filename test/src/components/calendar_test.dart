@@ -1,5 +1,4 @@
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -279,7 +278,7 @@ void main() {
         final texts = <String>[];
         void collect(Element e) {
           if (e.widget is Text) texts.add((e.widget as Text).data ?? '');
-          e.visitChildren((c) => collect(c));
+          e.visitChildren(collect);
         }
 
         collect(el);
