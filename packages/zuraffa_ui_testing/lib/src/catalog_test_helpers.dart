@@ -11,45 +11,14 @@ import 'dart:convert';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_flutter/zuraffa_flutter.dart';
 
+import 'package:zuraffa_ui/ast.dart' as ui_ast;
 import 'package:zuraffa_ui/src/ast/ui_node.dart';
 import 'package:zuraffa_ui/src/ast/ui_screen_document.dart';
 
-/// Every node of [node]'s subtree, slots and templates included.
-Iterable<UiNode> walkUiNodes(UiNode node) sync* {
-  yield node;
-  if (node is LayoutUiNode) {
-    for (final child in node.children) {
-      yield* walkUiNodes(child);
-    }
-    if (node is ZfaResponsiveScaffoldNode) {
-      for (final slot in <UiNode?>[
-        node.appBar,
-        node.body,
-        node.bottomBar,
-        node.drawer,
-        node.rail,
-      ]) {
-        if (slot != null && !node.children.contains(slot)) {
-          yield* walkUiNodes(slot);
-        }
-      }
-    }
-  } else if (node is AsyncBoundaryUiNode) {
-    for (final template in <UiNode?>[
-      node.loadingNode,
-      node.errorNode,
-      node.contentNode,
-    ]) {
-      if (template != null) yield* walkUiNodes(template);
-    }
-  } else if (node is CollectionUiNode) {
-    for (final item in node.items) {
-      yield* walkUiNodes(item);
-    }
-    final template = node.itemTemplate;
-    if (template != null) yield* walkUiNodes(template);
-  }
-}
+/// The canonical traversal from `package:zuraffa_ast` (re-exported by
+/// `package:zuraffa_ui/ast.dart`, #494); this forwarder keeps the historical
+/// import path for existing callers while the logic lives in one place.
+Iterable<UiNode> walkUiNodes(UiNode node) => ui_ast.walkUiNodes(node);
 
 /// The same document as [catalog] with the text node [contractId] replaced.
 ///

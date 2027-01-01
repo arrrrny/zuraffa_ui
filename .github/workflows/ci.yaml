@@ -66,6 +66,9 @@ jobs:
         # stays open until those suppressions are revisited; a permanently red
         # check would train everyone to ignore it and mask a real regression
         # later, so it stays advisory (continue-on-error).
+        # exit criteria (tracked; keep advisory until met, then flip to blocking):
+        #   - The ZFA014 lint-suppression sites are either resolved or each
+        #     carries a tracked issue with an owner.
         continue-on-error: true
         run: |
           # The activated executables live in the pub-cache bin.
@@ -187,6 +190,30 @@ jobs:
             exit 1
           fi
           echo "OK: no hand-written lib/ or packages/*/lib file exceeds 600 LOC."
+
+  codegen-tracking:
+    if: github.event.action != 'closed'
+    name: Codegen amplification tracking (#528)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+      - name: Install dependencies (workspace resolution)
+        run: flutter pub get
+      - name: Codegen amplification metric — tracking (issue #528)
+        # gen_loc / prod_loc for packages/zuraffa_ast plus the largest single
+        # generated file's share. Prints the full report every run; --check
+        # fails only on gross regression (ceilings sit above today's tree:
+        # ratio 7.43, largest-file share 0.934), so the job is green now and
+        # guards the amplification from growing silently. The partition limb
+        # of #528 is blocked upstream (arrrrny/zorphy); this tracks it.
+        run: |
+          cd packages/zuraffa_ast
+          dart run tool/gen_loc_report.dart --lib lib \
+            --check --ratio-ceiling 12 --largest-share-ceiling 0.96
 
   federated-plugin:
     if: github.event.action != 'closed'

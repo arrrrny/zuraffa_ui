@@ -1,9 +1,11 @@
 name: mutation
 
 # One daily full-scope sweep with its reports, off the pull-request path.
-# The manifest is `mutation-scope.xml`, the engine is the shared
-# `zuraffa_mutation_gate`, and `scripts/mutation_gate.sh` is this repo's thin
-# adapter.
+# Two manifests: the root `mutation-scope.xml` (v8 hand-written surface) and
+# `packages/zuraffa_ast/mutation-scope.xml` (the zuraffa_ast workspace member,
+# added by #532 — the root manifest exempts it and sweeps it with its own
+# lib-path). The engine is the shared `zuraffa_mutation_gate`, and
+# `scripts/mutation_gate.sh` is this repo's thin adapter.
 on:
   schedule:
     - cron: '21 4 * * *'
@@ -41,4 +43,30 @@ jobs:
         with:
           name: mutation-report
           path: mutation-out
+          if-no-files-found: ignore
+  mutation_zuraffa_ast:
+    name: mutation gate (zuraffa_ast workspace member)
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Sweep and grade (zuraffa_ast)
+        run: |
+          bash scripts/mutation_gate.sh \
+            --scope packages/zuraffa_ast/mutation-scope.xml \
+            --lib-path packages/zuraffa_ast/lib \
+            --out mutation-out-ast \
+            --require-cover
+      - name: Upload mutation report (zuraffa_ast)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mutation-report-zuraffa_ast
+          path: mutation-out-ast
           if-no-files-found: ignore

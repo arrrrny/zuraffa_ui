@@ -527,6 +527,103 @@ void main() {
     });
   });
 
+  group('negative numeric literals (issue #490)', () {
+    test('a negative integer compares in a numeric expression', () {
+      expect(
+        valueOf(
+          compile('ui:/delta < -5', resolve: fromMap({'ui:/delta': -10})),
+        ),
+        isTrue,
+      );
+      expect(
+        valueOf(compile('ui:/delta < -5', resolve: fromMap({'ui:/delta': -5}))),
+        isFalse,
+      );
+      expect(
+        valueOf(compile('ui:/delta < -5', resolve: fromMap({'ui:/delta': 0}))),
+        isFalse,
+      );
+    });
+
+    test('a negative decimal compares in a numeric expression', () {
+      expect(
+        valueOf(
+          compile('ui:/temp <= -1.5', resolve: fromMap({'ui:/temp': -2.0})),
+        ),
+        isTrue,
+      );
+      expect(
+        valueOf(
+          compile('ui:/temp <= -1.5', resolve: fromMap({'ui:/temp': -1.0})),
+        ),
+        isFalse,
+      );
+    });
+
+    test('a negative scientific-notation literal compares', () {
+      expect(
+        valueOf(
+          compile('ui:/sci == -1e2', resolve: fromMap({'ui:/sci': -100.0})),
+        ),
+        isTrue,
+      );
+    });
+
+    test('a negative fractional literal and a bare negative literal work', () {
+      expect(
+        valueOf(
+          compile(
+            'ui:/offset == -0.25',
+            resolve: fromMap({'ui:/offset': -0.25}),
+          ),
+        ),
+        isTrue,
+      );
+      expect(valueOf(compile('-5 == -5')), isTrue);
+      expect(valueOf(compile('-5 == 5')), isFalse);
+    });
+
+    test(
+      'negative controls: --5 and -foo are rejected with a syntax error',
+      () {
+        for (final source in <String>['--5', '-foo']) {
+          final expression = compile(source);
+          expect(valueOf(expression), isFalse, reason: source);
+          expect(
+            diagnosticOf(expression),
+            diagnosticOfFault(UiExpressionFault.syntax),
+            reason: source,
+          );
+        }
+      },
+    );
+
+    test('the scheme set is derived and excludes store-query', () {
+      final resolve = fromMap({
+        'store:Product/{id}/v': 1,
+        'ui:/a': 1,
+        'domain:/b': 1,
+        'local:/c': 1,
+      });
+      expect(
+        valueOf(
+          compile(
+            'store:Product/{id}/v == 1 && ui:/a == 1 && '
+            'domain:/b == 1 && local:/c == 1',
+            resolve: resolve,
+          ),
+        ),
+        isTrue,
+      );
+      final rejected = compile('store-query:Product/1/v == 1');
+      expect(valueOf(rejected), isFalse);
+      expect(
+        diagnosticOf(rejected),
+        diagnosticOfFault(UiExpressionFault.syntax),
+      );
+    });
+  });
+
   test('the evaluator uses no mirrors and no dynamic property maps', () {
     final source = File(
       'lib/src/binding/ui_expression_evaluator.dart',

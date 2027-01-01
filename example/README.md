@@ -39,8 +39,8 @@ No simulator, live backend, or external network credentials are required for
 | Req ID | Barrel / Entrypoint | Feature Area | Key Surface | Status |
 | ------ | ------------------- | ------------ | ----------- | ------ |
 | REQ-01 | `zuraffa_ui.dart` | Certified Shell, Theme & Contract Audit | `ZuraffaApp`, `ZfaTheme`, `ZfaThemeData`, `ShadTheme`, `ZfaContract`, `ZfaContractViolation`, `ZfaAuditBus`, `ZfaViolationChrome`, `ZuraffaRouteObserver`, `SkinContractKit` | `PASS` |
-| REQ-02 | `zuraffa_ui.dart` | Certified Action, Input & Overlay Components | `ZfaButton`, `ZfaButtonVariant`, `ZfaButtonSize`, `ZfaCard`, `ZfaInput`, `ZfaDialog`, `ZfaSheet`, `ZfaToaster`, `ZfaToasterState` | `WORKAROUND(arrrrny/zuraffa_ui#448)` |
-| REQ-03 | `zuraffa_ui.dart` | Certified Workspace & Navigation Chrome | `ZfaCommand`, `ZfaCommandPalette`, `ZfaContextMenuSurface`, `ZfaContextMenuEntry`, `ZfaSplitPane`, `ZfaSplitPanePanel`, `ZfaTabStrip`, `ZfaTabStripTab`, `ZfaTabStripShortcuts`, `ZfaTitleBar`, `ZfaToolbar`, `ZfaToolbarItem`, `ZfaTreeView`, `ZfaTreeNode`, `ZfaSidebar` | `WORKAROUND(arrrrny/zuraffa_ui#449)` |
+| REQ-02 | `zuraffa_ui.dart` | Certified Action, Input & Overlay Components | `ZfaButton`, `ZfaButtonVariant`, `ZfaButtonSize`, `ZfaCard`, `ZfaInput`, `ZfaDialog`, `ZfaSheet`, `ZfaToaster`, `ZfaToasterState`, `ZfaToast`, `ZfaToastVariant` | `PASS` |
+| REQ-03 | `zuraffa_ui.dart` | Certified Workspace & Navigation Chrome | `ZfaCommand`, `ZfaCommandPalette`, `ZfaContextMenuSurface`, `ZfaContextMenuEntry`, `ZfaSplitPane`, `ZfaSplitPanePanel`, `ZfaTabStrip`, `ZfaTabStripTab`, `ZfaTabStripShortcuts`, `ZfaTitleBar`, `ZfaToolbar`, `ZfaToolbarItem`, `ZfaTreeView`, `ZfaTreeNode`, `ZfaSidebar` | `PASS` |
 | REQ-04 | `zfa.dart` | Generated `Zfa*` Alias Layer & App Shell | `ZfaTextEditingController`, `ZfaBreakpoints`, `ZfaBreakpointTN..XXL`, `GlobalZfaLocalizations`, `RestorableZfaTabsController`, `ShadApp`, `ShadAppType`, `ShadScrollBehavior`, `ShadAppBuilder`, `applyGoogleFontToTextTheme`, `AnimateEffect`, `IntlTextDirection` | `PASS` |
 | REQ-05 | `zfa.dart` | Engine Layout, Disclosure & Display Widgets | Catalog pages (`accordion`..`tooltip`), `ShadAccordionController`, empty `ShadTable` | `PASS` |
 | REQ-06 | `zfa.dart` | Engine Forms, Inputs, Overlays & Feedback | Catalog form/overlay pages, `ZfaForm`/`ShadForm`, `showShadDialog`, `showShadSheet`, `ShadSonner`, `ShadToast`, `ShadStatesController` | `PASS` |
@@ -56,12 +56,3 @@ No simulator, live backend, or external network credentials are required for
 | REQ-16 | `ast.dart` | Pure-Dart AST Facade Closure | 15 exported pure-Dart AST libraries with zero Flutter dependency | `PASS` |
 | REQ-17 | `bin/migrate_ui_v8.dart` | Subprocess v8 Migration CLI | `--help`, dry-run, `--apply --out-dir` (nested dirs), `--apply --in-place` (`.v7.bak`), `--screen-id`, `--title`, `--json`, `--strict` (exit 2), idempotence, exit codes 64/66 | `PASS` |
 
-## Known Gaps & Workarounds
-
-- **`arrrrny/zuraffa_ui#449`** (https://github.com/arrrrny/zuraffa_ui/issues/449) —
-  `REQ-03`: `ZfaContextMenuSurface` delegates to controlled-only
-  `ShadContextMenu` instead of `ShadContextMenuRegion`, so right-click and
-  long-press never open the menu. Workaround: secondary-tap `GestureDetector`
-  driving `ZfaContextMenuSurface(visible: ...)` in
-  `example/lib/certified_workspace_demo.dart`; tracked in
-  `.workarounds/zfa-context-menu-region/workaround.md`.
