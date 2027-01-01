@@ -7,7 +7,7 @@ import 'package:zuraffa_ui/src/identified/mapping/zfa_engine_aliases.dart';
 /// name [ZfaToasterState] without importing the engine library (#360).
 /// The toast vocabulary aliases ([ZfaToast], [ZfaToastVariant]) ride along so
 /// `ZfaToaster.of(context).show(ZfaToast(...))` resolves from the primary
-/// barrel alone (#448).
+/// barrel alone.
 export 'package:zuraffa_ui/src/identified/mapping/zfa_engine_aliases.dart'
     show ZfaToast, ZfaToastVariant, ZfaToasterState;
 
