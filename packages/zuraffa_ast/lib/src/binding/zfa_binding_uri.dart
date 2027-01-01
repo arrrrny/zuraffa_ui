@@ -182,7 +182,7 @@ sealed class ZfaBindingUri {
   static Object _decodeKey(String text) {
     try {
       final decoded = jsonDecode(text);
-      if (decoded is Map<String, dynamic> ||
+      if (decoded is Map<Object?, Object?> ||
           decoded is List ||
           decoded is String ||
           decoded is num ||
