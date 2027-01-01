@@ -267,52 +267,14 @@ void main() {
       expect(find.text('October 2023'), findsOneWidget);
     });
     group('Keyboard navigation', () {
-      /// Whether [descendant] is [ancestor] or one of its descendants.
-      bool isDescendant(Element ancestor, Element descendant) {
-        if (identical(ancestor, descendant)) return true;
-        var found = false;
-        void visit(Element node) {
-          if (found) return;
-          node.visitChildren((child) {
-            if (identical(child, descendant) ||
-                isDescendant(child, descendant)) {
-              found = true;
-            }
-          });
-        }
-
-        visit(ancestor);
-        return found;
-      }
-
-      /// The day number of the focused day button, or null when focus is not
-      /// on a single day button inside the calendar grid.
-      ///
-      /// Focus lands on the day button (the focusable wrapping the day's Text),
-      /// not on the Text itself, so the Text's semantics focus flag never
-      /// reports it. Read the focused widget instead: it must sit inside the
-      /// calendar's date GridView and wrap exactly one day number.
-      String? focusedDayText(WidgetTester tester) {
-        final focused = FocusManager.instance.primaryFocus?.context;
-        if (focused is! Element) return null;
-        final grids = find.byType(GridView).evaluate();
-        if (grids.isEmpty) return null;
-        if (!grids.any((grid) => isDescendant(grid, focused))) return null;
-        final dayTexts = find
-            .byWidgetPredicate(
-              (widget) =>
-                  widget is Text &&
-                  RegExp(r'^\d{1,2}$').hasMatch(widget.data ?? ''),
-            )
-            .evaluate();
-        final days = <String>[];
-        for (final text in dayTexts) {
-          if (isDescendant(focused, text)) {
-            days.add((text.widget as Text).data!);
-          }
-        }
-        return days.length == 1 ? days.single : null;
-      }
+      /// The day button for a day label. Focus lives on the button's semantics
+      /// node, not the inner Text's, so the Text is only the anchor.
+      Finder dayButtonFinder(WidgetTester tester, String dayText) => find
+          .ancestor(
+            of: find.text(dayText).first,
+            matching: find.byType(ShadButton),
+          )
+          .first;
 
       /// Press Tab until the target day button is focused
       Future<void> focusDay(
@@ -320,16 +282,22 @@ void main() {
         String dayText, {
         int maxTabs = 31,
       }) async {
+        final finder = dayButtonFinder(tester, dayText);
+
         for (var i = 0; i < maxTabs; i++) {
-          if (focusedDayText(tester) == dayText) return;
+          final semantics = tester.getSemantics(finder);
+          if (semantics.flagsCollection.isFocused.toBoolOrNull() ?? false) {
+            return;
+          }
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pumpAndSettle();
         }
 
         // Final check
+        final finalSemantics = tester.getSemantics(finder);
         expect(
-          focusedDayText(tester),
-          dayText,
+          finalSemantics.flagsCollection.isFocused,
+          isTrue,
           reason: 'Could not focus day $dayText after $maxTabs tabs',
         );
       }
@@ -340,9 +308,12 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      /// Check if a day button is focused
-      bool isFocused(WidgetTester tester, String dayText) =>
-          focusedDayText(tester) == dayText;
+      /// Check if a day is focused
+      bool isFocused(WidgetTester tester, String dayText) {
+        final finder = dayButtonFinder(tester, dayText);
+        final semantics = tester.getSemantics(finder);
+        return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
+      }
 
       testWidgets('GIVEN a day button is focused '
           'AND right arrow key is pressed '

@@ -3,6 +3,11 @@
 // Every assertion runs on the public boundary surface: `parse` never throws,
 // every failure is a `FieldViolation` with a machine-readable JSON pointer and
 // `code`, and the error card never renders raw payload values.
+//
+// #535: every bare `expect(result.isOk, ...)` is replaced by a typed helper
+// that asserts the exact diagnostic `code` + JSON-pointer `path` (failure) or
+// the decoded root's exact `nodeType`/`contractId`/child count (success), so a
+// wrong diagnostic code or pointer can no longer pass.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zorphy_annotation/zorphy_annotation.dart';
@@ -37,6 +42,50 @@ List<FieldViolation> _violations(
   final BoundaryErr<UiScreenDocument> error => error.violations,
 };
 
+/// The one violation of a failing boundary result, asserting its exact
+/// machine-readable `code` (nullable for a plain shape mismatch) and exact
+/// JSON-pointer `path`. No `contains`, so a wrong code or pointer fails.
+/// Replaces a bare `expect(result.isOk, isFalse)`.
+FieldViolation _expectSingleViolation(
+  ZorphyBoundaryResult<UiScreenDocument> result, {
+  required String? code,
+  required String path,
+}) {
+  final violations = _violations(result);
+  expect(violations, hasLength(1), reason: 'expected exactly one violation');
+  expect(violations.single.code, code, reason: 'violation code');
+  expect(violations.single.path, path, reason: 'violation path');
+  return violations.single;
+}
+
+/// The decoded root's exact wire `nodeType`, `contractId`, and child count —
+/// replaces a bare `expect(result.isOk, isTrue)`.
+void _expectRoot(
+  ZorphyBoundaryResult<UiScreenDocument> result, {
+  required String nodeType,
+  required String contractId,
+  required int childCount,
+  String? reason,
+}) {
+  final root = switch (result) {
+    BoundaryOk<UiScreenDocument>(:final value) => value.root,
+    final BoundaryErr<UiScreenDocument> error => fail(
+      'expected a decode, got: '
+      '${error.violations.map((v) => '${v.code} ${v.path}').join(', ')}'
+      '${reason == null ? '' : ' ($reason)'}',
+    ),
+  };
+  final wire = root.toWire();
+  expect(wire['nodeType'], nodeType, reason: 'root nodeType');
+  expect(root.contractId, contractId, reason: 'root contractId');
+  final children = wire['children'];
+  expect(
+    children is List ? children.length : 0,
+    childCount,
+    reason: 'root child count',
+  );
+}
+
 void main() {
   group('UiScreenBoundaryParser.parse', () {
     test('a valid document decodes to a UiScreenDocument', () {
@@ -49,7 +98,12 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isTrue);
+      _expectRoot(
+        result,
+        nodeType: 'zfa_column_node',
+        contractId: 'layout.page',
+        childCount: 1,
+      );
       expect(result.valueOrNull, isA<UiScreenDocument>());
       expect(result.valueOrNull!.screenId, 'home');
       expect(result.valueOrNull!.root, isA<LayoutUiNode>());
@@ -67,11 +121,8 @@ void main() {
           'initialLocalParams': <String, Object?>{},
         });
 
-        expect(result.isOk, isFalse);
-        expect(
-          _violations(result).map((v) => v.path),
-          contains('/root'),
-        );
+        // A plain shape mismatch carries a null code and the offending path.
+        _expectSingleViolation(result, code: null, path: '/root');
       },
     );
 
@@ -84,11 +135,7 @@ void main() {
         'initialLocalParams': <String, Object?>{},
       });
 
-      expect(result.isOk, isFalse);
-      expect(
-        _violations(result).map((v) => v.path),
-        contains('/root/nodeType'),
-      );
+      _expectSingleViolation(result, code: null, path: '/root/nodeType');
     });
 
     test('duplicate contractIds are rejected with the exact path', () {
@@ -101,11 +148,11 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isFalse);
-      final duplicate = _violations(result).singleWhere(
-        (v) => v.code == 'duplicate_contract_id',
+      final duplicate = _expectSingleViolation(
+        result,
+        code: 'duplicate_contract_id',
+        path: '/root/children/1/contractId',
       );
-      expect(duplicate.path, '/root/children/1/contractId');
       expect(duplicate.expected, 'unique contractId');
       expect(duplicate.actual, contains('duplicate'));
     });
@@ -120,12 +167,10 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isFalse);
-      expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'duplicate_contract_id').map((v) => v.path),
-        contains('/root/items/1/contractId'),
+      _expectSingleViolation(
+        result,
+        code: 'duplicate_contract_id',
+        path: '/root/items/1/contractId',
       );
     });
 
@@ -160,11 +205,11 @@ void main() {
     test('an empty contractId is rejected', () {
       final result = _parser.parse(_raw(root: _display('')));
 
-      expect(result.isOk, isFalse);
-      final empty = _violations(result).singleWhere(
-        (v) => v.code == 'empty_contract_id',
+      _expectSingleViolation(
+        result,
+        code: 'empty_contract_id',
+        path: '/root/contractId',
       );
-      expect(empty.path, '/root/contractId');
     });
 
     test('a malformed binding URI is rejected on visibleWhen', () {
@@ -177,11 +222,11 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isFalse);
-      final binding = _violations(result).singleWhere(
-        (v) => v.code == 'invalid_binding_uri',
+      _expectSingleViolation(
+        result,
+        code: 'invalid_binding_uri',
+        path: '/root/visibleWhen',
       );
-      expect(binding.path, '/root/visibleWhen');
     });
 
     test('a malformed binding URI is rejected on enabledWhen', () {
@@ -195,12 +240,10 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isFalse);
-      expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
-        contains('/root/enabledWhen'),
+      _expectSingleViolation(
+        result,
+        code: 'invalid_binding_uri',
+        path: '/root/enabledWhen',
       );
     });
 
@@ -221,7 +264,13 @@ void main() {
           ),
         );
 
-        expect(result.isOk, isTrue, reason: expression);
+        _expectRoot(
+          result,
+          nodeType: 'zfa_text_node',
+          contractId: 'display.text',
+          childCount: 0,
+          reason: expression,
+        );
       }
     });
 
@@ -237,11 +286,11 @@ void main() {
           ),
         );
 
-        expect(result.isOk, isFalse);
-        final unknown = _violations(result).singleWhere(
-          (v) => v.code == 'unknown_binding_scheme',
+        final unknown = _expectSingleViolation(
+          result,
+          code: 'unknown_binding_scheme',
+          path: '/root/visibleWhen',
         );
-        expect(unknown.path, '/root/visibleWhen');
         expect(unknown.actual, contains('javascript'));
       },
     );
@@ -256,12 +305,10 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isFalse);
-      expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'unknown_binding_scheme').map((v) => v.path),
-        contains('/root/bind'),
+      _expectSingleViolation(
+        result,
+        code: 'unknown_binding_scheme',
+        path: '/root/bind',
       );
     });
 
@@ -275,12 +322,10 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isFalse);
-      expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
-        contains('/root/compareAtBind'),
+      _expectSingleViolation(
+        result,
+        code: 'invalid_binding_uri',
+        path: '/root/compareAtBind',
       );
     });
 
@@ -295,12 +340,10 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isFalse);
-      expect(
-        _violations(
-          result,
-        ).where((v) => v.code == 'invalid_binding_uri').map((v) => v.path),
-        contains('/root/bind'),
+      _expectSingleViolation(
+        result,
+        code: 'invalid_binding_uri',
+        path: '/root/bind',
       );
     });
 
@@ -314,10 +357,10 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isFalse);
-      expect(
-        _violations(result).map((v) => v.path),
-        contains('/root/template'),
+      _expectSingleViolation(
+        result,
+        code: 'invalid_binding_uri',
+        path: '/root/template',
       );
     });
 
@@ -331,11 +374,11 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isFalse);
-      final span = _violations(result).singleWhere(
-        (v) => v.code == 'invalid_template_span',
+      _expectSingleViolation(
+        result,
+        code: 'invalid_template_span',
+        path: '/root/template',
       );
-      expect(span.path, '/root/template');
     });
 
     test('a well-formed template span passes', () {
@@ -348,7 +391,12 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isTrue);
+      _expectRoot(
+        result,
+        nodeType: 'zfa_text_node',
+        contractId: 'display.template',
+        childCount: 0,
+      );
     });
 
     test('a brace inside a template span is not counted', () {
@@ -364,7 +412,12 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isTrue);
+      _expectRoot(
+        result,
+        nodeType: 'zfa_text_node',
+        contractId: 'display.template',
+        childCount: 0,
+      );
     });
 
     test('an expression span with a colon is not an unknown scheme', () {
@@ -379,7 +432,12 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isTrue);
+      _expectRoot(
+        result,
+        nodeType: 'zfa_text_node',
+        contractId: 'display.template',
+        childCount: 0,
+      );
     });
 
     test('a depth bomb yields one bounded violation, not a stack overflow', () {
@@ -393,10 +451,14 @@ void main() {
 
       final result = _parser.parse(_raw(root: node));
 
-      expect(result.isOk, isFalse);
-      expect(
-        _violations(result).map((v) => v.code),
-        contains('max_depth_exceeded'),
+      // Exact pointer the default parser reports for the depth-limit node:
+      // /root plus 36 /children/0 segments. Pinned exactly — a depth-boundary
+      // change must fail this.
+      final depthPath = '/root${List.filled(36, '/children/0').join()}';
+      _expectSingleViolation(
+        result,
+        code: 'max_depth_exceeded',
+        path: depthPath,
       );
     });
 
@@ -413,10 +475,10 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isFalse);
-      expect(
-        _violations(result).map((v) => v.code),
-        contains('max_nodes_exceeded'),
+      _expectSingleViolation(
+        result,
+        code: 'max_nodes_exceeded',
+        path: '/root/children/499',
       );
     });
 
@@ -432,10 +494,10 @@ void main() {
         ),
       );
 
-      expect(result.isOk, isFalse);
-      expect(
-        _violations(result).map((v) => v.code),
-        contains('max_collection_size_exceeded'),
+      _expectSingleViolation(
+        result,
+        code: 'max_collection_size_exceeded',
+        path: '/root/items',
       );
     });
 
@@ -448,11 +510,13 @@ void main() {
         'initialLocalParams': <String, Object?>{},
       });
 
-      expect(result.isOk, isFalse);
-      final paths = _violations(result).map((v) => v.path).toList();
-      expect(paths, contains('/schemaVersion'));
+      _expectSingleViolation(
+        result,
+        code: 'unsupported_schema_version',
+        path: '/schemaVersion',
+      );
       expect(
-        paths,
+        _violations(result).map((v) => v.path),
         isNot(contains('/root')),
         reason: 'node construction must not start for an unsupported version',
       );
@@ -469,10 +533,10 @@ void main() {
 
       final result = _parser.parse(cyclic);
 
-      expect(result.isOk, isFalse);
-      expect(
-        _violations(result).map((v) => v.code),
-        contains('cyclic_reference'),
+      _expectSingleViolation(
+        result,
+        code: 'cyclic_reference',
+        path: '/root',
       );
     });
   });
