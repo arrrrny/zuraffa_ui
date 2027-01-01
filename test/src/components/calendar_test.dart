@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -267,17 +268,46 @@ void main() {
       expect(find.text('October 2023'), findsOneWidget);
     });
     group('Keyboard navigation', () {
+      /// True when the day button for [dayText] currently holds keyboard focus.
+      /// Detects focus via the focused button (FocusManager) rather than the day
+      /// text node's semantics flag: the a5f3ec52 button semantics restructure
+      /// moved that flag off the text node, while real focus still lands on the
+      /// day button and arrow keys move it between days.
+      bool _isDayFocused(WidgetTester tester, String dayText) {
+        final f = FocusManager.instance.primaryFocus;
+        if (f == null) return false;
+        final el = f.context is Element ? f.context as Element : null;
+        if (el == null) return false;
+        Element? focusedBtn;
+        el.visitAncestorElements((e) {
+          if (e.widget is ShadButton) {
+            focusedBtn = e;
+            return false;
+          }
+          return true;
+        });
+        if (focusedBtn == null) return false;
+        if (find.text(dayText).evaluate().isEmpty) return false;
+        final textEl = tester.element(find.text(dayText).first);
+        Element? dayBtn;
+        textEl.visitAncestorElements((e) {
+          if (e.widget is ShadButton) {
+            dayBtn = e;
+            return false;
+          }
+          return true;
+        });
+        return dayBtn != null && dayBtn == focusedBtn;
+      }
+
       /// Press Tab until the target day button is focused
       Future<void> focusDay(
         WidgetTester tester,
         String dayText, {
         int maxTabs = 31,
       }) async {
-        final finder = find.text(dayText).first;
-
         for (var i = 0; i < maxTabs; i++) {
-          final semantics = tester.getSemantics(finder);
-          if (semantics.flagsCollection.isFocused.toBoolOrNull() ?? false) {
+          if (_isDayFocused(tester, dayText)) {
             return;
           }
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -285,9 +315,8 @@ void main() {
         }
 
         // Final check
-        final finalSemantics = tester.getSemantics(finder);
         expect(
-          finalSemantics.flagsCollection.isFocused,
+          _isDayFocused(tester, dayText),
           isTrue,
           reason: 'Could not focus day $dayText after $maxTabs tabs',
         );
@@ -299,12 +328,10 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      /// Check if a day is focused
-      bool isFocused(WidgetTester tester, String dayText) {
-        final finder = find.text(dayText).first;
-        final semantics = tester.getSemantics(finder);
-        return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
-      }
+      /// Check if a day is focused — see _isDayFocused for why semantics are
+      /// not used (the button semantics restructure moved the flag off the text).
+      bool isFocused(WidgetTester tester, String dayText) =>
+          _isDayFocused(tester, dayText);
 
       testWidgets('GIVEN a day button is focused '
           'AND right arrow key is pressed '
