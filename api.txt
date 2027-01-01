@@ -4699,6 +4699,7 @@ package:zuraffa_ui/slice_preview.dart:
   SlicePreviewInteractionRecordX (extension on SlicePreviewInteractionRecord):
     passed (getter: bool)
 package:zuraffa_ui/zfa.dart:
+  defaultMaxPasteFileSizeBytes (static const getter: int = 10485760)
   kContextMenuGroupId (static const getter: ValueKey<String> = ValueKey('context-menu'), deprecated)
   kDefaultFontFamily (static const getter: String = 'packages/zuraffa_ui/Geist')
   kDefaultFontFamilyMono (static const getter: String = 'packages/zuraffa_ui/GeistMono')
@@ -4756,6 +4757,7 @@ package:zuraffa_ui/zfa.dart:
   registerSlotNodeBuilders (see above)
   removePasteFilesErrorListener (function: void Function(void Function(Object)))
   removePasteFilesListener (function: void Function(void Function(List<({Uint8List bytes, String mimeType})>)))
+  setMaxPasteFileSize (function: void Function(int))
   showShadDialog (function: Future<T?> Function<T>({Offset? anchorPoint, List<Effect<Object?>>? animateIn, List<Effect<Object?>>? animateOut, Color barrierColor = Color(3422552064), bool barrierDismissible = true, String barrierLabel = '', required Widget Function(BuildContext) builder, required BuildContext context, bool opaque = false, RouteSettings? routeSettings, bool useRootNavigator = true, ShadDialogVariant variant = ShadDialogVariant.primary}))
   showShadSheet (function: Future<T?> Function<T>({Offset? anchorPoint, List<Effect<Object?>>? animateIn, List<Effect<Object?>>? animateOut, Color? backgroundColor, Color barrierColor = Color(3422552064), String barrierLabel = '', required Widget Function(BuildContext) builder, required BuildContext context, bool isDismissible = true, bool? opaque = false, RouteSettings? routeSettings, ShapeBorder? shape, ShadSheetSide? side, bool useRootNavigator = false}))
   toBeginningOfSentenceCase (function: T Function<T extends String?>(T, [String?]))
@@ -10854,6 +10856,12 @@ package:zuraffa_ui/zfa.dart:
     getOptimizedBuilder (method: AnimatedBuilder Function<U>({required ValueListenable<U> animation, required Widget Function(BuildContext, Widget?) builder, Widget? child}))
     getToggleBuilder (method: AnimatedBuilder Function({required ValueListenable<double> animation, required Widget Function(BuildContext, bool, Widget) builder, required Widget child, required bool Function() toggle}))
     isAnimationActive (method: bool Function(Animation<dynamic>))
+  PasteFileTooLargeException (class extends Object implements Exception):
+    new (const constructor: PasteFileTooLargeException Function(String, int, int))
+    fileName (getter: String)
+    maxSize (getter: int)
+    size (getter: int)
+    toString (method: String Function())
   PictureInfo (class extends Object):
     picture (getter: Picture)
     size (getter: Size)
