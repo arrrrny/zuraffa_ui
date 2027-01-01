@@ -267,17 +267,34 @@ void main() {
       expect(find.text('October 2023'), findsOneWidget);
     });
     group('Keyboard navigation', () {
+      /// Check if a day is focused
+      ///
+      /// Focus sits on the day button ([ShadButton]), not on the label [Text]
+      /// inside it, so the button node is inspected. Every button carrying the
+      /// label is checked (the grid can repeat a day number across month
+      /// edges); a focused match counts.
+      bool isFocused(WidgetTester tester, String dayText) {
+        final dayButtons = find.ancestor(
+          of: find.text(dayText),
+          matching: find.byType(ShadButton),
+        );
+        for (final element in dayButtons.evaluate()) {
+          final semantics = tester.getSemantics(find.byWidget(element.widget));
+          if (semantics.flagsCollection.isFocused.toBoolOrNull() ?? false) {
+            return true;
+          }
+        }
+        return false;
+      }
+
       /// Press Tab until the target day button is focused
       Future<void> focusDay(
         WidgetTester tester,
         String dayText, {
         int maxTabs = 31,
       }) async {
-        final finder = find.text(dayText).first;
-
         for (var i = 0; i < maxTabs; i++) {
-          final semantics = tester.getSemantics(finder);
-          if (semantics.flagsCollection.isFocused.toBoolOrNull() ?? false) {
+          if (isFocused(tester, dayText)) {
             return;
           }
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -285,9 +302,8 @@ void main() {
         }
 
         // Final check
-        final finalSemantics = tester.getSemantics(finder);
         expect(
-          finalSemantics.flagsCollection.isFocused,
+          isFocused(tester, dayText),
           isTrue,
           reason: 'Could not focus day $dayText after $maxTabs tabs',
         );
@@ -297,13 +313,6 @@ void main() {
       Future<void> pressKey(WidgetTester tester, LogicalKeyboardKey key) async {
         await tester.sendKeyEvent(key);
         await tester.pumpAndSettle();
-      }
-
-      /// Check if a day is focused
-      bool isFocused(WidgetTester tester, String dayText) {
-        final finder = find.text(dayText).first;
-        final semantics = tester.getSemantics(finder);
-        return semantics.flagsCollection.isFocused.toBoolOrNull() ?? false;
       }
 
       testWidgets('GIVEN a day button is focused '
