@@ -7,7 +7,7 @@ Consumer apps and `zfa verify` import it from `dev_dependencies`:
 
 ```yaml
 dev_dependencies:
-  zuraffa_ui_testing: ^8.0.0-dev.72
+  zuraffa_ui_testing: ^8.0.0-dev.82
 ```
 
 It is never a production dependency: the harness asserts the identified surface

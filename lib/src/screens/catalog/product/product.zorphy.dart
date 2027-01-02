@@ -498,7 +498,12 @@ final class ProductPatch implements ZorphyPatch<Product> {
     );
   }
 
-  static ZorphyBoundaryResult<ProductPatch> fromWire(Map<String, Object?> raw) {
+  static ZorphyBoundaryResult<ProductPatch> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     final violations = <FieldViolation>[];
     final ops = ZorphyPatchWire.opsOf(raw, '', violations);
     final prefix = ZorphyPatchWire.opsPathOf(raw);
@@ -902,6 +907,51 @@ final class _ProductDescriptor
         ZorphySingleKeyDigestible<Product> {
   const _ProductDescriptor._();
 
+  static final List<ZorphyDescriptorField<Product, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<Product, Object?>(
+      'sku',
+      (entity) => entity.sku,
+      (entity, value) => entity.copyWith(sku: value as String),
+    )),
+    (ZorphyDescriptorField<Product, Object?>(
+      'name',
+      (entity) => entity.name,
+      (entity, value) => entity.copyWith(name: value as String),
+    )),
+    (ZorphyDescriptorField<Product, Object?>(
+      'price',
+      (entity) => entity.price,
+      (entity, value) => entity.copyWith(price: value as double),
+    )),
+    (ZorphyDescriptorField<Product, Object?>(
+      'inStock',
+      (entity) => entity.inStock,
+      (entity, value) => entity.copyWith(inStock: value as bool),
+    )),
+    (ZorphyDescriptorField<Product, Object?>(
+      'compareAtPrice',
+      (entity) => entity.compareAtPrice,
+      (entity, value) => entity.copyWith(compareAtPrice: value as double),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    Product.skuPointer,
+    Product.namePointer,
+    Product.pricePointer,
+    Product.inStockPointer,
+    Product.compareAtPricePointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    Product.skuPointer,
+    Product.namePointer,
+    Product.pricePointer,
+    Product.inStockPointer,
+    Product.compareAtPricePointer,
+  ];
+
   String get typeName {
     return 'Product';
   }
@@ -915,9 +965,9 @@ final class _ProductDescriptor
     return null;
   }
 
-  List<Field<Product, Object?>> get principalKeyFields {
+  List<ZorphyDescriptorField<Product, Object?>> get principalKeyFields {
     return [
-      Field<Product, Object?>(
+      ZorphyDescriptorField<Product, Object?>(
         'sku',
         (entity) => entity.sku,
         (entity, value) => entity.copyWith(sku: value as String),
@@ -925,7 +975,7 @@ final class _ProductDescriptor
     ];
   }
 
-  Field<Product, Object?> get principalKeyField {
+  ZorphyDescriptorField<Product, Object?> get principalKeyField {
     return principalKeyFields.single;
   }
 
@@ -943,7 +993,10 @@ final class _ProductDescriptor
   }
 
   String keyDigest(Product entity) {
-    return _keySegment('sku', entity.sku);
+    return _keySegment(
+      'sku',
+      entity.sku,
+    );
   }
 
   static String _keySegment(
@@ -995,29 +1048,29 @@ final class _ProductDescriptor
     return BoundaryOk(c0 as String);
   }
 
-  List<Field<Product, Object?>> get fields {
+  List<ZorphyDescriptorField<Product, Object?>> get fields {
     return [
-      Field<Product, Object?>(
+      ZorphyDescriptorField<Product, Object?>(
         'sku',
         (entity) => entity.sku,
         (entity, value) => entity.copyWith(sku: value as String),
       ),
-      Field<Product, Object?>(
+      ZorphyDescriptorField<Product, Object?>(
         'name',
         (entity) => entity.name,
         (entity, value) => entity.copyWith(name: value as String),
       ),
-      Field<Product, Object?>(
+      ZorphyDescriptorField<Product, Object?>(
         'price',
         (entity) => entity.price,
         (entity, value) => entity.copyWith(price: value as double),
       ),
-      Field<Product, Object?>(
+      ZorphyDescriptorField<Product, Object?>(
         'inStock',
         (entity) => entity.inStock,
         (entity, value) => entity.copyWith(inStock: value as bool),
       ),
-      Field<Product, Object?>(
+      ZorphyDescriptorField<Product, Object?>(
         'compareAtPrice',
         (entity) => entity.compareAtPrice,
         (entity, value) => entity.copyWith(compareAtPrice: value as double),
@@ -1051,21 +1104,23 @@ final class _ProductDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return Product.fromWire(raw, mode: mode);
+    return Product.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
   ZorphyBoundaryResult<ZorphyPatch<Product>> patchFromWire(
     Map<String, Object?> raw,
   ) {
-    return ProductPatch.fromWire(
-      raw,
-    ).fold<ZorphyBoundaryResult<ZorphyPatch<Product>>>(
-      (value) => BoundaryOk<ZorphyPatch<Product>>(value),
-      (error) => BoundaryErr<ZorphyPatch<Product>>(
-        targetType: error.targetType,
-        violations: error.violations,
-      ),
-    );
+    return ProductPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<Product>>>(
+          (value) => BoundaryOk<ZorphyPatch<Product>>(value),
+          (error) => BoundaryErr<ZorphyPatch<Product>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
   }
 
   ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
@@ -1083,23 +1138,15 @@ final class _ProductDescriptor
     return entity.sku;
   }
 
-  Field<Product, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
-    }
-    return null;
+  ZorphyDescriptorField<Product, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
   }
 
   Set<String> conflictingPaths(
     ZorphyPatch<Product> a,
     ZorphyPatch<Product> b,
   ) {
-    final mine = a.toWire().keys.toSet();
-    final theirs = b.toWire().keys.toSet();
-    return <String>{for (final key in mine.intersection(theirs)) '/$key'};
+    return a.conflictingPaths(b);
   }
 
   ZorphyPatch<Product> composePatches(
@@ -1107,5 +1154,23 @@ final class _ProductDescriptor
     ZorphyPatch<Product> next,
   ) {
     return base.compose(next);
+  }
+
+  static ZorphyDescriptorField<Product, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
+    }
+    return null;
   }
 }

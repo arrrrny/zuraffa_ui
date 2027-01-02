@@ -309,6 +309,27 @@ class SlicePreviewInteractionRecordMockData {
   }
 }
 
+class SlicePreviewInteractionRecordWireFixtures {
+  SlicePreviewInteractionRecordWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return SlicePreviewInteractionRecordMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('role'));
+    maps.add(Map<String, Object?>.of(base)..['role'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('status'));
+    maps.add(Map<String, Object?>.of(base)..['status'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['detail'] = 12345);
+    return maps;
+  }
+}
+
 String _boundaryDescribe(Object? value) {
   if (value == null) {
     return 'null';
@@ -490,28 +511,69 @@ final class _SlicePreviewInteractionRecordDescriptor
     implements ZorphyValueDescriptor<SlicePreviewInteractionRecord> {
   const _SlicePreviewInteractionRecordDescriptor._();
 
+  static final List<
+    ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>
+  >
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>(
+      'contractId',
+      (entity) => entity.contractId,
+      (entity, value) => entity.copyWith(contractId: value as String),
+    )),
+    (ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>(
+      'role',
+      (entity) => entity.role,
+      (entity, value) => entity.copyWith(role: value as String),
+    )),
+    (ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>(
+      'status',
+      (entity) => entity.status,
+      (entity, value) => entity.copyWith(status: value as String),
+    )),
+    (ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>(
+      'detail',
+      (entity) => entity.detail,
+      (entity, value) => entity.copyWith(detail: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    SlicePreviewInteractionRecord.contractIdPointer,
+    SlicePreviewInteractionRecord.rolePointer,
+    SlicePreviewInteractionRecord.statusPointer,
+    SlicePreviewInteractionRecord.detailPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    SlicePreviewInteractionRecord.contractIdPointer,
+    SlicePreviewInteractionRecord.rolePointer,
+    SlicePreviewInteractionRecord.statusPointer,
+    SlicePreviewInteractionRecord.detailPointer,
+  ];
+
   String get typeName {
     return 'SlicePreviewInteractionRecord';
   }
 
-  List<Field<SlicePreviewInteractionRecord, Object?>> get fields {
+  List<ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>>
+  get fields {
     return [
-      Field<SlicePreviewInteractionRecord, Object?>(
+      ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<SlicePreviewInteractionRecord, Object?>(
+      ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>(
         'role',
         (entity) => entity.role,
         (entity, value) => entity.copyWith(role: value as String),
       ),
-      Field<SlicePreviewInteractionRecord, Object?>(
+      ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>(
         'status',
         (entity) => entity.status,
         (entity, value) => entity.copyWith(status: value as String),
       ),
-      Field<SlicePreviewInteractionRecord, Object?>(
+      ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>(
         'detail',
         (entity) => entity.detail,
         (entity, value) => entity.copyWith(detail: value as String?),
@@ -527,17 +589,31 @@ final class _SlicePreviewInteractionRecordDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return SlicePreviewInteractionRecord.fromWire(raw, mode: mode);
+    return SlicePreviewInteractionRecord.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<SlicePreviewInteractionRecord, Object?>? fieldByPath(
+  ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>? fieldByPath(
     String jsonPointer,
   ) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<SlicePreviewInteractionRecord, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }

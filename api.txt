@@ -1,6 +1,6 @@
 environment:
-  flutter: >=3.47.0
-  sdk: ^3.11.0
+  flutter: >=3.50.0
+  sdk: ^3.14.0
 package:zuraffa_ui/zuraffa_ui.dart:
   ShadTheme (class extends StatelessWidget):
     maybeOf (static method: ShadThemeData? Function(BuildContext, {bool listen = true}))
@@ -719,6 +719,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<AsyncBoundaryUiNode> Function({int count = 10}))
     maybeSingle (static method: AsyncBoundaryUiNode? Function({int depth = 0, int seed = 0}))
     single (static method: AsyncBoundaryUiNode Function({int depth = 0, int seed = 0}))
+  AsyncBoundaryUiNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   CollectionUiNode (class extends UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     collectionTypePointer (static const getter: String = '/collectionType')
@@ -786,6 +789,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<CollectionUiNode> Function({int count = 10}))
     maybeSingle (static method: CollectionUiNode? Function({int depth = 0, int seed = 0}))
     single (static method: CollectionUiNode Function({int depth = 0, int seed = 0}))
+  CollectionUiNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ContractId (class extends Object implements Comparable<ContractId>, final, immutable):
     of (constructor: ContractId Function({Iterable<Object> identity = [], required String namespace, required String role, required String screen}))
     parse (constructor: ContractId Function(String))
@@ -847,6 +853,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<DisplayUiNode> Function({int count = 10}))
     maybeSingle (static method: DisplayUiNode? Function({int depth = 0, int seed = 0}))
     single (static method: DisplayUiNode Function({int depth = 0, int seed = 0}))
+  DisplayUiNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   IntentTemplate (class extends Object, final, immutable):
     fromWire (static method: IntentTemplate? Function(Object?, String, List<WireViolation>))
     new (constructor: IntentTemplate Function(String, [Map<String, Object?> = {}]))
@@ -951,6 +960,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<InteractiveUiNode> Function({int count = 10}))
     maybeSingle (static method: InteractiveUiNode? Function({int depth = 0, int seed = 0}))
     single (static method: InteractiveUiNode Function({int depth = 0, int seed = 0}))
+  InteractiveUiNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   LayoutUiNode (class extends UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: ZfaAccordionNode, ZfaCardNode, ZfaColumnNode, ZfaGridNode, ZfaResponsiveScaffoldNode, ZfaRowNode, ZfaScrollNode, ZfaStackNode, ZfaTabsNode, ZfaWrapNode)):
     alignmentPointer (static const getter: String = '/alignment')
     allowMultiplePointer (static const getter: String = '/allowMultiple')
@@ -998,6 +1010,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<LayoutUiNode> Function({int count = 10}))
     maybeSingle (static method: LayoutUiNode? Function({int depth = 0, int seed = 0}))
     single (static method: LayoutUiNode Function({int depth = 0, int seed = 0}))
+  LayoutUiNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   LocalizationCatalog (class extends Object, final):
     new (const constructor: LocalizationCatalog Function(Map<String, String>))
     templates (getter: Map<String, String>)
@@ -1067,6 +1082,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<SlotUiNode> Function({int count = 10}))
     maybeSingle (static method: SlotUiNode? Function({int depth = 0, int seed = 0}))
     single (static method: SlotUiNode Function({int depth = 0, int seed = 0}))
+  SlotUiNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   UiActionContext (class extends Object, immutable):
     new (const constructor: UiActionContext Function({Map<String, Object?> item = {}, Map<String, Object?> localParams = {}, Map<String, Object?> param = {}, Map<String, Object?> sort = {}, Map<String, Object?> store = {}, Map<String, Object?> ui = {}}))
     item (getter: Map<String, Object?>)
@@ -1124,6 +1142,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<UiBreakpointStyles> Function({int count = 10}))
     maybeSingle (static method: UiBreakpointStyles? Function({int depth = 0, int seed = 0}))
     single (static method: UiBreakpointStyles Function({int depth = 0, int seed = 0}))
+  UiBreakpointStylesWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   UiNode (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, sealed (immediate subtypes: AsyncBoundaryUiNode, CollectionUiNode, DisplayUiNode, InteractiveUiNode, LayoutUiNode, SlotUiNode)):
     alignmentPointer (static const getter: String = '/alignment')
     allowMultiplePointer (static const getter: String = '/allowMultiple')
@@ -1220,6 +1241,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<UiNode> Function({int count = 10}))
     maybeSingle (static method: UiNode? Function({int depth = 0, int seed = 0}))
     single (static method: UiNode Function({int depth = 0, int seed = 0}))
+  UiNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   UiPatchBoundaryViolation (class extends Object implements Exception, final):
     new (const constructor: UiPatchBoundaryViolation Function(List<FieldViolation>))
     violations (getter: List<FieldViolation>)
@@ -1308,7 +1332,7 @@ package:zuraffa_ui/ast.dart:
     single (static method: UiScreenDocument Function({int depth = 0, int seed = 0}))
   UiScreenDocumentPatch (class extends Object implements ZorphyPatch<UiScreenDocument>, final):
     diff (static method: UiScreenDocumentPatch Function(UiScreenDocument, UiScreenDocument))
-    fromWire (static method: ZorphyBoundaryResult<UiScreenDocumentPatch> Function(Map<String, Object?>))
+    fromWire (static method: ZorphyBoundaryResult<UiScreenDocumentPatch> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
     new (constructor: UiScreenDocumentPatch Function({PatchValue<Map<String, Object?>> initialLocalParams = PatchValue.unchanged(), PatchValue<UiNode> root = PatchValue.unchanged(), PatchValue<int> schemaVersion = PatchValue.unchanged(), PatchValue<String> screenId = PatchValue.unchanged(), PatchValue<String> title = PatchValue.unchanged()}))
     changedPaths (getter: Set<String>)
     initialLocalParams (getter: PatchValue<Map<String, Object?>>)
@@ -1445,6 +1469,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<UiStyle> Function({int count = 10}))
     maybeSingle (static method: UiStyle? Function({int depth = 0, int seed = 0}))
     single (static method: UiStyle Function({int depth = 0, int seed = 0}))
+  UiStyleWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   WireErr (class<T> extends WireResult<T>, final):
     new (constructor: WireErr<T> Function(List<WireViolation>))
     isOk (getter: bool)
@@ -1533,6 +1560,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaAccordionNode> Function({int count = 10}))
     maybeSingle (static method: ZfaAccordionNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaAccordionNode Function({int depth = 0, int seed = 0}))
+  ZfaAccordionNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaAlertNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
@@ -1588,6 +1618,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaAlertNode> Function({int count = 10}))
     maybeSingle (static method: ZfaAlertNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaAlertNode Function({int depth = 0, int seed = 0}))
+  ZfaAlertNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaAvatarNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
@@ -1639,6 +1672,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaAvatarNode> Function({int count = 10}))
     maybeSingle (static method: ZfaAvatarNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaAvatarNode Function({int depth = 0, int seed = 0}))
+  ZfaAvatarNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaBadgeNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
@@ -1686,6 +1722,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaBadgeNode> Function({int count = 10}))
     maybeSingle (static method: ZfaBadgeNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaBadgeNode Function({int depth = 0, int seed = 0}))
+  ZfaBadgeNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaBindingUri (class extends Object, sealed (immediate subtypes: ZfaDomainBindingUri, ZfaInvalidBindingUri, ZfaLocalBindingUri, ZfaStoreBindingUri, ZfaStoreQueryBindingUri, ZfaUiBindingUri)):
     schemes (static const getter: Set<String> = {'store', 'store-query', 'ui', 'domain', 'local'})
     parse (static method: ZfaBindingUri Function(String))
@@ -1757,6 +1796,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaCardNode> Function({int count = 10}))
     maybeSingle (static method: ZfaCardNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaCardNode Function({int depth = 0, int seed = 0}))
+  ZfaCardNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaColumnNode (class extends LayoutUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     childrenPointer (static const getter: String = '/children')
     contractIdPointer (static const getter: String = '/contractId')
@@ -1816,6 +1858,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaColumnNode> Function({int count = 10}))
     maybeSingle (static method: ZfaColumnNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaColumnNode Function({int depth = 0, int seed = 0}))
+  ZfaColumnNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaDividerNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
@@ -1863,6 +1908,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaDividerNode> Function({int count = 10}))
     maybeSingle (static method: ZfaDividerNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaDividerNode Function({int depth = 0, int seed = 0}))
+  ZfaDividerNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaDomainBindingUri (class extends ZfaBindingUri, final):
     new (const constructor: ZfaDomainBindingUri Function({required String jsonPointer, required String raw}))
     jsonPointer (getter: String)
@@ -1935,6 +1983,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaGridNode> Function({int count = 10}))
     maybeSingle (static method: ZfaGridNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaGridNode Function({int depth = 0, int seed = 0}))
+  ZfaGridNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaIconNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     altPointer (static const getter: String = '/alt')
     bindPointer (static const getter: String = '/bind')
@@ -1994,6 +2045,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaIconNode> Function({int count = 10}))
     maybeSingle (static method: ZfaIconNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaIconNode Function({int depth = 0, int seed = 0}))
+  ZfaIconNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaImageNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     altPointer (static const getter: String = '/alt')
     bindPointer (static const getter: String = '/bind')
@@ -2057,6 +2111,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaImageNode> Function({int count = 10}))
     maybeSingle (static method: ZfaImageNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaImageNode Function({int depth = 0, int seed = 0}))
+  ZfaImageNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaInvalidBindingUri (class extends ZfaBindingUri, final):
     new (const constructor: ZfaInvalidBindingUri Function({required String raw, required String reason, required String scheme}))
     raw (getter: String)
@@ -2123,6 +2180,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaMetricNode> Function({int count = 10}))
     maybeSingle (static method: ZfaMetricNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaMetricNode Function({int depth = 0, int seed = 0}))
+  ZfaMetricNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaPriceTagNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     compareAtBindPointer (static const getter: String = '/compareAtBind')
@@ -2178,6 +2238,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaPriceTagNode> Function({int count = 10}))
     maybeSingle (static method: ZfaPriceTagNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaPriceTagNode Function({int depth = 0, int seed = 0}))
+  ZfaPriceTagNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaProgressNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     altPointer (static const getter: String = '/alt')
     bindPointer (static const getter: String = '/bind')
@@ -2229,6 +2292,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaProgressNode> Function({int count = 10}))
     maybeSingle (static method: ZfaProgressNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaProgressNode Function({int depth = 0, int seed = 0}))
+  ZfaProgressNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaRatingNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
@@ -2280,6 +2346,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaRatingNode> Function({int count = 10}))
     maybeSingle (static method: ZfaRatingNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaRatingNode Function({int depth = 0, int seed = 0}))
+  ZfaRatingNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaResponsiveScaffoldNode (class extends LayoutUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     appBarPointer (static const getter: String = '/appBar')
     bodyPointer (static const getter: String = '/body')
@@ -2351,6 +2420,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaResponsiveScaffoldNode> Function({int count = 10}))
     maybeSingle (static method: ZfaResponsiveScaffoldNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaResponsiveScaffoldNode Function({int depth = 0, int seed = 0}))
+  ZfaResponsiveScaffoldNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaRowNode (class extends LayoutUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     childrenPointer (static const getter: String = '/children')
     contractIdPointer (static const getter: String = '/contractId')
@@ -2410,6 +2482,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaRowNode> Function({int count = 10}))
     maybeSingle (static method: ZfaRowNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaRowNode Function({int depth = 0, int seed = 0}))
+  ZfaRowNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaScrollNode (class extends LayoutUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     axisPointer (static const getter: String = '/axis')
     childrenPointer (static const getter: String = '/children')
@@ -2465,6 +2540,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaScrollNode> Function({int count = 10}))
     maybeSingle (static method: ZfaScrollNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaScrollNode Function({int depth = 0, int seed = 0}))
+  ZfaScrollNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaSpacerNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
@@ -2508,6 +2586,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaSpacerNode> Function({int count = 10}))
     maybeSingle (static method: ZfaSpacerNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaSpacerNode Function({int depth = 0, int seed = 0}))
+  ZfaSpacerNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaStackNode (class extends LayoutUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     alignmentPointer (static const getter: String = '/alignment')
     childrenPointer (static const getter: String = '/children')
@@ -2567,6 +2648,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaStackNode> Function({int count = 10}))
     maybeSingle (static method: ZfaStackNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaStackNode Function({int depth = 0, int seed = 0}))
+  ZfaStackNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaStoreBindingUri (class extends ZfaBindingUri, final):
     new (const constructor: ZfaStoreBindingUri Function({required String entityType, required String jsonPointer, required String principalKey, required Object principalKeyValue, required String raw}))
     entityType (getter: String)
@@ -2641,6 +2725,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaTabsNode> Function({int count = 10}))
     maybeSingle (static method: ZfaTabsNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaTabsNode Function({int depth = 0, int seed = 0}))
+  ZfaTabsNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaTextNode (class extends DisplayUiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     bindPointer (static const getter: String = '/bind')
     contractIdPointer (static const getter: String = '/contractId')
@@ -2700,6 +2787,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaTextNode> Function({int count = 10}))
     maybeSingle (static method: ZfaTextNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaTextNode Function({int depth = 0, int seed = 0}))
+  ZfaTextNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   ZfaUiBindingUri (class extends ZfaBindingUri, final):
     new (const constructor: ZfaUiBindingUri Function({required String jsonPointer, required String raw}))
     jsonPointer (getter: String)
@@ -2772,6 +2862,9 @@ package:zuraffa_ui/ast.dart:
     list (static method: List<ZfaWrapNode> Function({int count = 10}))
     maybeSingle (static method: ZfaWrapNode? Function({int depth = 0, int seed = 0}))
     single (static method: ZfaWrapNode Function({int depth = 0, int seed = 0}))
+  ZfaWrapNodeWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   AsyncBoundaryUiNodeMorphing (extension on AsyncBoundaryUiNode):
     changeToCollectionUiNode (method: CollectionUiNode Function({String? bind, String? collectionType, List<String>? columns, String? entityType, UiNode? itemTemplate, required List<UiNode> items, Map<String, Object?>? onRowTapIntent, Map<String, Object?>? sortIntent, UiStyle? style, String? visibleWhen}))
     changeToInteractiveUiNode (method: InteractiveUiNode Function({String? bind, required bool enabled, String? enabledWhen, String? helperText, String? interactiveType, String? label, double? max, double? min, Map<String, Object?>? onSubmittedIntent, Map<String, Object?>? onTapIntent, List<String>? options, String? placeholder, double? step, UiStyle? style, String? valueType, String? variant, String? visibleWhen}))
@@ -3542,25 +3635,31 @@ package:zuraffa_ui/dynamic_ui.dart:
   AsyncBoundaryUiNodeFields (see above)
   AsyncBoundaryUiNodeLenses (see above)
   AsyncBoundaryUiNodeMockData (see above)
+  AsyncBoundaryUiNodeWireFixtures (see above)
   CollectionUiNode (see above)
   CollectionUiNodeCopyWith (see above)
   CollectionUiNodeFields (see above)
   CollectionUiNodeLenses (see above)
   CollectionUiNodeMockData (see above)
+  CollectionUiNodeWireFixtures (see above)
   DisplayUiNode (see above)
   DisplayUiNodeMockData (see above)
+  DisplayUiNodeWireFixtures (see above)
   InteractiveUiNode (see above)
   InteractiveUiNodeCopyWith (see above)
   InteractiveUiNodeFields (see above)
   InteractiveUiNodeLenses (see above)
   InteractiveUiNodeMockData (see above)
+  InteractiveUiNodeWireFixtures (see above)
   LayoutUiNode (see above)
   LayoutUiNodeMockData (see above)
+  LayoutUiNodeWireFixtures (see above)
   SlotUiNode (see above)
   SlotUiNodeCopyWith (see above)
   SlotUiNodeFields (see above)
   SlotUiNodeLenses (see above)
   SlotUiNodeMockData (see above)
+  SlotUiNodeWireFixtures (see above)
   UiActionBlockedInFlight (class extends UiActionOutcome, final, immutable):
     new (const constructor: UiActionBlockedInFlight Function(ZorphyIntentBase))
     intent (getter: ZorphyIntentBase)
@@ -3620,6 +3719,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   UiBreakpointStylesFields (see above)
   UiBreakpointStylesLenses (see above)
   UiBreakpointStylesMockData (see above)
+  UiBreakpointStylesWireFixtures (see above)
   UiColorToken (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     alphaPointer (static const getter: String = '/alpha')
     descriptor (static const getter: ZorphyValueDescriptor<UiColorToken>)
@@ -3651,6 +3751,9 @@ package:zuraffa_ui/dynamic_ui.dart:
     list (static method: List<UiColorToken> Function({int count = 10}))
     maybeSingle (static method: UiColorToken? Function({int depth = 0, int seed = 0}))
     single (static method: UiColorToken Function({int depth = 0, int seed = 0}))
+  UiColorTokenWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   UiMigrationDiagnostic (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<UiMigrationDiagnostic>)
     documentPointer (static const getter: String = '/document')
@@ -3701,6 +3804,9 @@ package:zuraffa_ui/dynamic_ui.dart:
     list (static method: List<UiMigrationDiagnostic> Function({int count = 10}))
     maybeSingle (static method: UiMigrationDiagnostic? Function({int depth = 0, int seed = 0}))
     single (static method: UiMigrationDiagnostic Function({int depth = 0, int seed = 0}))
+  UiMigrationDiagnosticWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   UiMigrationResult (class extends Object):
     new (const constructor: UiMigrationResult Function({bool changed = true, required List<UiMigrationDiagnostic> diagnostics, required String document, String? error, UiScreenDocument? screen}))
     changed (getter: bool)
@@ -3714,6 +3820,7 @@ package:zuraffa_ui/dynamic_ui.dart:
     migratedWire (method: Map<String, Object?>? Function())
   UiNode (see above)
   UiNodeMockData (see above)
+  UiNodeWireFixtures (see above)
   UiRenderContext (class extends Object, final):
     maxVisibilityEntries (static const getter: int = 256)
     maybeOf (static method: UiRenderContext? Function(BuildContext))
@@ -3825,11 +3932,15 @@ package:zuraffa_ui/dynamic_ui.dart:
     list (static method: List<UiSpacing> Function({int count = 10}))
     maybeSingle (static method: UiSpacing? Function({int depth = 0, int seed = 0}))
     single (static method: UiSpacing Function({int depth = 0, int seed = 0}))
+  UiSpacingWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   UiStyle (see above)
   UiStyleCopyWith (see above)
   UiStyleFields (see above)
   UiStyleLenses (see above)
   UiStyleMockData (see above)
+  UiStyleWireFixtures (see above)
   UiTypographyToken (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     descriptor (static const getter: ZorphyValueDescriptor<UiTypographyToken>)
     lenses (static const getter: UiTypographyTokenLenses = UiTypographyTokenLenses())
@@ -3857,6 +3968,9 @@ package:zuraffa_ui/dynamic_ui.dart:
     list (static method: List<UiTypographyToken> Function({int count = 10}))
     maybeSingle (static method: UiTypographyToken? Function({int depth = 0, int seed = 0}))
     single (static method: UiTypographyToken Function({int depth = 0, int seed = 0}))
+  UiTypographyTokenWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   UiV8Codemod (class extends Object):
     supportedWidgetTypes (static const getter: Set<String> = {'button', 'badge', 'text', 'card', 'cardHeader', 'cardFooter', 'input', 'select', 'selectOption', 'checkbox', 'switch', 'radioGroup', 'radioOption', 'formItem', 'tabs', 'tab', 'tabPane', 'progress', 'separator', 'tooltip', 'sheet', 'dialog', 'popover', 'toast', 'row', 'column', 'stack', 'padding', 'expanded', 'sizedBox', 'listView', 'image', 'icon'})
     new (const constructor: UiV8Codemod Function())
@@ -3866,6 +3980,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaAccordionNodeFields (see above)
   ZfaAccordionNodeLenses (see above)
   ZfaAccordionNodeMockData (see above)
+  ZfaAccordionNodeWireFixtures (see above)
   ZfaAlertDisplay (class extends StatelessWidget):
     new (const constructor: ZfaAlertDisplay Function({Key? key, required ZfaAlertNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     node (getter: ZfaAlertNode)
@@ -3876,6 +3991,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaAlertNodeFields (see above)
   ZfaAlertNodeLenses (see above)
   ZfaAlertNodeMockData (see above)
+  ZfaAlertNodeWireFixtures (see above)
   ZfaAsyncBoundaryNode (class extends StatelessWidget):
     new (const constructor: ZfaAsyncBoundaryNode Function({Key? key, required AsyncBoundaryUiNode node, required UiRenderContext renderContext}))
     node (getter: AsyncBoundaryUiNode)
@@ -3891,6 +4007,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaAvatarNodeFields (see above)
   ZfaAvatarNodeLenses (see above)
   ZfaAvatarNodeMockData (see above)
+  ZfaAvatarNodeWireFixtures (see above)
   ZfaBadgeDisplay (class extends StatelessWidget):
     new (const constructor: ZfaBadgeDisplay Function({Key? key, required ZfaBadgeNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     node (getter: ZfaBadgeNode)
@@ -3901,6 +4018,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaBadgeNodeFields (see above)
   ZfaBadgeNodeLenses (see above)
   ZfaBadgeNodeMockData (see above)
+  ZfaBadgeNodeWireFixtures (see above)
   ZfaBreakpoint (see above)
   ZfaButtonNode (class extends StatefulWidget):
     new (const constructor: ZfaButtonNode Function({required UiRenderContext context, bool enabled = true, Key? key, required InteractiveUiNode node}))
@@ -3913,6 +4031,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaCardNodeFields (see above)
   ZfaCardNodeLenses (see above)
   ZfaCardNodeMockData (see above)
+  ZfaCardNodeWireFixtures (see above)
   ZfaCollectionRow (class extends Object, final, immutable):
     new (const constructor: ZfaCollectionRow Function({ZorphyEntityBase<Object?>? entity, required Object identity, Map<String, Object?>? item, required Object key, String? typeName}))
     entity (getter: ZorphyEntityBase<Object?>?)
@@ -3932,6 +4051,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaColumnNodeFields (see above)
   ZfaColumnNodeLenses (see above)
   ZfaColumnNodeMockData (see above)
+  ZfaColumnNodeWireFixtures (see above)
   ZfaContractInspection (class extends Object, final, immutable):
     inspect (constructor: ZfaContractInspection Function(UiNode, {bool includePayloads = false, ZfaBindingResolver? resolver, ZfaUiStateBinder? uiState}))
     binding (getter: ZfaInspectorBinding?)
@@ -3982,11 +4102,13 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaDividerNodeFields (see above)
   ZfaDividerNodeLenses (see above)
   ZfaDividerNodeMockData (see above)
+  ZfaDividerNodeWireFixtures (see above)
   ZfaGridNode (see above)
   ZfaGridNodeCopyWith (see above)
   ZfaGridNodeFields (see above)
   ZfaGridNodeLenses (see above)
   ZfaGridNodeMockData (see above)
+  ZfaGridNodeWireFixtures (see above)
   ZfaIconDisplay (class extends StatelessWidget):
     new (const constructor: ZfaIconDisplay Function({Key? key, required ZfaIconNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     node (getter: ZfaIconNode)
@@ -3997,6 +4119,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaIconNodeFields (see above)
   ZfaIconNodeLenses (see above)
   ZfaIconNodeMockData (see above)
+  ZfaIconNodeWireFixtures (see above)
   ZfaImageDisplay (class extends StatelessWidget):
     new (const constructor: ZfaImageDisplay Function({bool allowHttpImages = false, bool Function(String)? imageUrlPolicy, Key? key, required ZfaImageNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     allowHttpImages (getter: bool)
@@ -4009,6 +4132,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaImageNodeFields (see above)
   ZfaImageNodeLenses (see above)
   ZfaImageNodeMockData (see above)
+  ZfaImageNodeWireFixtures (see above)
   ZfaInputNode (class extends StatelessWidget):
     new (const constructor: ZfaInputNode Function({required UiRenderContext context, bool enabled = true, Key? key, required InteractiveUiNode node}))
     context (getter: UiRenderContext)
@@ -4054,6 +4178,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaMetricNodeFields (see above)
   ZfaMetricNodeLenses (see above)
   ZfaMetricNodeMockData (see above)
+  ZfaMetricNodeWireFixtures (see above)
   ZfaPlaceholderNode (class extends StatelessWidget):
     new (const constructor: ZfaPlaceholderNode Function({bool enabled = true, Key? key, required InteractiveUiNode node}))
     enabled (getter: bool)
@@ -4070,6 +4195,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaPriceTagNodeFields (see above)
   ZfaPriceTagNodeLenses (see above)
   ZfaPriceTagNodeMockData (see above)
+  ZfaPriceTagNodeWireFixtures (see above)
   ZfaProgressDisplay (class extends StatelessWidget):
     new (const constructor: ZfaProgressDisplay Function({Key? key, required ZfaProgressNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     node (getter: ZfaProgressNode)
@@ -4080,6 +4206,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaProgressNodeFields (see above)
   ZfaProgressNodeLenses (see above)
   ZfaProgressNodeMockData (see above)
+  ZfaProgressNodeWireFixtures (see above)
   ZfaRatingDisplay (class extends StatelessWidget):
     new (const constructor: ZfaRatingDisplay Function({Key? key, required ZfaRatingNode node, ZfaBindingResolver? Function(String)? resolverFor}))
     node (getter: ZfaRatingNode)
@@ -4090,6 +4217,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaRatingNodeFields (see above)
   ZfaRatingNodeLenses (see above)
   ZfaRatingNodeMockData (see above)
+  ZfaRatingNodeWireFixtures (see above)
   ZfaResolvedStyle (class extends Object, immutable):
     new (const constructor: ZfaResolvedStyle Function({AlignmentDirectional? alignment, Color? background, Color? border, int? flex, Color? foreground, double? height, EdgeInsetsDirectional? margin, double? maxWidth, EdgeInsetsDirectional? padding, double? radius, TextStyle? typography, double? width}))
     fromLayout (constructor: ZfaResolvedStyle Function(UiStyle))
@@ -4112,6 +4240,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaResponsiveScaffoldNodeFields (see above)
   ZfaResponsiveScaffoldNodeLenses (see above)
   ZfaResponsiveScaffoldNodeMockData (see above)
+  ZfaResponsiveScaffoldNodeWireFixtures (see above)
   ZfaRowData (class extends Object, final, immutable):
     new (const constructor: ZfaRowData Function({ZorphyEntityBase<Object?>? entity, required Map<String, Object?> item, required Object key, String? typeName}))
     entity (getter: ZorphyEntityBase<Object?>?)
@@ -4123,6 +4252,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaRowNodeFields (see above)
   ZfaRowNodeLenses (see above)
   ZfaRowNodeMockData (see above)
+  ZfaRowNodeWireFixtures (see above)
   ZfaRowScope (class extends StatefulWidget):
     new (const constructor: ZfaRowScope Function({required Widget Function(BuildContext, ZfaRowData) builder, required UiRenderContext context, String? contractId, Key? key, required ZfaCollectionRow row, String? rowKeySuffix}))
     builder (getter: Widget Function(BuildContext, ZfaRowData))
@@ -4143,6 +4273,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaScrollNodeFields (see above)
   ZfaScrollNodeLenses (see above)
   ZfaScrollNodeMockData (see above)
+  ZfaScrollNodeWireFixtures (see above)
   ZfaSelectNode (class extends StatelessWidget):
     new (const constructor: ZfaSelectNode Function({required UiRenderContext context, bool enabled = true, Key? key, required InteractiveUiNode node}))
     context (getter: UiRenderContext)
@@ -4177,16 +4308,19 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaSpacerNodeFields (see above)
   ZfaSpacerNodeLenses (see above)
   ZfaSpacerNodeMockData (see above)
+  ZfaSpacerNodeWireFixtures (see above)
   ZfaStackNode (see above)
   ZfaStackNodeCopyWith (see above)
   ZfaStackNodeFields (see above)
   ZfaStackNodeLenses (see above)
   ZfaStackNodeMockData (see above)
+  ZfaStackNodeWireFixtures (see above)
   ZfaTabsNode (see above)
   ZfaTabsNodeCopyWith (see above)
   ZfaTabsNodeFields (see above)
   ZfaTabsNodeLenses (see above)
   ZfaTabsNodeMockData (see above)
+  ZfaTabsNodeWireFixtures (see above)
   ZfaTemplateText (class extends StatefulWidget):
     new (const constructor: ZfaTemplateText Function({Map<String, Object?> item = {}, Key? key, int? maxLines, String? overflow, ZfaBindingResolver? Function(String)? resolverFor, ZfaResolvedStyle? style, required String template, String? textAlign}))
     item (getter: Map<String, Object?>)
@@ -4207,6 +4341,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaTextNodeFields (see above)
   ZfaTextNodeLenses (see above)
   ZfaTextNodeMockData (see above)
+  ZfaTextNodeWireFixtures (see above)
   ZfaThemeScope (class extends InheritedWidget):
     breakpointOf (static method: ZfaBreakpoint Function(BuildContext))
     inherit (static method: Widget Function(BuildContext, Widget))
@@ -4262,6 +4397,7 @@ package:zuraffa_ui/dynamic_ui.dart:
   ZfaWrapNodeFields (see above)
   ZfaWrapNodeLenses (see above)
   ZfaWrapNodeMockData (see above)
+  ZfaWrapNodeWireFixtures (see above)
   ZfaXrayActionHandler (class extends Object, abstract, interface):
     act (method: Future<Map<String, Object?>> Function(Map<String, Object?>))
     query (method: Map<String, Object?> Function(Map<String, Object?>))
@@ -4542,6 +4678,9 @@ package:zuraffa_ui/slice_preview.dart:
     list (static method: List<SlicePreviewDiagnostic> Function({int count = 10}))
     maybeSingle (static method: SlicePreviewDiagnostic? Function({int depth = 0, int seed = 0}))
     single (static method: SlicePreviewDiagnostic Function({int depth = 0, int seed = 0}))
+  SlicePreviewDiagnosticWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   SlicePreviewHost (class extends StatelessWidget):
     new (const constructor: SlicePreviewHost Function({UiActionDispatcher? actions, ZfaBindingResolver? bindingResolver, required ZfaController<Object, ZorphyIntentBase, Object> controller, Key? key, ZfaNavigationPort? navigation, ZfaWidgetRegistry? registry, required SlicePreviewResolution resolution, required String route, required ZfaStore store, TextDirection@1 textDirection = TextDirection.ltr, ShadThemeData? theme, ZfaUiStateBinder? uiState}))
     actions (getter: UiActionDispatcher?)
@@ -4597,6 +4736,9 @@ package:zuraffa_ui/slice_preview.dart:
     list (static method: List<SlicePreviewInteractionRecord> Function({int count = 10}))
     maybeSingle (static method: SlicePreviewInteractionRecord? Function({int depth = 0, int seed = 0}))
     single (static method: SlicePreviewInteractionRecord Function({int depth = 0, int seed = 0}))
+  SlicePreviewInteractionRecordWireFixtures (class extends Object):
+    corruptMaps (static method: List<Map<String, Object?>> Function())
+    validMap (static method: Map<String, Object?> Function({int seed = 0}))
   SlicePreviewReceipt (class extends Object, final, immutable):
     new (const constructor: SlicePreviewReceipt Function({String? candidateId, required List<SlicePreviewDiagnostic> diagnostics, String? documentHash, int durationMs = 0, required List<SlicePreviewInteractionRecord> interactions, required Set<String> requiredContractIds, required String route, required String scenario, String? scenarioHash, String? schemaHash, String? screenHash, String? sdkVersion, required String sliceId, String? sourceIdentity, required SlicePreviewVerdict verdict}))
     candidateId (getter: String?)
@@ -4879,6 +5021,7 @@ package:zuraffa_ui/zfa.dart:
   AsyncBoundaryUiNodeFields (see above)
   AsyncBoundaryUiNodeLenses (see above)
   AsyncBoundaryUiNodeMockData (see above)
+  AsyncBoundaryUiNodeWireFixtures (see above)
   AxisSizedBox (class extends SizedBox):
     new (const constructor: AxisSizedBox Function({required Axis axis, double? cross, Key? key, double? main}))
   BaseAppLocale (mixin class<E extends BaseAppLocale<E, T>, T extends BaseTranslations<E, T>> extends Object, abstract, mixin):
@@ -5337,6 +5480,7 @@ package:zuraffa_ui/zfa.dart:
   CollectionUiNodeFields (see above)
   CollectionUiNodeLenses (see above)
   CollectionUiNodeMockData (see above)
+  CollectionUiNodeWireFixtures (see above)
   ColorEffect (class extends Effect<Color?>, immutable):
     defaultBlendMode (static const getter: BlendMode = BlendMode.color)
     defaultValue (static const getter: Color = Color(2147523071))
@@ -5569,6 +5713,7 @@ package:zuraffa_ui/zfa.dart:
     values (static const getter: List<Direction>)
   DisplayUiNode (see above)
   DisplayUiNodeMockData (see above)
+  DisplayUiNodeWireFixtures (see above)
   Dominant (class extends BoxyFlexible):
     new (const constructor: Dominant Function({required Widget child, Key? key}))
     expanded (const constructor: Dominant Function({required Widget child, int flex = 1, Key? key}))
@@ -5768,6 +5913,7 @@ package:zuraffa_ui/zfa.dart:
   InteractiveUiNodeFields (see above)
   InteractiveUiNodeLenses (see above)
   InteractiveUiNodeMockData (see above)
+  InteractiveUiNodeWireFixtures (see above)
   Intl (class extends Object):
     defaultLocale (static getter: String?)
     defaultLocale= (static setter: String?)
@@ -5800,6 +5946,7 @@ package:zuraffa_ui/zfa.dart:
     createElement (method: InflatingElement Function())
   LayoutUiNode (see above)
   LayoutUiNodeMockData (see above)
+  LayoutUiNodeWireFixtures (see above)
   ListenEffect (class extends Effect<double>, immutable):
     new (const constructor: ListenEffect Function({double? begin, required void Function(double) callback, bool clamp = true, Curve? curve, Duration? delay, Duration? duration, double? end}))
     begin (getter: double?)
@@ -16610,6 +16757,7 @@ package:zuraffa_ui/zfa.dart:
   SlotUiNodeFields (see above)
   SlotUiNodeLenses (see above)
   SlotUiNodeMockData (see above)
+  SlotUiNodeWireFixtures (see above)
   SonnerBoxy (class extends BoxyDelegate<Object>):
     new (constructor: SonnerBoxy Function({required Animation<double> animation, double collapsedGap = 16.0, double expandedGap = 8.0}))
     animation (getter: Animation<double>)
@@ -17131,11 +17279,13 @@ package:zuraffa_ui/zfa.dart:
   UiBreakpointStylesFields (see above)
   UiBreakpointStylesLenses (see above)
   UiBreakpointStylesMockData (see above)
+  UiBreakpointStylesWireFixtures (see above)
   UiColorToken (see above)
   UiColorTokenCopyWith (see above)
   UiColorTokenFields (see above)
   UiColorTokenLenses (see above)
   UiColorTokenMockData (see above)
+  UiColorTokenWireFixtures (see above)
   UiExpression (class extends Object, final):
     diagnostic (getter: UiExpressionDiagnostic?)
     isValid (getter: bool)
@@ -17177,9 +17327,11 @@ package:zuraffa_ui/zfa.dart:
   UiMigrationDiagnosticKind (see above)
   UiMigrationDiagnosticLenses (see above)
   UiMigrationDiagnosticMockData (see above)
+  UiMigrationDiagnosticWireFixtures (see above)
   UiMigrationResult (see above)
   UiNode (see above)
   UiNodeMockData (see above)
+  UiNodeWireFixtures (see above)
   UiPatchBoundaryViolation (see above)
   UiPatchFieldNotSettable (see above)
   UiPatchImmutableField (see above)
@@ -17205,16 +17357,19 @@ package:zuraffa_ui/zfa.dart:
   UiSpacingFields (see above)
   UiSpacingLenses (see above)
   UiSpacingMockData (see above)
+  UiSpacingWireFixtures (see above)
   UiStyle (see above)
   UiStyleCopyWith (see above)
   UiStyleFields (see above)
   UiStyleLenses (see above)
   UiStyleMockData (see above)
+  UiStyleWireFixtures (see above)
   UiTypographyToken (see above)
   UiTypographyTokenCopyWith (see above)
   UiTypographyTokenFields (see above)
   UiTypographyTokenLenses (see above)
   UiTypographyTokenMockData (see above)
+  UiTypographyTokenWireFixtures (see above)
   UiV8Codemod (see above)
   UniversalImage (class extends StatelessWidget):
     clearCache (static method: Future<void> Function())
@@ -17310,12 +17465,14 @@ package:zuraffa_ui/zfa.dart:
   ZfaAccordionNodeFields (see above)
   ZfaAccordionNodeLenses (see above)
   ZfaAccordionNodeMockData (see above)
+  ZfaAccordionNodeWireFixtures (see above)
   ZfaAlertDisplay (see above)
   ZfaAlertNode (see above)
   ZfaAlertNodeCopyWith (see above)
   ZfaAlertNodeFields (see above)
   ZfaAlertNodeLenses (see above)
   ZfaAlertNodeMockData (see above)
+  ZfaAlertNodeWireFixtures (see above)
   ZfaAsyncBoundaryNode (see above)
   ZfaAuditBus (see above)
   ZfaAvatarDisplay (see above)
@@ -17324,12 +17481,14 @@ package:zuraffa_ui/zfa.dart:
   ZfaAvatarNodeFields (see above)
   ZfaAvatarNodeLenses (see above)
   ZfaAvatarNodeMockData (see above)
+  ZfaAvatarNodeWireFixtures (see above)
   ZfaBadgeDisplay (see above)
   ZfaBadgeNode (see above)
   ZfaBadgeNodeCopyWith (see above)
   ZfaBadgeNodeFields (see above)
   ZfaBadgeNodeLenses (see above)
   ZfaBadgeNodeMockData (see above)
+  ZfaBadgeNodeWireFixtures (see above)
   ZfaBindingDiagnostic (class extends Object, final):
     new (const constructor: ZfaBindingDiagnostic Function({required String binding, required ZfaBindingFault fault, required String message}))
     binding (getter: String)
@@ -17407,6 +17566,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaCardNodeFields (see above)
   ZfaCardNodeLenses (see above)
   ZfaCardNodeMockData (see above)
+  ZfaCardNodeWireFixtures (see above)
   ZfaCoerced (class<V> extends ZfaCoercionResult<V>, final):
     new (const constructor: ZfaCoerced<V> Function(V))
     value (getter: V)
@@ -17421,6 +17581,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaColumnNodeFields (see above)
   ZfaColumnNodeLenses (see above)
   ZfaColumnNodeMockData (see above)
+  ZfaColumnNodeWireFixtures (see above)
   ZfaCommand (see above)
   ZfaCommandPalette (see above)
   ZfaConflictPolicy (enum):
@@ -17449,6 +17610,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaDividerNodeFields (see above)
   ZfaDividerNodeLenses (see above)
   ZfaDividerNodeMockData (see above)
+  ZfaDividerNodeWireFixtures (see above)
   ZfaDomainBindingUri (see above)
   ZfaDomainState (class extends Object, final):
     new (constructor: ZfaDomainState Function())
@@ -17472,18 +17634,21 @@ package:zuraffa_ui/zfa.dart:
   ZfaGridNodeFields (see above)
   ZfaGridNodeLenses (see above)
   ZfaGridNodeMockData (see above)
+  ZfaGridNodeWireFixtures (see above)
   ZfaIconDisplay (see above)
   ZfaIconNode (see above)
   ZfaIconNodeCopyWith (see above)
   ZfaIconNodeFields (see above)
   ZfaIconNodeLenses (see above)
   ZfaIconNodeMockData (see above)
+  ZfaIconNodeWireFixtures (see above)
   ZfaImageDisplay (see above)
   ZfaImageNode (see above)
   ZfaImageNodeCopyWith (see above)
   ZfaImageNodeFields (see above)
   ZfaImageNodeLenses (see above)
   ZfaImageNodeMockData (see above)
+  ZfaImageNodeWireFixtures (see above)
   ZfaInput (see above)
   ZfaInputCoercion (class<V> extends Object, abstract, interface):
     fromWireName (static method: ZfaInputCoercion<V>? Function<V>(String))
@@ -17510,6 +17675,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaMetricNodeFields (see above)
   ZfaMetricNodeLenses (see above)
   ZfaMetricNodeMockData (see above)
+  ZfaMetricNodeWireFixtures (see above)
   ZfaPlaceholderNode (see above)
   ZfaPriceTagDisplay (see above)
   ZfaPriceTagNode (see above)
@@ -17517,30 +17683,35 @@ package:zuraffa_ui/zfa.dart:
   ZfaPriceTagNodeFields (see above)
   ZfaPriceTagNodeLenses (see above)
   ZfaPriceTagNodeMockData (see above)
+  ZfaPriceTagNodeWireFixtures (see above)
   ZfaProgressDisplay (see above)
   ZfaProgressNode (see above)
   ZfaProgressNodeCopyWith (see above)
   ZfaProgressNodeFields (see above)
   ZfaProgressNodeLenses (see above)
   ZfaProgressNodeMockData (see above)
+  ZfaProgressNodeWireFixtures (see above)
   ZfaRatingDisplay (see above)
   ZfaRatingNode (see above)
   ZfaRatingNodeCopyWith (see above)
   ZfaRatingNodeFields (see above)
   ZfaRatingNodeLenses (see above)
   ZfaRatingNodeMockData (see above)
+  ZfaRatingNodeWireFixtures (see above)
   ZfaResolvedStyle (see above)
   ZfaResponsiveScaffoldNode (see above)
   ZfaResponsiveScaffoldNodeCopyWith (see above)
   ZfaResponsiveScaffoldNodeFields (see above)
   ZfaResponsiveScaffoldNodeLenses (see above)
   ZfaResponsiveScaffoldNodeMockData (see above)
+  ZfaResponsiveScaffoldNodeWireFixtures (see above)
   ZfaRowData (see above)
   ZfaRowNode (see above)
   ZfaRowNodeCopyWith (see above)
   ZfaRowNodeFields (see above)
   ZfaRowNodeLenses (see above)
   ZfaRowNodeMockData (see above)
+  ZfaRowNodeWireFixtures (see above)
   ZfaRowScope (see above)
   ZfaRowScopeData (see above)
   ZfaScrollNode (see above)
@@ -17548,6 +17719,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaScrollNodeFields (see above)
   ZfaScrollNodeLenses (see above)
   ZfaScrollNodeMockData (see above)
+  ZfaScrollNodeWireFixtures (see above)
   ZfaSelectNode (see above)
   ZfaSheet (see above)
   ZfaSidebar (see above)
@@ -17560,6 +17732,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaSpacerNodeFields (see above)
   ZfaSpacerNodeLenses (see above)
   ZfaSpacerNodeMockData (see above)
+  ZfaSpacerNodeWireFixtures (see above)
   ZfaSplitPane (see above)
   ZfaSplitPanePanel (see above)
   ZfaStackNode (see above)
@@ -17567,6 +17740,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaStackNodeFields (see above)
   ZfaStackNodeLenses (see above)
   ZfaStackNodeMockData (see above)
+  ZfaStackNodeWireFixtures (see above)
   ZfaStoreBindingUri (see above)
   ZfaStoreQueryBindingUri (see above)
   ZfaStringCoercion (class extends Object implements ZfaInputCoercion<String>, final):
@@ -17582,6 +17756,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaTabsNodeFields (see above)
   ZfaTabsNodeLenses (see above)
   ZfaTabsNodeMockData (see above)
+  ZfaTabsNodeWireFixtures (see above)
   ZfaTemplateText (see above)
   ZfaTextDisplay (see above)
   ZfaTextNode (see above)
@@ -17589,6 +17764,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaTextNodeFields (see above)
   ZfaTextNodeLenses (see above)
   ZfaTextNodeMockData (see above)
+  ZfaTextNodeWireFixtures (see above)
   ZfaThemeScope (see above)
   ZfaThemeTokens (see above)
   ZfaTitleBar (see above)
@@ -17670,6 +17846,7 @@ package:zuraffa_ui/zfa.dart:
   ZfaWrapNodeFields (see above)
   ZfaWrapNodeLenses (see above)
   ZfaWrapNodeMockData (see above)
+  ZfaWrapNodeWireFixtures (see above)
   ZfaWriteAccepted (class<S, V> extends ZfaWriteResult<S, V>, final):
     new (const constructor: ZfaWriteAccepted<S, V> Function({required bool changed, required S root, required V value}))
     changed (getter: bool)
@@ -19077,43 +19254,43 @@ package:vector_graphics_compiler/src/svg/theme.dart:
   SvgTheme@1 (referenced)
 package:vector_math/vector_math_64.dart:
   Matrix4 (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.11.9):
+package:zorphy_annotation/src/archetype_bases.dart (^5.0.1):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyEntityBase (referenced)
   ZorphyIntentBase (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.11.9):
+package:zorphy_annotation/src/boundary.dart (^5.0.1):
   BoundaryErr (referenced)
   FieldViolation (referenced)
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.11.9):
+package:zorphy_annotation/src/lens.dart (^5.0.1):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/patch.dart (^3.11.9):
+package:zorphy_annotation/src/patch.dart (^5.0.1):
   PatchValue (referenced)
   ZorphyPatch (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.9):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^5.0.1):
   ZorphyEntityDescriptor (referenced)
   ZorphySingleKeyDescriptor (referenced)
   ZorphyValueDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.11.9):
+package:zorphy_annotation/src/zorphy_field.dart (^5.0.1):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.9):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^5.0.1):
   ZorphyWireMode (referenced)
-package:zuraffa_ast/src/ast/ui_contract_id.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/ast/ui_contract_id.dart (^8.0.0-dev.82):
   ContractId (see above)
-package:zuraffa_ast/src/ast/ui_contract_patch_frame.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/ast/ui_contract_patch_frame.dart (^8.0.0-dev.82):
   UiPatchBoundaryViolation (see above)
   UiPatchFieldNotSettable (see above)
   UiPatchImmutableField (see above)
   UiPatchOp (see above)
   UiPatchTargetMissing (see above)
   UiScreenPatchFrame (see above)
-package:zuraffa_ast/src/ast/ui_intent_template.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/ast/ui_intent_template.dart (^8.0.0-dev.82):
   IntentTemplate (see above)
-package:zuraffa_ast/src/ast/ui_localization.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/ast/ui_localization.dart (^8.0.0-dev.82):
   LocalizationCatalog (see above)
   LocalizationKey (see above)
-package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.82):
   $AsyncBoundaryUiNode (see above)
   $CollectionUiNode (see above)
   $DisplayUiNode (see above)
@@ -19148,137 +19325,166 @@ package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.73):
   AsyncBoundaryUiNodeFields (see above)
   AsyncBoundaryUiNodeLenses (see above)
   AsyncBoundaryUiNodeMockData (see above)
+  AsyncBoundaryUiNodeWireFixtures (see above)
   CollectionUiNode (see above)
   CollectionUiNodeCopyWith (see above)
   CollectionUiNodeFields (see above)
   CollectionUiNodeLenses (see above)
   CollectionUiNodeMockData (see above)
+  CollectionUiNodeWireFixtures (see above)
   DisplayUiNode (see above)
   DisplayUiNodeMockData (see above)
+  DisplayUiNodeWireFixtures (see above)
   InteractiveUiNode (see above)
   InteractiveUiNodeCopyWith (see above)
   InteractiveUiNodeFields (see above)
   InteractiveUiNodeLenses (see above)
   InteractiveUiNodeMockData (see above)
+  InteractiveUiNodeWireFixtures (see above)
   LayoutUiNode (see above)
   LayoutUiNodeMockData (see above)
+  LayoutUiNodeWireFixtures (see above)
   SlotUiNode (see above)
   SlotUiNodeCopyWith (see above)
   SlotUiNodeFields (see above)
   SlotUiNodeLenses (see above)
   SlotUiNodeMockData (see above)
+  SlotUiNodeWireFixtures (see above)
   UiNode (see above)
   UiNodeMockData (see above)
+  UiNodeWireFixtures (see above)
   ZfaAccordionNode (see above)
   ZfaAccordionNodeCopyWith (see above)
   ZfaAccordionNodeFields (see above)
   ZfaAccordionNodeLenses (see above)
   ZfaAccordionNodeMockData (see above)
+  ZfaAccordionNodeWireFixtures (see above)
   ZfaAlertNode (see above)
   ZfaAlertNodeCopyWith (see above)
   ZfaAlertNodeFields (see above)
   ZfaAlertNodeLenses (see above)
   ZfaAlertNodeMockData (see above)
+  ZfaAlertNodeWireFixtures (see above)
   ZfaAvatarNode (see above)
   ZfaAvatarNodeCopyWith (see above)
   ZfaAvatarNodeFields (see above)
   ZfaAvatarNodeLenses (see above)
   ZfaAvatarNodeMockData (see above)
+  ZfaAvatarNodeWireFixtures (see above)
   ZfaBadgeNode (see above)
   ZfaBadgeNodeCopyWith (see above)
   ZfaBadgeNodeFields (see above)
   ZfaBadgeNodeLenses (see above)
   ZfaBadgeNodeMockData (see above)
+  ZfaBadgeNodeWireFixtures (see above)
   ZfaCardNode (see above)
   ZfaCardNodeCopyWith (see above)
   ZfaCardNodeFields (see above)
   ZfaCardNodeLenses (see above)
   ZfaCardNodeMockData (see above)
+  ZfaCardNodeWireFixtures (see above)
   ZfaColumnNode (see above)
   ZfaColumnNodeCopyWith (see above)
   ZfaColumnNodeFields (see above)
   ZfaColumnNodeLenses (see above)
   ZfaColumnNodeMockData (see above)
+  ZfaColumnNodeWireFixtures (see above)
   ZfaDividerNode (see above)
   ZfaDividerNodeCopyWith (see above)
   ZfaDividerNodeFields (see above)
   ZfaDividerNodeLenses (see above)
   ZfaDividerNodeMockData (see above)
+  ZfaDividerNodeWireFixtures (see above)
   ZfaGridNode (see above)
   ZfaGridNodeCopyWith (see above)
   ZfaGridNodeFields (see above)
   ZfaGridNodeLenses (see above)
   ZfaGridNodeMockData (see above)
+  ZfaGridNodeWireFixtures (see above)
   ZfaIconNode (see above)
   ZfaIconNodeCopyWith (see above)
   ZfaIconNodeFields (see above)
   ZfaIconNodeLenses (see above)
   ZfaIconNodeMockData (see above)
+  ZfaIconNodeWireFixtures (see above)
   ZfaImageNode (see above)
   ZfaImageNodeCopyWith (see above)
   ZfaImageNodeFields (see above)
   ZfaImageNodeLenses (see above)
   ZfaImageNodeMockData (see above)
+  ZfaImageNodeWireFixtures (see above)
   ZfaMetricNode (see above)
   ZfaMetricNodeCopyWith (see above)
   ZfaMetricNodeFields (see above)
   ZfaMetricNodeLenses (see above)
   ZfaMetricNodeMockData (see above)
+  ZfaMetricNodeWireFixtures (see above)
   ZfaPriceTagNode (see above)
   ZfaPriceTagNodeCopyWith (see above)
   ZfaPriceTagNodeFields (see above)
   ZfaPriceTagNodeLenses (see above)
   ZfaPriceTagNodeMockData (see above)
+  ZfaPriceTagNodeWireFixtures (see above)
   ZfaProgressNode (see above)
   ZfaProgressNodeCopyWith (see above)
   ZfaProgressNodeFields (see above)
   ZfaProgressNodeLenses (see above)
   ZfaProgressNodeMockData (see above)
+  ZfaProgressNodeWireFixtures (see above)
   ZfaRatingNode (see above)
   ZfaRatingNodeCopyWith (see above)
   ZfaRatingNodeFields (see above)
   ZfaRatingNodeLenses (see above)
   ZfaRatingNodeMockData (see above)
+  ZfaRatingNodeWireFixtures (see above)
   ZfaResponsiveScaffoldNode (see above)
   ZfaResponsiveScaffoldNodeCopyWith (see above)
   ZfaResponsiveScaffoldNodeFields (see above)
   ZfaResponsiveScaffoldNodeLenses (see above)
   ZfaResponsiveScaffoldNodeMockData (see above)
+  ZfaResponsiveScaffoldNodeWireFixtures (see above)
   ZfaRowNode (see above)
   ZfaRowNodeCopyWith (see above)
   ZfaRowNodeFields (see above)
   ZfaRowNodeLenses (see above)
   ZfaRowNodeMockData (see above)
+  ZfaRowNodeWireFixtures (see above)
   ZfaScrollNode (see above)
   ZfaScrollNodeCopyWith (see above)
   ZfaScrollNodeFields (see above)
   ZfaScrollNodeLenses (see above)
   ZfaScrollNodeMockData (see above)
+  ZfaScrollNodeWireFixtures (see above)
   ZfaSpacerNode (see above)
   ZfaSpacerNodeCopyWith (see above)
   ZfaSpacerNodeFields (see above)
   ZfaSpacerNodeLenses (see above)
   ZfaSpacerNodeMockData (see above)
+  ZfaSpacerNodeWireFixtures (see above)
   ZfaStackNode (see above)
   ZfaStackNodeCopyWith (see above)
   ZfaStackNodeFields (see above)
   ZfaStackNodeLenses (see above)
   ZfaStackNodeMockData (see above)
+  ZfaStackNodeWireFixtures (see above)
   ZfaTabsNode (see above)
   ZfaTabsNodeCopyWith (see above)
   ZfaTabsNodeFields (see above)
   ZfaTabsNodeLenses (see above)
   ZfaTabsNodeMockData (see above)
+  ZfaTabsNodeWireFixtures (see above)
   ZfaTextNode (see above)
   ZfaTextNodeCopyWith (see above)
   ZfaTextNodeFields (see above)
   ZfaTextNodeLenses (see above)
   ZfaTextNodeMockData (see above)
+  ZfaTextNodeWireFixtures (see above)
   ZfaWrapNode (see above)
   ZfaWrapNodeCopyWith (see above)
   ZfaWrapNodeFields (see above)
   ZfaWrapNodeLenses (see above)
   ZfaWrapNodeMockData (see above)
+  ZfaWrapNodeWireFixtures (see above)
   AsyncBoundaryUiNodeMorphing (see above)
   CollectionUiNodeMorphing (see above)
   InteractiveUiNodeMorphing (see above)
@@ -19305,13 +19511,13 @@ package:zuraffa_ast/src/ast/ui_node.dart (^8.0.0-dev.73):
   ZfaTabsNodeMorphing (see above)
   ZfaTextNodeMorphing (see above)
   ZfaWrapNodeMorphing (see above)
-package:zuraffa_ast/src/ast/ui_node_traversal.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/ast/ui_node_traversal.dart (^8.0.0-dev.82):
   uiNodeChildren (see above)
   walkUiNodes (see above)
-package:zuraffa_ast/src/ast/ui_projection_guard.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/ast/ui_projection_guard.dart (^8.0.0-dev.82):
   ProjectionGuard (see above)
   ProjectionViolation (see above)
-package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.82):
   $UiScreenDocument (see above)
   UiScreenDocument (see above)
   UiScreenDocumentCopyWith (see above)
@@ -19320,9 +19526,9 @@ package:zuraffa_ast/src/ast/ui_screen_document.dart (^8.0.0-dev.73):
   UiScreenDocumentMockData (see above)
   UiScreenDocumentPatch (see above)
   UiScreenDocumentWireFixtures (see above)
-package:zuraffa_ast/src/ast/ui_screen_live_patch_frame.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/ast/ui_screen_live_patch_frame.dart (^8.0.0-dev.82):
   UiScreenLivePatchFrame (see above)
-package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.82):
   $UiBreakpointStyles (see above)
   $UiStyle (see above)
   UiBreakpointStyles (see above)
@@ -19330,12 +19536,14 @@ package:zuraffa_ast/src/ast/ui_style.dart (^8.0.0-dev.73):
   UiBreakpointStylesFields (see above)
   UiBreakpointStylesLenses (see above)
   UiBreakpointStylesMockData (see above)
+  UiBreakpointStylesWireFixtures (see above)
   UiStyle (see above)
   UiStyleCopyWith (see above)
   UiStyleFields (see above)
   UiStyleLenses (see above)
   UiStyleMockData (see above)
-package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.73):
+  UiStyleWireFixtures (see above)
+package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.82):
   isJsonSafe (see above)
   jsonValueEquals (see above)
   jsonValueHash (see above)
@@ -19343,9 +19551,9 @@ package:zuraffa_ast/src/ast/ui_wire_result.dart (^8.0.0-dev.73):
   WireOk (see above)
   WireResult (see above)
   WireViolation (see above)
-package:zuraffa_ast/src/ast/zfa_breakpoint.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/ast/zfa_breakpoint.dart (^8.0.0-dev.82):
   ZfaBreakpoint (see above)
-package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.82):
   encodeJsonPointer (see above)
   isValidJsonPointer (see above)
   normalizeJsonPointer (see above)
@@ -19356,48 +19564,48 @@ package:zuraffa_ast/src/binding/zfa_binding_uri.dart (^8.0.0-dev.73):
   ZfaStoreBindingUri (see above)
   ZfaStoreQueryBindingUri (see above)
   ZfaUiBindingUri (see above)
-package:zuraffa_ast/src/boundary/ui_screen_boundary_parser.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/boundary/ui_screen_boundary_parser.dart (^8.0.0-dev.82):
   UiScreenBoundaryParser (see above)
-package:zuraffa_ast/src/dispatch/ui_action_template.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/dispatch/ui_action_template.dart (^8.0.0-dev.82):
   UiActionContext (see above)
   UiActionTemplate (see above)
   UiActionTemplateOk (see above)
   UiActionTemplateResult (see above)
   UiActionTemplateViolations (see above)
-package:zuraffa_ast/src/migration/ui_schema_version.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/migration/ui_schema_version.dart (^8.0.0-dev.82):
   UiScreenSchemaVersion (see above)
-package:zuraffa_ast/src/schema/ui_screen_json_schema.dart (^8.0.0-dev.73):
+package:zuraffa_ast/src/schema/ui_screen_json_schema.dart (^8.0.0-dev.82):
   uiDesignTokenNames (see above)
   uiSupportedIcons (see above)
   uiScreenJsonSchema (see above)
-package:zuraffa_core/src/di/zfa_container.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/di/zfa_container.dart (^8.0.0-dev.82):
   ZfaContainer (referenced)
-package:zuraffa_core/src/di/zuraffa_bootstrap.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/di/zuraffa_bootstrap.dart (^8.0.0-dev.82):
   ZuraffaBootstrap (referenced)
-package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/durable/store/zfa_document.dart (^8.0.0-dev.82):
   ZfaDocument (referenced)
-package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/durable/store/zfa_store.dart (^8.0.0-dev.82):
   ZfaStore (referenced)
-package:zuraffa_core/src/durable/store/zfa_watch.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/durable/store/zfa_watch.dart (^8.0.0-dev.82):
   ZfaWatch (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.82):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/context/zfa_market_context.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/runtime/context/zfa_market_context.dart (^8.0.0-dev.82):
   ZfaMarketContext (referenced)
-package:zuraffa_core/src/runtime/controller/zfa_controller.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/runtime/controller/zfa_controller.dart (^8.0.0-dev.82):
   ZfaController (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.82):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.82):
   Result (referenced)
-package:zuraffa_core/src/runtime/link/zfa_link.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/runtime/link/zfa_link_core.dart (^8.0.0-dev.82):
   ZfaLink (referenced)
-package:zuraffa_core/src/runtime/money/zfa_money.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/runtime/money/zfa_money.dart (^8.0.0-dev.82):
   ZfaMoney (referenced)
-package:zuraffa_core/src/runtime/route/zfa_navigation_port.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/runtime/route/zfa_navigation_port.dart (^8.0.0-dev.82):
   ZfaNavigationPort (referenced)
-package:zuraffa_core/src/runtime/signals/zfa_signals.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/runtime/signals/zfa_signals.dart (^8.0.0-dev.82):
   ZfaComputed (referenced)
   ZfaSignal (referenced)
-package:zuraffa_core/src/runtime/state/async_slice.dart (^8.0.0-dev.75):
+package:zuraffa_core/src/runtime/state/async_slice.dart (^8.0.0-dev.82):
   AsyncSlice (referenced)

@@ -410,6 +410,27 @@ final class UiStyle implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<UiStyle, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/breakpoints/')) {
+        final nested = UiBreakpointStyles.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<UiStyle, Object?>(
+          path: breakpointsPointer + nested.path,
+          get: (root) {
+            final breakpoints = root.breakpoints;
+            return breakpoints == null ? null : nested.get(breakpoints);
+          },
+          set: (root, value) {
+            final breakpoints = root.breakpoints;
+            if (breakpoints == null) return root;
+            if (value == null) return root;
+            return root.copyWith(breakpoints: nested.set(breakpoints, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       backgroundPointer => ZorphyLens<UiStyle, Object?>(
         path: backgroundPointer,
@@ -610,6 +631,31 @@ class UiStyleMockData {
 
   static List<UiStyle> list({int count = 10}) {
     return List<UiStyle>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class UiStyleWireFixtures {
+  UiStyleWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return UiStyleMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['background'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['foreground'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['border'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['radius'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['typography'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['spacing'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['width'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['height'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['maxWidth'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['alignment'] = 12345);
+    return maps;
   }
 }
 
@@ -839,6 +885,61 @@ final class UiBreakpointStyles
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<UiBreakpointStyles, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/compact/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<UiBreakpointStyles, Object?>(
+          path: compactPointer + nested.path,
+          get: (root) {
+            final compact = root.compact;
+            return compact == null ? null : nested.get(compact);
+          },
+          set: (root, value) {
+            final compact = root.compact;
+            if (compact == null) return root;
+            if (value == null) return root;
+            return root.copyWith(compact: nested.set(compact, value));
+          },
+        );
+      }
+      if (pointer.startsWith('/medium/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<UiBreakpointStyles, Object?>(
+          path: mediumPointer + nested.path,
+          get: (root) {
+            final medium = root.medium;
+            return medium == null ? null : nested.get(medium);
+          },
+          set: (root, value) {
+            final medium = root.medium;
+            if (medium == null) return root;
+            if (value == null) return root;
+            return root.copyWith(medium: nested.set(medium, value));
+          },
+        );
+      }
+      if (pointer.startsWith('/expanded/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<UiBreakpointStyles, Object?>(
+          path: expandedPointer + nested.path,
+          get: (root) {
+            final expanded = root.expanded;
+            return expanded == null ? null : nested.get(expanded);
+          },
+          set: (root, value) {
+            final expanded = root.expanded;
+            if (expanded == null) return root;
+            if (value == null) return root;
+            return root.copyWith(expanded: nested.set(expanded, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       compactPointer => ZorphyLens<UiBreakpointStyles, Object?>(
         path: compactPointer,
@@ -929,6 +1030,19 @@ class UiBreakpointStylesMockData {
       count,
       (index) => single(seed: index),
     );
+  }
+}
+
+class UiBreakpointStylesWireFixtures {
+  UiBreakpointStylesWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return UiBreakpointStylesMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final maps = <Map<String, Object?>>[];
+    return maps;
   }
 }
 
@@ -1552,74 +1666,441 @@ abstract final class UiBreakpointStylesFields {
 final class _UiStyleDescriptor implements ZorphyValueDescriptor<UiStyle> {
   const _UiStyleDescriptor._();
 
+  static final List<ZorphyDescriptorField<UiStyle, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'background',
+      (entity) => entity.background,
+      (entity, value) => entity.copyWith(background: value as String?),
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'foreground',
+      (entity) => entity.foreground,
+      (entity, value) => entity.copyWith(foreground: value as String?),
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'border',
+      (entity) => entity.border,
+      (entity, value) => entity.copyWith(border: value as String?),
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'radius',
+      (entity) => entity.radius,
+      (entity, value) => entity.copyWith(radius: value as double?),
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'typography',
+      (entity) => entity.typography,
+      (entity, value) => entity.copyWith(typography: value as String?),
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'spacing',
+      (entity) => entity.spacing,
+      (entity, value) => entity.copyWith(spacing: value as String?),
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'background',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.background
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  background: value as String?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'foreground',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.foreground
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  foreground: value as String?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'border',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.border
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  border: value as String?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'radius',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.radius
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  radius: value as double?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'typography',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.typography
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  typography: value as String?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'spacing',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.spacing
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  spacing: value as String?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'breakpoints',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.breakpoints
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  breakpoints: value as UiBreakpointStyles?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'flex',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.flex
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  flex: value as int?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'width',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.width
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  width: value as double?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'height',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.height
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  height: value as double?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'maxWidth',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.maxWidth
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  maxWidth: value as double?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'margin',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.margin
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(margin: value),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'alignment',
+      (entity) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.breakpoints!.compact!.alignment
+          : null,
+      (entity, value) =>
+          entity.breakpoints != null && entity.breakpoints!.compact != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                compact: entity.breakpoints!.compact!.copyWith(
+                  alignment: value as String?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'medium',
+      (entity) =>
+          entity.breakpoints != null ? entity.breakpoints!.medium : null,
+      (entity, value) => entity.breakpoints != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                medium: value as UiStyle?,
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'expanded',
+      (entity) =>
+          entity.breakpoints != null ? entity.breakpoints!.expanded : null,
+      (entity, value) => entity.breakpoints != null
+          ? entity.copyWith(
+              breakpoints: entity.breakpoints!.copyWith(
+                expanded: value as UiStyle?,
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'flex',
+      (entity) => entity.flex,
+      (entity, value) => entity.copyWith(flex: value as int?),
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'width',
+      (entity) => entity.width,
+      (entity, value) => entity.copyWith(width: value as double?),
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'height',
+      (entity) => entity.height,
+      (entity, value) => entity.copyWith(height: value as double?),
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'maxWidth',
+      (entity) => entity.maxWidth,
+      (entity, value) => entity.copyWith(maxWidth: value as double?),
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'margin',
+      (entity) => entity.margin,
+      (entity, value) => entity.copyWith(margin: value),
+    )),
+    (ZorphyDescriptorField<UiStyle, Object?>(
+      'alignment',
+      (entity) => entity.alignment,
+      (entity, value) => entity.copyWith(alignment: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    UiStyle.backgroundPointer,
+    UiStyle.foregroundPointer,
+    UiStyle.borderPointer,
+    UiStyle.radiusPointer,
+    UiStyle.typographyPointer,
+    UiStyle.spacingPointer,
+    '/breakpoints/compact/background',
+    '/breakpoints/compact/foreground',
+    '/breakpoints/compact/border',
+    '/breakpoints/compact/radius',
+    '/breakpoints/compact/typography',
+    '/breakpoints/compact/spacing',
+    '/breakpoints/compact/breakpoints',
+    '/breakpoints/compact/flex',
+    '/breakpoints/compact/width',
+    '/breakpoints/compact/height',
+    '/breakpoints/compact/maxWidth',
+    '/breakpoints/compact/margin',
+    '/breakpoints/compact/alignment',
+    '/breakpoints/medium',
+    '/breakpoints/expanded',
+    UiStyle.flexPointer,
+    UiStyle.widthPointer,
+    UiStyle.heightPointer,
+    UiStyle.maxWidthPointer,
+    UiStyle.marginPointer,
+    UiStyle.alignmentPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    UiStyle.backgroundPointer,
+    UiStyle.foregroundPointer,
+    UiStyle.borderPointer,
+    UiStyle.radiusPointer,
+    UiStyle.typographyPointer,
+    UiStyle.spacingPointer,
+    '/breakpoints/compact/background',
+    '/breakpoints/compact/foreground',
+    '/breakpoints/compact/border',
+    '/breakpoints/compact/radius',
+    '/breakpoints/compact/typography',
+    '/breakpoints/compact/spacing',
+    '/breakpoints/compact/breakpoints',
+    '/breakpoints/compact/flex',
+    '/breakpoints/compact/width',
+    '/breakpoints/compact/height',
+    '/breakpoints/compact/maxWidth',
+    '/breakpoints/compact/margin',
+    '/breakpoints/compact/alignment',
+    '/breakpoints/medium',
+    '/breakpoints/expanded',
+    UiStyle.flexPointer,
+    UiStyle.widthPointer,
+    UiStyle.heightPointer,
+    UiStyle.maxWidthPointer,
+    UiStyle.marginPointer,
+    UiStyle.alignmentPointer,
+  ];
+
   String get typeName {
     return 'UiStyle';
   }
 
-  List<Field<UiStyle, Object?>> get fields {
+  List<ZorphyDescriptorField<UiStyle, Object?>> get fields {
     return [
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'background',
         (entity) => entity.background,
         (entity, value) => entity.copyWith(background: value as String?),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'foreground',
         (entity) => entity.foreground,
         (entity, value) => entity.copyWith(foreground: value as String?),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'border',
         (entity) => entity.border,
         (entity, value) => entity.copyWith(border: value as String?),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'radius',
         (entity) => entity.radius,
         (entity, value) => entity.copyWith(radius: value as double?),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'typography',
         (entity) => entity.typography,
         (entity, value) => entity.copyWith(typography: value as String?),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'spacing',
         (entity) => entity.spacing,
         (entity, value) => entity.copyWith(spacing: value as String?),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'breakpoints',
         (entity) => entity.breakpoints,
         (entity, value) =>
             entity.copyWith(breakpoints: value as UiBreakpointStyles?),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => entity.copyWith(flex: value as int?),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'width',
         (entity) => entity.width,
         (entity, value) => entity.copyWith(width: value as double?),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'height',
         (entity) => entity.height,
         (entity, value) => entity.copyWith(height: value as double?),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'maxWidth',
         (entity) => entity.maxWidth,
         (entity, value) => entity.copyWith(maxWidth: value as double?),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'margin',
         (entity) => entity.margin,
         (entity, value) => entity.copyWith(margin: value),
       ),
-      Field<UiStyle, Object?>(
+      ZorphyDescriptorField<UiStyle, Object?>(
         'alignment',
         (entity) => entity.alignment,
         (entity, value) => entity.copyWith(alignment: value as String?),
@@ -1635,15 +2116,30 @@ final class _UiStyleDescriptor implements ZorphyValueDescriptor<UiStyle> {
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return UiStyle.fromWire(raw, mode: mode);
+    return UiStyle.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<UiStyle, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<UiStyle, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<UiStyle, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -1654,23 +2150,231 @@ final class _UiBreakpointStylesDescriptor
     implements ZorphyValueDescriptor<UiBreakpointStyles> {
   const _UiBreakpointStylesDescriptor._();
 
+  static final List<ZorphyDescriptorField<UiBreakpointStyles, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'background',
+      (entity) => entity.compact != null ? entity.compact!.background : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(background: value as String?),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'foreground',
+      (entity) => entity.compact != null ? entity.compact!.foreground : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(foreground: value as String?),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'border',
+      (entity) => entity.compact != null ? entity.compact!.border : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(border: value as String?),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'radius',
+      (entity) => entity.compact != null ? entity.compact!.radius : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(radius: value as double?),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'typography',
+      (entity) => entity.compact != null ? entity.compact!.typography : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(typography: value as String?),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'spacing',
+      (entity) => entity.compact != null ? entity.compact!.spacing : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(spacing: value as String?),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'compact',
+      (entity) => entity.compact != null && entity.compact!.breakpoints != null
+          ? entity.compact!.breakpoints!.compact
+          : null,
+      (entity, value) =>
+          entity.compact != null && entity.compact!.breakpoints != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(
+                breakpoints: entity.compact!.breakpoints!.copyWith(
+                  compact: value as UiStyle?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'medium',
+      (entity) => entity.compact != null && entity.compact!.breakpoints != null
+          ? entity.compact!.breakpoints!.medium
+          : null,
+      (entity, value) =>
+          entity.compact != null && entity.compact!.breakpoints != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(
+                breakpoints: entity.compact!.breakpoints!.copyWith(
+                  medium: value as UiStyle?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'expanded',
+      (entity) => entity.compact != null && entity.compact!.breakpoints != null
+          ? entity.compact!.breakpoints!.expanded
+          : null,
+      (entity, value) =>
+          entity.compact != null && entity.compact!.breakpoints != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(
+                breakpoints: entity.compact!.breakpoints!.copyWith(
+                  expanded: value as UiStyle?,
+                ),
+              ),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'flex',
+      (entity) => entity.compact != null ? entity.compact!.flex : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(flex: value as int?),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'width',
+      (entity) => entity.compact != null ? entity.compact!.width : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(width: value as double?),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'height',
+      (entity) => entity.compact != null ? entity.compact!.height : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(height: value as double?),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'maxWidth',
+      (entity) => entity.compact != null ? entity.compact!.maxWidth : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(maxWidth: value as double?),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'margin',
+      (entity) => entity.compact != null ? entity.compact!.margin : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(compact: entity.compact!.copyWith(margin: value))
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'alignment',
+      (entity) => entity.compact != null ? entity.compact!.alignment : null,
+      (entity, value) => entity.compact != null
+          ? entity.copyWith(
+              compact: entity.compact!.copyWith(alignment: value as String?),
+            )
+          : entity,
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'medium',
+      (entity) => entity.medium,
+      (entity, value) => entity.copyWith(medium: value as UiStyle?),
+    )),
+    (ZorphyDescriptorField<UiBreakpointStyles, Object?>(
+      'expanded',
+      (entity) => entity.expanded,
+      (entity, value) => entity.copyWith(expanded: value as UiStyle?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    '/compact/background',
+    '/compact/foreground',
+    '/compact/border',
+    '/compact/radius',
+    '/compact/typography',
+    '/compact/spacing',
+    '/compact/breakpoints/compact',
+    '/compact/breakpoints/medium',
+    '/compact/breakpoints/expanded',
+    '/compact/flex',
+    '/compact/width',
+    '/compact/height',
+    '/compact/maxWidth',
+    '/compact/margin',
+    '/compact/alignment',
+    UiBreakpointStyles.mediumPointer,
+    UiBreakpointStyles.expandedPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    '/compact/background',
+    '/compact/foreground',
+    '/compact/border',
+    '/compact/radius',
+    '/compact/typography',
+    '/compact/spacing',
+    '/compact/breakpoints/compact',
+    '/compact/breakpoints/medium',
+    '/compact/breakpoints/expanded',
+    '/compact/flex',
+    '/compact/width',
+    '/compact/height',
+    '/compact/maxWidth',
+    '/compact/margin',
+    '/compact/alignment',
+    UiBreakpointStyles.mediumPointer,
+    UiBreakpointStyles.expandedPointer,
+  ];
+
   String get typeName {
     return 'UiBreakpointStyles';
   }
 
-  List<Field<UiBreakpointStyles, Object?>> get fields {
+  List<ZorphyDescriptorField<UiBreakpointStyles, Object?>> get fields {
     return [
-      Field<UiBreakpointStyles, Object?>(
+      ZorphyDescriptorField<UiBreakpointStyles, Object?>(
         'compact',
         (entity) => entity.compact,
         (entity, value) => entity.copyWith(compact: value as UiStyle?),
       ),
-      Field<UiBreakpointStyles, Object?>(
+      ZorphyDescriptorField<UiBreakpointStyles, Object?>(
         'medium',
         (entity) => entity.medium,
         (entity, value) => entity.copyWith(medium: value as UiStyle?),
       ),
-      Field<UiBreakpointStyles, Object?>(
+      ZorphyDescriptorField<UiBreakpointStyles, Object?>(
         'expanded',
         (entity) => entity.expanded,
         (entity, value) => entity.copyWith(expanded: value as UiStyle?),
@@ -1686,15 +2390,31 @@ final class _UiBreakpointStylesDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return UiBreakpointStyles.fromWire(raw, mode: mode);
+    return UiBreakpointStyles.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<UiBreakpointStyles, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<UiBreakpointStyles, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<UiBreakpointStyles, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }

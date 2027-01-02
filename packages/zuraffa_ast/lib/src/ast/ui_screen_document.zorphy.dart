@@ -595,8 +595,11 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
   }
 
   static ZorphyBoundaryResult<UiScreenDocumentPatch> fromWire(
-    Map<String, Object?> raw,
-  ) {
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     final violations = <FieldViolation>[];
     final ops = ZorphyPatchWire.opsOf(raw, '', violations);
     final prefix = ZorphyPatchWire.opsPathOf(raw);
@@ -670,9 +673,12 @@ final class UiScreenDocumentPatch implements ZorphyPatch<UiScreenDocument> {
           );
           return map == null
               ? null
-              : UiNode.fromWire(map).fold<UiNode?>((decoded) => decoded, (
-                  error,
-                ) {
+              : UiNode.fromWire(
+                  map,
+                  mode: mode,
+                  maxDepth: maxDepth,
+                  depth: (depth) + 1,
+                ).fold<UiNode?>((decoded) => decoded, (error) {
                   violations.addAll(
                     ZorphyPatchWire.prefix(error.violations, '$prefix/root'),
                   );
@@ -1074,6 +1080,52 @@ final class _UiScreenDocumentDescriptor
         ZorphySingleKeyDigestible<UiScreenDocument> {
   const _UiScreenDocumentDescriptor._();
 
+  static final List<ZorphyDescriptorField<UiScreenDocument, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<UiScreenDocument, Object?>(
+      'screenId',
+      (entity) => entity.screenId,
+      (entity, value) => entity.copyWith(screenId: value as String),
+    )),
+    (ZorphyDescriptorField<UiScreenDocument, Object?>(
+      'title',
+      (entity) => entity.title,
+      (entity, value) => entity.copyWith(title: value as String),
+    )),
+    (ZorphyDescriptorField<UiScreenDocument, Object?>(
+      'schemaVersion',
+      (entity) => entity.schemaVersion,
+      (entity, value) => entity.copyWith(schemaVersion: value as int),
+    )),
+    (ZorphyDescriptorField<UiScreenDocument, Object?>(
+      'root',
+      (entity) => entity.root,
+      (entity, value) => entity.copyWith(root: value as UiNode),
+    )),
+    (ZorphyDescriptorField<UiScreenDocument, Object?>(
+      'initialLocalParams',
+      (entity) => entity.initialLocalParams,
+      (entity, value) =>
+          entity.copyWith(initialLocalParams: value as Map<String, Object?>),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    UiScreenDocument.screenIdPointer,
+    UiScreenDocument.titlePointer,
+    UiScreenDocument.schemaVersionPointer,
+    UiScreenDocument.rootPointer,
+    UiScreenDocument.initialLocalParamsPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    UiScreenDocument.screenIdPointer,
+    UiScreenDocument.titlePointer,
+    UiScreenDocument.schemaVersionPointer,
+    UiScreenDocument.rootPointer,
+    UiScreenDocument.initialLocalParamsPointer,
+  ];
+
   String get typeName {
     return 'UiScreenDocument';
   }
@@ -1087,9 +1139,10 @@ final class _UiScreenDocumentDescriptor
     return null;
   }
 
-  List<Field<UiScreenDocument, Object?>> get principalKeyFields {
+  List<ZorphyDescriptorField<UiScreenDocument, Object?>>
+  get principalKeyFields {
     return [
-      Field<UiScreenDocument, Object?>(
+      ZorphyDescriptorField<UiScreenDocument, Object?>(
         'screenId',
         (entity) => entity.screenId,
         (entity, value) => entity.copyWith(screenId: value as String),
@@ -1097,7 +1150,7 @@ final class _UiScreenDocumentDescriptor
     ];
   }
 
-  Field<UiScreenDocument, Object?> get principalKeyField {
+  ZorphyDescriptorField<UiScreenDocument, Object?> get principalKeyField {
     return principalKeyFields.single;
   }
 
@@ -1115,7 +1168,10 @@ final class _UiScreenDocumentDescriptor
   }
 
   String keyDigest(UiScreenDocument entity) {
-    return _keySegment('screenId', entity.screenId);
+    return _keySegment(
+      'screenId',
+      entity.screenId,
+    );
   }
 
   static String _keySegment(
@@ -1167,29 +1223,29 @@ final class _UiScreenDocumentDescriptor
     return BoundaryOk(c0 as String);
   }
 
-  List<Field<UiScreenDocument, Object?>> get fields {
+  List<ZorphyDescriptorField<UiScreenDocument, Object?>> get fields {
     return [
-      Field<UiScreenDocument, Object?>(
+      ZorphyDescriptorField<UiScreenDocument, Object?>(
         'screenId',
         (entity) => entity.screenId,
         (entity, value) => entity.copyWith(screenId: value as String),
       ),
-      Field<UiScreenDocument, Object?>(
+      ZorphyDescriptorField<UiScreenDocument, Object?>(
         'title',
         (entity) => entity.title,
         (entity, value) => entity.copyWith(title: value as String),
       ),
-      Field<UiScreenDocument, Object?>(
+      ZorphyDescriptorField<UiScreenDocument, Object?>(
         'schemaVersion',
         (entity) => entity.schemaVersion,
         (entity, value) => entity.copyWith(schemaVersion: value as int),
       ),
-      Field<UiScreenDocument, Object?>(
+      ZorphyDescriptorField<UiScreenDocument, Object?>(
         'root',
         (entity) => entity.root,
         (entity, value) => entity.copyWith(root: value as UiNode),
       ),
-      Field<UiScreenDocument, Object?>(
+      ZorphyDescriptorField<UiScreenDocument, Object?>(
         'initialLocalParams',
         (entity) => entity.initialLocalParams,
         (entity, value) =>
@@ -1224,21 +1280,23 @@ final class _UiScreenDocumentDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return UiScreenDocument.fromWire(raw, mode: mode);
+    return UiScreenDocument.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
   ZorphyBoundaryResult<ZorphyPatch<UiScreenDocument>> patchFromWire(
     Map<String, Object?> raw,
   ) {
-    return UiScreenDocumentPatch.fromWire(
-      raw,
-    ).fold<ZorphyBoundaryResult<ZorphyPatch<UiScreenDocument>>>(
-      (value) => BoundaryOk<ZorphyPatch<UiScreenDocument>>(value),
-      (error) => BoundaryErr<ZorphyPatch<UiScreenDocument>>(
-        targetType: error.targetType,
-        violations: error.violations,
-      ),
-    );
+    return UiScreenDocumentPatch.fromWire(raw)
+        .fold<ZorphyBoundaryResult<ZorphyPatch<UiScreenDocument>>>(
+          (value) => BoundaryOk<ZorphyPatch<UiScreenDocument>>(value),
+          (error) => BoundaryErr<ZorphyPatch<UiScreenDocument>>(
+            targetType: error.targetType,
+            violations: error.violations,
+          ),
+        );
   }
 
   ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
@@ -1256,23 +1314,17 @@ final class _UiScreenDocumentDescriptor
     return entity.screenId;
   }
 
-  Field<UiScreenDocument, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
-    }
-    return null;
+  ZorphyDescriptorField<UiScreenDocument, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
   }
 
   Set<String> conflictingPaths(
     ZorphyPatch<UiScreenDocument> a,
     ZorphyPatch<UiScreenDocument> b,
   ) {
-    final mine = a.toWire().keys.toSet();
-    final theirs = b.toWire().keys.toSet();
-    return <String>{for (final key in mine.intersection(theirs)) '/$key'};
+    return a.conflictingPaths(b);
   }
 
   ZorphyPatch<UiScreenDocument> composePatches(
@@ -1280,5 +1332,23 @@ final class _UiScreenDocumentDescriptor
     ZorphyPatch<UiScreenDocument> next,
   ) {
     return base.compose(next);
+  }
+
+  static ZorphyDescriptorField<UiScreenDocument, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
+    }
+    return null;
   }
 }

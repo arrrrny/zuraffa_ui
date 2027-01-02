@@ -7,10 +7,10 @@ publish_to: "none"
 # package sees the workspace members (zuraffa_ast, #194).
 resolution: workspace
 
-version: 8.0.0-dev.73
+version: 8.0.0-dev.82
 
 environment:
-  sdk: ">=3.11.0 <4.0.0"
+  sdk: "^3.14.0"
 
 dependencies:
   flutter:
@@ -25,8 +25,8 @@ dependencies:
   boxy: ^2.2.1
   disco: ^2.0.0
   material_ui: ^1.11.1
-  zorphy_annotation: ^3.11.9
-  zuraffa_core: ^8.0.0-dev.73
+  zorphy_annotation: ^5.0.1
+  zuraffa_core: ^8.0.0-dev.82
 
 dev_dependencies:
   flutter_test:
@@ -35,8 +35,8 @@ dev_dependencies:
     sdk: flutter
   zuraffa_ui_testing:
     path: ../packages/zuraffa_ui_testing
-  build_runner: ^2.12.2
-  zorphy: ^3.11.9
+  build_runner: ^2.16.1
+  zorphy: ^5.0.1
   flutter_lints: ^6.0.0
 
 flutter:

@@ -247,10 +247,10 @@ final class SlicePreviewDiagnostic
       );
     }
     final map = <String, Object?>{};
-    map['code'] = this.code.name;
+    map['code'] = EnumName(this.code).name;
     map['path'] = this.path;
     map['message'] = this.message;
-    map['severity'] = this.severity.name;
+    map['severity'] = EnumName(this.severity).name;
     final _expected = this.expected;
     if (_expected != null) {
       map['expected'] = _expected;
@@ -417,6 +417,28 @@ class SlicePreviewDiagnosticMockData {
       count,
       (index) => single(seed: index),
     );
+  }
+}
+
+class SlicePreviewDiagnosticWireFixtures {
+  SlicePreviewDiagnosticWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return SlicePreviewDiagnosticMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('code'));
+    maps.add(Map<String, Object?>.of(base)..remove('path'));
+    maps.add(Map<String, Object?>.of(base)..['path'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('message'));
+    maps.add(Map<String, Object?>.of(base)..['message'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['expected'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['actual'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['hint'] = 12345);
+    return maps;
   }
 }
 
@@ -696,45 +718,106 @@ final class _SlicePreviewDiagnosticDescriptor
     implements ZorphyValueDescriptor<SlicePreviewDiagnostic> {
   const _SlicePreviewDiagnosticDescriptor._();
 
+  static final List<ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
+      'code',
+      (entity) => entity.code,
+      (entity, value) =>
+          entity.copyWith(code: value as SlicePreviewDiagnosticCode),
+    )),
+    (ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
+      'path',
+      (entity) => entity.path,
+      (entity, value) => entity.copyWith(path: value as String),
+    )),
+    (ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
+      'message',
+      (entity) => entity.message,
+      (entity, value) => entity.copyWith(message: value as String),
+    )),
+    (ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
+      'severity',
+      (entity) => entity.severity,
+      (entity, value) =>
+          entity.copyWith(severity: value as SlicePreviewSeverity),
+    )),
+    (ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
+      'expected',
+      (entity) => entity.expected,
+      (entity, value) => entity.copyWith(expected: value as String?),
+    )),
+    (ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
+      'actual',
+      (entity) => entity.actual,
+      (entity, value) => entity.copyWith(actual: value as String?),
+    )),
+    (ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
+      'hint',
+      (entity) => entity.hint,
+      (entity, value) => entity.copyWith(hint: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    SlicePreviewDiagnostic.codePointer,
+    SlicePreviewDiagnostic.pathPointer,
+    SlicePreviewDiagnostic.messagePointer,
+    SlicePreviewDiagnostic.severityPointer,
+    SlicePreviewDiagnostic.expectedPointer,
+    SlicePreviewDiagnostic.actualPointer,
+    SlicePreviewDiagnostic.hintPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    SlicePreviewDiagnostic.codePointer,
+    SlicePreviewDiagnostic.pathPointer,
+    SlicePreviewDiagnostic.messagePointer,
+    SlicePreviewDiagnostic.severityPointer,
+    SlicePreviewDiagnostic.expectedPointer,
+    SlicePreviewDiagnostic.actualPointer,
+    SlicePreviewDiagnostic.hintPointer,
+  ];
+
   String get typeName {
     return 'SlicePreviewDiagnostic';
   }
 
-  List<Field<SlicePreviewDiagnostic, Object?>> get fields {
+  List<ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>> get fields {
     return [
-      Field<SlicePreviewDiagnostic, Object?>(
+      ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
         'code',
         (entity) => entity.code,
         (entity, value) =>
             entity.copyWith(code: value as SlicePreviewDiagnosticCode),
       ),
-      Field<SlicePreviewDiagnostic, Object?>(
+      ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
         'path',
         (entity) => entity.path,
         (entity, value) => entity.copyWith(path: value as String),
       ),
-      Field<SlicePreviewDiagnostic, Object?>(
+      ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
         'message',
         (entity) => entity.message,
         (entity, value) => entity.copyWith(message: value as String),
       ),
-      Field<SlicePreviewDiagnostic, Object?>(
+      ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
         'severity',
         (entity) => entity.severity,
         (entity, value) =>
             entity.copyWith(severity: value as SlicePreviewSeverity),
       ),
-      Field<SlicePreviewDiagnostic, Object?>(
+      ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
         'expected',
         (entity) => entity.expected,
         (entity, value) => entity.copyWith(expected: value as String?),
       ),
-      Field<SlicePreviewDiagnostic, Object?>(
+      ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
         'actual',
         (entity) => entity.actual,
         (entity, value) => entity.copyWith(actual: value as String?),
       ),
-      Field<SlicePreviewDiagnostic, Object?>(
+      ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>(
         'hint',
         (entity) => entity.hint,
         (entity, value) => entity.copyWith(hint: value as String?),
@@ -750,15 +833,31 @@ final class _SlicePreviewDiagnosticDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return SlicePreviewDiagnostic.fromWire(raw, mode: mode);
+    return SlicePreviewDiagnostic.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<SlicePreviewDiagnostic, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<SlicePreviewDiagnostic, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
