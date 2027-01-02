@@ -3,13 +3,13 @@ description: Runnable offline verification example for zuraffa_ast.
 publish_to: none
 
 environment:
-  sdk: ">=3.11.0 <4.0.0"
+  sdk: "^3.14.0"
 
 dependencies:
-  zorphy_annotation: ^3.11.8
+  zorphy_annotation: ^5.0.1
   zuraffa_ast:
     path: ..
 
 dev_dependencies:
-  test: ^1.25.0
+  test: ^1.32.0
   very_good_analysis: ^11.0.0

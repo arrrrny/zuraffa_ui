@@ -202,7 +202,7 @@ final class UiMigrationDiagnostic
     map['jsonPointer'] = this.jsonPointer;
     map['reason'] = this.reason;
     map['targetApi'] = this.targetApi;
-    map['kind'] = this.kind.name;
+    map['kind'] = EnumName(this.kind).name;
     return map;
   }
 
@@ -327,6 +327,29 @@ class UiMigrationDiagnosticMockData {
       count,
       (index) => single(seed: index),
     );
+  }
+}
+
+class UiMigrationDiagnosticWireFixtures {
+  UiMigrationDiagnosticWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return UiMigrationDiagnosticMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('document'));
+    maps.add(Map<String, Object?>.of(base)..['document'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('jsonPointer'));
+    maps.add(Map<String, Object?>.of(base)..['jsonPointer'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('reason'));
+    maps.add(Map<String, Object?>.of(base)..['reason'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('targetApi'));
+    maps.add(Map<String, Object?>.of(base)..['targetApi'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('kind'));
+    return maps;
   }
 }
 
@@ -542,33 +565,79 @@ final class _UiMigrationDiagnosticDescriptor
     implements ZorphyValueDescriptor<UiMigrationDiagnostic> {
   const _UiMigrationDiagnosticDescriptor._();
 
+  static final List<ZorphyDescriptorField<UiMigrationDiagnostic, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<UiMigrationDiagnostic, Object?>(
+      'document',
+      (entity) => entity.document,
+      (entity, value) => entity.copyWith(document: value as String),
+    )),
+    (ZorphyDescriptorField<UiMigrationDiagnostic, Object?>(
+      'jsonPointer',
+      (entity) => entity.jsonPointer,
+      (entity, value) => entity.copyWith(jsonPointer: value as String),
+    )),
+    (ZorphyDescriptorField<UiMigrationDiagnostic, Object?>(
+      'reason',
+      (entity) => entity.reason,
+      (entity, value) => entity.copyWith(reason: value as String),
+    )),
+    (ZorphyDescriptorField<UiMigrationDiagnostic, Object?>(
+      'targetApi',
+      (entity) => entity.targetApi,
+      (entity, value) => entity.copyWith(targetApi: value as String),
+    )),
+    (ZorphyDescriptorField<UiMigrationDiagnostic, Object?>(
+      'kind',
+      (entity) => entity.kind,
+      (entity, value) =>
+          entity.copyWith(kind: value as UiMigrationDiagnosticKind),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    UiMigrationDiagnostic.documentPointer,
+    UiMigrationDiagnostic.jsonPointerPointer,
+    UiMigrationDiagnostic.reasonPointer,
+    UiMigrationDiagnostic.targetApiPointer,
+    UiMigrationDiagnostic.kindPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    UiMigrationDiagnostic.documentPointer,
+    UiMigrationDiagnostic.jsonPointerPointer,
+    UiMigrationDiagnostic.reasonPointer,
+    UiMigrationDiagnostic.targetApiPointer,
+    UiMigrationDiagnostic.kindPointer,
+  ];
+
   String get typeName {
     return 'UiMigrationDiagnostic';
   }
 
-  List<Field<UiMigrationDiagnostic, Object?>> get fields {
+  List<ZorphyDescriptorField<UiMigrationDiagnostic, Object?>> get fields {
     return [
-      Field<UiMigrationDiagnostic, Object?>(
+      ZorphyDescriptorField<UiMigrationDiagnostic, Object?>(
         'document',
         (entity) => entity.document,
         (entity, value) => entity.copyWith(document: value as String),
       ),
-      Field<UiMigrationDiagnostic, Object?>(
+      ZorphyDescriptorField<UiMigrationDiagnostic, Object?>(
         'jsonPointer',
         (entity) => entity.jsonPointer,
         (entity, value) => entity.copyWith(jsonPointer: value as String),
       ),
-      Field<UiMigrationDiagnostic, Object?>(
+      ZorphyDescriptorField<UiMigrationDiagnostic, Object?>(
         'reason',
         (entity) => entity.reason,
         (entity, value) => entity.copyWith(reason: value as String),
       ),
-      Field<UiMigrationDiagnostic, Object?>(
+      ZorphyDescriptorField<UiMigrationDiagnostic, Object?>(
         'targetApi',
         (entity) => entity.targetApi,
         (entity, value) => entity.copyWith(targetApi: value as String),
       ),
-      Field<UiMigrationDiagnostic, Object?>(
+      ZorphyDescriptorField<UiMigrationDiagnostic, Object?>(
         'kind',
         (entity) => entity.kind,
         (entity, value) =>
@@ -585,15 +654,31 @@ final class _UiMigrationDiagnosticDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return UiMigrationDiagnostic.fromWire(raw, mode: mode);
+    return UiMigrationDiagnostic.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<UiMigrationDiagnostic, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<UiMigrationDiagnostic, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<UiMigrationDiagnostic, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }

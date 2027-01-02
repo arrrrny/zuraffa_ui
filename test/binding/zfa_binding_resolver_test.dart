@@ -42,17 +42,17 @@ final class _KeyedDescriptor implements ZorphyEntityDescriptor<_KeyedEntity> {
   int get schemaVersion => 1;
 
   @override
-  List<Field<_KeyedEntity, Object?>> get principalKeyFields =>
-      <Field<_KeyedEntity, Object?>>[
+  List<ZorphyDescriptorField<_KeyedEntity, Object?>> get principalKeyFields =>
+      <ZorphyDescriptorField<_KeyedEntity, Object?>>[
         for (final name in keyNames)
-          Field(name, (entity) => entity.identity[name]),
+          ZorphyDescriptorField(name, (entity) => entity.identity[name]),
       ];
 
   @override
-  List<Field<_KeyedEntity, Object?>> get fields =>
-      <Field<_KeyedEntity, Object?>>[
+  List<ZorphyDescriptorField<_KeyedEntity, Object?>> get fields =>
+      <ZorphyDescriptorField<_KeyedEntity, Object?>>[
         ...principalKeyFields,
-        Field('stock', (entity) => entity.stock),
+        ZorphyDescriptorField('stock', (entity) => entity.stock),
       ];
 
   @override
@@ -90,7 +90,9 @@ final class _KeyedDescriptor implements ZorphyEntityDescriptor<_KeyedEntity> {
   }
 
   @override
-  Field<_KeyedEntity, Object?>? fieldByPath(String jsonPointer) {
+  ZorphyDescriptorField<_KeyedEntity, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
     final name = jsonPointer.startsWith('/')
         ? jsonPointer.substring(1)
         : jsonPointer;
@@ -168,11 +170,9 @@ void main() {
     });
 
     test('decodes the type and key but keeps the pointer verbatim', () {
-      final uri =
-          ZfaBindingUri.parse(
-                'store:UiScreenDocument/a%2Fb/root~1title',
-              )
-              as ZfaStoreBindingUri;
+      final uri = ZfaBindingUri.parse(
+        'store:UiScreenDocument/a%2Fb/root~1title',
+      ) as ZfaStoreBindingUri;
       expect(uri.principalKey, 'a/b');
       expect(uri.jsonPointer, '/root~1title');
     });
@@ -238,18 +238,14 @@ void main() {
       // The boundary used to reject these characters itself; the grammar now
       // lives here, which percent-decodes segments and does not re-impose a
       // character allowlist. This pins the permissiveness.
-      final spaced =
-          ZfaBindingUri.parse(
-                'store:UiScreenDocument/u 1/a b',
-              )
-              as ZfaStoreBindingUri;
+      final spaced = ZfaBindingUri.parse(
+        'store:UiScreenDocument/u 1/a b',
+      ) as ZfaStoreBindingUri;
       expect(spaced.principalKey, 'u 1');
       expect(spaced.jsonPointer, '/a b');
-      final quoted =
-          ZfaBindingUri.parse(
-                'store:UiScreenDocument/u"1/a"b',
-              )
-              as ZfaStoreBindingUri;
+      final quoted = ZfaBindingUri.parse(
+        'store:UiScreenDocument/u"1/a"b',
+      ) as ZfaStoreBindingUri;
       expect(quoted.principalKey, 'u"1');
       expect(quoted.jsonPointer, '/a"b');
     });
@@ -258,11 +254,9 @@ void main() {
   group('ZfaBindingUri pointer encoding', () {
     test('percent-decodes every pointer segment symmetrically', () {
       for (final pointer in <String>['/root~1title', '/a%2Fb/c d', '/a/b']) {
-        final uri =
-            ZfaBindingUri.parse(
-                  'store:T/k${encodeJsonPointer(pointer)}',
-                )
-                as ZfaStoreBindingUri;
+        final uri = ZfaBindingUri.parse(
+          'store:T/k${encodeJsonPointer(pointer)}',
+        ) as ZfaStoreBindingUri;
         expect(uri.jsonPointer, pointer, reason: 'pointer $pointer');
       }
     });

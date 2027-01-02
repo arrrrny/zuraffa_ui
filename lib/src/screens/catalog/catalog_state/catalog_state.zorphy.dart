@@ -336,8 +336,11 @@ final class CatalogStatePatch implements ZorphyPatch<CatalogState> {
   }
 
   static ZorphyBoundaryResult<CatalogStatePatch> fromWire(
-    Map<String, Object?> raw,
-  ) {
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
     final violations = <FieldViolation>[];
     final ops = ZorphyPatchWire.opsOf(raw, '', violations);
     final prefix = ZorphyPatchWire.opsPathOf(raw);
@@ -426,6 +429,22 @@ class CatalogStateMockData {
 
   static List<CatalogState> list({int count = 10}) {
     return List<CatalogState>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class CatalogStateWireFixtures {
+  CatalogStateWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return CatalogStateMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('products'));
+    maps.add(Map<String, Object?>.of(base)..remove('catalogStatus'));
+    return maps;
   }
 }
 

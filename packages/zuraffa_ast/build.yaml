@@ -5,3 +5,5 @@ targets:
         enabled: true
         generate_for:
           - lib/src/**
+        options:
+          grouped_part_threshold: 0

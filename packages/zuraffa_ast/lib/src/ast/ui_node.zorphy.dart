@@ -540,8 +540,7 @@ sealed class UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable {
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected:
-              'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_wrap_node, zfa_tabs_node, zfa_accordion_node, zfa_scroll_node, zfa_responsive_scaffold_node, zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, zfa_divider_node, zfa_spacer_node, zfa_avatar_node, zfa_alert_node, zfa_metric_node, zfa_rating_node, interactive_ui_node, collection_ui_node, slot_ui_node, async_boundary_ui_node)',
+          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_wrap_node, zfa_tabs_node, zfa_accordion_node, zfa_scroll_node, zfa_responsive_scaffold_node, zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, zfa_divider_node, zfa_spacer_node, zfa_avatar_node, zfa_alert_node, zfa_metric_node, zfa_rating_node, interactive_ui_node, collection_ui_node, slot_ui_node, async_boundary_ui_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -623,6 +622,106 @@ sealed class UiNode implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<UiNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<UiNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return switch (root) {
+              ZfaColumnNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaRowNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaStackNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaGridNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaCardNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaWrapNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaTabsNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaAccordionNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaScrollNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaResponsiveScaffoldNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaTextNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaBadgeNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaImageNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaPriceTagNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaIconNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaProgressNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaDividerNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaSpacerNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaAvatarNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaAlertNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaMetricNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaRatingNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              InteractiveUiNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              CollectionUiNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              SlotUiNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              AsyncBoundaryUiNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+            };
+          },
+        );
+      }
+    }
     return switch (pointer) {
       contractIdPointer => ZorphyLens<UiNode, Object?>(
         path: contractIdPointer,
@@ -2069,8 +2168,7 @@ sealed class LayoutUiNode extends UiNode
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected:
-              'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_wrap_node, zfa_tabs_node, zfa_accordion_node, zfa_scroll_node, zfa_responsive_scaffold_node)',
+          expected: 'String (one of: zfa_column_node, zfa_row_node, zfa_stack_node, zfa_grid_node, zfa_card_node, zfa_wrap_node, zfa_tabs_node, zfa_accordion_node, zfa_scroll_node, zfa_responsive_scaffold_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -2122,6 +2220,58 @@ sealed class LayoutUiNode extends UiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<LayoutUiNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<LayoutUiNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return switch (root) {
+              ZfaColumnNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaRowNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaStackNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaGridNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaCardNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaWrapNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaTabsNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaAccordionNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaScrollNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaResponsiveScaffoldNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+            };
+          },
+        );
+      }
+    }
     return switch (pointer) {
       childrenPointer => ZorphyLens<LayoutUiNode, Object?>(
         path: childrenPointer,
@@ -2896,6 +3046,27 @@ final class ZfaColumnNode extends LayoutUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaColumnNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaColumnNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       mainAxisAlignmentPointer => ZorphyLens<ZfaColumnNode, Object?>(
         path: mainAxisAlignmentPointer,
@@ -3356,6 +3527,27 @@ final class ZfaRowNode extends LayoutUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaRowNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaRowNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       mainAxisAlignmentPointer => ZorphyLens<ZfaRowNode, Object?>(
         path: mainAxisAlignmentPointer,
@@ -3814,6 +4006,27 @@ final class ZfaStackNode extends LayoutUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaStackNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaStackNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       alignmentPointer => ZorphyLens<ZfaStackNode, Object?>(
         path: alignmentPointer,
@@ -4315,6 +4528,27 @@ final class ZfaGridNode extends LayoutUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaGridNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaGridNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       crossAxisCountPointer => ZorphyLens<ZfaGridNode, Object?>(
         path: crossAxisCountPointer,
@@ -4813,6 +5047,27 @@ final class ZfaCardNode extends LayoutUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaCardNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaCardNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       elevationPointer => ZorphyLens<ZfaCardNode, Object?>(
         path: elevationPointer,
@@ -5311,6 +5566,27 @@ final class ZfaWrapNode extends LayoutUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaWrapNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaWrapNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       alignmentPointer => ZorphyLens<ZfaWrapNode, Object?>(
         path: alignmentPointer,
@@ -5802,6 +6078,27 @@ final class ZfaTabsNode extends LayoutUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaTabsNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaTabsNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       labelsPointer => ZorphyLens<ZfaTabsNode, Object?>(
         path: labelsPointer,
@@ -6313,6 +6610,27 @@ final class ZfaAccordionNode extends LayoutUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaAccordionNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaAccordionNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       labelsPointer => ZorphyLens<ZfaAccordionNode, Object?>(
         path: labelsPointer,
@@ -6756,6 +7074,27 @@ final class ZfaScrollNode extends LayoutUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaScrollNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaScrollNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       axisPointer => ZorphyLens<ZfaScrollNode, Object?>(
         path: axisPointer,
@@ -7335,6 +7674,112 @@ final class ZfaResponsiveScaffoldNode extends LayoutUiNode
   static ZorphyLens<ZfaResponsiveScaffoldNode, Object?>? resolvePath(
     String pointer,
   ) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/appBar/')) {
+        final nested = UiNode.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+          path: appBarPointer + nested.path,
+          get: (root) {
+            final appBar = root.appBar;
+            return appBar == null ? null : nested.get(appBar);
+          },
+          set: (root, value) {
+            final appBar = root.appBar;
+            if (appBar == null) return root;
+            if (value == null) return root;
+            return root.copyWith(appBar: nested.set(appBar, value));
+          },
+        );
+      }
+      if (pointer.startsWith('/body/')) {
+        final nested = UiNode.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+          path: bodyPointer + nested.path,
+          get: (root) {
+            final body = root.body;
+            return body == null ? null : nested.get(body);
+          },
+          set: (root, value) {
+            final body = root.body;
+            if (body == null) return root;
+            if (value == null) return root;
+            return root.copyWith(body: nested.set(body, value));
+          },
+        );
+      }
+      if (pointer.startsWith('/bottomBar/')) {
+        final nested = UiNode.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+          path: bottomBarPointer + nested.path,
+          get: (root) {
+            final bottomBar = root.bottomBar;
+            return bottomBar == null ? null : nested.get(bottomBar);
+          },
+          set: (root, value) {
+            final bottomBar = root.bottomBar;
+            if (bottomBar == null) return root;
+            if (value == null) return root;
+            return root.copyWith(bottomBar: nested.set(bottomBar, value));
+          },
+        );
+      }
+      if (pointer.startsWith('/drawer/')) {
+        final nested = UiNode.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+          path: drawerPointer + nested.path,
+          get: (root) {
+            final drawer = root.drawer;
+            return drawer == null ? null : nested.get(drawer);
+          },
+          set: (root, value) {
+            final drawer = root.drawer;
+            if (drawer == null) return root;
+            if (value == null) return root;
+            return root.copyWith(drawer: nested.set(drawer, value));
+          },
+        );
+      }
+      if (pointer.startsWith('/rail/')) {
+        final nested = UiNode.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+          path: railPointer + nested.path,
+          get: (root) {
+            final rail = root.rail;
+            return rail == null ? null : nested.get(rail);
+          },
+          set: (root, value) {
+            final rail = root.rail;
+            if (rail == null) return root;
+            if (value == null) return root;
+            return root.copyWith(rail: nested.set(rail, value));
+          },
+        );
+      }
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       appBarPointer => ZorphyLens<ZfaResponsiveScaffoldNode, Object?>(
         path: appBarPointer,
@@ -7723,8 +8168,7 @@ sealed class DisplayUiNode extends UiNode
       violations: <FieldViolation>[
         FieldViolation(
           path: '/nodeType',
-          expected:
-              'String (one of: zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, zfa_divider_node, zfa_spacer_node, zfa_avatar_node, zfa_alert_node, zfa_metric_node, zfa_rating_node)',
+          expected: 'String (one of: zfa_text_node, zfa_badge_node, zfa_image_node, zfa_price_tag_node, zfa_icon_node, zfa_progress_node, zfa_divider_node, zfa_spacer_node, zfa_avatar_node, zfa_alert_node, zfa_metric_node, zfa_rating_node)',
           actual: _boundaryDescribe(tag),
         ),
       ],
@@ -7780,6 +8224,64 @@ sealed class DisplayUiNode extends UiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<DisplayUiNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<DisplayUiNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return switch (root) {
+              ZfaTextNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaBadgeNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaImageNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaPriceTagNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaIconNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaProgressNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaDividerNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaSpacerNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaAvatarNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaAlertNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaMetricNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+              ZfaRatingNode _node => _node.copyWith(
+                style: nested.set(style, value),
+              ),
+            };
+          },
+        );
+      }
+    }
     return switch (pointer) {
       bindPointer => ZorphyLens<DisplayUiNode, Object?>(
         path: bindPointer,
@@ -8534,6 +9036,27 @@ final class ZfaTextNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaTextNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaTextNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       textPointer => ZorphyLens<ZfaTextNode, Object?>(
         path: textPointer,
@@ -8898,6 +9421,27 @@ final class ZfaBadgeNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaBadgeNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaBadgeNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       textPointer => ZorphyLens<ZfaBadgeNode, Object?>(
         path: textPointer,
@@ -9310,6 +9854,27 @@ final class ZfaImageNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaImageNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaImageNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       srcPointer => ZorphyLens<ZfaImageNode, Object?>(
         path: srcPointer,
@@ -9738,6 +10303,27 @@ final class ZfaPriceTagNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaPriceTagNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaPriceTagNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       pricePointer => ZorphyLens<ZfaPriceTagNode, Object?>(
         path: pricePointer,
@@ -10150,6 +10736,27 @@ final class ZfaIconNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaIconNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaIconNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       iconPointer => ZorphyLens<ZfaIconNode, Object?>(
         path: iconPointer,
@@ -10542,6 +11149,27 @@ final class ZfaProgressNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaProgressNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaProgressNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       valuePointer => ZorphyLens<ZfaProgressNode, Object?>(
         path: valuePointer,
@@ -10896,6 +11524,27 @@ final class ZfaDividerNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaDividerNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaDividerNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       orientationPointer => ZorphyLens<ZfaDividerNode, Object?>(
         path: orientationPointer,
@@ -11213,6 +11862,27 @@ final class ZfaSpacerNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaSpacerNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaSpacerNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       sizePointer => ZorphyLens<ZfaSpacerNode, Object?>(
         path: sizePointer,
@@ -11565,6 +12235,27 @@ final class ZfaAvatarNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaAvatarNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaAvatarNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       srcPointer => ZorphyLens<ZfaAvatarNode, Object?>(
         path: srcPointer,
@@ -11951,6 +12642,27 @@ final class ZfaAlertNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaAlertNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaAlertNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       titlePointer => ZorphyLens<ZfaAlertNode, Object?>(
         path: titlePointer,
@@ -12347,6 +13059,27 @@ final class ZfaMetricNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaMetricNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaMetricNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       labelPointer => ZorphyLens<ZfaMetricNode, Object?>(
         path: labelPointer,
@@ -12725,6 +13458,27 @@ final class ZfaRatingNode extends DisplayUiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<ZfaRatingNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<ZfaRatingNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       scorePointer => ZorphyLens<ZfaRatingNode, Object?>(
         path: scorePointer,
@@ -13388,6 +14142,27 @@ final class InteractiveUiNode extends UiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<InteractiveUiNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<InteractiveUiNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       enabledPointer => ZorphyLens<InteractiveUiNode, Object?>(
         path: enabledPointer,
@@ -14065,6 +14840,44 @@ final class CollectionUiNode extends UiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<CollectionUiNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/itemTemplate/')) {
+        final nested = UiNode.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<CollectionUiNode, Object?>(
+          path: itemTemplatePointer + nested.path,
+          get: (root) {
+            final itemTemplate = root.itemTemplate;
+            return itemTemplate == null ? null : nested.get(itemTemplate);
+          },
+          set: (root, value) {
+            final itemTemplate = root.itemTemplate;
+            if (itemTemplate == null) return root;
+            if (value == null) return root;
+            return root.copyWith(itemTemplate: nested.set(itemTemplate, value));
+          },
+        );
+      }
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<CollectionUiNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       itemsPointer => ZorphyLens<CollectionUiNode, Object?>(
         path: itemsPointer,
@@ -14458,6 +15271,27 @@ final class SlotUiNode extends UiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<SlotUiNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<SlotUiNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       slotNamePointer => ZorphyLens<SlotUiNode, Object?>(
         path: slotNamePointer,
@@ -14915,6 +15749,78 @@ final class AsyncBoundaryUiNode extends UiNode
   ///
   /// A pointer this node does not carry answers `null`.
   static ZorphyLens<AsyncBoundaryUiNode, Object?>? resolvePath(String pointer) {
+    final separator = pointer.indexOf('/', 1);
+    if (separator > 0) {
+      final remainder = pointer.substring(separator);
+      if (pointer.startsWith('/loadingNode/')) {
+        final nested = UiNode.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<AsyncBoundaryUiNode, Object?>(
+          path: loadingNodePointer + nested.path,
+          get: (root) {
+            final loadingNode = root.loadingNode;
+            return loadingNode == null ? null : nested.get(loadingNode);
+          },
+          set: (root, value) {
+            final loadingNode = root.loadingNode;
+            if (loadingNode == null) return root;
+            if (value == null) return root;
+            return root.copyWith(loadingNode: nested.set(loadingNode, value));
+          },
+        );
+      }
+      if (pointer.startsWith('/errorNode/')) {
+        final nested = UiNode.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<AsyncBoundaryUiNode, Object?>(
+          path: errorNodePointer + nested.path,
+          get: (root) {
+            final errorNode = root.errorNode;
+            return errorNode == null ? null : nested.get(errorNode);
+          },
+          set: (root, value) {
+            final errorNode = root.errorNode;
+            if (errorNode == null) return root;
+            if (value == null) return root;
+            return root.copyWith(errorNode: nested.set(errorNode, value));
+          },
+        );
+      }
+      if (pointer.startsWith('/contentNode/')) {
+        final nested = UiNode.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<AsyncBoundaryUiNode, Object?>(
+          path: contentNodePointer + nested.path,
+          get: (root) {
+            final contentNode = root.contentNode;
+            return contentNode == null ? null : nested.get(contentNode);
+          },
+          set: (root, value) {
+            final contentNode = root.contentNode;
+            if (contentNode == null) return root;
+            if (value == null) return root;
+            return root.copyWith(contentNode: nested.set(contentNode, value));
+          },
+        );
+      }
+      if (pointer.startsWith('/style/')) {
+        final nested = UiStyle.resolvePath(remainder);
+        if (nested == null) return null;
+        return ZorphyLens<AsyncBoundaryUiNode, Object?>(
+          path: stylePointer + nested.path,
+          get: (root) {
+            final style = root.style;
+            return style == null ? null : nested.get(style);
+          },
+          set: (root, value) {
+            final style = root.style;
+            if (style == null) return root;
+            if (value == null) return root;
+            return root.copyWith(style: nested.set(style, value));
+          },
+        );
+      }
+    }
     return switch (pointer) {
       bindPointer => ZorphyLens<AsyncBoundaryUiNode, Object?>(
         path: bindPointer,
@@ -15077,6 +15983,295 @@ class UiNodeMockData {
   }
 }
 
+class UiNodeWireFixtures {
+  UiNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return UiNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(
+      Map<String, Object?>.of(base)..remove('nodeType'),
+    ); // missing discriminator
+    maps.add(
+      Map<String, Object?>.of(base)..['nodeType'] = '__unknown_discriminator__',
+    ); // unknown discriminator
+    maps.add(Map<String, Object?>.of(base)..['mainAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['crossAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    final base1 = validMap(seed: 1);
+    maps.add(Map<String, Object?>.of(base1)..['mainAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base1)..['crossAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base1)..remove('children'));
+    maps.add(Map<String, Object?>.of(base1)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base1)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base1)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base1)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base1)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base1)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base1)..['visibleWhen'] = 12345);
+    final base2 = validMap(seed: 2);
+    maps.add(Map<String, Object?>.of(base2)..['alignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base2)..['fit'] = 12345);
+    maps.add(Map<String, Object?>.of(base2)..remove('children'));
+    maps.add(Map<String, Object?>.of(base2)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base2)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base2)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base2)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base2)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base2)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base2)..['visibleWhen'] = 12345);
+    final base3 = validMap(seed: 3);
+    maps.add(Map<String, Object?>.of(base3)..['crossAxisCount'] = 'not-an-int');
+    maps.add(
+      Map<String, Object?>.of(base3)..['mainAxisSpacing'] = 'not-a-number',
+    );
+    maps.add(
+      Map<String, Object?>.of(base3)..['crossAxisSpacing'] = 'not-a-number',
+    );
+    maps.add(
+      Map<String, Object?>.of(base3)..['childAspectRatio'] = 'not-a-number',
+    );
+    maps.add(Map<String, Object?>.of(base3)..remove('children'));
+    maps.add(Map<String, Object?>.of(base3)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base3)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base3)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base3)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base3)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base3)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base3)..['visibleWhen'] = 12345);
+    final base4 = validMap(seed: 4);
+    maps.add(Map<String, Object?>.of(base4)..['elevation'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base4)..['onTapIntent'] = 'not-a-map');
+    maps.add(Map<String, Object?>.of(base4)..remove('children'));
+    maps.add(Map<String, Object?>.of(base4)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base4)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base4)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base4)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base4)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base4)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base4)..['visibleWhen'] = 12345);
+    final base5 = validMap(seed: 5);
+    maps.add(Map<String, Object?>.of(base5)..['alignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base5)..['crossAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base5)..['spacing'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base5)..['runSpacing'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base5)..remove('children'));
+    maps.add(Map<String, Object?>.of(base5)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base5)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base5)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base5)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base5)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base5)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base5)..['visibleWhen'] = 12345);
+    final base6 = validMap(seed: 6);
+    maps.add(Map<String, Object?>.of(base6)..['labels'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base6)..['initialIndex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base6)..remove('children'));
+    maps.add(Map<String, Object?>.of(base6)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base6)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base6)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base6)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base6)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base6)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base6)..['visibleWhen'] = 12345);
+    final base7 = validMap(seed: 7);
+    maps.add(Map<String, Object?>.of(base7)..['labels'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base7)..['allowMultiple'] = 'not-a-bool');
+    maps.add(Map<String, Object?>.of(base7)..['initialOpen'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base7)..remove('children'));
+    maps.add(Map<String, Object?>.of(base7)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base7)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base7)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base7)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base7)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base7)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base7)..['visibleWhen'] = 12345);
+    final base8 = validMap(seed: 8);
+    maps.add(Map<String, Object?>.of(base8)..['axis'] = 12345);
+    maps.add(Map<String, Object?>.of(base8)..remove('children'));
+    maps.add(Map<String, Object?>.of(base8)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base8)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base8)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base8)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base8)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base8)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base8)..['visibleWhen'] = 12345);
+    final base9 = validMap(seed: 9);
+    maps.add(Map<String, Object?>.of(base9)..remove('children'));
+    maps.add(Map<String, Object?>.of(base9)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base9)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base9)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base9)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base9)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base9)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base9)..['visibleWhen'] = 12345);
+    final base10 = validMap(seed: 10);
+    maps.add(Map<String, Object?>.of(base10)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..['template'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..['maxLines'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base10)..['overflow'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..['textAlign'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base10)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..['visibleWhen'] = 12345);
+    final base11 = validMap(seed: 11);
+    maps.add(Map<String, Object?>.of(base11)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base11)..['variant'] = 12345);
+    maps.add(Map<String, Object?>.of(base11)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base11)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base11)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base11)..['visibleWhen'] = 12345);
+    final base12 = validMap(seed: 12);
+    maps.add(Map<String, Object?>.of(base12)..['src'] = 12345);
+    maps.add(Map<String, Object?>.of(base12)..['alt'] = 12345);
+    maps.add(Map<String, Object?>.of(base12)..['fit'] = 12345);
+    maps.add(Map<String, Object?>.of(base12)..['width'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base12)..['height'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base12)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base12)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base12)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base12)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base12)..['visibleWhen'] = 12345);
+    final base13 = validMap(seed: 13);
+    maps.add(Map<String, Object?>.of(base13)..['price'] = 'not-a-number');
+    maps.add(
+      Map<String, Object?>.of(base13)..['compareAtPrice'] = 'not-a-number',
+    );
+    maps.add(Map<String, Object?>.of(base13)..['currency'] = 12345);
+    maps.add(Map<String, Object?>.of(base13)..['compareAtBind'] = 12345);
+    maps.add(Map<String, Object?>.of(base13)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base13)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base13)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base13)..['visibleWhen'] = 12345);
+    final base14 = validMap(seed: 14);
+    maps.add(Map<String, Object?>.of(base14)..['icon'] = 12345);
+    maps.add(Map<String, Object?>.of(base14)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base14)..['variant'] = 12345);
+    maps.add(Map<String, Object?>.of(base14)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base14)..['alt'] = 12345);
+    maps.add(Map<String, Object?>.of(base14)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base14)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base14)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base14)..['visibleWhen'] = 12345);
+    final base15 = validMap(seed: 15);
+    maps.add(Map<String, Object?>.of(base15)..['value'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base15)..['indeterminate'] = 'not-a-bool');
+    maps.add(Map<String, Object?>.of(base15)..['alt'] = 12345);
+    maps.add(Map<String, Object?>.of(base15)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base15)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base15)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base15)..['visibleWhen'] = 12345);
+    final base16 = validMap(seed: 16);
+    maps.add(Map<String, Object?>.of(base16)..['orientation'] = 12345);
+    maps.add(Map<String, Object?>.of(base16)..['thickness'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base16)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base16)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base16)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base16)..['visibleWhen'] = 12345);
+    final base17 = validMap(seed: 17);
+    maps.add(Map<String, Object?>.of(base17)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base17)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base17)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base17)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base17)..['visibleWhen'] = 12345);
+    final base18 = validMap(seed: 18);
+    maps.add(Map<String, Object?>.of(base18)..['src'] = 12345);
+    maps.add(Map<String, Object?>.of(base18)..['fallback'] = 12345);
+    maps.add(Map<String, Object?>.of(base18)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base18)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base18)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base18)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base18)..['visibleWhen'] = 12345);
+    final base19 = validMap(seed: 19);
+    maps.add(Map<String, Object?>.of(base19)..['title'] = 12345);
+    maps.add(Map<String, Object?>.of(base19)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base19)..['variant'] = 12345);
+    maps.add(Map<String, Object?>.of(base19)..['icon'] = 12345);
+    maps.add(Map<String, Object?>.of(base19)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base19)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base19)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base19)..['visibleWhen'] = 12345);
+    final base20 = validMap(seed: 20);
+    maps.add(Map<String, Object?>.of(base20)..['label'] = 12345);
+    maps.add(Map<String, Object?>.of(base20)..['value'] = 12345);
+    maps.add(Map<String, Object?>.of(base20)..['delta'] = 12345);
+    maps.add(Map<String, Object?>.of(base20)..['trend'] = 12345);
+    maps.add(Map<String, Object?>.of(base20)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base20)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base20)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base20)..['visibleWhen'] = 12345);
+    final base21 = validMap(seed: 21);
+    maps.add(Map<String, Object?>.of(base21)..['score'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base21)..['maxScore'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base21)..['count'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base21)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base21)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base21)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base21)..['visibleWhen'] = 12345);
+    final base22 = validMap(seed: 22);
+    maps.add(Map<String, Object?>.of(base22)..remove('enabled'));
+    maps.add(Map<String, Object?>.of(base22)..['enabled'] = 'not-a-bool');
+    maps.add(Map<String, Object?>.of(base22)..['enabledWhen'] = 12345);
+    maps.add(Map<String, Object?>.of(base22)..['interactiveType'] = 12345);
+    maps.add(Map<String, Object?>.of(base22)..['label'] = 12345);
+    maps.add(Map<String, Object?>.of(base22)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base22)..['valueType'] = 12345);
+    maps.add(Map<String, Object?>.of(base22)..['variant'] = 12345);
+    maps.add(Map<String, Object?>.of(base22)..['placeholder'] = 12345);
+    maps.add(Map<String, Object?>.of(base22)..['helperText'] = 12345);
+    maps.add(Map<String, Object?>.of(base22)..['options'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base22)..['min'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base22)..['max'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base22)..['step'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base22)..['onTapIntent'] = 'not-a-map');
+    maps.add(
+      Map<String, Object?>.of(base22)..['onSubmittedIntent'] = 'not-a-map',
+    );
+    maps.add(Map<String, Object?>.of(base22)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base22)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base22)..['visibleWhen'] = 12345);
+    final base23 = validMap(seed: 23);
+    maps.add(Map<String, Object?>.of(base23)..remove('items'));
+    maps.add(Map<String, Object?>.of(base23)..['items'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base23)..['collectionType'] = 12345);
+    maps.add(Map<String, Object?>.of(base23)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base23)..['entityType'] = 12345);
+    maps.add(Map<String, Object?>.of(base23)..['columns'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base23)..['sortIntent'] = 'not-a-map');
+    maps.add(Map<String, Object?>.of(base23)..['onRowTapIntent'] = 'not-a-map');
+    maps.add(Map<String, Object?>.of(base23)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base23)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base23)..['visibleWhen'] = 12345);
+    final base24 = validMap(seed: 24);
+    maps.add(Map<String, Object?>.of(base24)..remove('slotName'));
+    maps.add(Map<String, Object?>.of(base24)..['slotName'] = 12345);
+    maps.add(Map<String, Object?>.of(base24)..['slotParams'] = 'not-a-map');
+    maps.add(Map<String, Object?>.of(base24)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base24)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base24)..['visibleWhen'] = 12345);
+    final base25 = validMap(seed: 25);
+    maps.add(Map<String, Object?>.of(base25)..remove('bind'));
+    maps.add(Map<String, Object?>.of(base25)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base25)..['retryIntent'] = 'not-a-map');
+    maps.add(Map<String, Object?>.of(base25)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base25)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base25)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class LayoutUiNodeMockData {
   LayoutUiNodeMockData._();
 
@@ -15117,6 +16312,143 @@ class LayoutUiNodeMockData {
 
   static List<LayoutUiNode> list({int count = 10}) {
     return List<LayoutUiNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class LayoutUiNodeWireFixtures {
+  LayoutUiNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return LayoutUiNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(
+      Map<String, Object?>.of(base)..remove('nodeType'),
+    ); // missing discriminator
+    maps.add(
+      Map<String, Object?>.of(base)..['nodeType'] = '__unknown_discriminator__',
+    ); // unknown discriminator
+    maps.add(Map<String, Object?>.of(base)..['mainAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['crossAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    final base1 = validMap(seed: 1);
+    maps.add(Map<String, Object?>.of(base1)..['mainAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base1)..['crossAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base1)..remove('children'));
+    maps.add(Map<String, Object?>.of(base1)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base1)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base1)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base1)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base1)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base1)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base1)..['visibleWhen'] = 12345);
+    final base2 = validMap(seed: 2);
+    maps.add(Map<String, Object?>.of(base2)..['alignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base2)..['fit'] = 12345);
+    maps.add(Map<String, Object?>.of(base2)..remove('children'));
+    maps.add(Map<String, Object?>.of(base2)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base2)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base2)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base2)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base2)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base2)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base2)..['visibleWhen'] = 12345);
+    final base3 = validMap(seed: 3);
+    maps.add(Map<String, Object?>.of(base3)..['crossAxisCount'] = 'not-an-int');
+    maps.add(
+      Map<String, Object?>.of(base3)..['mainAxisSpacing'] = 'not-a-number',
+    );
+    maps.add(
+      Map<String, Object?>.of(base3)..['crossAxisSpacing'] = 'not-a-number',
+    );
+    maps.add(
+      Map<String, Object?>.of(base3)..['childAspectRatio'] = 'not-a-number',
+    );
+    maps.add(Map<String, Object?>.of(base3)..remove('children'));
+    maps.add(Map<String, Object?>.of(base3)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base3)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base3)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base3)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base3)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base3)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base3)..['visibleWhen'] = 12345);
+    final base4 = validMap(seed: 4);
+    maps.add(Map<String, Object?>.of(base4)..['elevation'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base4)..['onTapIntent'] = 'not-a-map');
+    maps.add(Map<String, Object?>.of(base4)..remove('children'));
+    maps.add(Map<String, Object?>.of(base4)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base4)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base4)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base4)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base4)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base4)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base4)..['visibleWhen'] = 12345);
+    final base5 = validMap(seed: 5);
+    maps.add(Map<String, Object?>.of(base5)..['alignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base5)..['crossAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base5)..['spacing'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base5)..['runSpacing'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base5)..remove('children'));
+    maps.add(Map<String, Object?>.of(base5)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base5)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base5)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base5)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base5)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base5)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base5)..['visibleWhen'] = 12345);
+    final base6 = validMap(seed: 6);
+    maps.add(Map<String, Object?>.of(base6)..['labels'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base6)..['initialIndex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base6)..remove('children'));
+    maps.add(Map<String, Object?>.of(base6)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base6)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base6)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base6)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base6)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base6)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base6)..['visibleWhen'] = 12345);
+    final base7 = validMap(seed: 7);
+    maps.add(Map<String, Object?>.of(base7)..['labels'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base7)..['allowMultiple'] = 'not-a-bool');
+    maps.add(Map<String, Object?>.of(base7)..['initialOpen'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base7)..remove('children'));
+    maps.add(Map<String, Object?>.of(base7)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base7)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base7)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base7)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base7)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base7)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base7)..['visibleWhen'] = 12345);
+    final base8 = validMap(seed: 8);
+    maps.add(Map<String, Object?>.of(base8)..['axis'] = 12345);
+    maps.add(Map<String, Object?>.of(base8)..remove('children'));
+    maps.add(Map<String, Object?>.of(base8)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base8)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base8)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base8)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base8)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base8)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base8)..['visibleWhen'] = 12345);
+    final base9 = validMap(seed: 9);
+    maps.add(Map<String, Object?>.of(base9)..remove('children'));
+    maps.add(Map<String, Object?>.of(base9)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base9)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base9)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base9)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base9)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base9)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base9)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -15161,6 +16493,30 @@ class ZfaColumnNodeMockData {
   }
 }
 
+class ZfaColumnNodeWireFixtures {
+  ZfaColumnNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaColumnNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['mainAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['crossAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaRowNodeMockData {
   ZfaRowNodeMockData._();
 
@@ -15202,6 +16558,30 @@ class ZfaRowNodeMockData {
   }
 }
 
+class ZfaRowNodeWireFixtures {
+  ZfaRowNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaRowNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['mainAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['crossAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaStackNodeMockData {
   ZfaStackNodeMockData._();
 
@@ -15240,6 +16620,30 @@ class ZfaStackNodeMockData {
 
   static List<ZfaStackNode> list({int count = 10}) {
     return List<ZfaStackNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaStackNodeWireFixtures {
+  ZfaStackNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaStackNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['alignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['fit'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -15286,6 +16690,38 @@ class ZfaGridNodeMockData {
   }
 }
 
+class ZfaGridNodeWireFixtures {
+  ZfaGridNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaGridNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['crossAxisCount'] = 'not-an-int');
+    maps.add(
+      Map<String, Object?>.of(base)..['mainAxisSpacing'] = 'not-a-number',
+    );
+    maps.add(
+      Map<String, Object?>.of(base)..['crossAxisSpacing'] = 'not-a-number',
+    );
+    maps.add(
+      Map<String, Object?>.of(base)..['childAspectRatio'] = 'not-a-number',
+    );
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaCardNodeMockData {
   ZfaCardNodeMockData._();
 
@@ -15324,6 +16760,30 @@ class ZfaCardNodeMockData {
 
   static List<ZfaCardNode> list({int count = 10}) {
     return List<ZfaCardNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaCardNodeWireFixtures {
+  ZfaCardNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaCardNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['elevation'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['onTapIntent'] = 'not-a-map');
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -15370,6 +16830,32 @@ class ZfaWrapNodeMockData {
   }
 }
 
+class ZfaWrapNodeWireFixtures {
+  ZfaWrapNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaWrapNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['alignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['crossAxisAlignment'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['spacing'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['runSpacing'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaTabsNodeMockData {
   ZfaTabsNodeMockData._();
 
@@ -15408,6 +16894,30 @@ class ZfaTabsNodeMockData {
 
   static List<ZfaTabsNode> list({int count = 10}) {
     return List<ZfaTabsNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaTabsNodeWireFixtures {
+  ZfaTabsNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaTabsNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['labels'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['initialIndex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -15456,6 +16966,31 @@ class ZfaAccordionNodeMockData {
   }
 }
 
+class ZfaAccordionNodeWireFixtures {
+  ZfaAccordionNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaAccordionNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['labels'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['allowMultiple'] = 'not-a-bool');
+    maps.add(Map<String, Object?>.of(base)..['initialOpen'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaScrollNodeMockData {
   ZfaScrollNodeMockData._();
 
@@ -15493,6 +17028,29 @@ class ZfaScrollNodeMockData {
 
   static List<ZfaScrollNode> list({int count = 10}) {
     return List<ZfaScrollNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaScrollNodeWireFixtures {
+  ZfaScrollNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaScrollNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['axis'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -15543,6 +17101,28 @@ class ZfaResponsiveScaffoldNodeMockData {
   }
 }
 
+class ZfaResponsiveScaffoldNodeWireFixtures {
+  ZfaResponsiveScaffoldNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaResponsiveScaffoldNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('children'));
+    maps.add(Map<String, Object?>.of(base)..['children'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['gap'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['flex'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['padding'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class DisplayUiNodeMockData {
   DisplayUiNodeMockData._();
 
@@ -15588,6 +17168,129 @@ class DisplayUiNodeMockData {
   }
 }
 
+class DisplayUiNodeWireFixtures {
+  DisplayUiNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return DisplayUiNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(
+      Map<String, Object?>.of(base)..remove('nodeType'),
+    ); // missing discriminator
+    maps.add(
+      Map<String, Object?>.of(base)..['nodeType'] = '__unknown_discriminator__',
+    ); // unknown discriminator
+    maps.add(Map<String, Object?>.of(base)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['template'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['maxLines'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['overflow'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['textAlign'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    final base1 = validMap(seed: 1);
+    maps.add(Map<String, Object?>.of(base1)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base1)..['variant'] = 12345);
+    maps.add(Map<String, Object?>.of(base1)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base1)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base1)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base1)..['visibleWhen'] = 12345);
+    final base2 = validMap(seed: 2);
+    maps.add(Map<String, Object?>.of(base2)..['src'] = 12345);
+    maps.add(Map<String, Object?>.of(base2)..['alt'] = 12345);
+    maps.add(Map<String, Object?>.of(base2)..['fit'] = 12345);
+    maps.add(Map<String, Object?>.of(base2)..['width'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base2)..['height'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base2)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base2)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base2)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base2)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base2)..['visibleWhen'] = 12345);
+    final base3 = validMap(seed: 3);
+    maps.add(Map<String, Object?>.of(base3)..['price'] = 'not-a-number');
+    maps.add(
+      Map<String, Object?>.of(base3)..['compareAtPrice'] = 'not-a-number',
+    );
+    maps.add(Map<String, Object?>.of(base3)..['currency'] = 12345);
+    maps.add(Map<String, Object?>.of(base3)..['compareAtBind'] = 12345);
+    maps.add(Map<String, Object?>.of(base3)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base3)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base3)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base3)..['visibleWhen'] = 12345);
+    final base4 = validMap(seed: 4);
+    maps.add(Map<String, Object?>.of(base4)..['icon'] = 12345);
+    maps.add(Map<String, Object?>.of(base4)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base4)..['variant'] = 12345);
+    maps.add(Map<String, Object?>.of(base4)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base4)..['alt'] = 12345);
+    maps.add(Map<String, Object?>.of(base4)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base4)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base4)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base4)..['visibleWhen'] = 12345);
+    final base5 = validMap(seed: 5);
+    maps.add(Map<String, Object?>.of(base5)..['value'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base5)..['indeterminate'] = 'not-a-bool');
+    maps.add(Map<String, Object?>.of(base5)..['alt'] = 12345);
+    maps.add(Map<String, Object?>.of(base5)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base5)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base5)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base5)..['visibleWhen'] = 12345);
+    final base6 = validMap(seed: 6);
+    maps.add(Map<String, Object?>.of(base6)..['orientation'] = 12345);
+    maps.add(Map<String, Object?>.of(base6)..['thickness'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base6)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base6)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base6)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base6)..['visibleWhen'] = 12345);
+    final base7 = validMap(seed: 7);
+    maps.add(Map<String, Object?>.of(base7)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base7)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base7)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base7)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base7)..['visibleWhen'] = 12345);
+    final base8 = validMap(seed: 8);
+    maps.add(Map<String, Object?>.of(base8)..['src'] = 12345);
+    maps.add(Map<String, Object?>.of(base8)..['fallback'] = 12345);
+    maps.add(Map<String, Object?>.of(base8)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base8)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base8)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base8)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base8)..['visibleWhen'] = 12345);
+    final base9 = validMap(seed: 9);
+    maps.add(Map<String, Object?>.of(base9)..['title'] = 12345);
+    maps.add(Map<String, Object?>.of(base9)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base9)..['variant'] = 12345);
+    maps.add(Map<String, Object?>.of(base9)..['icon'] = 12345);
+    maps.add(Map<String, Object?>.of(base9)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base9)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base9)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base9)..['visibleWhen'] = 12345);
+    final base10 = validMap(seed: 10);
+    maps.add(Map<String, Object?>.of(base10)..['label'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..['value'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..['delta'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..['trend'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base10)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base10)..['visibleWhen'] = 12345);
+    final base11 = validMap(seed: 11);
+    maps.add(Map<String, Object?>.of(base11)..['score'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base11)..['maxScore'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base11)..['count'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base11)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base11)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base11)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base11)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaTextNodeMockData {
   ZfaTextNodeMockData._();
 
@@ -15629,6 +17332,29 @@ class ZfaTextNodeMockData {
   }
 }
 
+class ZfaTextNodeWireFixtures {
+  ZfaTextNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaTextNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['template'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['maxLines'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['overflow'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['textAlign'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaBadgeNodeMockData {
   ZfaBadgeNodeMockData._();
 
@@ -15664,6 +17390,26 @@ class ZfaBadgeNodeMockData {
 
   static List<ZfaBadgeNode> list({int count = 10}) {
     return List<ZfaBadgeNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaBadgeNodeWireFixtures {
+  ZfaBadgeNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaBadgeNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['variant'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -15706,6 +17452,30 @@ class ZfaImageNodeMockData {
 
   static List<ZfaImageNode> list({int count = 10}) {
     return List<ZfaImageNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaImageNodeWireFixtures {
+  ZfaImageNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaImageNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['src'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['alt'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['fit'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['width'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['height'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -15752,6 +17522,30 @@ class ZfaPriceTagNodeMockData {
   }
 }
 
+class ZfaPriceTagNodeWireFixtures {
+  ZfaPriceTagNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaPriceTagNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['price'] = 'not-a-number');
+    maps.add(
+      Map<String, Object?>.of(base)..['compareAtPrice'] = 'not-a-number',
+    );
+    maps.add(Map<String, Object?>.of(base)..['currency'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['compareAtBind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaIconNodeMockData {
   ZfaIconNodeMockData._();
 
@@ -15790,6 +17584,29 @@ class ZfaIconNodeMockData {
 
   static List<ZfaIconNode> list({int count = 10}) {
     return List<ZfaIconNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaIconNodeWireFixtures {
+  ZfaIconNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaIconNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['icon'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['variant'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['alt'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -15835,6 +17652,27 @@ class ZfaProgressNodeMockData {
   }
 }
 
+class ZfaProgressNodeWireFixtures {
+  ZfaProgressNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaProgressNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['value'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['indeterminate'] = 'not-a-bool');
+    maps.add(Map<String, Object?>.of(base)..['alt'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaDividerNodeMockData {
   ZfaDividerNodeMockData._();
 
@@ -15870,6 +17708,26 @@ class ZfaDividerNodeMockData {
 
   static List<ZfaDividerNode> list({int count = 10}) {
     return List<ZfaDividerNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaDividerNodeWireFixtures {
+  ZfaDividerNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaDividerNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['orientation'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['thickness'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -15910,6 +17768,25 @@ class ZfaSpacerNodeMockData {
   }
 }
 
+class ZfaSpacerNodeWireFixtures {
+  ZfaSpacerNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaSpacerNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaAvatarNodeMockData {
   ZfaAvatarNodeMockData._();
 
@@ -15946,6 +17823,27 @@ class ZfaAvatarNodeMockData {
 
   static List<ZfaAvatarNode> list({int count = 10}) {
     return List<ZfaAvatarNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaAvatarNodeWireFixtures {
+  ZfaAvatarNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaAvatarNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['src'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['fallback'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['size'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -15989,6 +17887,28 @@ class ZfaAlertNodeMockData {
   }
 }
 
+class ZfaAlertNodeWireFixtures {
+  ZfaAlertNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaAlertNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['title'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['text'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['variant'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['icon'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaMetricNodeMockData {
   ZfaMetricNodeMockData._();
 
@@ -16029,6 +17949,28 @@ class ZfaMetricNodeMockData {
   }
 }
 
+class ZfaMetricNodeWireFixtures {
+  ZfaMetricNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaMetricNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['label'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['value'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['delta'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['trend'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class ZfaRatingNodeMockData {
   ZfaRatingNodeMockData._();
 
@@ -16065,6 +18007,27 @@ class ZfaRatingNodeMockData {
 
   static List<ZfaRatingNode> list({int count = 10}) {
     return List<ZfaRatingNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class ZfaRatingNodeWireFixtures {
+  ZfaRatingNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return ZfaRatingNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..['score'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['maxScore'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['count'] = 'not-an-int');
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -16121,6 +18084,41 @@ class InteractiveUiNodeMockData {
   }
 }
 
+class InteractiveUiNodeWireFixtures {
+  InteractiveUiNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return InteractiveUiNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('enabled'));
+    maps.add(Map<String, Object?>.of(base)..['enabled'] = 'not-a-bool');
+    maps.add(Map<String, Object?>.of(base)..['enabledWhen'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['interactiveType'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['label'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['valueType'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['variant'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['placeholder'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['helperText'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['options'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['min'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['max'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['step'] = 'not-a-number');
+    maps.add(Map<String, Object?>.of(base)..['onTapIntent'] = 'not-a-map');
+    maps.add(
+      Map<String, Object?>.of(base)..['onSubmittedIntent'] = 'not-a-map',
+    );
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class CollectionUiNodeMockData {
   CollectionUiNodeMockData._();
 
@@ -16167,6 +18165,31 @@ class CollectionUiNodeMockData {
   }
 }
 
+class CollectionUiNodeWireFixtures {
+  CollectionUiNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return CollectionUiNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('items'));
+    maps.add(Map<String, Object?>.of(base)..['items'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['collectionType'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['entityType'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['columns'] = 'not-a-list');
+    maps.add(Map<String, Object?>.of(base)..['sortIntent'] = 'not-a-map');
+    maps.add(Map<String, Object?>.of(base)..['onRowTapIntent'] = 'not-a-map');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
+  }
+}
+
 class SlotUiNodeMockData {
   SlotUiNodeMockData._();
 
@@ -16201,6 +18224,26 @@ class SlotUiNodeMockData {
 
   static List<SlotUiNode> list({int count = 10}) {
     return List<SlotUiNode>.generate(count, (index) => single(seed: index));
+  }
+}
+
+class SlotUiNodeWireFixtures {
+  SlotUiNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return SlotUiNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('slotName'));
+    maps.add(Map<String, Object?>.of(base)..['slotName'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['slotParams'] = 'not-a-map');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -16244,6 +18287,26 @@ class AsyncBoundaryUiNodeMockData {
       count,
       (index) => single(seed: index),
     );
+  }
+}
+
+class AsyncBoundaryUiNodeWireFixtures {
+  AsyncBoundaryUiNodeWireFixtures._();
+
+  static Map<String, Object?> validMap({int seed = 0}) {
+    return AsyncBoundaryUiNodeMockData.single(seed: seed).toWire();
+  }
+
+  static List<Map<String, Object?>> corruptMaps() {
+    final base = validMap();
+    final maps = <Map<String, Object?>>[];
+    maps.add(Map<String, Object?>.of(base)..remove('bind'));
+    maps.add(Map<String, Object?>.of(base)..['bind'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['retryIntent'] = 'not-a-map');
+    maps.add(Map<String, Object?>.of(base)..remove('contractId'));
+    maps.add(Map<String, Object?>.of(base)..['contractId'] = 12345);
+    maps.add(Map<String, Object?>.of(base)..['visibleWhen'] = 12345);
+    return maps;
   }
 }
 
@@ -24077,54 +26140,78 @@ final class _ZfaColumnNodeDescriptor
     implements ZorphyValueDescriptor<ZfaColumnNode> {
   const _ZfaColumnNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaColumnNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaColumnNode, Object?>(
+      'mainAxisAlignment',
+      (entity) => entity.mainAxisAlignment,
+      (entity, value) => entity.copyWith(mainAxisAlignment: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaColumnNode, Object?>(
+      'crossAxisAlignment',
+      (entity) => entity.crossAxisAlignment,
+      (entity, value) => entity.copyWith(crossAxisAlignment: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaColumnNode.mainAxisAlignmentPointer,
+    ZfaColumnNode.crossAxisAlignmentPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaColumnNode.mainAxisAlignmentPointer,
+    ZfaColumnNode.crossAxisAlignmentPointer,
+  ];
+
   String get typeName {
     return 'ZfaColumnNode';
   }
 
-  List<Field<ZfaColumnNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaColumnNode, Object?>> get fields {
     return [
-      Field<ZfaColumnNode, Object?>(
+      ZorphyDescriptorField<ZfaColumnNode, Object?>(
         'mainAxisAlignment',
         (entity) => entity.mainAxisAlignment,
         (entity, value) => entity.copyWith(mainAxisAlignment: value as String?),
       ),
-      Field<ZfaColumnNode, Object?>(
+      ZorphyDescriptorField<ZfaColumnNode, Object?>(
         'crossAxisAlignment',
         (entity) => entity.crossAxisAlignment,
         (entity, value) =>
             entity.copyWith(crossAxisAlignment: value as String?),
       ),
-      Field<ZfaColumnNode, Object?>(
+      ZorphyDescriptorField<ZfaColumnNode, Object?>(
         'children',
         (entity) => entity.children,
         (entity, value) => entity.copyWith(children: value as List<UiNode>),
       ),
-      Field<ZfaColumnNode, Object?>(
+      ZorphyDescriptorField<ZfaColumnNode, Object?>(
         'gap',
         (entity) => entity.gap,
         (entity, value) => entity.copyWith(gap: value as double?),
       ),
-      Field<ZfaColumnNode, Object?>(
+      ZorphyDescriptorField<ZfaColumnNode, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => entity.copyWith(flex: value as int?),
       ),
-      Field<ZfaColumnNode, Object?>(
+      ZorphyDescriptorField<ZfaColumnNode, Object?>(
         'padding',
         (entity) => entity.padding,
         (entity, value) => entity.copyWith(padding: value as double?),
       ),
-      Field<ZfaColumnNode, Object?>(
+      ZorphyDescriptorField<ZfaColumnNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaColumnNode, Object?>(
+      ZorphyDescriptorField<ZfaColumnNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaColumnNode, Object?>(
+      ZorphyDescriptorField<ZfaColumnNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -24140,15 +26227,32 @@ final class _ZfaColumnNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaColumnNode.fromWire(raw, mode: mode);
+    return ZfaColumnNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaColumnNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaColumnNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaColumnNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -24158,54 +26262,78 @@ final class _ZfaColumnNodeDescriptor
 final class _ZfaRowNodeDescriptor implements ZorphyValueDescriptor<ZfaRowNode> {
   const _ZfaRowNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaRowNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaRowNode, Object?>(
+      'mainAxisAlignment',
+      (entity) => entity.mainAxisAlignment,
+      (entity, value) => entity.copyWith(mainAxisAlignment: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaRowNode, Object?>(
+      'crossAxisAlignment',
+      (entity) => entity.crossAxisAlignment,
+      (entity, value) => entity.copyWith(crossAxisAlignment: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaRowNode.mainAxisAlignmentPointer,
+    ZfaRowNode.crossAxisAlignmentPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaRowNode.mainAxisAlignmentPointer,
+    ZfaRowNode.crossAxisAlignmentPointer,
+  ];
+
   String get typeName {
     return 'ZfaRowNode';
   }
 
-  List<Field<ZfaRowNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaRowNode, Object?>> get fields {
     return [
-      Field<ZfaRowNode, Object?>(
+      ZorphyDescriptorField<ZfaRowNode, Object?>(
         'mainAxisAlignment',
         (entity) => entity.mainAxisAlignment,
         (entity, value) => entity.copyWith(mainAxisAlignment: value as String?),
       ),
-      Field<ZfaRowNode, Object?>(
+      ZorphyDescriptorField<ZfaRowNode, Object?>(
         'crossAxisAlignment',
         (entity) => entity.crossAxisAlignment,
         (entity, value) =>
             entity.copyWith(crossAxisAlignment: value as String?),
       ),
-      Field<ZfaRowNode, Object?>(
+      ZorphyDescriptorField<ZfaRowNode, Object?>(
         'children',
         (entity) => entity.children,
         (entity, value) => entity.copyWith(children: value as List<UiNode>),
       ),
-      Field<ZfaRowNode, Object?>(
+      ZorphyDescriptorField<ZfaRowNode, Object?>(
         'gap',
         (entity) => entity.gap,
         (entity, value) => entity.copyWith(gap: value as double?),
       ),
-      Field<ZfaRowNode, Object?>(
+      ZorphyDescriptorField<ZfaRowNode, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => entity.copyWith(flex: value as int?),
       ),
-      Field<ZfaRowNode, Object?>(
+      ZorphyDescriptorField<ZfaRowNode, Object?>(
         'padding',
         (entity) => entity.padding,
         (entity, value) => entity.copyWith(padding: value as double?),
       ),
-      Field<ZfaRowNode, Object?>(
+      ZorphyDescriptorField<ZfaRowNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaRowNode, Object?>(
+      ZorphyDescriptorField<ZfaRowNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaRowNode, Object?>(
+      ZorphyDescriptorField<ZfaRowNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -24221,15 +26349,30 @@ final class _ZfaRowNodeDescriptor implements ZorphyValueDescriptor<ZfaRowNode> {
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaRowNode.fromWire(raw, mode: mode);
+    return ZfaRowNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaRowNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaRowNode, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaRowNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -24240,53 +26383,77 @@ final class _ZfaStackNodeDescriptor
     implements ZorphyValueDescriptor<ZfaStackNode> {
   const _ZfaStackNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaStackNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaStackNode, Object?>(
+      'alignment',
+      (entity) => entity.alignment,
+      (entity, value) => entity.copyWith(alignment: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaStackNode, Object?>(
+      'fit',
+      (entity) => entity.fit,
+      (entity, value) => entity.copyWith(fit: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaStackNode.alignmentPointer,
+    ZfaStackNode.fitPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaStackNode.alignmentPointer,
+    ZfaStackNode.fitPointer,
+  ];
+
   String get typeName {
     return 'ZfaStackNode';
   }
 
-  List<Field<ZfaStackNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaStackNode, Object?>> get fields {
     return [
-      Field<ZfaStackNode, Object?>(
+      ZorphyDescriptorField<ZfaStackNode, Object?>(
         'alignment',
         (entity) => entity.alignment,
         (entity, value) => entity.copyWith(alignment: value as String?),
       ),
-      Field<ZfaStackNode, Object?>(
+      ZorphyDescriptorField<ZfaStackNode, Object?>(
         'fit',
         (entity) => entity.fit,
         (entity, value) => entity.copyWith(fit: value as String?),
       ),
-      Field<ZfaStackNode, Object?>(
+      ZorphyDescriptorField<ZfaStackNode, Object?>(
         'children',
         (entity) => entity.children,
         (entity, value) => entity.copyWith(children: value as List<UiNode>),
       ),
-      Field<ZfaStackNode, Object?>(
+      ZorphyDescriptorField<ZfaStackNode, Object?>(
         'gap',
         (entity) => entity.gap,
         (entity, value) => entity.copyWith(gap: value as double?),
       ),
-      Field<ZfaStackNode, Object?>(
+      ZorphyDescriptorField<ZfaStackNode, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => entity.copyWith(flex: value as int?),
       ),
-      Field<ZfaStackNode, Object?>(
+      ZorphyDescriptorField<ZfaStackNode, Object?>(
         'padding',
         (entity) => entity.padding,
         (entity, value) => entity.copyWith(padding: value as double?),
       ),
-      Field<ZfaStackNode, Object?>(
+      ZorphyDescriptorField<ZfaStackNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaStackNode, Object?>(
+      ZorphyDescriptorField<ZfaStackNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaStackNode, Object?>(
+      ZorphyDescriptorField<ZfaStackNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -24302,15 +26469,32 @@ final class _ZfaStackNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaStackNode.fromWire(raw, mode: mode);
+    return ZfaStackNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaStackNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaStackNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaStackNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -24321,63 +26505,101 @@ final class _ZfaGridNodeDescriptor
     implements ZorphyValueDescriptor<ZfaGridNode> {
   const _ZfaGridNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaGridNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaGridNode, Object?>(
+      'crossAxisCount',
+      (entity) => entity.crossAxisCount,
+      (entity, value) => entity.copyWith(crossAxisCount: value as int?),
+    )),
+    (ZorphyDescriptorField<ZfaGridNode, Object?>(
+      'mainAxisSpacing',
+      (entity) => entity.mainAxisSpacing,
+      (entity, value) => entity.copyWith(mainAxisSpacing: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaGridNode, Object?>(
+      'crossAxisSpacing',
+      (entity) => entity.crossAxisSpacing,
+      (entity, value) => entity.copyWith(crossAxisSpacing: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaGridNode, Object?>(
+      'childAspectRatio',
+      (entity) => entity.childAspectRatio,
+      (entity, value) => entity.copyWith(childAspectRatio: value as double?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaGridNode.crossAxisCountPointer,
+    ZfaGridNode.mainAxisSpacingPointer,
+    ZfaGridNode.crossAxisSpacingPointer,
+    ZfaGridNode.childAspectRatioPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaGridNode.crossAxisCountPointer,
+    ZfaGridNode.mainAxisSpacingPointer,
+    ZfaGridNode.crossAxisSpacingPointer,
+    ZfaGridNode.childAspectRatioPointer,
+  ];
+
   String get typeName {
     return 'ZfaGridNode';
   }
 
-  List<Field<ZfaGridNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaGridNode, Object?>> get fields {
     return [
-      Field<ZfaGridNode, Object?>(
+      ZorphyDescriptorField<ZfaGridNode, Object?>(
         'crossAxisCount',
         (entity) => entity.crossAxisCount,
         (entity, value) => entity.copyWith(crossAxisCount: value as int?),
       ),
-      Field<ZfaGridNode, Object?>(
+      ZorphyDescriptorField<ZfaGridNode, Object?>(
         'mainAxisSpacing',
         (entity) => entity.mainAxisSpacing,
         (entity, value) => entity.copyWith(mainAxisSpacing: value as double?),
       ),
-      Field<ZfaGridNode, Object?>(
+      ZorphyDescriptorField<ZfaGridNode, Object?>(
         'crossAxisSpacing',
         (entity) => entity.crossAxisSpacing,
         (entity, value) => entity.copyWith(crossAxisSpacing: value as double?),
       ),
-      Field<ZfaGridNode, Object?>(
+      ZorphyDescriptorField<ZfaGridNode, Object?>(
         'childAspectRatio',
         (entity) => entity.childAspectRatio,
         (entity, value) => entity.copyWith(childAspectRatio: value as double?),
       ),
-      Field<ZfaGridNode, Object?>(
+      ZorphyDescriptorField<ZfaGridNode, Object?>(
         'children',
         (entity) => entity.children,
         (entity, value) => entity.copyWith(children: value as List<UiNode>),
       ),
-      Field<ZfaGridNode, Object?>(
+      ZorphyDescriptorField<ZfaGridNode, Object?>(
         'gap',
         (entity) => entity.gap,
         (entity, value) => entity.copyWith(gap: value as double?),
       ),
-      Field<ZfaGridNode, Object?>(
+      ZorphyDescriptorField<ZfaGridNode, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => entity.copyWith(flex: value as int?),
       ),
-      Field<ZfaGridNode, Object?>(
+      ZorphyDescriptorField<ZfaGridNode, Object?>(
         'padding',
         (entity) => entity.padding,
         (entity, value) => entity.copyWith(padding: value as double?),
       ),
-      Field<ZfaGridNode, Object?>(
+      ZorphyDescriptorField<ZfaGridNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaGridNode, Object?>(
+      ZorphyDescriptorField<ZfaGridNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaGridNode, Object?>(
+      ZorphyDescriptorField<ZfaGridNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -24393,15 +26615,30 @@ final class _ZfaGridNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaGridNode.fromWire(raw, mode: mode);
+    return ZfaGridNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaGridNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaGridNode, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaGridNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -24412,54 +26649,79 @@ final class _ZfaCardNodeDescriptor
     implements ZorphyValueDescriptor<ZfaCardNode> {
   const _ZfaCardNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaCardNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaCardNode, Object?>(
+      'elevation',
+      (entity) => entity.elevation,
+      (entity, value) => entity.copyWith(elevation: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaCardNode, Object?>(
+      'onTapIntent',
+      (entity) => entity.onTapIntent,
+      (entity, value) =>
+          entity.copyWith(onTapIntent: value as Map<String, Object?>?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaCardNode.elevationPointer,
+    ZfaCardNode.onTapIntentPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaCardNode.elevationPointer,
+    ZfaCardNode.onTapIntentPointer,
+  ];
+
   String get typeName {
     return 'ZfaCardNode';
   }
 
-  List<Field<ZfaCardNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaCardNode, Object?>> get fields {
     return [
-      Field<ZfaCardNode, Object?>(
+      ZorphyDescriptorField<ZfaCardNode, Object?>(
         'elevation',
         (entity) => entity.elevation,
         (entity, value) => entity.copyWith(elevation: value as double?),
       ),
-      Field<ZfaCardNode, Object?>(
+      ZorphyDescriptorField<ZfaCardNode, Object?>(
         'onTapIntent',
         (entity) => entity.onTapIntent,
         (entity, value) =>
             entity.copyWith(onTapIntent: value as Map<String, Object?>?),
       ),
-      Field<ZfaCardNode, Object?>(
+      ZorphyDescriptorField<ZfaCardNode, Object?>(
         'children',
         (entity) => entity.children,
         (entity, value) => entity.copyWith(children: value as List<UiNode>),
       ),
-      Field<ZfaCardNode, Object?>(
+      ZorphyDescriptorField<ZfaCardNode, Object?>(
         'gap',
         (entity) => entity.gap,
         (entity, value) => entity.copyWith(gap: value as double?),
       ),
-      Field<ZfaCardNode, Object?>(
+      ZorphyDescriptorField<ZfaCardNode, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => entity.copyWith(flex: value as int?),
       ),
-      Field<ZfaCardNode, Object?>(
+      ZorphyDescriptorField<ZfaCardNode, Object?>(
         'padding',
         (entity) => entity.padding,
         (entity, value) => entity.copyWith(padding: value as double?),
       ),
-      Field<ZfaCardNode, Object?>(
+      ZorphyDescriptorField<ZfaCardNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaCardNode, Object?>(
+      ZorphyDescriptorField<ZfaCardNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaCardNode, Object?>(
+      ZorphyDescriptorField<ZfaCardNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -24475,15 +26737,30 @@ final class _ZfaCardNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaCardNode.fromWire(raw, mode: mode);
+    return ZfaCardNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaCardNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaCardNode, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaCardNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -24494,64 +26771,102 @@ final class _ZfaWrapNodeDescriptor
     implements ZorphyValueDescriptor<ZfaWrapNode> {
   const _ZfaWrapNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaWrapNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaWrapNode, Object?>(
+      'alignment',
+      (entity) => entity.alignment,
+      (entity, value) => entity.copyWith(alignment: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaWrapNode, Object?>(
+      'crossAxisAlignment',
+      (entity) => entity.crossAxisAlignment,
+      (entity, value) => entity.copyWith(crossAxisAlignment: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaWrapNode, Object?>(
+      'spacing',
+      (entity) => entity.spacing,
+      (entity, value) => entity.copyWith(spacing: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaWrapNode, Object?>(
+      'runSpacing',
+      (entity) => entity.runSpacing,
+      (entity, value) => entity.copyWith(runSpacing: value as double?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaWrapNode.alignmentPointer,
+    ZfaWrapNode.crossAxisAlignmentPointer,
+    ZfaWrapNode.spacingPointer,
+    ZfaWrapNode.runSpacingPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaWrapNode.alignmentPointer,
+    ZfaWrapNode.crossAxisAlignmentPointer,
+    ZfaWrapNode.spacingPointer,
+    ZfaWrapNode.runSpacingPointer,
+  ];
+
   String get typeName {
     return 'ZfaWrapNode';
   }
 
-  List<Field<ZfaWrapNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaWrapNode, Object?>> get fields {
     return [
-      Field<ZfaWrapNode, Object?>(
+      ZorphyDescriptorField<ZfaWrapNode, Object?>(
         'alignment',
         (entity) => entity.alignment,
         (entity, value) => entity.copyWith(alignment: value as String?),
       ),
-      Field<ZfaWrapNode, Object?>(
+      ZorphyDescriptorField<ZfaWrapNode, Object?>(
         'crossAxisAlignment',
         (entity) => entity.crossAxisAlignment,
         (entity, value) =>
             entity.copyWith(crossAxisAlignment: value as String?),
       ),
-      Field<ZfaWrapNode, Object?>(
+      ZorphyDescriptorField<ZfaWrapNode, Object?>(
         'spacing',
         (entity) => entity.spacing,
         (entity, value) => entity.copyWith(spacing: value as double?),
       ),
-      Field<ZfaWrapNode, Object?>(
+      ZorphyDescriptorField<ZfaWrapNode, Object?>(
         'runSpacing',
         (entity) => entity.runSpacing,
         (entity, value) => entity.copyWith(runSpacing: value as double?),
       ),
-      Field<ZfaWrapNode, Object?>(
+      ZorphyDescriptorField<ZfaWrapNode, Object?>(
         'children',
         (entity) => entity.children,
         (entity, value) => entity.copyWith(children: value as List<UiNode>),
       ),
-      Field<ZfaWrapNode, Object?>(
+      ZorphyDescriptorField<ZfaWrapNode, Object?>(
         'gap',
         (entity) => entity.gap,
         (entity, value) => entity.copyWith(gap: value as double?),
       ),
-      Field<ZfaWrapNode, Object?>(
+      ZorphyDescriptorField<ZfaWrapNode, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => entity.copyWith(flex: value as int?),
       ),
-      Field<ZfaWrapNode, Object?>(
+      ZorphyDescriptorField<ZfaWrapNode, Object?>(
         'padding',
         (entity) => entity.padding,
         (entity, value) => entity.copyWith(padding: value as double?),
       ),
-      Field<ZfaWrapNode, Object?>(
+      ZorphyDescriptorField<ZfaWrapNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaWrapNode, Object?>(
+      ZorphyDescriptorField<ZfaWrapNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaWrapNode, Object?>(
+      ZorphyDescriptorField<ZfaWrapNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -24567,15 +26882,30 @@ final class _ZfaWrapNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaWrapNode.fromWire(raw, mode: mode);
+    return ZfaWrapNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaWrapNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaWrapNode, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaWrapNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -24586,53 +26916,77 @@ final class _ZfaTabsNodeDescriptor
     implements ZorphyValueDescriptor<ZfaTabsNode> {
   const _ZfaTabsNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaTabsNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaTabsNode, Object?>(
+      'labels',
+      (entity) => entity.labels,
+      (entity, value) => entity.copyWith(labels: value as List<String>?),
+    )),
+    (ZorphyDescriptorField<ZfaTabsNode, Object?>(
+      'initialIndex',
+      (entity) => entity.initialIndex,
+      (entity, value) => entity.copyWith(initialIndex: value as int?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaTabsNode.labelsPointer,
+    ZfaTabsNode.initialIndexPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaTabsNode.labelsPointer,
+    ZfaTabsNode.initialIndexPointer,
+  ];
+
   String get typeName {
     return 'ZfaTabsNode';
   }
 
-  List<Field<ZfaTabsNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaTabsNode, Object?>> get fields {
     return [
-      Field<ZfaTabsNode, Object?>(
+      ZorphyDescriptorField<ZfaTabsNode, Object?>(
         'labels',
         (entity) => entity.labels,
         (entity, value) => entity.copyWith(labels: value as List<String>?),
       ),
-      Field<ZfaTabsNode, Object?>(
+      ZorphyDescriptorField<ZfaTabsNode, Object?>(
         'initialIndex',
         (entity) => entity.initialIndex,
         (entity, value) => entity.copyWith(initialIndex: value as int?),
       ),
-      Field<ZfaTabsNode, Object?>(
+      ZorphyDescriptorField<ZfaTabsNode, Object?>(
         'children',
         (entity) => entity.children,
         (entity, value) => entity.copyWith(children: value as List<UiNode>),
       ),
-      Field<ZfaTabsNode, Object?>(
+      ZorphyDescriptorField<ZfaTabsNode, Object?>(
         'gap',
         (entity) => entity.gap,
         (entity, value) => entity.copyWith(gap: value as double?),
       ),
-      Field<ZfaTabsNode, Object?>(
+      ZorphyDescriptorField<ZfaTabsNode, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => entity.copyWith(flex: value as int?),
       ),
-      Field<ZfaTabsNode, Object?>(
+      ZorphyDescriptorField<ZfaTabsNode, Object?>(
         'padding',
         (entity) => entity.padding,
         (entity, value) => entity.copyWith(padding: value as double?),
       ),
-      Field<ZfaTabsNode, Object?>(
+      ZorphyDescriptorField<ZfaTabsNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaTabsNode, Object?>(
+      ZorphyDescriptorField<ZfaTabsNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaTabsNode, Object?>(
+      ZorphyDescriptorField<ZfaTabsNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -24648,15 +27002,30 @@ final class _ZfaTabsNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaTabsNode.fromWire(raw, mode: mode);
+    return ZfaTabsNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaTabsNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaTabsNode, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaTabsNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -24667,58 +27036,89 @@ final class _ZfaAccordionNodeDescriptor
     implements ZorphyValueDescriptor<ZfaAccordionNode> {
   const _ZfaAccordionNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaAccordionNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaAccordionNode, Object?>(
+      'labels',
+      (entity) => entity.labels,
+      (entity, value) => entity.copyWith(labels: value as List<String>?),
+    )),
+    (ZorphyDescriptorField<ZfaAccordionNode, Object?>(
+      'allowMultiple',
+      (entity) => entity.allowMultiple,
+      (entity, value) => entity.copyWith(allowMultiple: value as bool?),
+    )),
+    (ZorphyDescriptorField<ZfaAccordionNode, Object?>(
+      'initialOpen',
+      (entity) => entity.initialOpen,
+      (entity, value) => entity.copyWith(initialOpen: value as List<int>?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaAccordionNode.labelsPointer,
+    ZfaAccordionNode.allowMultiplePointer,
+    ZfaAccordionNode.initialOpenPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaAccordionNode.labelsPointer,
+    ZfaAccordionNode.allowMultiplePointer,
+    ZfaAccordionNode.initialOpenPointer,
+  ];
+
   String get typeName {
     return 'ZfaAccordionNode';
   }
 
-  List<Field<ZfaAccordionNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaAccordionNode, Object?>> get fields {
     return [
-      Field<ZfaAccordionNode, Object?>(
+      ZorphyDescriptorField<ZfaAccordionNode, Object?>(
         'labels',
         (entity) => entity.labels,
         (entity, value) => entity.copyWith(labels: value as List<String>?),
       ),
-      Field<ZfaAccordionNode, Object?>(
+      ZorphyDescriptorField<ZfaAccordionNode, Object?>(
         'allowMultiple',
         (entity) => entity.allowMultiple,
         (entity, value) => entity.copyWith(allowMultiple: value as bool?),
       ),
-      Field<ZfaAccordionNode, Object?>(
+      ZorphyDescriptorField<ZfaAccordionNode, Object?>(
         'initialOpen',
         (entity) => entity.initialOpen,
         (entity, value) => entity.copyWith(initialOpen: value as List<int>?),
       ),
-      Field<ZfaAccordionNode, Object?>(
+      ZorphyDescriptorField<ZfaAccordionNode, Object?>(
         'children',
         (entity) => entity.children,
         (entity, value) => entity.copyWith(children: value as List<UiNode>),
       ),
-      Field<ZfaAccordionNode, Object?>(
+      ZorphyDescriptorField<ZfaAccordionNode, Object?>(
         'gap',
         (entity) => entity.gap,
         (entity, value) => entity.copyWith(gap: value as double?),
       ),
-      Field<ZfaAccordionNode, Object?>(
+      ZorphyDescriptorField<ZfaAccordionNode, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => entity.copyWith(flex: value as int?),
       ),
-      Field<ZfaAccordionNode, Object?>(
+      ZorphyDescriptorField<ZfaAccordionNode, Object?>(
         'padding',
         (entity) => entity.padding,
         (entity, value) => entity.copyWith(padding: value as double?),
       ),
-      Field<ZfaAccordionNode, Object?>(
+      ZorphyDescriptorField<ZfaAccordionNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaAccordionNode, Object?>(
+      ZorphyDescriptorField<ZfaAccordionNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaAccordionNode, Object?>(
+      ZorphyDescriptorField<ZfaAccordionNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -24734,15 +27134,32 @@ final class _ZfaAccordionNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaAccordionNode.fromWire(raw, mode: mode);
+    return ZfaAccordionNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaAccordionNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaAccordionNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaAccordionNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -24753,48 +27170,63 @@ final class _ZfaScrollNodeDescriptor
     implements ZorphyValueDescriptor<ZfaScrollNode> {
   const _ZfaScrollNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaScrollNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaScrollNode, Object?>(
+      'axis',
+      (entity) => entity.axis,
+      (entity, value) => entity.copyWith(axis: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [ZfaScrollNode.axisPointer];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaScrollNode.axisPointer,
+  ];
+
   String get typeName {
     return 'ZfaScrollNode';
   }
 
-  List<Field<ZfaScrollNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaScrollNode, Object?>> get fields {
     return [
-      Field<ZfaScrollNode, Object?>(
+      ZorphyDescriptorField<ZfaScrollNode, Object?>(
         'axis',
         (entity) => entity.axis,
         (entity, value) => entity.copyWith(axis: value as String?),
       ),
-      Field<ZfaScrollNode, Object?>(
+      ZorphyDescriptorField<ZfaScrollNode, Object?>(
         'children',
         (entity) => entity.children,
         (entity, value) => entity.copyWith(children: value as List<UiNode>),
       ),
-      Field<ZfaScrollNode, Object?>(
+      ZorphyDescriptorField<ZfaScrollNode, Object?>(
         'gap',
         (entity) => entity.gap,
         (entity, value) => entity.copyWith(gap: value as double?),
       ),
-      Field<ZfaScrollNode, Object?>(
+      ZorphyDescriptorField<ZfaScrollNode, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => entity.copyWith(flex: value as int?),
       ),
-      Field<ZfaScrollNode, Object?>(
+      ZorphyDescriptorField<ZfaScrollNode, Object?>(
         'padding',
         (entity) => entity.padding,
         (entity, value) => entity.copyWith(padding: value as double?),
       ),
-      Field<ZfaScrollNode, Object?>(
+      ZorphyDescriptorField<ZfaScrollNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaScrollNode, Object?>(
+      ZorphyDescriptorField<ZfaScrollNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaScrollNode, Object?>(
+      ZorphyDescriptorField<ZfaScrollNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -24810,15 +27242,32 @@ final class _ZfaScrollNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaScrollNode.fromWire(raw, mode: mode);
+    return ZfaScrollNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaScrollNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaScrollNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaScrollNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -24829,68 +27278,113 @@ final class _ZfaResponsiveScaffoldNodeDescriptor
     implements ZorphyValueDescriptor<ZfaResponsiveScaffoldNode> {
   const _ZfaResponsiveScaffoldNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
+      'appBar',
+      (entity) => entity.appBar,
+      (entity, value) => entity.copyWith(appBar: value as UiNode?),
+    )),
+    (ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
+      'body',
+      (entity) => entity.body,
+      (entity, value) => entity.copyWith(body: value as UiNode?),
+    )),
+    (ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
+      'bottomBar',
+      (entity) => entity.bottomBar,
+      (entity, value) => entity.copyWith(bottomBar: value as UiNode?),
+    )),
+    (ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
+      'drawer',
+      (entity) => entity.drawer,
+      (entity, value) => entity.copyWith(drawer: value as UiNode?),
+    )),
+    (ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
+      'rail',
+      (entity) => entity.rail,
+      (entity, value) => entity.copyWith(rail: value as UiNode?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaResponsiveScaffoldNode.appBarPointer,
+    ZfaResponsiveScaffoldNode.bodyPointer,
+    ZfaResponsiveScaffoldNode.bottomBarPointer,
+    ZfaResponsiveScaffoldNode.drawerPointer,
+    ZfaResponsiveScaffoldNode.railPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaResponsiveScaffoldNode.appBarPointer,
+    ZfaResponsiveScaffoldNode.bodyPointer,
+    ZfaResponsiveScaffoldNode.bottomBarPointer,
+    ZfaResponsiveScaffoldNode.drawerPointer,
+    ZfaResponsiveScaffoldNode.railPointer,
+  ];
+
   String get typeName {
     return 'ZfaResponsiveScaffoldNode';
   }
 
-  List<Field<ZfaResponsiveScaffoldNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>> get fields {
     return [
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'appBar',
         (entity) => entity.appBar,
         (entity, value) => entity.copyWith(appBar: value as UiNode?),
       ),
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'body',
         (entity) => entity.body,
         (entity, value) => entity.copyWith(body: value as UiNode?),
       ),
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'bottomBar',
         (entity) => entity.bottomBar,
         (entity, value) => entity.copyWith(bottomBar: value as UiNode?),
       ),
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'drawer',
         (entity) => entity.drawer,
         (entity, value) => entity.copyWith(drawer: value as UiNode?),
       ),
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'rail',
         (entity) => entity.rail,
         (entity, value) => entity.copyWith(rail: value as UiNode?),
       ),
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'children',
         (entity) => entity.children,
         (entity, value) => entity.copyWith(children: value as List<UiNode>),
       ),
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'gap',
         (entity) => entity.gap,
         (entity, value) => entity.copyWith(gap: value as double?),
       ),
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => entity.copyWith(flex: value as int?),
       ),
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'padding',
         (entity) => entity.padding,
         (entity, value) => entity.copyWith(padding: value as double?),
       ),
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaResponsiveScaffoldNode, Object?>(
+      ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -24906,15 +27400,31 @@ final class _ZfaResponsiveScaffoldNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaResponsiveScaffoldNode.fromWire(raw, mode: mode);
+    return ZfaResponsiveScaffoldNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaResponsiveScaffoldNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaResponsiveScaffoldNode, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -24925,13 +27435,103 @@ final class _LayoutUiNodeDescriptor
     implements ZorphyValueDescriptor<LayoutUiNode> {
   const _LayoutUiNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<LayoutUiNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<LayoutUiNode, Object?>(
+      'children',
+      (entity) => entity.children,
+      (entity, value) => switch (entity) {
+        ZfaColumnNode _node => _node.copyWith(children: value as List<UiNode>),
+        ZfaRowNode _node => _node.copyWith(children: value as List<UiNode>),
+        ZfaStackNode _node => _node.copyWith(children: value as List<UiNode>),
+        ZfaGridNode _node => _node.copyWith(children: value as List<UiNode>),
+        ZfaCardNode _node => _node.copyWith(children: value as List<UiNode>),
+        ZfaWrapNode _node => _node.copyWith(children: value as List<UiNode>),
+        ZfaTabsNode _node => _node.copyWith(children: value as List<UiNode>),
+        ZfaAccordionNode _node => _node.copyWith(
+          children: value as List<UiNode>,
+        ),
+        ZfaScrollNode _node => _node.copyWith(children: value as List<UiNode>),
+        ZfaResponsiveScaffoldNode _node => _node.copyWith(
+          children: value as List<UiNode>,
+        ),
+      },
+    )),
+    (ZorphyDescriptorField<LayoutUiNode, Object?>(
+      'gap',
+      (entity) => entity.gap,
+      (entity, value) => switch (entity) {
+        ZfaColumnNode _node => _node.copyWith(gap: value as double?),
+        ZfaRowNode _node => _node.copyWith(gap: value as double?),
+        ZfaStackNode _node => _node.copyWith(gap: value as double?),
+        ZfaGridNode _node => _node.copyWith(gap: value as double?),
+        ZfaCardNode _node => _node.copyWith(gap: value as double?),
+        ZfaWrapNode _node => _node.copyWith(gap: value as double?),
+        ZfaTabsNode _node => _node.copyWith(gap: value as double?),
+        ZfaAccordionNode _node => _node.copyWith(gap: value as double?),
+        ZfaScrollNode _node => _node.copyWith(gap: value as double?),
+        ZfaResponsiveScaffoldNode _node => _node.copyWith(
+          gap: value as double?,
+        ),
+      },
+    )),
+    (ZorphyDescriptorField<LayoutUiNode, Object?>(
+      'flex',
+      (entity) => entity.flex,
+      (entity, value) => switch (entity) {
+        ZfaColumnNode _node => _node.copyWith(flex: value as int?),
+        ZfaRowNode _node => _node.copyWith(flex: value as int?),
+        ZfaStackNode _node => _node.copyWith(flex: value as int?),
+        ZfaGridNode _node => _node.copyWith(flex: value as int?),
+        ZfaCardNode _node => _node.copyWith(flex: value as int?),
+        ZfaWrapNode _node => _node.copyWith(flex: value as int?),
+        ZfaTabsNode _node => _node.copyWith(flex: value as int?),
+        ZfaAccordionNode _node => _node.copyWith(flex: value as int?),
+        ZfaScrollNode _node => _node.copyWith(flex: value as int?),
+        ZfaResponsiveScaffoldNode _node => _node.copyWith(flex: value as int?),
+      },
+    )),
+    (ZorphyDescriptorField<LayoutUiNode, Object?>(
+      'padding',
+      (entity) => entity.padding,
+      (entity, value) => switch (entity) {
+        ZfaColumnNode _node => _node.copyWith(padding: value as double?),
+        ZfaRowNode _node => _node.copyWith(padding: value as double?),
+        ZfaStackNode _node => _node.copyWith(padding: value as double?),
+        ZfaGridNode _node => _node.copyWith(padding: value as double?),
+        ZfaCardNode _node => _node.copyWith(padding: value as double?),
+        ZfaWrapNode _node => _node.copyWith(padding: value as double?),
+        ZfaTabsNode _node => _node.copyWith(padding: value as double?),
+        ZfaAccordionNode _node => _node.copyWith(padding: value as double?),
+        ZfaScrollNode _node => _node.copyWith(padding: value as double?),
+        ZfaResponsiveScaffoldNode _node => _node.copyWith(
+          padding: value as double?,
+        ),
+      },
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    LayoutUiNode.childrenPointer,
+    LayoutUiNode.gapPointer,
+    LayoutUiNode.flexPointer,
+    LayoutUiNode.paddingPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    LayoutUiNode.childrenPointer,
+    LayoutUiNode.gapPointer,
+    LayoutUiNode.flexPointer,
+    LayoutUiNode.paddingPointer,
+  ];
+
   String get typeName {
     return 'LayoutUiNode';
   }
 
-  List<Field<LayoutUiNode, Object?>> get fields {
+  List<ZorphyDescriptorField<LayoutUiNode, Object?>> get fields {
     return [
-      Field<LayoutUiNode, Object?>(
+      ZorphyDescriptorField<LayoutUiNode, Object?>(
         'children',
         (entity) => entity.children,
         (entity, value) => switch (entity) {
@@ -24955,7 +27555,7 @@ final class _LayoutUiNodeDescriptor
           ),
         },
       ),
-      Field<LayoutUiNode, Object?>(
+      ZorphyDescriptorField<LayoutUiNode, Object?>(
         'gap',
         (entity) => entity.gap,
         (entity, value) => switch (entity) {
@@ -24973,7 +27573,7 @@ final class _LayoutUiNodeDescriptor
           ),
         },
       ),
-      Field<LayoutUiNode, Object?>(
+      ZorphyDescriptorField<LayoutUiNode, Object?>(
         'flex',
         (entity) => entity.flex,
         (entity, value) => switch (entity) {
@@ -24991,7 +27591,7 @@ final class _LayoutUiNodeDescriptor
           ),
         },
       ),
-      Field<LayoutUiNode, Object?>(
+      ZorphyDescriptorField<LayoutUiNode, Object?>(
         'padding',
         (entity) => entity.padding,
         (entity, value) => switch (entity) {
@@ -25009,7 +27609,7 @@ final class _LayoutUiNodeDescriptor
           ),
         },
       ),
-      Field<LayoutUiNode, Object?>(
+      ZorphyDescriptorField<LayoutUiNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => switch (entity) {
@@ -25027,7 +27627,7 @@ final class _LayoutUiNodeDescriptor
           ),
         },
       ),
-      Field<LayoutUiNode, Object?>(
+      ZorphyDescriptorField<LayoutUiNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => switch (entity) {
@@ -25047,7 +27647,7 @@ final class _LayoutUiNodeDescriptor
           ),
         },
       ),
-      Field<LayoutUiNode, Object?>(
+      ZorphyDescriptorField<LayoutUiNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => switch (entity) {
@@ -25076,15 +27676,32 @@ final class _LayoutUiNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return LayoutUiNode.fromWire(raw, mode: mode);
+    return LayoutUiNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<LayoutUiNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<LayoutUiNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<LayoutUiNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25095,53 +27712,98 @@ final class _ZfaTextNodeDescriptor
     implements ZorphyValueDescriptor<ZfaTextNode> {
   const _ZfaTextNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaTextNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaTextNode, Object?>(
+      'text',
+      (entity) => entity.text,
+      (entity, value) => entity.copyWith(text: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaTextNode, Object?>(
+      'template',
+      (entity) => entity.template,
+      (entity, value) => entity.copyWith(template: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaTextNode, Object?>(
+      'maxLines',
+      (entity) => entity.maxLines,
+      (entity, value) => entity.copyWith(maxLines: value as int?),
+    )),
+    (ZorphyDescriptorField<ZfaTextNode, Object?>(
+      'overflow',
+      (entity) => entity.overflow,
+      (entity, value) => entity.copyWith(overflow: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaTextNode, Object?>(
+      'textAlign',
+      (entity) => entity.textAlign,
+      (entity, value) => entity.copyWith(textAlign: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaTextNode.textPointer,
+    ZfaTextNode.templatePointer,
+    ZfaTextNode.maxLinesPointer,
+    ZfaTextNode.overflowPointer,
+    ZfaTextNode.textAlignPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaTextNode.textPointer,
+    ZfaTextNode.templatePointer,
+    ZfaTextNode.maxLinesPointer,
+    ZfaTextNode.overflowPointer,
+    ZfaTextNode.textAlignPointer,
+  ];
+
   String get typeName {
     return 'ZfaTextNode';
   }
 
-  List<Field<ZfaTextNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaTextNode, Object?>> get fields {
     return [
-      Field<ZfaTextNode, Object?>(
+      ZorphyDescriptorField<ZfaTextNode, Object?>(
         'text',
         (entity) => entity.text,
         (entity, value) => entity.copyWith(text: value as String?),
       ),
-      Field<ZfaTextNode, Object?>(
+      ZorphyDescriptorField<ZfaTextNode, Object?>(
         'template',
         (entity) => entity.template,
         (entity, value) => entity.copyWith(template: value as String?),
       ),
-      Field<ZfaTextNode, Object?>(
+      ZorphyDescriptorField<ZfaTextNode, Object?>(
         'maxLines',
         (entity) => entity.maxLines,
         (entity, value) => entity.copyWith(maxLines: value as int?),
       ),
-      Field<ZfaTextNode, Object?>(
+      ZorphyDescriptorField<ZfaTextNode, Object?>(
         'overflow',
         (entity) => entity.overflow,
         (entity, value) => entity.copyWith(overflow: value as String?),
       ),
-      Field<ZfaTextNode, Object?>(
+      ZorphyDescriptorField<ZfaTextNode, Object?>(
         'textAlign',
         (entity) => entity.textAlign,
         (entity, value) => entity.copyWith(textAlign: value as String?),
       ),
-      Field<ZfaTextNode, Object?>(
+      ZorphyDescriptorField<ZfaTextNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaTextNode, Object?>(
+      ZorphyDescriptorField<ZfaTextNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaTextNode, Object?>(
+      ZorphyDescriptorField<ZfaTextNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaTextNode, Object?>(
+      ZorphyDescriptorField<ZfaTextNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25157,15 +27819,30 @@ final class _ZfaTextNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaTextNode.fromWire(raw, mode: mode);
+    return ZfaTextNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaTextNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaTextNode, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaTextNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25176,38 +27853,62 @@ final class _ZfaBadgeNodeDescriptor
     implements ZorphyValueDescriptor<ZfaBadgeNode> {
   const _ZfaBadgeNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaBadgeNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaBadgeNode, Object?>(
+      'text',
+      (entity) => entity.text,
+      (entity, value) => entity.copyWith(text: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaBadgeNode, Object?>(
+      'variant',
+      (entity) => entity.variant,
+      (entity, value) => entity.copyWith(variant: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaBadgeNode.textPointer,
+    ZfaBadgeNode.variantPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaBadgeNode.textPointer,
+    ZfaBadgeNode.variantPointer,
+  ];
+
   String get typeName {
     return 'ZfaBadgeNode';
   }
 
-  List<Field<ZfaBadgeNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaBadgeNode, Object?>> get fields {
     return [
-      Field<ZfaBadgeNode, Object?>(
+      ZorphyDescriptorField<ZfaBadgeNode, Object?>(
         'text',
         (entity) => entity.text,
         (entity, value) => entity.copyWith(text: value as String?),
       ),
-      Field<ZfaBadgeNode, Object?>(
+      ZorphyDescriptorField<ZfaBadgeNode, Object?>(
         'variant',
         (entity) => entity.variant,
         (entity, value) => entity.copyWith(variant: value as String?),
       ),
-      Field<ZfaBadgeNode, Object?>(
+      ZorphyDescriptorField<ZfaBadgeNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaBadgeNode, Object?>(
+      ZorphyDescriptorField<ZfaBadgeNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaBadgeNode, Object?>(
+      ZorphyDescriptorField<ZfaBadgeNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaBadgeNode, Object?>(
+      ZorphyDescriptorField<ZfaBadgeNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25223,15 +27924,32 @@ final class _ZfaBadgeNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaBadgeNode.fromWire(raw, mode: mode);
+    return ZfaBadgeNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaBadgeNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaBadgeNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaBadgeNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25242,58 +27960,110 @@ final class _ZfaImageNodeDescriptor
     implements ZorphyValueDescriptor<ZfaImageNode> {
   const _ZfaImageNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaImageNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaImageNode, Object?>(
+      'src',
+      (entity) => entity.src,
+      (entity, value) => entity.copyWith(src: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaImageNode, Object?>(
+      'alt',
+      (entity) => entity.alt,
+      (entity, value) => entity.copyWith(alt: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaImageNode, Object?>(
+      'fit',
+      (entity) => entity.fit,
+      (entity, value) => entity.copyWith(fit: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaImageNode, Object?>(
+      'width',
+      (entity) => entity.width,
+      (entity, value) => entity.copyWith(width: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaImageNode, Object?>(
+      'height',
+      (entity) => entity.height,
+      (entity, value) => entity.copyWith(height: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaImageNode, Object?>(
+      'size',
+      (entity) => entity.size,
+      (entity, value) => entity.copyWith(size: value as double?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaImageNode.srcPointer,
+    ZfaImageNode.altPointer,
+    ZfaImageNode.fitPointer,
+    ZfaImageNode.widthPointer,
+    ZfaImageNode.heightPointer,
+    ZfaImageNode.sizePointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaImageNode.srcPointer,
+    ZfaImageNode.altPointer,
+    ZfaImageNode.fitPointer,
+    ZfaImageNode.widthPointer,
+    ZfaImageNode.heightPointer,
+    ZfaImageNode.sizePointer,
+  ];
+
   String get typeName {
     return 'ZfaImageNode';
   }
 
-  List<Field<ZfaImageNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaImageNode, Object?>> get fields {
     return [
-      Field<ZfaImageNode, Object?>(
+      ZorphyDescriptorField<ZfaImageNode, Object?>(
         'src',
         (entity) => entity.src,
         (entity, value) => entity.copyWith(src: value as String?),
       ),
-      Field<ZfaImageNode, Object?>(
+      ZorphyDescriptorField<ZfaImageNode, Object?>(
         'alt',
         (entity) => entity.alt,
         (entity, value) => entity.copyWith(alt: value as String?),
       ),
-      Field<ZfaImageNode, Object?>(
+      ZorphyDescriptorField<ZfaImageNode, Object?>(
         'fit',
         (entity) => entity.fit,
         (entity, value) => entity.copyWith(fit: value as String?),
       ),
-      Field<ZfaImageNode, Object?>(
+      ZorphyDescriptorField<ZfaImageNode, Object?>(
         'width',
         (entity) => entity.width,
         (entity, value) => entity.copyWith(width: value as double?),
       ),
-      Field<ZfaImageNode, Object?>(
+      ZorphyDescriptorField<ZfaImageNode, Object?>(
         'height',
         (entity) => entity.height,
         (entity, value) => entity.copyWith(height: value as double?),
       ),
-      Field<ZfaImageNode, Object?>(
+      ZorphyDescriptorField<ZfaImageNode, Object?>(
         'size',
         (entity) => entity.size,
         (entity, value) => entity.copyWith(size: value as double?),
       ),
-      Field<ZfaImageNode, Object?>(
+      ZorphyDescriptorField<ZfaImageNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaImageNode, Object?>(
+      ZorphyDescriptorField<ZfaImageNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaImageNode, Object?>(
+      ZorphyDescriptorField<ZfaImageNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaImageNode, Object?>(
+      ZorphyDescriptorField<ZfaImageNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25309,15 +28079,32 @@ final class _ZfaImageNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaImageNode.fromWire(raw, mode: mode);
+    return ZfaImageNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaImageNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaImageNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaImageNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25328,48 +28115,86 @@ final class _ZfaPriceTagNodeDescriptor
     implements ZorphyValueDescriptor<ZfaPriceTagNode> {
   const _ZfaPriceTagNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaPriceTagNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
+      'price',
+      (entity) => entity.price,
+      (entity, value) => entity.copyWith(price: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
+      'compareAtPrice',
+      (entity) => entity.compareAtPrice,
+      (entity, value) => entity.copyWith(compareAtPrice: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
+      'currency',
+      (entity) => entity.currency,
+      (entity, value) => entity.copyWith(currency: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
+      'compareAtBind',
+      (entity) => entity.compareAtBind,
+      (entity, value) => entity.copyWith(compareAtBind: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaPriceTagNode.pricePointer,
+    ZfaPriceTagNode.compareAtPricePointer,
+    ZfaPriceTagNode.currencyPointer,
+    ZfaPriceTagNode.compareAtBindPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaPriceTagNode.pricePointer,
+    ZfaPriceTagNode.compareAtPricePointer,
+    ZfaPriceTagNode.currencyPointer,
+    ZfaPriceTagNode.compareAtBindPointer,
+  ];
+
   String get typeName {
     return 'ZfaPriceTagNode';
   }
 
-  List<Field<ZfaPriceTagNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaPriceTagNode, Object?>> get fields {
     return [
-      Field<ZfaPriceTagNode, Object?>(
+      ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
         'price',
         (entity) => entity.price,
         (entity, value) => entity.copyWith(price: value as double?),
       ),
-      Field<ZfaPriceTagNode, Object?>(
+      ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
         'compareAtPrice',
         (entity) => entity.compareAtPrice,
         (entity, value) => entity.copyWith(compareAtPrice: value as double?),
       ),
-      Field<ZfaPriceTagNode, Object?>(
+      ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
         'currency',
         (entity) => entity.currency,
         (entity, value) => entity.copyWith(currency: value as String?),
       ),
-      Field<ZfaPriceTagNode, Object?>(
+      ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
         'compareAtBind',
         (entity) => entity.compareAtBind,
         (entity, value) => entity.copyWith(compareAtBind: value as String?),
       ),
-      Field<ZfaPriceTagNode, Object?>(
+      ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaPriceTagNode, Object?>(
+      ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaPriceTagNode, Object?>(
+      ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaPriceTagNode, Object?>(
+      ZorphyDescriptorField<ZfaPriceTagNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25385,15 +28210,32 @@ final class _ZfaPriceTagNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaPriceTagNode.fromWire(raw, mode: mode);
+    return ZfaPriceTagNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaPriceTagNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaPriceTagNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaPriceTagNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25404,53 +28246,98 @@ final class _ZfaIconNodeDescriptor
     implements ZorphyValueDescriptor<ZfaIconNode> {
   const _ZfaIconNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaIconNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaIconNode, Object?>(
+      'icon',
+      (entity) => entity.icon,
+      (entity, value) => entity.copyWith(icon: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaIconNode, Object?>(
+      'text',
+      (entity) => entity.text,
+      (entity, value) => entity.copyWith(text: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaIconNode, Object?>(
+      'variant',
+      (entity) => entity.variant,
+      (entity, value) => entity.copyWith(variant: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaIconNode, Object?>(
+      'size',
+      (entity) => entity.size,
+      (entity, value) => entity.copyWith(size: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaIconNode, Object?>(
+      'alt',
+      (entity) => entity.alt,
+      (entity, value) => entity.copyWith(alt: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaIconNode.iconPointer,
+    ZfaIconNode.textPointer,
+    ZfaIconNode.variantPointer,
+    ZfaIconNode.sizePointer,
+    ZfaIconNode.altPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaIconNode.iconPointer,
+    ZfaIconNode.textPointer,
+    ZfaIconNode.variantPointer,
+    ZfaIconNode.sizePointer,
+    ZfaIconNode.altPointer,
+  ];
+
   String get typeName {
     return 'ZfaIconNode';
   }
 
-  List<Field<ZfaIconNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaIconNode, Object?>> get fields {
     return [
-      Field<ZfaIconNode, Object?>(
+      ZorphyDescriptorField<ZfaIconNode, Object?>(
         'icon',
         (entity) => entity.icon,
         (entity, value) => entity.copyWith(icon: value as String?),
       ),
-      Field<ZfaIconNode, Object?>(
+      ZorphyDescriptorField<ZfaIconNode, Object?>(
         'text',
         (entity) => entity.text,
         (entity, value) => entity.copyWith(text: value as String?),
       ),
-      Field<ZfaIconNode, Object?>(
+      ZorphyDescriptorField<ZfaIconNode, Object?>(
         'variant',
         (entity) => entity.variant,
         (entity, value) => entity.copyWith(variant: value as String?),
       ),
-      Field<ZfaIconNode, Object?>(
+      ZorphyDescriptorField<ZfaIconNode, Object?>(
         'size',
         (entity) => entity.size,
         (entity, value) => entity.copyWith(size: value as double?),
       ),
-      Field<ZfaIconNode, Object?>(
+      ZorphyDescriptorField<ZfaIconNode, Object?>(
         'alt',
         (entity) => entity.alt,
         (entity, value) => entity.copyWith(alt: value as String?),
       ),
-      Field<ZfaIconNode, Object?>(
+      ZorphyDescriptorField<ZfaIconNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaIconNode, Object?>(
+      ZorphyDescriptorField<ZfaIconNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaIconNode, Object?>(
+      ZorphyDescriptorField<ZfaIconNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaIconNode, Object?>(
+      ZorphyDescriptorField<ZfaIconNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25466,15 +28353,30 @@ final class _ZfaIconNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaIconNode.fromWire(raw, mode: mode);
+    return ZfaIconNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaIconNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaIconNode, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaIconNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25485,43 +28387,74 @@ final class _ZfaProgressNodeDescriptor
     implements ZorphyValueDescriptor<ZfaProgressNode> {
   const _ZfaProgressNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaProgressNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaProgressNode, Object?>(
+      'value',
+      (entity) => entity.value,
+      (entity, value) => entity.copyWith(value: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaProgressNode, Object?>(
+      'indeterminate',
+      (entity) => entity.indeterminate,
+      (entity, value) => entity.copyWith(indeterminate: value as bool?),
+    )),
+    (ZorphyDescriptorField<ZfaProgressNode, Object?>(
+      'alt',
+      (entity) => entity.alt,
+      (entity, value) => entity.copyWith(alt: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaProgressNode.valuePointer,
+    ZfaProgressNode.indeterminatePointer,
+    ZfaProgressNode.altPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaProgressNode.valuePointer,
+    ZfaProgressNode.indeterminatePointer,
+    ZfaProgressNode.altPointer,
+  ];
+
   String get typeName {
     return 'ZfaProgressNode';
   }
 
-  List<Field<ZfaProgressNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaProgressNode, Object?>> get fields {
     return [
-      Field<ZfaProgressNode, Object?>(
+      ZorphyDescriptorField<ZfaProgressNode, Object?>(
         'value',
         (entity) => entity.value,
         (entity, value) => entity.copyWith(value: value as double?),
       ),
-      Field<ZfaProgressNode, Object?>(
+      ZorphyDescriptorField<ZfaProgressNode, Object?>(
         'indeterminate',
         (entity) => entity.indeterminate,
         (entity, value) => entity.copyWith(indeterminate: value as bool?),
       ),
-      Field<ZfaProgressNode, Object?>(
+      ZorphyDescriptorField<ZfaProgressNode, Object?>(
         'alt',
         (entity) => entity.alt,
         (entity, value) => entity.copyWith(alt: value as String?),
       ),
-      Field<ZfaProgressNode, Object?>(
+      ZorphyDescriptorField<ZfaProgressNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaProgressNode, Object?>(
+      ZorphyDescriptorField<ZfaProgressNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaProgressNode, Object?>(
+      ZorphyDescriptorField<ZfaProgressNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaProgressNode, Object?>(
+      ZorphyDescriptorField<ZfaProgressNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25537,15 +28470,32 @@ final class _ZfaProgressNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaProgressNode.fromWire(raw, mode: mode);
+    return ZfaProgressNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaProgressNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaProgressNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaProgressNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25556,38 +28506,62 @@ final class _ZfaDividerNodeDescriptor
     implements ZorphyValueDescriptor<ZfaDividerNode> {
   const _ZfaDividerNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaDividerNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaDividerNode, Object?>(
+      'orientation',
+      (entity) => entity.orientation,
+      (entity, value) => entity.copyWith(orientation: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaDividerNode, Object?>(
+      'thickness',
+      (entity) => entity.thickness,
+      (entity, value) => entity.copyWith(thickness: value as double?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaDividerNode.orientationPointer,
+    ZfaDividerNode.thicknessPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaDividerNode.orientationPointer,
+    ZfaDividerNode.thicknessPointer,
+  ];
+
   String get typeName {
     return 'ZfaDividerNode';
   }
 
-  List<Field<ZfaDividerNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaDividerNode, Object?>> get fields {
     return [
-      Field<ZfaDividerNode, Object?>(
+      ZorphyDescriptorField<ZfaDividerNode, Object?>(
         'orientation',
         (entity) => entity.orientation,
         (entity, value) => entity.copyWith(orientation: value as String?),
       ),
-      Field<ZfaDividerNode, Object?>(
+      ZorphyDescriptorField<ZfaDividerNode, Object?>(
         'thickness',
         (entity) => entity.thickness,
         (entity, value) => entity.copyWith(thickness: value as double?),
       ),
-      Field<ZfaDividerNode, Object?>(
+      ZorphyDescriptorField<ZfaDividerNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaDividerNode, Object?>(
+      ZorphyDescriptorField<ZfaDividerNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaDividerNode, Object?>(
+      ZorphyDescriptorField<ZfaDividerNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaDividerNode, Object?>(
+      ZorphyDescriptorField<ZfaDividerNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25603,15 +28577,32 @@ final class _ZfaDividerNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaDividerNode.fromWire(raw, mode: mode);
+    return ZfaDividerNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaDividerNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaDividerNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaDividerNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25622,33 +28613,48 @@ final class _ZfaSpacerNodeDescriptor
     implements ZorphyValueDescriptor<ZfaSpacerNode> {
   const _ZfaSpacerNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaSpacerNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaSpacerNode, Object?>(
+      'size',
+      (entity) => entity.size,
+      (entity, value) => entity.copyWith(size: value as double?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [ZfaSpacerNode.sizePointer];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaSpacerNode.sizePointer,
+  ];
+
   String get typeName {
     return 'ZfaSpacerNode';
   }
 
-  List<Field<ZfaSpacerNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaSpacerNode, Object?>> get fields {
     return [
-      Field<ZfaSpacerNode, Object?>(
+      ZorphyDescriptorField<ZfaSpacerNode, Object?>(
         'size',
         (entity) => entity.size,
         (entity, value) => entity.copyWith(size: value as double?),
       ),
-      Field<ZfaSpacerNode, Object?>(
+      ZorphyDescriptorField<ZfaSpacerNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaSpacerNode, Object?>(
+      ZorphyDescriptorField<ZfaSpacerNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaSpacerNode, Object?>(
+      ZorphyDescriptorField<ZfaSpacerNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaSpacerNode, Object?>(
+      ZorphyDescriptorField<ZfaSpacerNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25664,15 +28670,32 @@ final class _ZfaSpacerNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaSpacerNode.fromWire(raw, mode: mode);
+    return ZfaSpacerNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaSpacerNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaSpacerNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaSpacerNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25683,43 +28706,74 @@ final class _ZfaAvatarNodeDescriptor
     implements ZorphyValueDescriptor<ZfaAvatarNode> {
   const _ZfaAvatarNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaAvatarNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaAvatarNode, Object?>(
+      'src',
+      (entity) => entity.src,
+      (entity, value) => entity.copyWith(src: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaAvatarNode, Object?>(
+      'fallback',
+      (entity) => entity.fallback,
+      (entity, value) => entity.copyWith(fallback: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaAvatarNode, Object?>(
+      'size',
+      (entity) => entity.size,
+      (entity, value) => entity.copyWith(size: value as double?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaAvatarNode.srcPointer,
+    ZfaAvatarNode.fallbackPointer,
+    ZfaAvatarNode.sizePointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaAvatarNode.srcPointer,
+    ZfaAvatarNode.fallbackPointer,
+    ZfaAvatarNode.sizePointer,
+  ];
+
   String get typeName {
     return 'ZfaAvatarNode';
   }
 
-  List<Field<ZfaAvatarNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaAvatarNode, Object?>> get fields {
     return [
-      Field<ZfaAvatarNode, Object?>(
+      ZorphyDescriptorField<ZfaAvatarNode, Object?>(
         'src',
         (entity) => entity.src,
         (entity, value) => entity.copyWith(src: value as String?),
       ),
-      Field<ZfaAvatarNode, Object?>(
+      ZorphyDescriptorField<ZfaAvatarNode, Object?>(
         'fallback',
         (entity) => entity.fallback,
         (entity, value) => entity.copyWith(fallback: value as String?),
       ),
-      Field<ZfaAvatarNode, Object?>(
+      ZorphyDescriptorField<ZfaAvatarNode, Object?>(
         'size',
         (entity) => entity.size,
         (entity, value) => entity.copyWith(size: value as double?),
       ),
-      Field<ZfaAvatarNode, Object?>(
+      ZorphyDescriptorField<ZfaAvatarNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaAvatarNode, Object?>(
+      ZorphyDescriptorField<ZfaAvatarNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaAvatarNode, Object?>(
+      ZorphyDescriptorField<ZfaAvatarNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaAvatarNode, Object?>(
+      ZorphyDescriptorField<ZfaAvatarNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25735,15 +28789,32 @@ final class _ZfaAvatarNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaAvatarNode.fromWire(raw, mode: mode);
+    return ZfaAvatarNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaAvatarNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaAvatarNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaAvatarNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25754,48 +28825,86 @@ final class _ZfaAlertNodeDescriptor
     implements ZorphyValueDescriptor<ZfaAlertNode> {
   const _ZfaAlertNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaAlertNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaAlertNode, Object?>(
+      'title',
+      (entity) => entity.title,
+      (entity, value) => entity.copyWith(title: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaAlertNode, Object?>(
+      'text',
+      (entity) => entity.text,
+      (entity, value) => entity.copyWith(text: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaAlertNode, Object?>(
+      'variant',
+      (entity) => entity.variant,
+      (entity, value) => entity.copyWith(variant: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaAlertNode, Object?>(
+      'icon',
+      (entity) => entity.icon,
+      (entity, value) => entity.copyWith(icon: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaAlertNode.titlePointer,
+    ZfaAlertNode.textPointer,
+    ZfaAlertNode.variantPointer,
+    ZfaAlertNode.iconPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaAlertNode.titlePointer,
+    ZfaAlertNode.textPointer,
+    ZfaAlertNode.variantPointer,
+    ZfaAlertNode.iconPointer,
+  ];
+
   String get typeName {
     return 'ZfaAlertNode';
   }
 
-  List<Field<ZfaAlertNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaAlertNode, Object?>> get fields {
     return [
-      Field<ZfaAlertNode, Object?>(
+      ZorphyDescriptorField<ZfaAlertNode, Object?>(
         'title',
         (entity) => entity.title,
         (entity, value) => entity.copyWith(title: value as String?),
       ),
-      Field<ZfaAlertNode, Object?>(
+      ZorphyDescriptorField<ZfaAlertNode, Object?>(
         'text',
         (entity) => entity.text,
         (entity, value) => entity.copyWith(text: value as String?),
       ),
-      Field<ZfaAlertNode, Object?>(
+      ZorphyDescriptorField<ZfaAlertNode, Object?>(
         'variant',
         (entity) => entity.variant,
         (entity, value) => entity.copyWith(variant: value as String?),
       ),
-      Field<ZfaAlertNode, Object?>(
+      ZorphyDescriptorField<ZfaAlertNode, Object?>(
         'icon',
         (entity) => entity.icon,
         (entity, value) => entity.copyWith(icon: value as String?),
       ),
-      Field<ZfaAlertNode, Object?>(
+      ZorphyDescriptorField<ZfaAlertNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaAlertNode, Object?>(
+      ZorphyDescriptorField<ZfaAlertNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaAlertNode, Object?>(
+      ZorphyDescriptorField<ZfaAlertNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaAlertNode, Object?>(
+      ZorphyDescriptorField<ZfaAlertNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25811,15 +28920,32 @@ final class _ZfaAlertNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaAlertNode.fromWire(raw, mode: mode);
+    return ZfaAlertNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaAlertNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaAlertNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaAlertNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25830,48 +28956,86 @@ final class _ZfaMetricNodeDescriptor
     implements ZorphyValueDescriptor<ZfaMetricNode> {
   const _ZfaMetricNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaMetricNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaMetricNode, Object?>(
+      'label',
+      (entity) => entity.label,
+      (entity, value) => entity.copyWith(label: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaMetricNode, Object?>(
+      'value',
+      (entity) => entity.value,
+      (entity, value) => entity.copyWith(value: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaMetricNode, Object?>(
+      'delta',
+      (entity) => entity.delta,
+      (entity, value) => entity.copyWith(delta: value as String?),
+    )),
+    (ZorphyDescriptorField<ZfaMetricNode, Object?>(
+      'trend',
+      (entity) => entity.trend,
+      (entity, value) => entity.copyWith(trend: value as String?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaMetricNode.labelPointer,
+    ZfaMetricNode.valuePointer,
+    ZfaMetricNode.deltaPointer,
+    ZfaMetricNode.trendPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaMetricNode.labelPointer,
+    ZfaMetricNode.valuePointer,
+    ZfaMetricNode.deltaPointer,
+    ZfaMetricNode.trendPointer,
+  ];
+
   String get typeName {
     return 'ZfaMetricNode';
   }
 
-  List<Field<ZfaMetricNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaMetricNode, Object?>> get fields {
     return [
-      Field<ZfaMetricNode, Object?>(
+      ZorphyDescriptorField<ZfaMetricNode, Object?>(
         'label',
         (entity) => entity.label,
         (entity, value) => entity.copyWith(label: value as String?),
       ),
-      Field<ZfaMetricNode, Object?>(
+      ZorphyDescriptorField<ZfaMetricNode, Object?>(
         'value',
         (entity) => entity.value,
         (entity, value) => entity.copyWith(value: value as String?),
       ),
-      Field<ZfaMetricNode, Object?>(
+      ZorphyDescriptorField<ZfaMetricNode, Object?>(
         'delta',
         (entity) => entity.delta,
         (entity, value) => entity.copyWith(delta: value as String?),
       ),
-      Field<ZfaMetricNode, Object?>(
+      ZorphyDescriptorField<ZfaMetricNode, Object?>(
         'trend',
         (entity) => entity.trend,
         (entity, value) => entity.copyWith(trend: value as String?),
       ),
-      Field<ZfaMetricNode, Object?>(
+      ZorphyDescriptorField<ZfaMetricNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaMetricNode, Object?>(
+      ZorphyDescriptorField<ZfaMetricNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaMetricNode, Object?>(
+      ZorphyDescriptorField<ZfaMetricNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaMetricNode, Object?>(
+      ZorphyDescriptorField<ZfaMetricNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25887,15 +29051,32 @@ final class _ZfaMetricNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaMetricNode.fromWire(raw, mode: mode);
+    return ZfaMetricNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaMetricNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaMetricNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaMetricNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25906,43 +29087,74 @@ final class _ZfaRatingNodeDescriptor
     implements ZorphyValueDescriptor<ZfaRatingNode> {
   const _ZfaRatingNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<ZfaRatingNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<ZfaRatingNode, Object?>(
+      'score',
+      (entity) => entity.score,
+      (entity, value) => entity.copyWith(score: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaRatingNode, Object?>(
+      'maxScore',
+      (entity) => entity.maxScore,
+      (entity, value) => entity.copyWith(maxScore: value as double?),
+    )),
+    (ZorphyDescriptorField<ZfaRatingNode, Object?>(
+      'count',
+      (entity) => entity.count,
+      (entity, value) => entity.copyWith(count: value as int?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    ZfaRatingNode.scorePointer,
+    ZfaRatingNode.maxScorePointer,
+    ZfaRatingNode.countPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    ZfaRatingNode.scorePointer,
+    ZfaRatingNode.maxScorePointer,
+    ZfaRatingNode.countPointer,
+  ];
+
   String get typeName {
     return 'ZfaRatingNode';
   }
 
-  List<Field<ZfaRatingNode, Object?>> get fields {
+  List<ZorphyDescriptorField<ZfaRatingNode, Object?>> get fields {
     return [
-      Field<ZfaRatingNode, Object?>(
+      ZorphyDescriptorField<ZfaRatingNode, Object?>(
         'score',
         (entity) => entity.score,
         (entity, value) => entity.copyWith(score: value as double?),
       ),
-      Field<ZfaRatingNode, Object?>(
+      ZorphyDescriptorField<ZfaRatingNode, Object?>(
         'maxScore',
         (entity) => entity.maxScore,
         (entity, value) => entity.copyWith(maxScore: value as double?),
       ),
-      Field<ZfaRatingNode, Object?>(
+      ZorphyDescriptorField<ZfaRatingNode, Object?>(
         'count',
         (entity) => entity.count,
         (entity, value) => entity.copyWith(count: value as int?),
       ),
-      Field<ZfaRatingNode, Object?>(
+      ZorphyDescriptorField<ZfaRatingNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<ZfaRatingNode, Object?>(
+      ZorphyDescriptorField<ZfaRatingNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<ZfaRatingNode, Object?>(
+      ZorphyDescriptorField<ZfaRatingNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<ZfaRatingNode, Object?>(
+      ZorphyDescriptorField<ZfaRatingNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -25958,15 +29170,32 @@ final class _ZfaRatingNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return ZfaRatingNode.fromWire(raw, mode: mode);
+    return ZfaRatingNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<ZfaRatingNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<ZfaRatingNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<ZfaRatingNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -25977,13 +29206,41 @@ final class _DisplayUiNodeDescriptor
     implements ZorphyValueDescriptor<DisplayUiNode> {
   const _DisplayUiNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<DisplayUiNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<DisplayUiNode, Object?>(
+      'bind',
+      (entity) => entity.bind,
+      (entity, value) => switch (entity) {
+        ZfaTextNode _node => _node.copyWith(bind: value as String?),
+        ZfaBadgeNode _node => _node.copyWith(bind: value as String?),
+        ZfaImageNode _node => _node.copyWith(bind: value as String?),
+        ZfaPriceTagNode _node => _node.copyWith(bind: value as String?),
+        ZfaIconNode _node => _node.copyWith(bind: value as String?),
+        ZfaProgressNode _node => _node.copyWith(bind: value as String?),
+        ZfaDividerNode _node => _node.copyWith(bind: value as String?),
+        ZfaSpacerNode _node => _node.copyWith(bind: value as String?),
+        ZfaAvatarNode _node => _node.copyWith(bind: value as String?),
+        ZfaAlertNode _node => _node.copyWith(bind: value as String?),
+        ZfaMetricNode _node => _node.copyWith(bind: value as String?),
+        ZfaRatingNode _node => _node.copyWith(bind: value as String?),
+      },
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [DisplayUiNode.bindPointer];
+
+  static final List<String> _descriptorWirePointers = [
+    DisplayUiNode.bindPointer,
+  ];
+
   String get typeName {
     return 'DisplayUiNode';
   }
 
-  List<Field<DisplayUiNode, Object?>> get fields {
+  List<ZorphyDescriptorField<DisplayUiNode, Object?>> get fields {
     return [
-      Field<DisplayUiNode, Object?>(
+      ZorphyDescriptorField<DisplayUiNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => switch (entity) {
@@ -26001,7 +29258,7 @@ final class _DisplayUiNodeDescriptor
           ZfaRatingNode _node => _node.copyWith(bind: value as String?),
         },
       ),
-      Field<DisplayUiNode, Object?>(
+      ZorphyDescriptorField<DisplayUiNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => switch (entity) {
@@ -26019,7 +29276,7 @@ final class _DisplayUiNodeDescriptor
           ZfaRatingNode _node => _node.copyWith(contractId: value as String),
         },
       ),
-      Field<DisplayUiNode, Object?>(
+      ZorphyDescriptorField<DisplayUiNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => switch (entity) {
@@ -26041,7 +29298,7 @@ final class _DisplayUiNodeDescriptor
           ZfaRatingNode _node => _node.copyWith(visibleWhen: value as String?),
         },
       ),
-      Field<DisplayUiNode, Object?>(
+      ZorphyDescriptorField<DisplayUiNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => switch (entity) {
@@ -26070,15 +29327,32 @@ final class _DisplayUiNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return DisplayUiNode.fromWire(raw, mode: mode);
+    return DisplayUiNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<DisplayUiNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<DisplayUiNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<DisplayUiNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -26089,100 +29363,217 @@ final class _InteractiveUiNodeDescriptor
     implements ZorphyValueDescriptor<InteractiveUiNode> {
   const _InteractiveUiNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<InteractiveUiNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'enabled',
+      (entity) => entity.enabled,
+      (entity, value) => entity.copyWith(enabled: value as bool),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'enabledWhen',
+      (entity) => entity.enabledWhen,
+      (entity, value) => entity.copyWith(enabledWhen: value as String?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'interactiveType',
+      (entity) => entity.interactiveType,
+      (entity, value) => entity.copyWith(interactiveType: value as String?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'label',
+      (entity) => entity.label,
+      (entity, value) => entity.copyWith(label: value as String?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'bind',
+      (entity) => entity.bind,
+      (entity, value) => entity.copyWith(bind: value as String?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'valueType',
+      (entity) => entity.valueType,
+      (entity, value) => entity.copyWith(valueType: value as String?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'variant',
+      (entity) => entity.variant,
+      (entity, value) => entity.copyWith(variant: value as String?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'placeholder',
+      (entity) => entity.placeholder,
+      (entity, value) => entity.copyWith(placeholder: value as String?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'helperText',
+      (entity) => entity.helperText,
+      (entity, value) => entity.copyWith(helperText: value as String?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'options',
+      (entity) => entity.options,
+      (entity, value) => entity.copyWith(options: value as List<String>?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'min',
+      (entity) => entity.min,
+      (entity, value) => entity.copyWith(min: value as double?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'max',
+      (entity) => entity.max,
+      (entity, value) => entity.copyWith(max: value as double?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'step',
+      (entity) => entity.step,
+      (entity, value) => entity.copyWith(step: value as double?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'onTapIntent',
+      (entity) => entity.onTapIntent,
+      (entity, value) =>
+          entity.copyWith(onTapIntent: value as Map<String, Object?>?),
+    )),
+    (ZorphyDescriptorField<InteractiveUiNode, Object?>(
+      'onSubmittedIntent',
+      (entity) => entity.onSubmittedIntent,
+      (entity, value) =>
+          entity.copyWith(onSubmittedIntent: value as Map<String, Object?>?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    InteractiveUiNode.enabledPointer,
+    InteractiveUiNode.enabledWhenPointer,
+    InteractiveUiNode.interactiveTypePointer,
+    InteractiveUiNode.labelPointer,
+    InteractiveUiNode.bindPointer,
+    InteractiveUiNode.valueTypePointer,
+    InteractiveUiNode.variantPointer,
+    InteractiveUiNode.placeholderPointer,
+    InteractiveUiNode.helperTextPointer,
+    InteractiveUiNode.optionsPointer,
+    InteractiveUiNode.minPointer,
+    InteractiveUiNode.maxPointer,
+    InteractiveUiNode.stepPointer,
+    InteractiveUiNode.onTapIntentPointer,
+    InteractiveUiNode.onSubmittedIntentPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    InteractiveUiNode.enabledPointer,
+    InteractiveUiNode.enabledWhenPointer,
+    InteractiveUiNode.interactiveTypePointer,
+    InteractiveUiNode.labelPointer,
+    InteractiveUiNode.bindPointer,
+    InteractiveUiNode.valueTypePointer,
+    InteractiveUiNode.variantPointer,
+    InteractiveUiNode.placeholderPointer,
+    InteractiveUiNode.helperTextPointer,
+    InteractiveUiNode.optionsPointer,
+    InteractiveUiNode.minPointer,
+    InteractiveUiNode.maxPointer,
+    InteractiveUiNode.stepPointer,
+    InteractiveUiNode.onTapIntentPointer,
+    InteractiveUiNode.onSubmittedIntentPointer,
+  ];
+
   String get typeName {
     return 'InteractiveUiNode';
   }
 
-  List<Field<InteractiveUiNode, Object?>> get fields {
+  List<ZorphyDescriptorField<InteractiveUiNode, Object?>> get fields {
     return [
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'enabled',
         (entity) => entity.enabled,
         (entity, value) => entity.copyWith(enabled: value as bool),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'enabledWhen',
         (entity) => entity.enabledWhen,
         (entity, value) => entity.copyWith(enabledWhen: value as String?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'interactiveType',
         (entity) => entity.interactiveType,
         (entity, value) => entity.copyWith(interactiveType: value as String?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'label',
         (entity) => entity.label,
         (entity, value) => entity.copyWith(label: value as String?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'valueType',
         (entity) => entity.valueType,
         (entity, value) => entity.copyWith(valueType: value as String?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'variant',
         (entity) => entity.variant,
         (entity, value) => entity.copyWith(variant: value as String?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'placeholder',
         (entity) => entity.placeholder,
         (entity, value) => entity.copyWith(placeholder: value as String?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'helperText',
         (entity) => entity.helperText,
         (entity, value) => entity.copyWith(helperText: value as String?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'options',
         (entity) => entity.options,
         (entity, value) => entity.copyWith(options: value as List<String>?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'min',
         (entity) => entity.min,
         (entity, value) => entity.copyWith(min: value as double?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'max',
         (entity) => entity.max,
         (entity, value) => entity.copyWith(max: value as double?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'step',
         (entity) => entity.step,
         (entity, value) => entity.copyWith(step: value as double?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'onTapIntent',
         (entity) => entity.onTapIntent,
         (entity, value) =>
             entity.copyWith(onTapIntent: value as Map<String, Object?>?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'onSubmittedIntent',
         (entity) => entity.onSubmittedIntent,
         (entity, value) =>
             entity.copyWith(onSubmittedIntent: value as Map<String, Object?>?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<InteractiveUiNode, Object?>(
+      ZorphyDescriptorField<InteractiveUiNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -26198,15 +29589,31 @@ final class _InteractiveUiNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return InteractiveUiNode.fromWire(raw, mode: mode);
+    return InteractiveUiNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<InteractiveUiNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<InteractiveUiNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<InteractiveUiNode, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -26217,65 +29624,133 @@ final class _CollectionUiNodeDescriptor
     implements ZorphyValueDescriptor<CollectionUiNode> {
   const _CollectionUiNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<CollectionUiNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<CollectionUiNode, Object?>(
+      'items',
+      (entity) => entity.items,
+      (entity, value) => entity.copyWith(items: value as List<UiNode>),
+    )),
+    (ZorphyDescriptorField<CollectionUiNode, Object?>(
+      'collectionType',
+      (entity) => entity.collectionType,
+      (entity, value) => entity.copyWith(collectionType: value as String?),
+    )),
+    (ZorphyDescriptorField<CollectionUiNode, Object?>(
+      'bind',
+      (entity) => entity.bind,
+      (entity, value) => entity.copyWith(bind: value as String?),
+    )),
+    (ZorphyDescriptorField<CollectionUiNode, Object?>(
+      'entityType',
+      (entity) => entity.entityType,
+      (entity, value) => entity.copyWith(entityType: value as String?),
+    )),
+    (ZorphyDescriptorField<CollectionUiNode, Object?>(
+      'itemTemplate',
+      (entity) => entity.itemTemplate,
+      (entity, value) => entity.copyWith(itemTemplate: value as UiNode?),
+    )),
+    (ZorphyDescriptorField<CollectionUiNode, Object?>(
+      'columns',
+      (entity) => entity.columns,
+      (entity, value) => entity.copyWith(columns: value as List<String>?),
+    )),
+    (ZorphyDescriptorField<CollectionUiNode, Object?>(
+      'sortIntent',
+      (entity) => entity.sortIntent,
+      (entity, value) =>
+          entity.copyWith(sortIntent: value as Map<String, Object?>?),
+    )),
+    (ZorphyDescriptorField<CollectionUiNode, Object?>(
+      'onRowTapIntent',
+      (entity) => entity.onRowTapIntent,
+      (entity, value) =>
+          entity.copyWith(onRowTapIntent: value as Map<String, Object?>?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    CollectionUiNode.itemsPointer,
+    CollectionUiNode.collectionTypePointer,
+    CollectionUiNode.bindPointer,
+    CollectionUiNode.entityTypePointer,
+    CollectionUiNode.itemTemplatePointer,
+    CollectionUiNode.columnsPointer,
+    CollectionUiNode.sortIntentPointer,
+    CollectionUiNode.onRowTapIntentPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    CollectionUiNode.itemsPointer,
+    CollectionUiNode.collectionTypePointer,
+    CollectionUiNode.bindPointer,
+    CollectionUiNode.entityTypePointer,
+    CollectionUiNode.itemTemplatePointer,
+    CollectionUiNode.columnsPointer,
+    CollectionUiNode.sortIntentPointer,
+    CollectionUiNode.onRowTapIntentPointer,
+  ];
+
   String get typeName {
     return 'CollectionUiNode';
   }
 
-  List<Field<CollectionUiNode, Object?>> get fields {
+  List<ZorphyDescriptorField<CollectionUiNode, Object?>> get fields {
     return [
-      Field<CollectionUiNode, Object?>(
+      ZorphyDescriptorField<CollectionUiNode, Object?>(
         'items',
         (entity) => entity.items,
         (entity, value) => entity.copyWith(items: value as List<UiNode>),
       ),
-      Field<CollectionUiNode, Object?>(
+      ZorphyDescriptorField<CollectionUiNode, Object?>(
         'collectionType',
         (entity) => entity.collectionType,
         (entity, value) => entity.copyWith(collectionType: value as String?),
       ),
-      Field<CollectionUiNode, Object?>(
+      ZorphyDescriptorField<CollectionUiNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String?),
       ),
-      Field<CollectionUiNode, Object?>(
+      ZorphyDescriptorField<CollectionUiNode, Object?>(
         'entityType',
         (entity) => entity.entityType,
         (entity, value) => entity.copyWith(entityType: value as String?),
       ),
-      Field<CollectionUiNode, Object?>(
+      ZorphyDescriptorField<CollectionUiNode, Object?>(
         'itemTemplate',
         (entity) => entity.itemTemplate,
         (entity, value) => entity.copyWith(itemTemplate: value as UiNode?),
       ),
-      Field<CollectionUiNode, Object?>(
+      ZorphyDescriptorField<CollectionUiNode, Object?>(
         'columns',
         (entity) => entity.columns,
         (entity, value) => entity.copyWith(columns: value as List<String>?),
       ),
-      Field<CollectionUiNode, Object?>(
+      ZorphyDescriptorField<CollectionUiNode, Object?>(
         'sortIntent',
         (entity) => entity.sortIntent,
         (entity, value) =>
             entity.copyWith(sortIntent: value as Map<String, Object?>?),
       ),
-      Field<CollectionUiNode, Object?>(
+      ZorphyDescriptorField<CollectionUiNode, Object?>(
         'onRowTapIntent',
         (entity) => entity.onRowTapIntent,
         (entity, value) =>
             entity.copyWith(onRowTapIntent: value as Map<String, Object?>?),
       ),
-      Field<CollectionUiNode, Object?>(
+      ZorphyDescriptorField<CollectionUiNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<CollectionUiNode, Object?>(
+      ZorphyDescriptorField<CollectionUiNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<CollectionUiNode, Object?>(
+      ZorphyDescriptorField<CollectionUiNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -26291,15 +29766,32 @@ final class _CollectionUiNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return CollectionUiNode.fromWire(raw, mode: mode);
+    return CollectionUiNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<CollectionUiNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<CollectionUiNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<CollectionUiNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -26309,34 +29801,59 @@ final class _CollectionUiNodeDescriptor
 final class _SlotUiNodeDescriptor implements ZorphyValueDescriptor<SlotUiNode> {
   const _SlotUiNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<SlotUiNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<SlotUiNode, Object?>(
+      'slotName',
+      (entity) => entity.slotName,
+      (entity, value) => entity.copyWith(slotName: value as String),
+    )),
+    (ZorphyDescriptorField<SlotUiNode, Object?>(
+      'slotParams',
+      (entity) => entity.slotParams,
+      (entity, value) =>
+          entity.copyWith(slotParams: value as Map<String, Object?>?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    SlotUiNode.slotNamePointer,
+    SlotUiNode.slotParamsPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    SlotUiNode.slotNamePointer,
+    SlotUiNode.slotParamsPointer,
+  ];
+
   String get typeName {
     return 'SlotUiNode';
   }
 
-  List<Field<SlotUiNode, Object?>> get fields {
+  List<ZorphyDescriptorField<SlotUiNode, Object?>> get fields {
     return [
-      Field<SlotUiNode, Object?>(
+      ZorphyDescriptorField<SlotUiNode, Object?>(
         'slotName',
         (entity) => entity.slotName,
         (entity, value) => entity.copyWith(slotName: value as String),
       ),
-      Field<SlotUiNode, Object?>(
+      ZorphyDescriptorField<SlotUiNode, Object?>(
         'slotParams',
         (entity) => entity.slotParams,
         (entity, value) =>
             entity.copyWith(slotParams: value as Map<String, Object?>?),
       ),
-      Field<SlotUiNode, Object?>(
+      ZorphyDescriptorField<SlotUiNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<SlotUiNode, Object?>(
+      ZorphyDescriptorField<SlotUiNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<SlotUiNode, Object?>(
+      ZorphyDescriptorField<SlotUiNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -26352,15 +29869,30 @@ final class _SlotUiNodeDescriptor implements ZorphyValueDescriptor<SlotUiNode> {
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return SlotUiNode.fromWire(raw, mode: mode);
+    return SlotUiNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<SlotUiNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<SlotUiNode, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<SlotUiNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -26371,49 +29903,95 @@ final class _AsyncBoundaryUiNodeDescriptor
     implements ZorphyValueDescriptor<AsyncBoundaryUiNode> {
   const _AsyncBoundaryUiNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
+      'bind',
+      (entity) => entity.bind,
+      (entity, value) => entity.copyWith(bind: value as String),
+    )),
+    (ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
+      'loadingNode',
+      (entity) => entity.loadingNode,
+      (entity, value) => entity.copyWith(loadingNode: value as UiNode?),
+    )),
+    (ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
+      'errorNode',
+      (entity) => entity.errorNode,
+      (entity, value) => entity.copyWith(errorNode: value as UiNode?),
+    )),
+    (ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
+      'contentNode',
+      (entity) => entity.contentNode,
+      (entity, value) => entity.copyWith(contentNode: value as UiNode?),
+    )),
+    (ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
+      'retryIntent',
+      (entity) => entity.retryIntent,
+      (entity, value) =>
+          entity.copyWith(retryIntent: value as Map<String, Object?>?),
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    AsyncBoundaryUiNode.bindPointer,
+    AsyncBoundaryUiNode.loadingNodePointer,
+    AsyncBoundaryUiNode.errorNodePointer,
+    AsyncBoundaryUiNode.contentNodePointer,
+    AsyncBoundaryUiNode.retryIntentPointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    AsyncBoundaryUiNode.bindPointer,
+    AsyncBoundaryUiNode.loadingNodePointer,
+    AsyncBoundaryUiNode.errorNodePointer,
+    AsyncBoundaryUiNode.contentNodePointer,
+    AsyncBoundaryUiNode.retryIntentPointer,
+  ];
+
   String get typeName {
     return 'AsyncBoundaryUiNode';
   }
 
-  List<Field<AsyncBoundaryUiNode, Object?>> get fields {
+  List<ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>> get fields {
     return [
-      Field<AsyncBoundaryUiNode, Object?>(
+      ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
         'bind',
         (entity) => entity.bind,
         (entity, value) => entity.copyWith(bind: value as String),
       ),
-      Field<AsyncBoundaryUiNode, Object?>(
+      ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
         'loadingNode',
         (entity) => entity.loadingNode,
         (entity, value) => entity.copyWith(loadingNode: value as UiNode?),
       ),
-      Field<AsyncBoundaryUiNode, Object?>(
+      ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
         'errorNode',
         (entity) => entity.errorNode,
         (entity, value) => entity.copyWith(errorNode: value as UiNode?),
       ),
-      Field<AsyncBoundaryUiNode, Object?>(
+      ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
         'contentNode',
         (entity) => entity.contentNode,
         (entity, value) => entity.copyWith(contentNode: value as UiNode?),
       ),
-      Field<AsyncBoundaryUiNode, Object?>(
+      ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
         'retryIntent',
         (entity) => entity.retryIntent,
         (entity, value) =>
             entity.copyWith(retryIntent: value as Map<String, Object?>?),
       ),
-      Field<AsyncBoundaryUiNode, Object?>(
+      ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => entity.copyWith(contractId: value as String),
       ),
-      Field<AsyncBoundaryUiNode, Object?>(
+      ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => entity.copyWith(visibleWhen: value as String?),
       ),
-      Field<AsyncBoundaryUiNode, Object?>(
+      ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => entity.copyWith(style: value as UiStyle?),
@@ -26429,15 +30007,31 @@ final class _AsyncBoundaryUiNodeDescriptor
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return AsyncBoundaryUiNode.fromWire(raw, mode: mode);
+    return AsyncBoundaryUiNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<AsyncBoundaryUiNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>? fieldByPath(
+    String jsonPointer,
+  ) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<AsyncBoundaryUiNode, Object?>?
+  _descriptorByPointer(String pointer) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }
@@ -26447,13 +30041,137 @@ final class _AsyncBoundaryUiNodeDescriptor
 final class _UiNodeDescriptor implements ZorphyValueDescriptor<UiNode> {
   const _UiNodeDescriptor._();
 
+  static final List<ZorphyDescriptorField<UiNode, Object?>>
+  _descriptorAllFields = [
+    (ZorphyDescriptorField<UiNode, Object?>(
+      'contractId',
+      (entity) => entity.contractId,
+      (entity, value) => switch (entity) {
+        ZfaColumnNode _node => _node.copyWith(contractId: value as String),
+        ZfaRowNode _node => _node.copyWith(contractId: value as String),
+        ZfaStackNode _node => _node.copyWith(contractId: value as String),
+        ZfaGridNode _node => _node.copyWith(contractId: value as String),
+        ZfaCardNode _node => _node.copyWith(contractId: value as String),
+        ZfaWrapNode _node => _node.copyWith(contractId: value as String),
+        ZfaTabsNode _node => _node.copyWith(contractId: value as String),
+        ZfaAccordionNode _node => _node.copyWith(contractId: value as String),
+        ZfaScrollNode _node => _node.copyWith(contractId: value as String),
+        ZfaResponsiveScaffoldNode _node => _node.copyWith(
+          contractId: value as String,
+        ),
+        ZfaTextNode _node => _node.copyWith(contractId: value as String),
+        ZfaBadgeNode _node => _node.copyWith(contractId: value as String),
+        ZfaImageNode _node => _node.copyWith(contractId: value as String),
+        ZfaPriceTagNode _node => _node.copyWith(contractId: value as String),
+        ZfaIconNode _node => _node.copyWith(contractId: value as String),
+        ZfaProgressNode _node => _node.copyWith(contractId: value as String),
+        ZfaDividerNode _node => _node.copyWith(contractId: value as String),
+        ZfaSpacerNode _node => _node.copyWith(contractId: value as String),
+        ZfaAvatarNode _node => _node.copyWith(contractId: value as String),
+        ZfaAlertNode _node => _node.copyWith(contractId: value as String),
+        ZfaMetricNode _node => _node.copyWith(contractId: value as String),
+        ZfaRatingNode _node => _node.copyWith(contractId: value as String),
+        InteractiveUiNode _node => _node.copyWith(contractId: value as String),
+        CollectionUiNode _node => _node.copyWith(contractId: value as String),
+        SlotUiNode _node => _node.copyWith(contractId: value as String),
+        AsyncBoundaryUiNode _node => _node.copyWith(
+          contractId: value as String,
+        ),
+      },
+    )),
+    (ZorphyDescriptorField<UiNode, Object?>(
+      'visibleWhen',
+      (entity) => entity.visibleWhen,
+      (entity, value) => switch (entity) {
+        ZfaColumnNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaRowNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaStackNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaGridNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaCardNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaWrapNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaTabsNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaAccordionNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaScrollNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaResponsiveScaffoldNode _node => _node.copyWith(
+          visibleWhen: value as String?,
+        ),
+        ZfaTextNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaBadgeNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaImageNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaPriceTagNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaIconNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaProgressNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaDividerNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaSpacerNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaAvatarNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaAlertNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaMetricNode _node => _node.copyWith(visibleWhen: value as String?),
+        ZfaRatingNode _node => _node.copyWith(visibleWhen: value as String?),
+        InteractiveUiNode _node => _node.copyWith(
+          visibleWhen: value as String?,
+        ),
+        CollectionUiNode _node => _node.copyWith(visibleWhen: value as String?),
+        SlotUiNode _node => _node.copyWith(visibleWhen: value as String?),
+        AsyncBoundaryUiNode _node => _node.copyWith(
+          visibleWhen: value as String?,
+        ),
+      },
+    )),
+    (ZorphyDescriptorField<UiNode, Object?>(
+      'style',
+      (entity) => entity.style,
+      (entity, value) => switch (entity) {
+        ZfaColumnNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaRowNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaStackNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaGridNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaCardNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaWrapNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaTabsNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaAccordionNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaScrollNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaResponsiveScaffoldNode _node => _node.copyWith(
+          style: value as UiStyle?,
+        ),
+        ZfaTextNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaBadgeNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaImageNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaPriceTagNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaIconNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaProgressNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaDividerNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaSpacerNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaAvatarNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaAlertNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaMetricNode _node => _node.copyWith(style: value as UiStyle?),
+        ZfaRatingNode _node => _node.copyWith(style: value as UiStyle?),
+        InteractiveUiNode _node => _node.copyWith(style: value as UiStyle?),
+        CollectionUiNode _node => _node.copyWith(style: value as UiStyle?),
+        SlotUiNode _node => _node.copyWith(style: value as UiStyle?),
+        AsyncBoundaryUiNode _node => _node.copyWith(style: value as UiStyle?),
+      },
+    )),
+  ];
+
+  static final List<String> _descriptorPointers = [
+    UiNode.contractIdPointer,
+    UiNode.visibleWhenPointer,
+    UiNode.stylePointer,
+  ];
+
+  static final List<String> _descriptorWirePointers = [
+    UiNode.contractIdPointer,
+    UiNode.visibleWhenPointer,
+    UiNode.stylePointer,
+  ];
+
   String get typeName {
     return 'UiNode';
   }
 
-  List<Field<UiNode, Object?>> get fields {
+  List<ZorphyDescriptorField<UiNode, Object?>> get fields {
     return [
-      Field<UiNode, Object?>(
+      ZorphyDescriptorField<UiNode, Object?>(
         'contractId',
         (entity) => entity.contractId,
         (entity, value) => switch (entity) {
@@ -26491,7 +30209,7 @@ final class _UiNodeDescriptor implements ZorphyValueDescriptor<UiNode> {
           ),
         },
       ),
-      Field<UiNode, Object?>(
+      ZorphyDescriptorField<UiNode, Object?>(
         'visibleWhen',
         (entity) => entity.visibleWhen,
         (entity, value) => switch (entity) {
@@ -26537,7 +30255,7 @@ final class _UiNodeDescriptor implements ZorphyValueDescriptor<UiNode> {
           ),
         },
       ),
-      Field<UiNode, Object?>(
+      ZorphyDescriptorField<UiNode, Object?>(
         'style',
         (entity) => entity.style,
         (entity, value) => switch (entity) {
@@ -26582,15 +30300,30 @@ final class _UiNodeDescriptor implements ZorphyValueDescriptor<UiNode> {
     Map<String, Object?> raw, {
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
-    return UiNode.fromWire(raw, mode: mode);
+    return UiNode.fromWire(
+      raw,
+      mode: mode,
+    );
   }
 
-  Field<UiNode, Object?>? fieldByPath(String jsonPointer) {
-    final name = jsonPointer.startsWith('/')
-        ? jsonPointer.substring(1)
-        : jsonPointer;
-    for (final field in fields) {
-      if (field.name == name) return field;
+  ZorphyDescriptorField<UiNode, Object?>? fieldByPath(String jsonPointer) {
+    return _descriptorByPointer(jsonPointer);
+  }
+
+  static ZorphyDescriptorField<UiNode, Object?>? _descriptorByPointer(
+    String pointer,
+  ) {
+    final trimmed = pointer.startsWith('/') ? pointer.substring(1) : pointer;
+    final tokens = trimmed
+        .split('/')
+        .map((t) => t.replaceAll('~1', '/').replaceAll('~0', '~'))
+        .toList();
+    final canonical = '/${tokens.join('/')}';
+    for (var i = 0; i < _descriptorAllFields.length; i++) {
+      if (_descriptorPointers[i] == canonical ||
+          _descriptorWirePointers[i] == canonical) {
+        return _descriptorAllFields[i];
+      }
     }
     return null;
   }

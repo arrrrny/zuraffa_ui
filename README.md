@@ -10,7 +10,7 @@
 
 ```yaml
 dependencies:
-  zuraffa_ui: ^8.0.0-dev.72
+  zuraffa_ui: ^8.0.0-dev.82
 ```
 
 ```dart
@@ -37,7 +37,7 @@ wants `zuraffa_ui` and a `zuraffa_flutter` checkout must take both from the
 same source. Three recipes, all measured on this checkout (Flutter 3.50.1,
 Dart 3.14.0, 2026-12-31):
 
-1. **Both from pub.dev (default).** `zuraffa_ui: ^8.0.0-dev.72` pulls the
+1. **Both from pub.dev (default).** `zuraffa_ui: ^8.0.0-dev.82` pulls the
    facade from hosted; nothing else to do.
 
 2. **pub workspace** (what the zuraffa_flutter verification harness uses,
@@ -52,7 +52,7 @@ Dart 3.14.0, 2026-12-31):
 
    ```yaml
    dependencies:
-     zuraffa_ui: ^8.0.0-dev.72
+     zuraffa_ui: ^8.0.0-dev.82
      zuraffa_flutter:
        path: ../zuraffa_flutter
    dependency_overrides:
@@ -70,7 +70,7 @@ Dart 3.14.0, 2026-12-31):
    failed" — the #469 repro.
 
    The path facade must satisfy `zuraffa_ui`'s `zuraffa_flutter` constraint
-   (`>=8.0.0-dev.72 <9.0.0` for zuraffa_ui 8.0.0-dev.72); an older facade is
+   (`>=8.0.0-dev.82 <9.0.0` for zuraffa_ui 8.0.0-dev.82); an older facade is
    a version error, not a source error.
 
 A code-level path override inside zuraffa_ui cannot fix this: pub honors

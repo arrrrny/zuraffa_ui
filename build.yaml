@@ -5,6 +5,8 @@ targets:
         enabled: true
         generate_for:
           - lib/src/**
+        options:
+          grouped_part_threshold: 0
       theme_extensions_builder:
         generate_for:
           - lib/src/theme/**.dart

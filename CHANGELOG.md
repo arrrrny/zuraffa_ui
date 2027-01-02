@@ -1,3 +1,7 @@
+## 8.0.0-dev.82 - 2027-01-02
+
+Lockstep 8.0.0-dev.82 release: `zorphy`/`zorphy_annotation ^5.0.1` (`ZorphyDescriptorField`, regenerated `*.zorphy.dart` parts), `zuraffa_core ^8.0.0-dev.82`, `zuraffa_flutter >=8.0.0-dev.82 <9.0.0`, `zuraffa_ast ^8.0.0-dev.82`, `zuraffa_ci ^1.5.16`, `zuraffa_mutation_gate ^0.20.7`, `zuraffa_mutation_test ^2.0.13`, `build_runner ^2.17.2`, Dart `^3.14.0`, Flutter `>=3.50.0`.
+
 ## 8.0.0-dev.73 - 2027-01-01
 
 Release 8.0.0-dev.73: zuraffa_core ^8.0.0-dev.73, zorphy/zorphy_annotation ^3.11.9 (3.11.9 contains the #1396/#1424 dart-format fix), and zuraffa_ui / zuraffa_ast / zuraffa_ui_testing bump with the root to 8.0.0-dev.73. zuraffa_flutter stays on its published 8.0.0-dev.72 line (dev.73 not yet published; the existing range already permits it).
